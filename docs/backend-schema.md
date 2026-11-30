@@ -1,0 +1,240 @@
+# Backend step 1: data design
+
+**Status: approved; step 2 done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and leaves Auth.js tables for step 3.
+
+## Confirmed choices
+
+| # | Choice | Replaces in the brief |
+|---|---|---|
+| A1 | PostgreSQL: local for development, hosted (Supabase or Neon) when live | SQLite |
+| A2 | Shared catalog: episode lists are stored once; each user stores only their ticks and changes | Episodes copied per user |
+| A3 | Auth.js with email and password, plus Google | No change |
+| A4 | Prisma for schema, migrations and queries | No change |
+
+## The idea
+
+```
+CatalogTitle ──< CatalogEntry            shared by everyone, filled from search sources
+     │                │
+LibraryItem ───< UserEntry               private to one user
+     │
+User ──< Group, CustomType
+```
+
+- **Catalog** is what a source says exists. Users never edit it.
+- **LibraryItem** is "this user tracks this title", with their notes, tag, group and any renamed details.
+- **UserEntry** exists only where the user did something: ticked, renamed, moved, deleted or added an entry. No row means unwatched and unchanged.
+- A title added with **Add your own** has no catalog record. All its entries are UserEntry rows.
+
+## Schema sketch
+
+```prisma
+enum MediaType  { SERIES MOVIE COLLECTION ANIME MANGA MANHWA MANHUA NOVEL CUSTOM }
+enum TypeAction { WATCH READ LISTEN COMPLETE }
+enum Source     { TMDB TVMAZE OMDB JIKAN }
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  image        String?
+  passwordHash String?  // empty for Google-only accounts
+  themeMode    String?  // light, dark or system; follows the user across devices
+  accent       String?
+  createdAt    DateTime @default(now())
+
+  items        LibraryItem[]
+  groups       Group[]
+  customTypes  CustomType[]
+  accounts     Account[]      // Auth.js adapter table (Google)
+}
+// Account and VerificationToken come from the Auth.js Prisma adapter.
+
+model CatalogTitle {
+  id         String    @id @default(cuid())
+  source     Source
+  externalId String
+  type       MediaType
+  title      String
+  year       Int?
+  posterUrl  String?
+  fetchedAt  DateTime
+
+  entries    CatalogEntry[]
+  items      LibraryItem[]
+
+  @@unique([source, externalId, type])
+}
+
+model CatalogEntry {
+  id          String    @id @default(cuid())
+  titleId     String
+  externalId  String?
+  season      Int?
+  number      Decimal? @db.Decimal(7, 2)
+  title       String
+  releaseDate DateTime? @db.Date
+  releaseYear Int?      // when only the year is known
+  sortKey     Float
+  removedAt   DateTime? // gone from the source, kept for users' history
+
+  titleRef    CatalogTitle @relation(fields: [titleId], references: [id])
+  userEntries UserEntry[]
+
+  @@index([titleId, sortKey])
+}
+
+model LibraryItem {
+  id             String     @id @default(cuid())
+  userId         String
+  catalogTitleId String?    // empty for "Add your own"
+
+  // Empty means "use the catalog value". Required when there is no catalog.
+  type           MediaType?
+  title          String?
+  year           Int?
+
+  customTypeId        String?
+  groupId             String?
+  tag                 String?
+  notes               String?
+  rating              Int?
+  newestFirst         Boolean   @default(false)
+  suggestionDismissed Boolean   @default(false)
+  progressAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now()) // set by the app, see "Rules"
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  catalogTitle CatalogTitle? @relation(fields: [catalogTitleId], references: [id])
+  customType   CustomType?   @relation(fields: [customTypeId], references: [id])
+  group        Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  entries      UserEntry[]
+
+  @@unique([userId, catalogTitleId])
+  @@index([userId, updatedAt])
+}
+
+model UserEntry {
+  id             String    @id @default(cuid())
+  itemId         String
+  catalogEntryId String?   // empty for entries the user added
+
+  watched        Boolean   @default(false)
+  watchedAt      DateTime? // empty for bulk marking
+  hidden         Boolean   @default(false) // the user deleted a catalog entry
+  keepSeparate   Boolean   @default(false) // chose not to merge with a source entry
+
+  // Empty means "use the catalog value".
+  title          String?
+  sortKey        Float?
+
+  // Always kept, so progress survives if catalog data is cleared.
+  season         Int?
+  number         Decimal? @db.Decimal(7, 2)
+  releaseYear    Int?     // only for entries the user added
+
+  item         LibraryItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  catalogEntry CatalogEntry? @relation(fields: [catalogEntryId], references: [id])
+
+  @@unique([itemId, catalogEntryId])
+  @@index([itemId])
+}
+
+model Group {
+  id     String @id @default(cuid())
+  userId String
+  name   String
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items LibraryItem[]
+}
+
+model CustomType {
+  id     String     @id @default(cuid())
+  userId String
+  name   String
+  action TypeAction
+  unit   String
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items LibraryItem[]
+
+  @@unique([userId, name])
+}
+```
+
+## Rules
+
+**Building a user's list**
+1. Take the catalog entries for the title and lay the user's rows over them.
+2. Drop hidden ones, then add the user's own entries.
+3. Order by the user's `sortKey` if set, otherwise the catalog's.
+
+**Ordering.** Catalog keys are spaced (1000, 2000, 3000). Moving an entry gives it a value between its new neighbours. If the gap gets too small, that title is renumbered.
+
+**Continue from** is worked out, not stored: the first unwatched entry after the last watched one, otherwise the earliest unwatched.
+
+**`updatedAt`** (sidebar and dashboard order) changes on ticking, adding, renaming, deleting, reordering, notes, details, tags and grouping. It does not change on opening a title or switching sort order.
+
+**`progressAt`** changes only when something is marked watched or read. Unticking leaves it. Undo restores the previous value.
+
+**Undo.** A bulk action returns the previous state of the rows it changed, so the app can send it back.
+
+**Catalog refresh.** New episodes appear for everyone, unwatched. A user's renames, order and deletions stay as they were.
+
+**Duplicates.** When a source publishes an entry matching one the user added (same season and number), the app asks. *Merge* links the user's row to the catalog entry and keeps their ticks; *keep both* sets `keepSeparate` so it isn't asked again.
+
+**Movies.** Adding a second movie to a movie turns it into a collection, for that user only.
+
+**Manga chapters** from search are plain numbers generated from the source's chapter count.
+
+**Groups.** A group with no titles left is deleted.
+
+**Deleting.** Removing a title removes the user's rows only. Deleting an account removes everything that belongs to that user.
+
+## Limits and safety
+
+The server must enforce these; today they exist only in the browser.
+
+| Field | Limit |
+|---|---|
+| Title, group name | 120 characters |
+| Entry title | 160 |
+| Notes | 1,000 (stored as plain text) |
+| Tag / custom type name / unit | 40 / 30 / 20 |
+| Entries per title | 2,000 |
+| Password | at least 8, stored only as a hash |
+
+- Every read and write is filtered by the signed-in user. An ID from the browser is never trusted on its own.
+- Auth.js uses signed-token sessions for password sign-in, so no session table is planned.
+- A Google sign-in must not silently take over a password account with the same email.
+- API keys stay in `.env.local`, which git ignores.
+
+## What changes from the brief's model
+
+- Episodes move from per-user copies to the shared catalog.
+- `provider` on User is replaced by linked accounts, so one person can use both sign-in methods.
+- Added: groups, custom types, tags, hidden and reordered entries, `progressAt`, year-only release dates.
+- Custom types become their own table. The app currently packs them into the type text; the server will translate.
+
+## Size
+
+Catalog rows grow with the number of titles, not users. UserEntry grows with what people tick: someone caught up on a 1,100-episode series still has about 1,100 rows. The dashboard needs progress for every title, so if that gets slow, counts can be cached on LibraryItem. Not planned at first.
+
+## TMDB terms (checked from the terms page, dated October 20, 2023)
+
+| Rule | Effect on the design |
+|---|---|
+| Data may not be cached for longer than 6 months | `fetchedAt` drives a refresh well before then; TMDB data that can't be refreshed is cleared |
+| Data must be purged if the licence ends | A user's ticks and notes must survive without catalog content, so each ticked row also needs its season and number |
+| Free use is non-commercial only | Charging users or earning from the app needs a written agreement with TMDB |
+| Attribution with the TMDB logo and a set notice | Replace the footer placeholder: "This [product] uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." |
+
+The terms also bar making "derivatives" of TMDB content. How that applies to a cached catalog with user edits is not clear from the text; ask TMDB if the app is ever opened to the public. TVMaze, OMDb and Jikan terms have **not** been checked yet; check each before connecting it.
+
+**Design change from this:** UserEntry rows for catalog entries also record `season` and `number`, not only rows the user added.
+
+## After approval
+
+Step 2: local PostgreSQL, Prisma, first migration and a seed script from the sample data. New packages will be listed for your approval before installing.

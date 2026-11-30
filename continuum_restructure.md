@@ -45,9 +45,9 @@ After signing up, the first thing the user does is **Add** media. They search (f
 ## 3. Tech stack and constraints
 - Framework / language: Next.js (App Router) with TypeScript
 - Styling: Tailwind CSS
-- Data storage: SQLite (local file) through Prisma
+- Data storage: PostgreSQL through Prisma (local for development, hosted when live)
 - Auth: Auth.js with email and password (credentials) and the Google provider. Google needs a free OAuth client ID and secret from Google Cloud Console, with `http://localhost:3000` as the local redirect. Keys go in `.env.local`. This is set up in the backend stage, not the UI stage.
-- Hosting / target: runs locally (`npm run dev`); later movable to Postgres and a host such as Vercel
+- Hosting / target: runs locally (`npm run dev`); later a host such as Vercel with a hosted PostgreSQL database
 - Data sources (tried in this order, fallback if no result):
   1. TMDB (movies, TV, collections, episodes). Needs a free API key and attribution.
   2. TVMaze (TV shows and episodes). No key needed.
@@ -85,6 +85,8 @@ After signing up, the first thing the user does is **Add** media. They search (f
 2. The main pane immediately shows the last watched episode, or the watched status of the movie.
 
 ## 5. Data model
+> The approved backend design is in [docs/backend-schema.md](docs/backend-schema.md) and replaces the lists below where they differ (shared episode catalog, per-user progress).
+
 **User**
 - id (string)
 - email (string, unique)
@@ -128,7 +130,7 @@ After signing up, the first thing the user does is **Add** media. They search (f
 
 Entries are stored in release order (sorted by `releaseDate`, then season and number).
 
-Stored in: local SQLite database file, accessed through Prisma.
+Stored in: PostgreSQL, accessed through Prisma.
 
 ## 6. UI direction
 **Landing page:** a public page at `/` with a short hero, a preview of the app, a "how it works" row, and the sign-in / sign-up form. On mobile it is one column with the form below the hero; on desktop it is two columns. It uses the same themes and accent presets as the app.
@@ -174,7 +176,7 @@ UI first, mobile first, with dummy data. Backend work starts only after I approv
 2. **Full UI with dummy data:** landing page with the sign-in / sign-up form, search view, results list, media view (seasons, episodes, watched toggles, "Last watched / Continue from"), empty states, settings. All screens work from fake data and in-memory state.
 3. **UI review:** I review the design at 375px and 1280px and request changes before anything else is built
 4. **Core flow (backend):** search API route (TMDB, then TVMaze fallback), results from real APIs, add to library, fetch episodes in release order
-5. **Persistence and accounts:** SQLite and Prisma, sign up and login, save library and watched progress per user
+5. **Persistence and accounts:** PostgreSQL and Prisma, sign up and login, save library and watched progress per user
 6. **Polish and edge cases:** ratings and notes, loading and error states, nice-to-haves
 
 ## 9. Working rules for Claude

@@ -8,7 +8,7 @@ It is **not a streaming or reading site**. It only tracks progress.
 
 ## Status
 
-Front end only, running on sample data. There is no backend, database, real authentication or external API.
+The front end runs on sample data. The backend has started: a database and its tables exist, but the app doesn't read or write them yet. No real authentication or external API.
 
 - Added titles, ticks, notes and groups reset on refresh or log out
 - Login lasts until the browser tab closes
@@ -29,6 +29,18 @@ npm run dev        # http://localhost:3000
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
+
+## Local database
+
+The app doesn't use it yet, but the backend work does. Needs Docker running.
+
+```bash
+cp .env.example .env   # then choose a password in both lines
+npm run db:up          # start PostgreSQL on this computer only
+npm run db:migrate     # create or update the tables
+npm run db:seed        # load the sample data (replaces the sample account)
+npm run db:down        # stop it; the data is kept
+```
 
 ## Trying it out
 
@@ -95,7 +107,7 @@ Colours, radii and shadows are CSS variables in `src/app/globals.css`. Component
 
 ## Not done yet
 
-- Backend, database and real accounts (planned: SQLite with Prisma, Auth.js)
+- Real accounts (Auth.js) and saving to the database; see [the data design](docs/backend-schema.md)
 - Real search data (planned: TMDB, TVMaze, OMDb and Jikan). A source for manga chapter lists and for novels and other comics is still undecided
 - Automated tests in this repository
 - Testing on Safari and real phones, especially hold-and-drag
