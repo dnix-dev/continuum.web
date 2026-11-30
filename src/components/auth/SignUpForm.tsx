@@ -1,0 +1,79 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { fakeSignUp } from "@/lib/fakeAuth";
+import type { AuthFormProps } from "./types";
+import { Field } from "@/components/ui/Field";
+import { PasswordInput } from "./PasswordInput";
+import {
+  hasErrors,
+  validateEmail,
+  validatePassword,
+  type Errors,
+} from "./validation";
+
+export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const next: Errors = {
+      name: name.trim() ? undefined : "Enter your name.",
+      email: validateEmail(email),
+      password: validatePassword(password),
+      confirm: confirm === password ? undefined : "Passwords don't match.",
+    };
+    setErrors(next);
+    if (!hasErrors(next)) run("form", () => fakeSignUp(name.trim(), email));
+  };
+
+  return (
+    <form
+      method="post"
+      noValidate
+      onSubmit={submit}
+      className="flex flex-col gap-4"
+    >
+      <Field
+        label="Name"
+        name="name"
+        autoComplete="name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        error={errors.name}
+      />
+      <Field
+        label="Email"
+        type="email"
+        name="email"
+        autoComplete="email"
+        value={email}
+        onChange={(event) => onEmailChange(event.target.value)}
+        error={errors.email}
+      />
+      <PasswordInput
+        label="Password"
+        name="password"
+        autoComplete="new-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        error={errors.password}
+      />
+      <PasswordInput
+        label="Confirm password"
+        name="confirm"
+        autoComplete="new-password"
+        value={confirm}
+        onChange={(event) => setConfirm(event.target.value)}
+        error={errors.confirm}
+      />
+      <Button type="submit" disabled={busy !== null}>
+        {busy === "form" ? "Creating account…" : "Create account"}
+      </Button>
+    </form>
+  );
+}

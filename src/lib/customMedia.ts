@@ -1,0 +1,68 @@
+import { unitName } from "@/lib/entries";
+import type { Entry, MediaItem, MediaType } from "@/types/media";
+
+export const MAX_ENTRIES = 2000;
+
+export interface CustomMediaInput {
+  title: string;
+  type: MediaType;
+  year?: number;
+  /** Episodes, chapters or parts. A movie always has one. */
+  count: number;
+  /** How many of them, from the start, are already done. */
+  done: number;
+  notes?: string;
+  tag?: string;
+}
+
+export function countNoun(type: MediaType) {
+  if (type === "collection") return "parts";
+  return unitName(type, 2);
+}
+
+/** "episode", "chapter" or "part". */
+export const entryNoun = (type: MediaType) =>
+  type === "collection" ? "part" : unitName(type, 1);
+
+export function defaultEntryTitle(type: MediaType, number: number) {
+  const noun = entryNoun(type);
+  return `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${number}`;
+}
+
+export function buildCustomItem(
+  { title, type, year, count, done, notes, tag }: CustomMediaInput,
+  id: string,
+): MediaItem {
+  const entries =
+    type === "movie"
+      ? [{ id: `${id}-1`, title, watched: done > 0 }]
+      : Array.from({ length: count }, (_, i) => ({
+          id: `${id}-${i + 1}`,
+          title: defaultEntryTitle(type, i + 1),
+          number: i + 1,
+          watched: i < done,
+        }));
+  return { id, type, title, year, notes, tag, entries, custom: true };
+}
+
+/** Places a release before the first later one, or at the end. */
+export function insertByYear(entries: Entry[], entry: Entry) {
+  const year = entry.releaseDate;
+  const index = year
+    ? entries.findIndex((other) => (other.releaseDate ?? "").slice(0, 4) > year)
+    : -1;
+  return entries.toSpliced(index === -1 ? entries.length : index, 0, entry);
+}
+
+/** Puts an entry in number order within its season. */
+export function insertByNumber(entries: Entry[], entry: Entry) {
+  const sameSeason = (other: Entry) => other.season === entry.season;
+  let index = entries.findIndex(
+    (other) => sameSeason(other) && (other.number ?? 0) > (entry.number ?? 0),
+  );
+  if (index === -1) {
+    const last = entries.findLastIndex(sameSeason);
+    index = last === -1 ? entries.length : last + 1;
+  }
+  return entries.toSpliced(index, 0, entry);
+}

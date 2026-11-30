@@ -1,0 +1,42 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { useAuth } from "@/context/AuthProvider";
+import { ClosingCta } from "./ClosingCta";
+import { Hero } from "./Hero";
+import { HowItWorks } from "./HowItWorks";
+import { LandingFooter } from "./LandingFooter";
+import { LandingTopBar } from "./LandingTopBar";
+import { PainPoints } from "./PainPoints";
+
+export function LandingPage() {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (user) router.replace("/app");
+  }, [user, router]);
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <LandingTopBar />
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 py-8 lg:gap-32 lg:px-8 lg:py-16">
+        <div
+          id="get-started"
+          className="mx-auto grid w-full max-w-md scroll-mt-24 gap-8 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-16"
+        >
+          <Hero />
+          <AuthCard />
+        </div>
+        <PainPoints />
+        <HowItWorks />
+        <ClosingCta />
+      </main>
+      <div className="mx-auto w-full max-w-6xl px-4 lg:px-8">
+        <LandingFooter />
+      </div>
+    </div>
+  );
+}

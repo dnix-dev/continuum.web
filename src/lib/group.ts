@@ -1,0 +1,104 @@
+import type { MediaItem, MediaType } from "@/types/media";
+
+/** Group names by id. A group exists while a title points at it. */
+export type Groups = Record<string, string>;
+
+export const TAGS = [
+  "Original",
+  "OVA",
+  "Special",
+  "Live action",
+  "Fan-made",
+  "Spin-off",
+];
+
+const TYPE_ORDER: MediaType[] = [
+  "anime",
+  "series",
+  "movie",
+  "collection",
+  "manga",
+  "manhwa",
+  "manhua",
+  "novel",
+];
+
+/** Your own types come after the built-in ones. */
+function typeRank({ type }: MediaItem) {
+  const index = TYPE_ORDER.indexOf(type);
+  return index === -1 ? TYPE_ORDER.length : index;
+}
+
+/** Untagged and original first, then other tags, with fan-made last. */
+function tagRank({ tag }: MediaItem) {
+  if (!tag || tag === "Original") return 0;
+  return tag === "Fan-made" ? 2 : 1;
+}
+
+export const normalizeName = (name: string) => name.trim().toLowerCase();
+
+export const groupMembers = (library: MediaItem[], id: string) =>
+  library
+    .filter((item) => item.groupId === id)
+    .sort((a, b) => tagRank(a) - tagRank(b) || typeRank(a) - typeRank(b));
+
+export type LibraryRow =
+  | { kind: "item"; item: MediaItem }
+  | { kind: "group"; id: string; name: string; members: MediaItem[] };
+
+const lastEdited = (row: LibraryRow) =>
+  Math.max(
+    ...(row.kind === "item" ? [row.item] : row.members).map(
+      (item) => item.updatedAt ?? 0,
+    ),
+  );
+
+/** Sidebar rows, last edited first. A group takes one row. */
+export function libraryRows(
+  library: MediaItem[],
+  groups: Groups,
+): LibraryRow[] {
+  const rows: LibraryRow[] = [];
+  const seen = new Set<string>();
+  for (const item of library) {
+    const id = item.groupId;
+    if (!id) rows.push({ kind: "item", item });
+    else if (!seen.has(id)) {
+      seen.add(id);
+      rows.push({
+        kind: "group",
+        id,
+        name: groups[id],
+        members: groupMembers(library, id),
+      });
+    }
+  }
+  return rows.sort((a, b) => lastEdited(b) - lastEdited(a));
+}
+
+export type Suggestion =
+  | { kind: "group"; id: string; name: string }
+  | { kind: "item"; item: MediaItem };
+
+/** A same-named group or title worth grouping with. Never automatic. */
+export function suggestGroup(
+  library: MediaItem[],
+  groups: Groups,
+  item: MediaItem,
+): Suggestion | undefined {
+  if (item.groupId) return undefined;
+  const name = normalizeName(item.title);
+  const group = libraryRows(library, groups).find(
+    (row) => row.kind === "group" && normalizeName(row.name) === name,
+  );
+  if (group?.kind === "group") {
+    return { kind: "group", id: group.id, name: group.name };
+  }
+  const other = library.find(
+    (entry) =>
+      entry.id !== item.id &&
+      !entry.groupId &&
+      normalizeName(entry.title) === name,
+  );
+  return other && { kind: "item", item: other };
+}

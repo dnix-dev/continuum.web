@@ -1,0 +1,77 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ChevronIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+
+/** A collapsible group. Closed groups don't render their contents. */
+export function DisclosureGroup({
+  title,
+  headingLevel: Heading,
+  summary,
+  defaultOpen,
+  action,
+  stacked,
+  className,
+  children,
+}: {
+  title: string;
+  headingLevel: "h2" | "h3";
+  summary: string;
+  defaultOpen: boolean;
+  /** A button on the header line, shown while open. */
+  action?: ReactNode;
+  /** Puts the count under the title, for long titles beside a short button. */
+  stacked?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const showAction = open && Boolean(action);
+
+  return (
+    <details
+      open={open}
+      onToggle={(event) => {
+        // `toggle` bubbles in React, so ignore nested groups.
+        if (event.target === event.currentTarget) {
+          setOpen(event.currentTarget.open);
+        }
+      }}
+      className={cn(
+        "relative [&[open]>summary>[data-chevron]]:rotate-90",
+        className,
+      )}
+    >
+      <summary
+        className={cn(
+          "flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-md px-2 [&::-webkit-details-marker]:hidden",
+          // Leave room for the action, which can't sit inside a summary.
+          showAction && (stacked ? "pr-28" : "pr-40"),
+        )}
+      >
+        <span
+          data-chevron
+          className="transition-transform duration-(--dur-fast) ease-(--ease)"
+        >
+          <ChevronIcon />
+        </span>
+        <span
+          className={cn(
+            "min-w-0 flex-1",
+            stacked ? "flex flex-col" : "flex items-center gap-2",
+          )}
+        >
+          <Heading className="min-w-0 flex-1 font-semibold">{title}</Heading>
+          <span className="text-caption text-secondary">{summary}</span>
+        </span>
+      </summary>
+      {showAction && (
+        <div className="absolute top-0 right-2 flex h-14 items-center">
+          {action}
+        </div>
+      )}
+      {open && children}
+    </details>
+  );
+}

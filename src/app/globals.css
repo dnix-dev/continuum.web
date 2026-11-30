@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+/* Only token values are available as utilities: the default palettes are cleared. */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    sans-serif;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-large-title: 1.75rem;
+  --text-large-title--line-height: 2.125rem;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --blur-glass: 20px;
+}
+
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-glass: var(--surface-glass);
+  --color-primary: var(--text);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-done: var(--done-bg);
+  --color-done-border: var(--done-border);
+  --color-backdrop: var(--backdrop);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+}
+
+/* Shared tokens */
+:root {
+  --dur-fast: 120ms;
+  --dur-base: 240ms;
+  --sidebar-w: 280px;
+  --sidebar-w-collapsed: 72px;
+
+  --poster-1: linear-gradient(150deg, #3a4a63, #141b26);
+  --poster-2: linear-gradient(150deg, #6b3f3a, #241413);
+  --poster-3: linear-gradient(150deg, #3f5c4a, #131f18);
+  --poster-4: linear-gradient(150deg, #5a4570, #1d1626);
+  --poster-5: linear-gradient(150deg, #6a5530, #231c0f);
+  --on-poster: #ffffff;
+}
+
+/* Mode: light (default) */
+:root {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-glass: rgb(255 255 255 / 0.72);
+  --text: #1d1d1f;
+  --text-secondary: #48484c;
+  --text-muted: #636368;
+  --border: rgb(0 0 0 / 0.08);
+  --hover: rgb(0 0 0 / 0.05);
+  --selected: rgb(0 0 0 / 0.07);
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --done-bg: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --done-border: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  --backdrop: rgb(0 0 0 / 0.32);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.07);
+  --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.16);
+}
+
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-raised: #2c2c2e;
+  --surface-glass: rgb(28 28 30 / 0.72);
+  --text: #f5f5f7;
+  --text-secondary: #c7c7cc;
+  --text-muted: #a1a1a6;
+  --border: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.07);
+  --selected: rgb(255 255 255 / 0.1);
+  --danger: #ff8a80;
+  --on-danger: #330806;
+  --done-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --done-border: color-mix(in srgb, var(--accent) 42%, var(--surface));
+  --backdrop: rgb(0 0 0 / 0.6);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.6);
+}
+
+/*
+ * Accent presets. Each block holds both modes. [data-accent] also works on a
+ * child element, so the picker can preview every preset.
+ */
+:root,
+[data-accent="blue"] {
+  --accent: #0066cc;
+  --accent-hover: #0055aa;
+  --accent-soft: rgb(0 102 204 / 0.12);
+  --on-accent: #ffffff;
+}
+[data-accent="purple"] {
+  --accent: #7338d6;
+  --accent-hover: #602ab8;
+  --accent-soft: rgb(115 56 214 / 0.12);
+  --on-accent: #ffffff;
+}
+[data-accent="green"] {
+  --accent: #1b7332;
+  --accent-hover: #145c27;
+  --accent-soft: rgb(27 115 50 / 0.12);
+  --on-accent: #ffffff;
+}
+[data-accent="orange"] {
+  --accent: #a84300;
+  --accent-hover: #8a3700;
+  --accent-soft: rgb(168 67 0 / 0.12);
+  --on-accent: #ffffff;
+}
+[data-accent="pink"] {
+  --accent: #bd1f66;
+  --accent-hover: #9d1753;
+  --accent-soft: rgb(189 31 102 / 0.12);
+  --on-accent: #ffffff;
+}
+
+:root[data-mode="dark"],
+:root[data-mode="dark"] [data-accent="blue"] {
+  --accent: #4da3ff;
+  --accent-hover: #74b8ff;
+  --accent-soft: rgb(77 163 255 / 0.2);
+  --on-accent: #001429;
+}
+:root[data-mode="dark"][data-accent="purple"],
+:root[data-mode="dark"] [data-accent="purple"] {
+  --accent: #b794ff;
+  --accent-hover: #cbb2ff;
+  --accent-soft: rgb(183 148 255 / 0.2);
+  --on-accent: #1a0b38;
+}
+:root[data-mode="dark"][data-accent="green"],
+:root[data-mode="dark"] [data-accent="green"] {
+  --accent: #4cd471;
+  --accent-hover: #75e092;
+  --accent-soft: rgb(76 212 113 / 0.18);
+  --on-accent: #04220d;
+}
+:root[data-mode="dark"][data-accent="orange"],
+:root[data-mode="dark"] [data-accent="orange"] {
+  --accent: #ff9f45;
+  --accent-hover: #ffb470;
+  --accent-soft: rgb(255 159 69 / 0.18);
+  --on-accent: #2b1400;
+}
+:root[data-mode="dark"][data-accent="pink"],
+:root[data-mode="dark"] [data-accent="pink"] {
+  --accent: #ff7ab2;
+  --accent-hover: #ff9cc6;
+  --accent-soft: rgb(255 122 178 / 0.2);
+  --on-accent: #330817;
+}
+
+@utility shadow-sm {
+  box-shadow: var(--shadow-sm);
+}
+@utility shadow-md {
+  box-shadow: var(--shadow-md);
+}
+@utility shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Reordering entries (see useDragSort). */
+li[data-dragging] {
+  position: relative;
+  z-index: 10;
+}
+li[data-dragging] > * {
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+/* Rows slide aside as the dragged one passes, and it glides into the gap. */
+li[data-sorting]:not([data-dragging]),
+li[data-settling] {
+  transition: transform var(--dur-base) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

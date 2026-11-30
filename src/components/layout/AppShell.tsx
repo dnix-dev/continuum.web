@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Drawer } from "@/components/ui/Drawer";
+import { cn } from "@/lib/cn";
+import { MainPane } from "./MainPane";
+import { MobileTopBar } from "./MobileTopBar";
+import { Sidebar } from "./Sidebar";
+
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+export function AppShell() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  // Widening the window past the breakpoint must not leave a modal drawer open.
+  useEffect(() => {
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const close = () => query.matches && setDrawerOpen(false);
+    query.addEventListener("change", close);
+    return () => query.removeEventListener("change", close);
+  }, []);
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <aside
+        aria-label="Sidebar"
+        className={cn(
+          "hidden shrink-0 border-r border-border bg-glass backdrop-blur-glass transition-[width] duration-(--dur-base) ease-(--ease) lg:block",
+          collapsed ? "w-(--sidebar-w-collapsed)" : "w-(--sidebar-w)",
+        )}
+      >
+        <Sidebar
+          collapsed={collapsed}
+          onToggleCollapsed={() => setCollapsed((value) => !value)}
+        />
+      </aside>
+
+      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Menu">
+        <Sidebar onClose={() => setDrawerOpen(false)} />
+      </Drawer>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileTopBar onOpenMenu={() => setDrawerOpen(true)} />
+        <MainPane />
+      </div>
+    </div>
+  );
+}

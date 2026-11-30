@@ -1,0 +1,155 @@
+# UI structure
+
+## Approach
+A public landing page comes first. It has the sign-in and sign-up form, so a visitor must log in or sign up before reaching the app. After login, the app is a single page with dynamic content. The sidebar is always present, and the main pane swaps between views without full page navigation.
+
+## Routes
+| Route | Who sees it | What it shows |
+|---|---|---|
+| `/` | Logged-out visitor | Landing page with the sign-in / sign-up form |
+| `/app` | Logged-in user | The app shell (sidebar and main pane) |
+
+In the UI stage, login is fake: submitting the form sets a dummy "logged in" flag in memory and goes to `/app`. Opening `/app` while logged out sends the visitor back to `/`. Real auth comes later.
+
+## Landing page (mobile first)
+**Purpose:** explain Continuum in one glance and get the visitor to sign in or sign up.
+
+**Sections, top to bottom on mobile:**
+1. **Top bar:** "Continuum" name, theme toggle
+2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of sample series, anime, manga and movies (swipe, dots, pause; auto-advance is off for reduced motion)
+3. **Auth card:** form with a Sign in / Sign up switch
+   - At the top: "Continue with Google" button (same on both tabs), then a divider line with "or"
+   - Sign in: email, password, "Sign in" button
+   - Sign up: name, email, password, confirm password, "Create account" button
+   - Inline validation messages, show / hide password, loading state on submit, error state (for example "That password doesn't match")
+4. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each beside a static preview of the screen that answers it, sides alternating on desktop
+5. **How it works:** three connected steps (Search a title, Add it, Tick off what you've finished), then a closing "Get started" link back to the form
+6. **Footer:** simple links and the TMDB attribution placeholder
+
+**Desktop:** two columns. Hero and sliding showcase on the left, auth card on the right. The "How it works" row sits below.
+
+**Rules:** same tokens, themes and accent presets as the app. Large touch targets. The form is keyboard friendly (Enter submits, correct input types, autocomplete attributes).
+
+## Views (main pane)
+| View | When shown | Content |
+|---|---|---|
+| Dashboard | After login, and from the "Continuum" logo | "Continue" (every unfinished title, most recently used first, each with the Continue from strip and Mark button; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
+| Empty | Dashboard, when the library has no items | Invitation to add first media, "Add media" button |
+| Search | "Search / Add" clicked | Search box, results list (poster, title, year, type), "Add" action |
+| Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
+| Group | A group clicked | Its titles under Watch and Read, with progress, and "Add to group" |
+| Settings | Settings clicked | Theme (light / dark / system), accent presets, account placeholder, log out |
+
+The landing page and its auth form are not part of the main pane. See "Landing page" above.
+
+## Layout
+
+### Mobile (375px and up)
+- Top bar: menu button, current view title
+- Sidebar is a slide-over drawer from the left, with a dimmed backdrop
+- Main pane fills the screen
+- Touch targets at least 44px
+
+### Desktop (1024px and up)
+- Sidebar fixed on the left, collapsible to an icon strip
+- Main pane takes the rest, content centered with a max width
+
+### Sidebar sections
+1. **Top:** app name "Continuum" (goes to the Dashboard; "C" in the icon strip) and collapse button
+2. **Middle:** "Search / Add" (looks like a quiet search field, behaves as a button), then the saved media list (scrolls on its own). Active item is highlighted.
+3. **Bottom:** user avatar and name, settings button
+
+## Component tree
+```
+LandingPage
+├── LandingTopBar            (name, theme toggle)
+├── Hero                     (headline, supporting line, Showcase)
+├── AuthCard                 (mode switch, GoogleButton, divider, SignInForm, SignUpForm)
+├── PainPoints               (three frustrations)
+├── ClosingCta               (link back to the form)
+├── HowItWorks               (three steps)
+└── LandingFooter
+
+AppShell
+├── Sidebar
+│   ├── SidebarHeader        (app name, collapse button)
+│   ├── SidebarLibrary       (search/add button, list of LibraryItem)
+│   └── SidebarFooter        (UserBadge, settings button)
+├── MobileTopBar             (menu button, title)
+└── MainPane
+    ├── EmptyView
+    ├── SearchView           (SearchBox, SearchResults > ResultCard, CustomMediaForm)
+    ├── MediaView            (MediaHeader, ContinueFrom, SeasonList > SeasonGroup, or EntryList, then GroupedEntries > EntryRow)
+    └── SettingsView         (ThemePicker, AccentPicker)
+```
+
+## Shared UI components (`components/ui`)
+Button, IconButton, Checkbox (watched toggle), Input, Badge, EmptyState, Skeleton, Avatar, Drawer. Each uses tokens only and accepts a `className`.
+
+## Folder structure (target, after stripping TailAdmin)
+```
+src/
+├── app/
+│   ├── layout.tsx            (fonts, theme provider)
+│   ├── page.tsx              (landing page at /)
+│   ├── globals.css           (tokens, Tailwind)
+│   └── app/
+│       └── page.tsx          (renders AppShell at /app)
+├── components/
+│   ├── landing/              (LandingTopBar, Hero, Showcase, PainPoints, HowItWorks, LandingFooter)
+│   ├── auth/                 (AuthCard, GoogleButton, SignInForm, SignUpForm, PasswordInput)
+│   ├── layout/               (AppShell, Sidebar*, MobileTopBar, MainPane)
+│   ├── views/                (EmptyView, SearchView, MediaView, SettingsView)
+│   ├── media/                (MediaHeader, ContinueFrom, SeasonGroup, EntryList, GroupedEntries, DisclosureGroup, EntryRows, EntryRow, MarkAllButton, MarkingBar, useMarking, AddEntry, EntryEditor)
+│   ├── search/               (SearchBox, SearchResults, ResultCard)
+│   ├── settings/             (ThemePicker, AccentPicker)
+│   └── ui/                   (Button, IconButton, Checkbox, Input, Badge, EmptyState, Skeleton, Avatar, Drawer)
+├── context/                  (ThemeProvider, ViewProvider, LibraryProvider with dummy data)
+├── data/                     (dummy.ts)
+├── types/                    (media.ts)
+└── lib/                      (helpers such as lastWatched)
+```
+
+## State (UI stage)
+- `AuthProvider`: dummy logged-in flag and dummy user, in memory only; sign out returns to `/`
+- `ViewProvider`: which view is active and which item is selected
+- `LibraryProvider`: dummy library in memory; toggling watched updates it in memory only
+- `ThemeProvider`: mode and accent, saved to localStorage
+
+## Behaviors to design
+- "Custom type…" in Add your own: a name, what you do with it (watch, read, listen, complete) and what one part is called. It sets all the wording, and stays in the list while a title uses it
+- Deleting a title or a group asks in a centred modal; Cancel is focused, Escape cancels, a backdrop tap does nothing
+- The "series" type is labelled "TV Series" on screen
+- Manhwa, manhua and novels work like manga: chapters, "read" wording, listed under "Read" in groups
+- The landing page says plainly that Continuum is not a streaming site (under the headline and in the footer)
+- Titles with several seasons, and lists split into ranges, have an "Oldest first / Newest first" button. It reverses the seasons or ranges and the rows inside them, per title, for display only: "Continue from" still follows story order
+- The group screen starts with a "Continue" card: the title you last made progress on that isn't finished, its next entry, and "Mark watched / read" with Undo
+- Every title's "Continue from" strip has the same button
+- The sidebar lists the last edited title or group first (ticking, adding, renaming, notes, tags, grouping). Opening alone doesn't move it
+- "Mark all" sits on the season, range or list header line (shortened to "Mark all" / "Unmark all" on ranges)
+- Hold a row's ⋮ (about a third of a second) and drag (other rows slide aside to show where it will land) to reorder within its season, range or list; "Move up" / "Move down" in the ⋮ menu do the same without dragging. Numbers stay with their entries, and "Continue from" follows the new order
+- A ⋮ menu beside the title holds Edit details, Set tag, Add to or Remove from group, and Delete (only those that apply)
+- A group holds any titles: one sidebar row, and an overview with "Watch" and "Read" sections showing your place in each. Progress and notes stay separate; nothing is synced
+- Each title can have a tag (Original, OVA, Special, Live action, Fan-made, Spin-off or your own), apart from its type
+- Same names are suggested, never grouped automatically. Titles join from their ⋮ menu, the overview's "Add to group", or by searching from there
+- The group ⋮ menu renames, ungroups (keeping titles) or deletes it with its titles
+- Watched or read rows get a soft accent-colored background and border, besides the checkbox
+- "Add your own" under search: title, type, optional year, number of episodes / chapters / parts (movie: a watched checkbox), optional progress and notes
+- Every title: each season or list has an add button, and each row a ⋮ menu: Rename, Move up, Move down, Delete (only those that apply). Series, anime and manga: "Add episode / chapter" (number, optional title). Movies and collections: "Add missing movie" (title, optional year, placed by year); a movie given a second one becomes a collection. Deleting offers Undo; one entry always stays
+- Notes: shown only when a title has one; otherwise "Add note" in the title's ⋮ menu opens it. Text is kept only on "Save note"; saving it empty removes it. A saved note shows as text with an "Edit note" button; http(s) and www addresses are clickable (new tab). Rendered as text only, never as HTML
+- Any title can be deleted, after an in-page confirmation; your own titles can also have title and year edited
+- Ticking an entry with unwatched ones before it offers "Mark all" for those; nothing is marked automatically
+- Each open list, season or range has "Mark all watched" (or "unwatched" when complete)
+- Bulk marking shows Undo, which restores the exact previous state; it lasts until dismissed, the next tick, or leaving the title. Bulk-marked entries get no watched date
+- Lists or seasons with more than 100 entries are grouped in collapsible ranges of 100; the range holding "Continue from" starts open
+- Drawer opens and closes with menu button, backdrop tap and Escape
+- Selecting a sidebar item closes the drawer on mobile
+- "Continue from" shows the first unwatched episode after the last watched one
+- Marking an episode watched updates "Continue from" immediately
+- Google button: fake in the UI stage (clicking logs in the dummy user after a short loading state); shows a loading state and an error state ("Couldn't connect to Google. Try again.")
+- Google button styling follows Google's sign-in branding guidelines (official "G" logo and wording) when it becomes real; a placeholder icon is fine until then
+- Signed-in user shows the Google avatar and name in the sidebar footer (dummy avatar for now)
+- Auth form: switching between Sign in and Sign up keeps the email typed so far
+- Auth form: validation, show / hide password, loading and error states
+- Loading skeletons for search results and media view
+- Empty and no-results states

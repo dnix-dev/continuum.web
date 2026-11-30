@@ -1,0 +1,55 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { fakeSignIn } from "@/lib/fakeAuth";
+import type { AuthFormProps } from "./types";
+import { Field } from "@/components/ui/Field";
+import { PasswordInput } from "./PasswordInput";
+import { hasErrors, validateEmail, type Errors } from "./validation";
+
+export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const next: Errors = {
+      email: validateEmail(email),
+      password: password ? undefined : "Enter your password.",
+    };
+    setErrors(next);
+    if (!hasErrors(next)) run("form", () => fakeSignIn(email, password));
+  };
+
+  return (
+    // method="post" keeps the password out of the URL if JS hasn't loaded.
+    <form
+      method="post"
+      noValidate
+      onSubmit={submit}
+      className="flex flex-col gap-4"
+    >
+      <Field
+        label="Email"
+        type="email"
+        name="email"
+        autoComplete="email"
+        value={email}
+        onChange={(event) => onEmailChange(event.target.value)}
+        error={errors.email}
+      />
+      <PasswordInput
+        label="Password"
+        name="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        error={errors.password}
+      />
+      <Button type="submit" disabled={busy !== null}>
+        {busy === "form" ? "Signing in…" : "Sign in"}
+      </Button>
+    </form>
+  );
+}
