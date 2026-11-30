@@ -1,5 +1,7 @@
 import { Poster } from "@/components/media/Poster";
 import { ChevronIcon } from "@/components/ui/icons";
+import { StatusMark } from "@/components/ui/StatusMark";
+import type { Status } from "@/lib/status";
 
 /** Poster, name and an optional line of detail. */
 export function TitleLink({
@@ -7,12 +9,14 @@ export function TitleLink({
   posterUrl,
   title,
   detail,
+  status,
   onOpen,
 }: {
   posterId: string;
   posterUrl?: string;
   title: string;
   detail?: string;
+  status?: Status;
   onOpen: () => void;
 }) {
   return (
@@ -28,6 +32,7 @@ export function TitleLink({
           <span className="block text-caption text-secondary">{detail}</span>
         )}
       </span>
+      {status && <StatusMark status={status} size="sm" />}
       <ChevronIcon />
     </button>
   );

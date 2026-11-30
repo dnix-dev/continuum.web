@@ -13,10 +13,11 @@ import {
   ownItem,
   ownItems,
   touch,
+  writeRow,
   type Tx,
 } from "./context";
 import type { EntryOp } from "./entryOps";
-import { ITEM_INCLUDE, toMediaItem, typeOf } from "./load";
+import { ITEM_INCLUDE, rowsOf, toMediaItem, typeOf } from "./load";
 import { SPACING } from "./rows";
 
 type TitleOp = Exclude<LibraryOp, EntryOp>;
@@ -51,14 +52,14 @@ export async function applyTitleOp(
   tx: Tx,
   userId: string,
   op: TitleOp,
-  /** For `addFromSearch`: fetched beforehand. */
-  catalogTitleId?: string,
+  /** For `addFromSearch`: looked up beforehand. */
+  found?: { catalogTitleId: string; tag?: string },
 ) {
   switch (op.type) {
     case "addFromSearch": {
-      if (!catalogTitleId) throw new NotAllowed("no catalog title");
+      if (!found) throw new NotAllowed("no catalog title");
       const item = await tx.libraryItem.create({
-        data: { id: op.itemId, userId, catalogTitleId },
+        data: { id: op.itemId, userId, ...found },
         include: ITEM_INCLUDE,
       });
       return toMediaItem(item);
@@ -107,10 +108,10 @@ export async function applyTitleOp(
       });
       // A single movie's entry carries the movie's name.
       if (op.title !== undefined && typeOf(item) === "movie") {
-        await tx.userEntry.updateMany({
-          where: { itemId: item.id },
-          data: { title: op.title },
-        });
+        // A searched movie may have no row of the user's yet.
+        for (const row of rowsOf(item)) {
+          await writeRow(tx, item.id, row, { title: op.title });
+        }
       }
       // Sort order and dismissals are view choices, not edits.
       const edited = [op.notes, op.tag, op.title, op.year].some(

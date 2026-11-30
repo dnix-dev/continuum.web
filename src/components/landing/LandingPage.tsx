@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { useAuth } from "@/context/AuthProvider";
+import type { LandingData } from "@/lib/landingData";
 import { ClosingCta } from "./ClosingCta";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
@@ -12,7 +13,7 @@ import { LandingFooter } from "./LandingFooter";
 import { LandingTopBar } from "./LandingTopBar";
 import { PainPoints } from "./PainPoints";
 
-export function LandingPage() {
+export function LandingPage({ data }: { data: LandingData }) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -33,10 +34,10 @@ export function LandingPage() {
           id="get-started"
           className="mx-auto grid w-full max-w-md scroll-mt-24 gap-8 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-16"
         >
-          <Hero />
+          <Hero trending={data.trending} />
           <AuthCard />
         </div>
-        <PainPoints />
+        <PainPoints data={data} />
         <HowItWorks />
         <ClosingCta />
       </main>

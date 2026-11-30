@@ -1,7 +1,7 @@
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 
-const TITLES = { home: "Dashboard", search: "Search", settings: "Settings" };
+const TITLES = { home: "Dashboard", search: "Add", settings: "Settings" };
 
 /** The current view's name, for the top bar and the browser tab. */
 export function useViewTitle() {

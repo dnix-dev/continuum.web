@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckIcon } from "@/components/ui/icons";
+import { StatusMark } from "@/components/ui/StatusMark";
 import { cn } from "@/lib/cn";
 
 /** A static copy of an app row, used only in the landing page previews. */
@@ -19,23 +19,16 @@ export function PreviewRow({
   return (
     <li
       className={cn(
-        "flex min-h-14 items-center gap-3 rounded-md border px-2 py-2",
+        "flex min-h-14 items-center gap-2 rounded-md border px-2 py-2 lg:gap-3",
         done ? "border-done-border bg-done" : "border-transparent",
       )}
     >
-      <span
-        className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-full border-2",
-          done
-            ? "border-accent bg-accent text-on-accent"
-            : "border-(--text-muted)",
-        )}
-      >
-        {done && <CheckIcon />}
-      </span>
+      <StatusMark status={done ? "done" : trailing ? "progress" : "new"} />
       {leading}
       <span className="min-w-0 flex-1">
-        <span className="block font-medium">{title}</span>
+        <span className="block text-caption font-medium lg:text-body">
+          {title}
+        </span>
         {detail && (
           <span className="block text-caption text-secondary">{detail}</span>
         )}

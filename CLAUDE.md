@@ -3,7 +3,7 @@
 Continuum is a web app that tracks progress through TV series, movies, anime, comics and novels, including where you left off. It is not a streaming or reading site. Full brief: `continuum_restructure.md`.
 
 ## Current phase
-**Backend.** The UI is approved. Build the backend one step at a time, following `docs/backend-schema.md`: database, accounts, saving, real search, hardening, going live. Accounts, saving and TV and movie search are real. There is no sample data; only the landing page shows made-up examples.
+**Backend.** The UI is approved. Build the backend one step at a time, following `docs/backend-schema.md`: database, accounts, saving, real search, hardening, going live. Accounts, saving and TV and movie search are real. There is no sample data; the landing page shows current titles from TMDB with example statuses.
 
 ## Stack
 - Next.js (App Router), TypeScript, Tailwind CSS v4

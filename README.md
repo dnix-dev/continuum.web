@@ -51,13 +51,13 @@ Search needs `TMDB_ACCESS_TOKEN` in `.env` (without it, only TVmaze is used). Co
 **Tracking**
 - TV series, movies, collections, anime, manga, manhwa, manhua, novels and your own custom types
 - Mark one entry, "mark everything before it", or a whole season or range, with Undo
-- "Last watched / Continue from" with a one-tap mark button
+- "Last watched / Continue watching from" (or "reading", by type) with a one-tap mark button
 - Seasons, plus ranges of 100 for long lists, oldest or newest first
 
 **Library**
 - Dashboard with titles to continue and titles that are done or caught up
 - Sidebar ordered by what you edited last
-- Add from sample search, or add your own
+- Search your library from the sidebar; add new titles with ＋, from search or as your own
 - Add, rename, delete and drag to reorder entries (hold the three dots)
 - Notes with clickable web links
 - Groups (for example anime, manga and films of one story), with tags such as OVA or Live action

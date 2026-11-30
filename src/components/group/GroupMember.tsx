@@ -1,9 +1,11 @@
 import { Poster } from "@/components/media/Poster";
 import { Badge } from "@/components/ui/Badge";
 import { ChevronIcon } from "@/components/ui/icons";
+import { StatusMark } from "@/components/ui/StatusMark";
 import { entryLabel, isMovieType, progressWords } from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { typeLabel } from "@/lib/mediaTypes";
+import { statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 
 function progress(item: MediaItem) {
@@ -14,7 +16,9 @@ function progress(item: MediaItem) {
   }
   const next = getContinueFrom(item);
   if (!next) return "All caught up";
-  return done ? `Continue from ${entryLabel(item.type, next)}` : "Not started";
+  return done
+    ? `${words.resume} ${entryLabel(item.type, next)}`
+    : "Not started";
 }
 
 /** One title inside a group, with your place in it. */
@@ -42,8 +46,9 @@ export function GroupMember({
         {item.title !== groupName && (
           <span className="block truncate text-caption">{item.title}</span>
         )}
-        <span className="block text-caption text-secondary">
-          {progress(item)}
+        <span className="mt-0.5 flex items-center gap-1.5 text-caption text-secondary">
+          <StatusMark status={statusOf(item.entries)} size="sm" />
+          <span className="min-w-0">{progress(item)}</span>
         </span>
       </span>
       <ChevronIcon />

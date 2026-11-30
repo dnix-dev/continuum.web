@@ -104,3 +104,23 @@ describe(
     });
   },
 );
+
+test(
+  "only dramas from the listed countries get a tag",
+  { skip: !local && "no local database" },
+  async () => {
+    const { dramaTag } = await import("@/server/search/autoTag");
+    const show = (country: string, ...genres: number[]) => ({
+      origin_country: [country],
+      genres: genres.map((id) => ({ id })),
+    });
+    assert.equal(dramaTag(show("KR", 18, 10765)), "K-Drama");
+    assert.equal(dramaTag(show("CN", 10759, 18)), "C-Drama");
+    assert.equal(dramaTag(show("JP", 18)), "J-Drama");
+    assert.equal(dramaTag(show("TH", 18)), "Thai Drama");
+    assert.equal(dramaTag(show("US", 18)), undefined);
+    assert.equal(dramaTag(show("KR", 10764)), undefined, "reality show");
+    assert.equal(dramaTag(show("JP", 16, 18)), undefined, "animation");
+    assert.equal(dramaTag({}), undefined);
+  },
+);

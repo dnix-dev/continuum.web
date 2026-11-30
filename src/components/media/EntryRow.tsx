@@ -5,7 +5,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { cn } from "@/lib/cn";
-import { formatDate, progressWords, rowTitle } from "@/lib/entries";
+import {
+  finishedInfo,
+  formatDate,
+  progressWords,
+  rowTitle,
+} from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
@@ -95,6 +100,7 @@ export function EntryRow({
       <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md p-2 transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover">
         <Checkbox
           checked={entry.watched}
+          next={isNext}
           onChange={onToggle}
           aria-label={`${progressWords(type).Done}: ${title}`}
         />
@@ -111,6 +117,7 @@ export function EntryRow({
       {editing && (
         <ActionMenu
           label={`Options: ${title}`}
+          info={finishedInfo(type, entry)}
           actions={actions}
           autoFocus={editor === "closed"}
           className="touch-none select-none [-webkit-touch-callout:none]"

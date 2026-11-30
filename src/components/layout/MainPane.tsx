@@ -7,13 +7,21 @@ import { MediaView } from "@/components/views/MediaView";
 import { SearchView } from "@/components/views/SearchView";
 import { SettingsView } from "@/components/views/SettingsView";
 import { useView, type View } from "@/context/ViewProvider";
+import { cn } from "@/lib/cn";
 
 function renderView(view: View) {
   switch (view.name) {
     case "home":
       return <HomeView />;
     case "search":
-      return <SearchView groupId={view.groupId} />;
+      return (
+        <SearchView
+          // New words start the screen afresh.
+          key={view.query}
+          groupId={view.groupId}
+          initialQuery={view.query}
+        />
+      );
     case "group":
       return <GroupView key={view.id} id={view.id} />;
     case "media":
@@ -43,7 +51,13 @@ export function MainPane() {
       tabIndex={-1}
       className="min-h-0 flex-1 overflow-y-auto outline-hidden"
     >
-      <div className="mx-auto w-full max-w-3xl px-4 py-6 lg:px-8 lg:py-10">
+      <div
+        className={cn(
+          "mx-auto w-full px-4 py-6 lg:px-8 lg:py-10",
+          // The dashboard fills the screen with columns; others read as one.
+          view.name !== "home" && "max-w-3xl",
+        )}
+      >
         {renderView(view)}
       </div>
     </main>

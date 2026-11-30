@@ -4,6 +4,7 @@ import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryRows, type EntriesProps } from "./EntryRows";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
+import { statusOf } from "@/lib/status";
 
 /** Long lists are split into ranges; the one you're up to starts open. */
 export function GroupedEntries(props: EntriesProps) {
@@ -45,6 +46,7 @@ export function GroupedEntries(props: EntriesProps) {
               headingLevel="h3"
               stacked
               summary={watchedCount(range)}
+              status={statusOf(range)}
               defaultOpen={index === openIndex}
               action={
                 canMarkAll(range) && (

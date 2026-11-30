@@ -2,13 +2,16 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
+import { StatusMark } from "@/components/ui/StatusMark";
 import { cn } from "@/lib/cn";
+import { STATUS_LABEL, type Status } from "@/lib/status";
 
 /** A collapsible group. Closed groups don't render their contents. */
 export function DisclosureGroup({
   title,
   headingLevel: Heading,
   summary,
+  status,
   defaultOpen,
   action,
   stacked,
@@ -18,6 +21,7 @@ export function DisclosureGroup({
   title: string;
   headingLevel: "h2" | "h3";
   summary: string;
+  status: Status;
   defaultOpen: boolean;
   /** A button on the header line, shown while open. */
   action?: ReactNode;
@@ -63,7 +67,11 @@ export function DisclosureGroup({
           )}
         >
           <Heading className="min-w-0 flex-1 font-semibold">{title}</Heading>
-          <span className="text-caption text-secondary">{summary}</span>
+          <span className="flex items-center gap-1.5 text-caption text-secondary">
+            <StatusMark status={status} size="sm" />
+            <span className="sr-only">{STATUS_LABEL[status]}</span>
+            {summary}
+          </span>
         </span>
       </summary>
       {showAction && (

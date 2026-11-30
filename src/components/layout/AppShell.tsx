@@ -5,6 +5,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { cn } from "@/lib/cn";
 import { MainPane } from "./MainPane";
+import { MobileSearch } from "./MobileSearch";
 import { MobileTopBar } from "./MobileTopBar";
 import { SaveError } from "./SaveError";
 import { Sidebar } from "./Sidebar";
@@ -14,6 +15,7 @@ const DESKTOP_QUERY = "(min-width: 1024px)";
 
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const title = useViewTitle();
 
@@ -21,10 +23,14 @@ export function AppShell() {
     if (title) document.title = `${title} · Continuum`;
   }, [title]);
 
-  // Widening the window past the breakpoint must not leave a modal drawer open.
+  // Widening the window past the breakpoint must not leave a phone panel open.
   useEffect(() => {
     const query = window.matchMedia(DESKTOP_QUERY);
-    const close = () => query.matches && setDrawerOpen(false);
+    const close = () => {
+      if (!query.matches) return;
+      setDrawerOpen(false);
+      setSearchOpen(false);
+    };
     query.addEventListener("change", close);
     return () => query.removeEventListener("change", close);
   }, []);
@@ -50,8 +56,13 @@ export function AppShell() {
         <Sidebar onClose={() => setDrawerOpen(false)} />
       </Drawer>
 
+      <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} />
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileTopBar onOpenMenu={() => setDrawerOpen(true)} />
+        <MobileTopBar
+          onOpenMenu={() => setDrawerOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
         <MainPane />
       </div>
     </div>

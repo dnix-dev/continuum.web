@@ -1,41 +1,79 @@
+import type { ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
 import { Badge } from "@/components/ui/Badge";
+import { StatusMark } from "@/components/ui/StatusMark";
+import type { LandingData } from "@/lib/landingData";
 import { PreviewRow } from "./PreviewRow";
 
-export function EpisodePreview() {
+function WithPoster({
+  id,
+  title,
+  posterUrl,
+  children,
+}: {
+  id: string;
+  title: string;
+  posterUrl?: string;
+  children: ReactNode;
+}) {
   return (
-    <>
-      <p className="font-semibold">Game of Thrones · Season 2</p>
+    <div className="flex items-start gap-3 lg:gap-5">
+      <Poster
+        id={id}
+        title={title}
+        src={posterUrl}
+        className="w-20 rounded-md lg:w-40"
+      />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+export function EpisodePreview({
+  show,
+  titles,
+  posterUrl,
+}: LandingData["episodes"]) {
+  return (
+    <WithPoster id="got" title="Game of Thrones" posterUrl={posterUrl}>
+      <p className="font-semibold text-balance">{show}</p>
       <ul className="mt-2 flex flex-col gap-1">
-        <PreviewRow done title="1. The North Remembers" />
-        <PreviewRow done title="2. The Night Lands" />
-        <PreviewRow
-          done={false}
-          title="3. What Is Dead May Never Die"
-          trailing={<Badge>Next</Badge>}
-        />
+        {titles.map((title, i) => {
+          const next = i === titles.length - 1;
+          return (
+            <PreviewRow
+              key={title}
+              done={!next}
+              title={title}
+              trailing={next && <Badge>Next</Badge>}
+            />
+          );
+        })}
       </ul>
-    </>
+    </WithPoster>
   );
 }
 
 const RANGES = [
   { title: "Chapters 1–100", read: 100 },
-  { title: "Chapters 101–200", read: 100 },
-  { title: "Chapters 201–300", read: 13 },
+  { title: "Chapters 101–200", read: 41 },
 ];
 
-export function ChapterPreview() {
+export function ChapterPreview({ posterUrl }: { posterUrl?: string }) {
   return (
-    <>
-      <p className="font-semibold">Berserk</p>
+    <WithPoster id="solo-leveling" title="Solo Leveling" posterUrl={posterUrl}>
+      <p className="font-semibold">Solo Leveling · Manhwa</p>
       <div className="mt-3 rounded-md bg-accent-soft p-3">
-        <p className="text-caption text-secondary">Continue from</p>
-        <p className="font-medium">Chapter 214</p>
+        <p className="text-caption text-secondary">Continue reading from</p>
+        <p className="font-medium">Chapter 142</p>
       </div>
       <ul className="mt-2 divide-y divide-border">
         {RANGES.map((range) => (
           <li key={range.title} className="flex min-h-14 items-center gap-3">
+            <StatusMark
+              status={range.read === 100 ? "done" : "progress"}
+              size="sm"
+            />
             <span className="flex-1 font-medium">{range.title}</span>
             <span className="text-caption text-secondary">
               {range.read}/100
@@ -43,28 +81,30 @@ export function ChapterPreview() {
           </li>
         ))}
       </ul>
-    </>
+    </WithPoster>
   );
 }
 
-const MOVIES = [
-  { id: "inception", title: "Inception", year: 2010, kind: "Movie" },
-  { id: "s-arrival", title: "Arrival", year: 2016, kind: "Movie" },
-  { id: "hg", title: "The Hunger Games", year: 2012, kind: "Collection" },
-];
-
-export function MoviePreview() {
+export function MoviePreview({ movies }: { movies: LandingData["movies"] }) {
   return (
     <>
       <p className="font-semibold">Your library</p>
       <ul className="mt-2 flex flex-col gap-1">
-        {MOVIES.map((movie) => (
+        {movies.map((movie) => (
           <PreviewRow
             key={movie.id}
             done
-            leading={<Poster id={movie.id} title={movie.title} />}
+            leading={
+              movie.posterUrl && (
+                <Poster
+                  id={movie.id}
+                  title={movie.title}
+                  src={movie.posterUrl}
+                />
+              )
+            }
             title={movie.title}
-            detail={`${movie.kind} · ${movie.year}`}
+            detail={movie.year ? `Movie · ${movie.year}` : "Movie"}
           />
         ))}
       </ul>

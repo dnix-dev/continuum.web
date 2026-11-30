@@ -13,10 +13,31 @@ export const isMovieType = (type: MediaType) =>
   type === "movie" || type === "collection";
 
 const WORDS = {
-  watch: { done: "watched", Done: "Watched", last: "Last watched" },
-  read: { done: "read", Done: "Read", last: "Last read" },
-  listen: { done: "listened", Done: "Listened", last: "Last listened" },
-  complete: { done: "completed", Done: "Completed", last: "Last completed" },
+  watch: {
+    done: "watched",
+    Done: "Watched",
+    last: "Last watched",
+    resume: "Continue watching from",
+  },
+  read: {
+    done: "read",
+    Done: "Read",
+    last: "Last read",
+    resume: "Continue reading from",
+  },
+  listen: {
+    done: "listened",
+    Done: "Listened",
+    last: "Last listened",
+    resume: "Continue listening from",
+  },
+  // "Continue completing" would read oddly.
+  complete: {
+    done: "completed",
+    Done: "Completed",
+    last: "Last completed",
+    resume: "Continue from",
+  },
 };
 
 export const progressWords = (type: MediaType) => WORDS[typeInfo(type).action];
@@ -72,6 +93,19 @@ export function formatDate(iso: string) {
     dateStyle: "medium",
     timeZone: "UTC",
   }).format(new Date(iso));
+}
+
+/** When an entry was finished, in the reader's own time zone. */
+export function finishedInfo(type: MediaType, entry: Entry) {
+  const { done, Done } = progressWords(type);
+  if (!entry.watched) return `Not ${done} yet`;
+  // Bulk marking saves no date.
+  if (!entry.watchedAt) return `${Done}, date not recorded`;
+  const when = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(entry.watchedAt));
+  return `${Done} ${when}`;
 }
 
 export function groupBySeason(entries: Entry[]) {

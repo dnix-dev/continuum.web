@@ -1,6 +1,7 @@
+import type { TrendingTitle } from "@/lib/landingData";
 import { Showcase } from "./Showcase";
 
-export function Hero() {
+export function Hero({ trending }: { trending: TrendingTitle[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <h1 className="text-large-title font-semibold text-balance">
@@ -17,7 +18,7 @@ export function Hero() {
         Continuum only tracks your progress. You can&apos;t watch or read
         anything here.
       </p>
-      <Showcase />
+      {trending.length > 0 && <Showcase titles={trending} />}
     </div>
   );
 }

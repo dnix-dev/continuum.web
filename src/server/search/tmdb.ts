@@ -10,7 +10,7 @@ const MAX_SEASONS = 100;
 
 export const tmdbConfigured = () => Boolean(process.env.TMDB_ACCESS_TOKEN);
 
-const get = <T>(path: string) =>
+export const tmdbGet = <T>(path: string) =>
   getJson<T>(API + path, {
     authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
   });
@@ -18,7 +18,7 @@ const get = <T>(path: string) =>
 const poster = (path?: string | null) =>
   path ? safeImage(IMAGE + path) : undefined;
 
-interface Found {
+export interface Found {
   id: number;
   media_type?: string;
   name?: string;
@@ -35,7 +35,7 @@ interface Found {
 const tvType = (language?: string, genres: number[] = []): MediaType =>
   language === "ja" && genres.includes(ANIMATION_GENRE) ? "anime" : "series";
 
-function toResult(found: Found, kind: "tv" | "movie" | "collection") {
+export function toResult(found: Found, kind: "tv" | "movie" | "collection") {
   return {
     id: `tmdb:${kind}:${found.id}`,
     type:
@@ -49,8 +49,8 @@ function toResult(found: Found, kind: "tv" | "movie" | "collection") {
 export async function searchTmdb(query: string): Promise<SearchResult[]> {
   const q = `?include_adult=false&query=${encodeURIComponent(query)}`;
   const [multi, collections] = await Promise.all([
-    get<{ results: Found[] }>(`/search/multi${q}`),
-    get<{ results: Found[] }>(`/search/collection${q}`),
+    tmdbGet<{ results: Found[] }>(`/search/multi${q}`),
+    tmdbGet<{ results: Found[] }>(`/search/collection${q}`),
   ]);
   const titles = multi.results.flatMap((found) =>
     !found.adult && (found.media_type === "tv" || found.media_type === "movie")
@@ -82,7 +82,7 @@ type Show = {
 } & { [season: `season/${number}`]: { episodes?: Episode[] } | undefined };
 
 async function tvDetails(id: string): Promise<CatalogData> {
-  const show = await get<Show>(`/tv/${id}`);
+  const show = await tmdbGet<Show>(`/tv/${id}`);
   // Season 0 holds specials, which aren't part of the running order.
   const seasons = (show.seasons ?? [])
     .map((season) => season.season_number)
@@ -93,7 +93,7 @@ async function tvDetails(id: string): Promise<CatalogData> {
   for (let i = 0; i < seasons.length; i += SEASONS_PER_REQUEST) {
     const batch = seasons.slice(i, i + SEASONS_PER_REQUEST);
     const wanted = batch.map((number) => `season/${number}`).join(",");
-    const data = await get<Show>(`/tv/${id}?append_to_response=${wanted}`);
+    const data = await tmdbGet<Show>(`/tv/${id}?append_to_response=${wanted}`);
     for (const season of batch) {
       for (const episode of data[`season/${season}`]?.episodes ?? []) {
         entries.push({
@@ -136,7 +136,7 @@ const movieEntry = (movie: Movie, number: number): CatalogEntryData => ({
 });
 
 async function movieDetails(id: string): Promise<CatalogData> {
-  const movie = await get<Movie>(`/movie/${id}`);
+  const movie = await tmdbGet<Movie>(`/movie/${id}`);
   return {
     source: "TMDB",
     externalId: `movie:${id}`,
@@ -149,7 +149,7 @@ async function movieDetails(id: string): Promise<CatalogData> {
 }
 
 async function collectionDetails(id: string): Promise<CatalogData> {
-  const set = await get<{
+  const set = await tmdbGet<{
     name?: string;
     poster_path?: string | null;
     parts?: Movie[];

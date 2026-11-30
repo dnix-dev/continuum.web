@@ -1,0 +1,48 @@
+import type { MediaType } from "@/types/media";
+
+export interface TrendingTitle {
+  id: string;
+  title: string;
+  type: MediaType;
+  year?: number;
+  /** Always present: titles without artwork aren't shown. */
+  posterUrl: string;
+  /** Whether it is out yet. */
+  released: boolean;
+  /** An example stopping point, from the show's real episode list. */
+  place?: { next: string; unwatched: number };
+}
+
+export interface LandingData {
+  /** The slider. Empty when the source can't be reached, which hides it. */
+  trending: TrendingTitle[];
+  /** The "What episode was I on?" preview. */
+  episodes: { show: string; titles: string[]; posterUrl?: string };
+  /** Thumbnail for the "Which chapter did I stop at?" preview. */
+  chapterPosterUrl?: string;
+  /** The "What was that movie called?" preview. */
+  movies: {
+    id: string;
+    title: string;
+    year?: number;
+    posterUrl?: string;
+  }[];
+}
+
+/** Text for the previews if the source can't be reached. */
+export const LANDING_FALLBACK: LandingData = {
+  trending: [],
+  episodes: {
+    show: "Game of Thrones · Season 2",
+    titles: [
+      "1. The North Remembers",
+      "2. The Night Lands",
+      "3. What Is Dead May Never Die",
+    ],
+  },
+  movies: [
+    { id: "inception", title: "Inception", year: 2010 },
+    { id: "arrival", title: "Arrival", year: 2016 },
+    { id: "hg", title: "The Hunger Games", year: 2012 },
+  ],
+};

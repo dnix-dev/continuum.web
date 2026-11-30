@@ -16,7 +16,7 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 
 **Sections, top to bottom on mobile:**
 1. **Top bar:** "Continuum" name, theme toggle
-2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of sample series, anime, manga and movies (swipe, dots, pause; auto-advance is off for reduced motion)
+2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of this week's trending titles (swipe, dots, pause; auto-advance is off for reduced motion)
 3. **Auth card:** form with a Sign in / Sign up switch
    - At the top: "Continue with Google" button (same on both tabs), then a divider line with "or"
    - Sign in: email, password, "Sign in" button
@@ -33,9 +33,9 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 ## Views (main pane)
 | View | When shown | Content |
 |---|---|---|
-| Dashboard | After login, and from the "Continuum" logo | "Continue" (every unfinished title, most recently used first, each with the Continue from strip and Mark button; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
+| Dashboard | After login, and from the "Continuum" logo | "Continue" (every unfinished title, most recently used first, each a card with the poster on the left and the name, last and next progress and Mark button on the right (on phones the button spans the row below; long text is truncated). Only the dashboard uses the full width: both lists fit as many columns of at least 416px as there is room for; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
 | Empty | Dashboard, when the library has no items | Invitation to add first media, "Add media" button |
-| Search | "Search / Add" clicked | Search box, results list (poster, title, year, type), "Add" action |
+| Add | The sidebar's ＋ button | Box (focused on arrival) that searches online as you type, results list (poster, title, year, type), "Add" action, "Add your own" |
 | Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
 | Group | A group clicked | Its titles under Watch and Read, with progress, and "Add to group" |
 | Settings | Settings clicked | Theme (light / dark / system), accent presets, account placeholder, log out |
@@ -56,7 +56,7 @@ The landing page and its auth form are not part of the main pane. See "Landing p
 
 ### Sidebar sections
 1. **Top:** app name "Continuum" (goes to the Dashboard; "C" in the icon strip) and collapse button
-2. **Middle:** "Search / Add" (looks like a quiet search field, behaves as a button), then the saved media list (scrolls on its own). Active item is highlighted.
+2. **Middle:** a "Search library" box that filters the list below as you type (titles and group names, no requests; with no match it offers to add those words) and a ＋ button that opens Add. The icon strip shows both as icons, and its search icon expands the sidebar. Below 1024px the top bar has a home button (Dashboard) between the menu button and the title, hidden on the Dashboard itself, and both move out of the drawer to the top bar's right: the search icon opens a panel from the top that filters the library, ＋ opens Add. Then the saved media list (scrolls on its own). Active item is highlighted.
 3. **Bottom:** user avatar and name, settings button
 
 ## Component tree
@@ -73,7 +73,7 @@ LandingPage
 AppShell
 ├── Sidebar
 │   ├── SidebarHeader        (app name, collapse button)
-│   ├── SidebarLibrary       (search/add button, list of LibraryItem)
+│   ├── SidebarLibrary       (SidebarSearch with ＋, list of LibraryItem)
 │   └── SidebarFooter        (UserBadge, settings button)
 ├── MobileTopBar             (menu button, title)
 └── MainPane
@@ -116,18 +116,23 @@ src/
 - `ThemeProvider`: mode and accent, saved to localStorage
 
 ## Behaviors to design
+- A TV drama added from search starts with the tag K-Drama, C-Drama, J-Drama or Thai Drama, by its first country on TMDB. The type stays TV Series; the tag can be changed or removed and is never put back. TVmaze results and titles added earlier get none
+- The ⋮ menu of an episode, chapter or release starts with when it was finished ("Watched Dec 1, 2026, 9:14 PM"), "date not recorded" after bulk marking, or "Not watched yet"
+- The resume label follows the type: "Continue watching from", "Continue reading from", "Continue listening from" (own types marked "complete": "Continue from")
+- Progress uses one set of icons everywhere (`StatusMark`): double check = done, bookmark = where you are, clock = not started. Rows, season and range headers, title badge, strip, group rows, dashboard, sidebar and landing page. Unticked row toggles keep a ring
+- The landing slider mixes current movies, TV series and anime from TMDB's trending list (two of each, posters required), each with an example status styled like the app (Watched; "Continue from" a real episode with the unwatched count; or Not yet watched, always for unreleased ones), marked by a double-check, bookmark or clock icon; the episode preview is Game of Thrones season 2, the chapter preview Solo Leveling (with its anime's poster), and the movie preview current top released films. Cached an hour; the slider is hidden if TMDB can't be reached
 - "Custom type…" in Add your own: a name, what you do with it (watch, read, listen, complete) and what one part is called. It sets all the wording, and stays in the list while a title uses it
 - Deleting a title or a group asks in a centred modal; Cancel is focused, Escape cancels, a backdrop tap does nothing
 - The "series" type is labelled "TV Series" on screen
 - Manhwa, manhua and novels work like manga: chapters, "read" wording, listed under "Read" in groups
 - The landing page says plainly that Continuum is not a streaming site (under the headline and in the footer)
-- Titles with several seasons, and lists split into ranges, have an "Oldest first / Newest first" button. It reverses the seasons or ranges and the rows inside them, and moves the add button to the top, per title, for display only: "Continue from" still follows story order
+- Every list with more than one entry, including a single season, has an "Oldest first / Newest first" button. It reverses the seasons or ranges and the rows inside them (with one season, just its episodes), and moves the add button to the top, per title, for display only: "Continue from" still follows story order
 - The group screen starts with a "Continue" card: the title you last made progress on that isn't finished, its next entry, and "Mark watched / read" with Undo
 - Every title's "Continue from" strip has the same button
 - The sidebar lists the last edited title or group first (ticking, adding, renaming, notes, tags, grouping). Opening alone doesn't move it
 - "Mark all" sits on the season, range or list header line (shortened to "Mark all" / "Unmark all" on ranges)
 - Hold a row's ⋮ (about a third of a second) and drag (other rows slide aside to show where it will land) to reorder within its season, range or list; "Move up" / "Move down" in the ⋮ menu do the same without dragging. Numbers stay with their entries, and "Continue from" follows the new order
-- A ⋮ menu beside the title holds Edit details, Set tag, Add to or Remove from group, and Delete (only those that apply)
+- A ⋮ menu beside the title holds Rename (every type; titles you added can also change the year, searched ones keep the source's), Set tag, Add to or Remove from group, and Delete (only those that apply)
 - A group holds any titles: one sidebar row, and an overview with "Watch" and "Read" sections showing your place in each. Progress and notes stay separate; nothing is synced
 - Each title can have a tag (Original, OVA, Special, Live action, Fan-made, Spin-off or your own), apart from its type
 - Same names are suggested, never grouped automatically. Titles join from their ⋮ menu, the overview's "Add to group", or by searching from there

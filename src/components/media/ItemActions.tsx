@@ -64,9 +64,6 @@ export function ItemActions({
           },
         ]
       : []),
-    ...(item.custom
-      ? [{ label: "Edit details", onSelect: () => show("edit") }]
-      : []),
     { label: "Set tag", onSelect: () => show("tag") },
     item.groupId
       ? {
@@ -74,6 +71,7 @@ export function ItemActions({
           onSelect: () => removeFromGroup(item.id),
         }
       : { label: "Add to group", onSelect: () => show("group") },
+    { label: "Rename", onSelect: () => show("edit") },
     {
       label: "Delete from library",
       danger: true,

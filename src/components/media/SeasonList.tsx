@@ -1,5 +1,4 @@
-import { groupBySeason } from "@/lib/entries";
-import { RANGE_SIZE } from "@/lib/ranges";
+import { groupBySeason, listHeading } from "@/lib/entries";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { SeasonGroup } from "./SeasonGroup";
@@ -13,17 +12,15 @@ export function SeasonList({
   const newestFirst = useEntryEditing()?.newestFirst ?? false;
   const seasons = groupBySeason(props.entries);
   if (newestFirst) seasons.reverse();
-  // Worth sorting with several seasons, or one long enough to have ranges.
-  const sortable =
-    seasons.length > 1 ||
-    seasons.some(([, entries]) => entries.length > RANGE_SIZE);
+  // With one season, the order that changes is its episodes'.
+  const heading = seasons.length > 1 ? "Seasons" : listHeading(props.type);
 
   return (
     <div className="flex flex-col gap-3">
-      {sortable && (
+      {props.entries.length > 1 && (
         <div className="flex items-center justify-between gap-2 pl-2">
-          <h2 className="font-semibold">Seasons</h2>
-          <SortButton groupName="Seasons" />
+          <h2 className="font-semibold">{heading}</h2>
+          <SortButton groupName={heading} />
         </div>
       )}
       {seasons.map(([season, entries]) => (

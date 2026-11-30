@@ -5,12 +5,16 @@ import { db } from "@/server/db";
 import { catalogForResult } from "@/server/search/catalog";
 import { applyEntryOp } from "./entryOps";
 import { applyTitleOp } from "./titleOps";
+import { tagForResult } from "@/server/search/autoTag";
 
 export async function applyOp(userId: string, op: LibraryOp) {
   // Asking a source can take seconds, so it happens outside the transaction.
-  const catalogTitleId =
+  const found =
     op.type === "addFromSearch"
-      ? (await catalogForResult(op.resultId)).id
+      ? {
+          catalogTitleId: (await catalogForResult(op.resultId)).id,
+          tag: await tagForResult(op.resultId),
+        }
       : undefined;
   return db.$transaction(
     async (tx) => {
@@ -25,7 +29,7 @@ export async function applyOp(userId: string, op: LibraryOp) {
           await applyEntryOp(tx, userId, op);
           return undefined;
         default:
-          return applyTitleOp(tx, userId, op, catalogTitleId);
+          return applyTitleOp(tx, userId, op, found);
       }
     },
     { timeout: 30_000 },

@@ -35,8 +35,8 @@ export function SearchResults({
   if (state.status === "idle") {
     return (
       <EmptyState
-        title="Find something to track"
-        description="Type the name of a TV series or movie. Add comics and novels yourself, below."
+        title="Add something new"
+        description="Type the name of a TV series, movie or anime. Add manga, manhwa, novels and anything else yourself, below."
       />
     );
   }

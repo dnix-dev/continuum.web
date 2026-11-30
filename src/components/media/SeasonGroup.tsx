@@ -1,4 +1,5 @@
 import { watchedCount } from "@/lib/ranges";
+import { statusOf } from "@/lib/status";
 import { AddEntry } from "./AddEntry";
 import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
@@ -31,6 +32,7 @@ export function SeasonGroup({
       title={name}
       headingLevel="h2"
       summary={watchedCount(props.entries)}
+      status={statusOf(props.entries)}
       defaultOpen={defaultOpen}
       action={
         canMarkAll(props.entries) && (

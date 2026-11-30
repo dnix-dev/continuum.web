@@ -4,8 +4,11 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type View =
   | { name: "home" }
-  /** `groupId`: titles added from here join that group. */
-  | { name: "search"; groupId?: string }
+  /**
+   * The Add screen. `groupId`: titles added from here join that group.
+   * `query`: words to start searching for.
+   */
+  | { name: "search"; groupId?: string; query?: string }
   | { name: "group"; id: string }
   | { name: "media"; id: string }
   | { name: "settings" };

@@ -1,4 +1,6 @@
 import { Poster } from "@/components/media/Poster";
+import { StatusMark } from "@/components/ui/StatusMark";
+import { STATUS_LABEL, type Status } from "@/lib/status";
 import { cn } from "@/lib/cn";
 
 /** A sidebar row: one title, or a whole group. */
@@ -7,6 +9,7 @@ export function LibraryItem({
   posterUrl,
   title,
   detail,
+  status,
   active,
   collapsed,
   onSelect,
@@ -15,6 +18,7 @@ export function LibraryItem({
   posterUrl?: string;
   title: string;
   detail: string;
+  status: Status;
   active: boolean;
   collapsed: boolean;
   onSelect: () => void;
@@ -23,7 +27,9 @@ export function LibraryItem({
     <button
       type="button"
       onClick={onSelect}
-      aria-label={collapsed ? `${title}, ${detail}` : undefined}
+      aria-label={
+        collapsed ? `${title}, ${detail}, ${STATUS_LABEL[status]}` : undefined
+      }
       aria-current={active ? "page" : undefined}
       title={`${title} (${detail})`}
       className={cn(
@@ -40,6 +46,12 @@ export function LibraryItem({
             {detail}
           </span>
         </span>
+      )}
+      {!collapsed && (
+        <>
+          <StatusMark status={status} size="sm" />
+          <span className="sr-only">{STATUS_LABEL[status]}</span>
+        </>
       )}
     </button>
   );

@@ -38,6 +38,7 @@ interface LibraryContextValue {
   insertEntry: (itemId: string, entry: Entry, index: number) => void;
   setNotes: (itemId: string, notes: string) => void;
   updateDetails: (itemId: string, title: string, year?: number) => void;
+  renameTitle: (itemId: string, title: string) => void;
   removeItems: (itemIds: string[]) => void;
   groups: Groups;
   createGroup: (name: string, itemIds: string[]) => void;
@@ -286,18 +287,24 @@ export function LibraryProvider({
     send({ type: "updateItem", itemId, tag: tag ?? null });
   };
 
+  // A movie's single entry carries the movie's name.
+  const named = (item: MediaItem, title: string): MediaItem => ({
+    ...item,
+    title,
+    entries:
+      item.type === "movie"
+        ? item.entries.map((entry) => ({ ...entry, title }))
+        : item.entries,
+  });
+
   const updateDetails = (itemId: string, title: string, year?: number) => {
-    updateItem(itemId, (item) => ({
-      ...item,
-      title,
-      year,
-      // A movie's single entry carries the movie's name.
-      entries:
-        item.type === "movie"
-          ? item.entries.map((entry) => ({ ...entry, title }))
-          : item.entries,
-    }));
+    updateItem(itemId, (item) => ({ ...named(item, title), year }));
     send({ type: "updateItem", itemId, title, year: year ?? null });
+  };
+
+  const renameTitle = (itemId: string, title: string) => {
+    updateItem(itemId, (item) => named(item, title));
+    send({ type: "updateItem", itemId, title });
   };
 
   const removeItems = (itemIds: string[]) => {
@@ -379,6 +386,7 @@ export function LibraryProvider({
         insertEntry,
         setNotes,
         updateDetails,
+        renameTitle,
         removeItems,
         groups,
         createGroup,

@@ -15,6 +15,7 @@ export interface MenuAction {
 /** A ⋮ button with a menu. Keyboard and dismissal come from Base UI. */
 export function ActionMenu({
   label,
+  info,
   actions,
   triggerRef,
   keepFocus,
@@ -23,6 +24,8 @@ export function ActionMenu({
   className,
 }: {
   label: string;
+  /** A line of facts shown above the actions. */
+  info?: string;
   actions: MenuAction[];
   triggerRef?: Ref<HTMLButtonElement>;
   /** Return true when the chosen action moves focus somewhere itself. */
@@ -71,18 +74,25 @@ export function ActionMenu({
             finalFocus={() => !keepFocus?.()}
             className="min-w-52 rounded-md border border-border bg-raised p-1 shadow-lg"
           >
-            {actions.map((action) => (
-              <Menu.Item
-                key={action.label}
-                onClick={action.onSelect}
-                className={cn(
-                  "flex min-h-11 cursor-pointer items-center rounded-sm px-3 data-highlighted:bg-hover",
-                  action.danger && "text-danger",
-                )}
-              >
-                {action.label}
-              </Menu.Item>
-            ))}
+            <Menu.Group>
+              {info && (
+                <Menu.GroupLabel className="mb-1 border-b border-border px-3 py-2 text-caption text-secondary">
+                  {info}
+                </Menu.GroupLabel>
+              )}
+              {actions.map((action) => (
+                <Menu.Item
+                  key={action.label}
+                  onClick={action.onSelect}
+                  className={cn(
+                    "flex min-h-11 cursor-pointer items-center rounded-sm px-3 data-highlighted:bg-hover",
+                    action.danger && "text-danger",
+                  )}
+                >
+                  {action.label}
+                </Menu.Item>
+              ))}
+            </Menu.Group>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

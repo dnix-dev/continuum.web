@@ -69,7 +69,7 @@ export function AddToGroup({ groupId }: { groupId: string }) {
           variant="secondary"
           onClick={() => showView({ name: "search", groupId })}
         >
-          Search or add your own
+          Add a new title
         </Button>
       </div>
     </div>
