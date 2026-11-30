@@ -34,6 +34,12 @@ npm run dev            # http://localhost:3000
 | `npm test` | Tests (Node's built-in runner; the saving tests need the database) |
 | `npm run db:down` | Stop the database; the data is kept |
 
+### Using it from a phone
+
+With `npm run dev` running, open `http://<your computer's IP>:3000` on a device on the same Wi-Fi. The app finds this computer's network addresses itself; restart the dev server after changing networks. Google sign-in only works at `localhost`.
+
+Anyone on that network can open it too, including with the weak `admin` / `admin` login, so don't do this on shared or public Wi-Fi.
+
 ### Google sign-in (optional)
 
 Create an OAuth client in Google Cloud Console with the redirect address `http://localhost:3000/api/auth/callback/google`, put the ID and secret in `.env`, and restart the app. The button is hidden until both are set.
@@ -101,7 +107,7 @@ Colours, radii and shadows are CSS variables in `src/app/globals.css`. Component
 - Asking before merging an entry you added with one the source later publishes
 - Wider test coverage: only a few helper functions are tested
 - Testing on Safari and real phones, especially hold-and-drag
-- Footer pages (About, Privacy, Terms) and TMDB attribution
+- Legal review of the Privacy and Terms drafts, a contact address, and account deletion
 
 ## Credits
 

@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { External, InfoPage, List, Section } from "@/components/info/InfoPage";
+
+export const metadata: Metadata = { title: "Privacy · Continuum" };
+
+export default function Privacy() {
+  return (
+    <InfoPage
+      title="Privacy"
+      intro="What Continuum keeps about you, why, and who else is involved."
+      draft
+    >
+      <Section heading="What we keep">
+        <List
+          items={[
+            "Your account: name, email and, if you choose one, a username.",
+            "Your password, only as a scrambled form (a hash) that can't be turned back into the password.",
+            "If you sign in with Google: the name, email and picture Google shares, and the keys it issues for that sign-in.",
+            "Your library: titles, what you ticked and when, notes, tags, groups and your own entries.",
+            "For each sign-in: its expiry and, where available, the IP address and browser it came from.",
+          ]}
+        />
+        <p>
+          We use this only to sign you in, protect accounts and show you your
+          library. There is no advertising and no analytics, and we don&apos;t
+          sell your information.
+        </p>
+      </Section>
+      <Section heading="Cookies and browser storage">
+        <p>
+          A cookie keeps you signed in. Your browser also remembers your theme
+          and accent colour, and a short-lived note used to recover from an
+          out-of-date page. None of these are used to track you.
+        </p>
+      </Section>
+      <Section heading="Other services">
+        <List
+          items={[
+            <>
+              <External href="https://www.themoviedb.org/privacy-policy">
+                TMDB
+              </External>{" "}
+              and{" "}
+              <External href="https://www.tvmaze.com/site/privacy">
+                TVmaze
+              </External>
+              : when you search to add a title, our server sends them the words
+              you typed, not who you are.
+            </>,
+            "Posters load straight from TMDB or TVmaze, so they can see your IP address and browser, as with any image on the web.",
+            <>
+              <External href="https://policies.google.com/privacy">
+                Google
+              </External>
+              : only if you choose to sign in with it.
+            </>,
+          ]}
+        />
+      </Section>
+      <Section heading="Keeping and deleting">
+        <p>
+          Your information is kept while your account exists. You can delete
+          titles, notes and entries yourself. Deleting your whole account from
+          the app isn&apos;t possible yet, and there is no contact address for
+          requests yet.
+        </p>
+      </Section>
+      <Section heading="Changes">
+        <p>This page will be updated when what the app does changes.</p>
+      </Section>
+    </InfoPage>
+  );
+}

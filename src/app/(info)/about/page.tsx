@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { External, InfoPage, List, Section } from "@/components/info/InfoPage";
+
+export const metadata: Metadata = { title: "About · Continuum" };
+
+export default function About() {
+  return (
+    <InfoPage
+      title="About Continuum"
+      intro="Continuum remembers where you left off: the last episode of a series, the last chapter of a comic or novel, or whether you already finished a movie."
+    >
+      <Section heading="Not a streaming or reading site">
+        <p>
+          Continuum only tracks your progress. It doesn&apos;t host, stream or
+          link to any shows, movies, comics or books, so you can&apos;t watch or
+          read anything here.
+        </p>
+      </Section>
+      <Section heading="What you can do">
+        <List
+          items={[
+            "Track TV series, movies, anime, manga, manhwa, manhua, novels and types you name yourself.",
+            "Tick off episodes and chapters, one at a time or in bulk, and see what comes next.",
+            "Search for TV series, movies and anime, or add anything else yourself.",
+            "Group related titles, keep notes and add tags.",
+          ]}
+        />
+      </Section>
+      <Section heading="Where the information comes from">
+        <p>
+          This product uses TMDB and the TMDB APIs but is not endorsed,
+          certified, or otherwise approved by TMDB. Titles, episode lists and
+          posters come from{" "}
+          <External href="https://www.themoviedb.org/">TMDB</External>. Some TV
+          information comes from{" "}
+          <External href="https://www.tvmaze.com/">TVmaze</External>, licensed{" "}
+          <External href="https://creativecommons.org/licenses/by-sa/4.0/">
+            CC BY-SA
+          </External>
+          .
+        </p>
+        <p>
+          Posters and titles belong to their owners. The information can be
+          incomplete or wrong, so you can rename, add and remove entries in your
+          own library.
+        </p>
+      </Section>
+    </InfoPage>
+  );
+}
