@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { fakeSignIn } from "@/lib/fakeAuth";
 import type { AuthFormProps } from "./types";
 import { Field } from "@/components/ui/Field";
+import { focusFirstError } from "./focusFirstError";
 import { PasswordInput } from "./PasswordInput";
 import { hasErrors, validateEmail, type Errors } from "./validation";
 
@@ -12,14 +14,16 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next: Errors = {
       email: validateEmail(email),
       password: password ? undefined : "Enter your password.",
     };
-    setErrors(next);
-    if (!hasErrors(next)) run("form", () => fakeSignIn(email, password));
+    // Rendered first, so the focused field already points at its message.
+    flushSync(() => setErrors(next));
+    if (hasErrors(next)) focusFirstError(event.currentTarget, next);
+    else run("form", () => fakeSignIn(email, password));
   };
 
   return (

@@ -18,7 +18,16 @@ export function HomeView() {
   const { library, groups } = useLibrary();
   const { showView } = useView();
   const quick = useQuickMark();
-  if (!library.length) return <EmptyView />;
+  // Read by screen readers only: the sections below carry the visible headings.
+  const heading = <h1 className="sr-only">Dashboard</h1>;
+  if (!library.length) {
+    return (
+      <>
+        {heading}
+        <EmptyView />
+      </>
+    );
+  }
 
   const unfinished = unfinishedTitles(library);
   const finished = finishedTitles(library);
@@ -28,6 +37,7 @@ export function HomeView() {
 
   return (
     <div className="flex flex-col gap-8">
+      {heading}
       <section aria-labelledby="continue" className="flex flex-col gap-3">
         <h2 id="continue" className="text-title font-semibold">
           Continue

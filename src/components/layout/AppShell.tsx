@@ -2,16 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { Drawer } from "@/components/ui/Drawer";
+import { SkipLink } from "@/components/ui/SkipLink";
 import { cn } from "@/lib/cn";
 import { MainPane } from "./MainPane";
 import { MobileTopBar } from "./MobileTopBar";
 import { Sidebar } from "./Sidebar";
+import { useViewTitle } from "./useViewTitle";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const title = useViewTitle();
+
+  useEffect(() => {
+    if (title) document.title = `${title} · Continuum`;
+  }, [title]);
 
   // Widening the window past the breakpoint must not leave a modal drawer open.
   useEffect(() => {
@@ -23,6 +30,7 @@ export function AppShell() {
 
   return (
     <div className="flex h-dvh overflow-hidden">
+      <SkipLink />
       <aside
         aria-label="Sidebar"
         className={cn(
