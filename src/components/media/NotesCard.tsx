@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { PencilIcon } from "@/components/ui/icons";
 import { Textarea } from "@/components/ui/Textarea";
 import { LinkedText } from "./LinkedText";
 
@@ -29,7 +31,7 @@ export function NotesCard({
 
   const stopEditing = () => {
     setEditing(false);
-    // The Edit button comes back on the next render.
+    // The pencil comes back on the next render.
     requestAnimationFrame(() => editButton.current?.focus());
   };
 
@@ -54,26 +56,28 @@ export function NotesCard({
     return (
       <section
         aria-label="Note"
-        className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-sm"
+        className="rounded-lg bg-surface px-4 pb-3 shadow-sm"
       >
-        <h2 className="text-caption font-medium">Notes</h2>
-        <LinkedText value={notes} />
-        <div className="flex items-center justify-end gap-2">
-          <p role="status" className="mr-auto text-caption text-secondary">
+        <div className="flex min-h-11 items-center gap-2">
+          <h2 className="text-caption font-medium">Notes</h2>
+          <p role="status" className="ml-auto text-caption text-secondary">
             {saved ? "Saved" : ""}
           </p>
-          <Button
+          <IconButton
             ref={editButton}
-            variant="secondary"
+            label="Edit note"
+            // Into the card's padding, so the row stays short.
+            className="-mr-3"
             onClick={() => {
               setDraft(notes);
               setSaved(false);
               setEditing(true);
             }}
           >
-            Edit note
-          </Button>
+            <PencilIcon />
+          </IconButton>
         </div>
+        <LinkedText value={notes} />
       </section>
     );
   }

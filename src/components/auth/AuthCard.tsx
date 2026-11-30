@@ -39,8 +39,9 @@ export function AuthCard({ google }: { google: boolean }) {
 
   return (
     <section
+      id="sign-in"
       aria-label="Sign in or sign up"
-      className="flex flex-col gap-4 rounded-lg bg-surface p-5 shadow-md sm:p-6"
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-md sm:p-6"
     >
       <SegmentedControl
         name="auth-tab"

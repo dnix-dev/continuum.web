@@ -6,7 +6,7 @@ import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 import { Poster } from "./Poster";
-import { SourceLink } from "./SourceLink";
+import { TitleInfoButton } from "./TitleInfoButton";
 
 export function MediaHeader({
   item,
@@ -18,15 +18,17 @@ export function MediaHeader({
   const watched = item.entries.filter((entry) => entry.watched).length;
 
   return (
-    <header className="flex items-center gap-4">
+    <header className="flex items-start gap-3 sm:gap-4">
       <Poster
         id={item.id}
         title={item.title}
         src={item.posterUrl}
-        className="w-20 rounded-md"
+        // As tall as the text beside it, trimming its sides if it must.
+        className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md"
       />
-      <div className="min-w-0 flex-1">
-        <h1 className="text-large-title font-semibold text-balance">
+      <div className="flex min-w-0 flex-1 flex-col items-start justify-center self-stretch">
+        {/* Smaller on phones, where it shares the line with the poster. */}
+        <h1 className="text-title font-semibold text-balance break-words sm:text-large-title">
           {item.title}
         </h1>
         <p className="text-secondary">
@@ -41,9 +43,15 @@ export function MediaHeader({
           {item.tag && <Badge>{item.tag}</Badge>}
           {item.custom && <Badge>Added by you</Badge>}
         </div>
-        <SourceLink sourceId={item.sourceId} />
+        {item.sourceId && (
+          <TitleInfoButton
+            itemId={item.id}
+            title={item.title}
+            sourceId={item.sourceId}
+          />
+        )}
       </div>
-      {menu && <div className="self-start">{menu}</div>}
+      {menu}
     </header>
   );
 }

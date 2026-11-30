@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { MoonIcon, SunIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
+import { useAuth } from "@/context/AuthProvider";
 import { useTheme } from "@/context/ThemeProvider";
 
 export function LandingTopBar() {
   const { isDark, setMode } = useTheme();
+  const { user } = useAuth();
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-glass pt-[env(safe-area-inset-top)] backdrop-blur-glass">
@@ -17,12 +19,25 @@ export function LandingTopBar() {
         >
           Continuum
         </Link>
-        <IconButton
-          label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          onClick={() => setMode(isDark ? "light" : "dark")}
-        >
-          {isDark ? <SunIcon /> : <MoonIcon />}
-        </IconButton>
+        <div className="flex items-center gap-1">
+          {/* On phones the form is below the fold; wider screens show it.
+              A plain link, so a second tap scrolls there again. */}
+          {!user && (
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
+            <a
+              href="/#sign-in"
+              className="flex min-h-11 items-center rounded-md px-3 font-medium text-accent transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover lg:hidden"
+            >
+              Sign in
+            </a>
+          )}
+          <IconButton
+            label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={() => setMode(isDark ? "light" : "dark")}
+          >
+            {isDark ? <SunIcon /> : <MoonIcon />}
+          </IconButton>
+        </div>
       </div>
     </header>
   );

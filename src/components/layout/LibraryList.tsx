@@ -31,7 +31,10 @@ export function LibraryList({
     : libraryRows(library, groups);
 
   return (
-    <nav aria-label="Library" className="min-h-0 flex-1 overflow-y-auto px-3">
+    <nav
+      aria-label="Library"
+      className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3"
+    >
       <ul className="flex flex-col gap-1 py-1">
         {rows.map((row) => {
           const id = row.kind === "item" ? row.item.id : row.id;

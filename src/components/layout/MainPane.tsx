@@ -49,7 +49,8 @@ export function MainPane() {
       ref={mainRef}
       id="content"
       tabIndex={-1}
-      className="min-h-0 flex-1 overflow-y-auto outline-hidden"
+      // `isolate`: nothing layered inside the page can rise above the menu.
+      className="isolate min-h-0 flex-1 overflow-y-auto outline-hidden"
     >
       <div
         className={cn(

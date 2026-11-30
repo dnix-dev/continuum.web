@@ -6,7 +6,11 @@ import { auth } from "@/server/auth";
 import { applyOp } from "@/server/library/apply";
 import { loadLibrary } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
+import { db } from "@/server/db";
 import { searchSources } from "@/server/search";
+import { sourceInfo } from "@/server/search/info";
+import type { SourceName } from "@/server/search/types";
+import type { TitleInfo } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
 
 // These can be called by anyone, so each checks the session itself.
@@ -45,6 +49,27 @@ export async function searchTitles(
     return await searchSources(term);
   } catch (error) {
     console.error("Search failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/** Description and facts for one of your searched titles; `null` if it fails. */
+export async function fetchTitleInfo(
+  itemId: unknown,
+): Promise<TitleInfo | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string") return null;
+  // Filtered by user, and the source's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    select: { catalogTitle: { select: { source: true, externalId: true } } },
+  });
+  const title = item?.catalogTitle;
+  if (!title) return null;
+  try {
+    return await sourceInfo(title.source as SourceName, title.externalId);
+  } catch (error) {
+    console.error("Title details failed:", (error as Error).message);
     return null;
   }
 }

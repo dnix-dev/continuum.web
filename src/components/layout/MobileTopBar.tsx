@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { useView } from "@/context/ViewProvider";
-import { useViewTitle } from "./useViewTitle";
 
 export function MobileTopBar({
   onOpenMenu,
@@ -17,7 +16,6 @@ export function MobileTopBar({
   onOpenMenu: () => void;
   onOpenSearch: () => void;
 }) {
-  const title = useViewTitle();
   const { view, showView } = useView();
 
   return (
@@ -34,7 +32,11 @@ export function MobileTopBar({
             <HomeIcon />
           </IconButton>
         )}
-        <p className="min-w-0 flex-1 truncate font-semibold">{title}</p>
+        {/* Other screens name themselves just below; here it only keeps the
+            buttons on the right. */}
+        <p className="min-w-0 flex-1 truncate font-semibold">
+          {view.name === "home" && "Dashboard"}
+        </p>
         <IconButton label="Search library" onClick={onOpenSearch}>
           <SearchIcon />
         </IconButton>

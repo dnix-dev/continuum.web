@@ -7,6 +7,8 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Input } from "@/components/ui/Input";
 import { useView, type View } from "@/context/ViewProvider";
 import { LibraryList } from "./LibraryList";
+import { useSteadyPanel } from "./useSteadyPanel";
+import { useVisibleHeight } from "./useVisibleHeight";
 
 /** The phone's library search: a panel that drops from the top. */
 export function MobileSearch({
@@ -21,6 +23,8 @@ export function MobileSearch({
   const [query, setQuery] = useState("");
   const addedFrom = useRef<View>(null);
   const close = () => onOpenChange(false);
+  const visible = useVisibleHeight();
+  useSteadyPanel(open, input);
 
   const add = (words: string) => {
     addedFrom.current = view;
@@ -49,6 +53,10 @@ export function MobileSearch({
         <Dialog.Popup
           initialFocus={input}
           finalFocus={finalFocus}
+          // Ends above the keyboard, so the whole list can be reached.
+          style={
+            visible ? { maxHeight: `min(80dvh, ${visible}px)` } : undefined
+          }
           className="fixed inset-x-0 top-0 flex max-h-[80dvh] flex-col gap-2 rounded-b-lg bg-raised pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 shadow-lg transition-opacity duration-(--dur-base) ease-(--ease) data-ending-style:opacity-0 data-starting-style:opacity-0"
         >
           <Dialog.Title className="sr-only">Search your library</Dialog.Title>

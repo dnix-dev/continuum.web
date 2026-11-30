@@ -33,7 +33,7 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 ## Views (main pane)
 | View | When shown | Content |
 |---|---|---|
-| Dashboard | After login, and from the "Continuum" logo | "Continue" (every unfinished title, most recently used first, each a card with the poster on the left and the name, last and next progress and Mark button on the right (on phones the button spans the row below; long text is truncated). Only the dashboard uses the full width: both lists fit as many columns of at least 416px as there is room for; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
+| Dashboard | After login, and from the "Continuum" logo | "Continue" (every unfinished title, most recently used first, each a card with the poster on the left and the name, last and next progress and Mark button on the right (only the poster is on the left, stretched to the card's height, with the button below the text on the right, full width of that column on phones; long text is truncated). The whole card opens the title (or group) except the Mark button; the right arrows on the dashboard show only from 1024px. Only the dashboard uses the full width: both lists fit as many columns of at least 416px as there is room for; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
 | Empty | Dashboard, when the library has no items | Invitation to add first media, "Add media" button |
 | Add | The sidebar's ＋ button | Box (focused on arrival) that searches online as you type, results list (poster, title, year, type), "Add" action, "Add your own" |
 | Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
@@ -56,7 +56,7 @@ The landing page and its auth form are not part of the main pane. See "Landing p
 
 ### Sidebar sections
 1. **Top:** app name "Continuum" (goes to the Dashboard; "C" in the icon strip) and collapse button
-2. **Middle:** a "Search library" box that filters the list below as you type (titles and group names, no requests; with no match it offers to add those words) and a ＋ button that opens Add. The icon strip shows both as icons, and its search icon expands the sidebar. Below 1024px the top bar has a home button (Dashboard) between the menu button and the title, hidden on the Dashboard itself, and both move out of the drawer to the top bar's right: the search icon opens a panel from the top that filters the library, ＋ opens Add. Then the saved media list (scrolls on its own). Active item is highlighted.
+2. **Middle:** a "Search library" box that filters the list below as you type (titles and group names, no requests; with no match it offers to add those words) and a ＋ button that opens Add. The icon strip shows both as icons, and its search icon expands the sidebar. Below 1024px the top bar has a home button (Dashboard) beside the menu button, hidden on the Dashboard itself, which is the only screen with a title in the bar ("Dashboard"), and both move out of the drawer to the top bar's right: the search icon opens a panel from the top that filters the library (it ends above the keyboard; the first swipe puts the keyboard away and only the list scrolls), ＋ opens Add. Then the saved media list (scrolls on its own). Active item is highlighted.
 3. **Bottom:** user avatar and name, settings button
 
 ## Component tree
@@ -116,6 +116,8 @@ src/
 - `ThemeProvider`: mode and accent, saved to localStorage
 
 ## Behaviors to design
+- Searched titles have a "More info" button (icon and text). It opens a dialog, with the "Data from …" link at the bottom, showing the description and what the source has: duration and release date (movie); episode length, seasons, episodes and first air date (TV); number of movies (collection); genres and status. Fetched when asked, not stored. Hand-added titles have none
+- Below 1024px the public top bar has a "Sign in" link beside the theme button that goes to the sign-in / sign-up card (`/#sign-in`)
 - Sign in takes an email or a username. Sign up has an optional username: 3 to 30 letters, numbers, dots or underscores, unique, case ignored
 - A TV drama added from search starts with the tag K-Drama, C-Drama, J-Drama or Thai Drama, by its first country on TMDB. The type stays TV Series; the tag can be changed or removed and is never put back. TVmaze results and titles added earlier get none
 - The ⋮ menu of an episode, chapter or release starts with when it was finished ("Watched Dec 1, 2026, 9:14 PM"), "date not recorded" after bulk marking, or "Not watched yet"
@@ -141,7 +143,7 @@ src/
 - Watched or read rows get a soft accent-colored background and border, besides the checkbox
 - "Add your own" under search: title, type, optional year, number of episodes / chapters / parts (movie: a watched checkbox), optional progress and notes
 - Every title: each season or list has an add button, and each row a ⋮ menu: Rename, Move up, Move down, Delete (only those that apply). Series, anime and manga: "Add episode / chapter" (number, optional title). Movies and collections: "Add missing movie" (title, optional year, placed by year); a movie given a second one becomes a collection. Deleting offers Undo; one entry always stays
-- Notes: shown only when a title has one; otherwise "Add note" in the title's ⋮ menu opens it. Text is kept only on "Save note"; saving it empty removes it. A saved note shows as text with an "Edit note" button; http(s) and www addresses are clickable (new tab). Rendered as text only, never as HTML
+- Notes: shown only when a title has one; otherwise "Add note" in the title's ⋮ menu opens it. Text is kept only on "Save note"; saving it empty removes it. A saved note shows as text with a pencil ("Edit note") beside the Notes heading; http(s) and www addresses are clickable (new tab). Rendered as text only, never as HTML
 - Any title can be deleted, after an in-page confirmation; your own titles can also have title and year edited
 - Ticking an entry with unwatched ones before it offers "Mark all" for those; nothing is marked automatically
 - Each open list, season or range has "Mark all watched" (or "unwatched" when complete)

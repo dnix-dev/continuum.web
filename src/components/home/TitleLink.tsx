@@ -33,7 +33,10 @@ export function TitleLink({
         )}
       </span>
       {status && <StatusMark status={status} size="sm" />}
-      <ChevronIcon />
+      {/* The whole row is the target, so phones go without the arrow. */}
+      <span className="hidden lg:contents">
+        <ChevronIcon />
+      </span>
     </button>
   );
 }

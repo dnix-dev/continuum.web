@@ -14,7 +14,7 @@ export function SourceLink({ sourceId }: { sourceId?: string }) {
       href={target.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-1 inline-flex min-h-11 items-center text-caption text-secondary underline underline-offset-2 hover:text-primary"
+      className="inline-flex min-h-11 items-center text-caption text-secondary underline underline-offset-2 hover:text-primary"
     >
       Data from {target.name}
     </a>
