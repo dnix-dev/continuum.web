@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useAuth } from "@/context/AuthProvider";
-import { fakeGoogleSignIn } from "@/lib/fakeAuth";
+import { signInWithGoogle } from "@/lib/authActions";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
 import type { AuthFormProps, Busy } from "./types";
+import { useReturnError } from "./useReturnError";
 
 const TABS = [
   { value: "sign-in", label: "Sign in" },
@@ -15,17 +15,20 @@ const TABS = [
 ] as const;
 
 export function AuthCard() {
-  const { signIn } = useAuth();
   const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("sign-in");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState("");
+  // `null` until the form reports something of its own.
+  const [formError, setError] = useState<string | null>(null);
+  const returnError = useReturnError();
+  const error = formError ?? returnError;
 
   const run: AuthFormProps["run"] = async (source, action) => {
     setBusy(source);
     setError("");
     try {
-      signIn(await action()); // The landing page then moves on to /app.
+      // Stays busy on success: the page is about to move on to /app.
+      await action();
     } catch (reason) {
       setError((reason as Error).message);
       setBusy(null);
@@ -52,7 +55,7 @@ export function AuthCard() {
       <GoogleButton
         loading={busy === "google"}
         disabled={busy !== null}
-        onClick={() => run("google", fakeGoogleSignIn)}
+        onClick={() => run("google", signInWithGoogle)}
       />
       <div className="flex items-center gap-3 text-caption text-muted">
         <span className="h-px flex-1 bg-border" />

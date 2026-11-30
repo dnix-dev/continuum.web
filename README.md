@@ -8,19 +8,22 @@ It is **not a streaming or reading site**. It only tracks progress.
 
 ## Status
 
-The front end runs on sample data. The backend has started: a database and its tables exist, but the app doesn't read or write them yet. No real authentication or external API.
+Accounts are real: sign-up, sign-in and log-out use the local database. **The library is not saved yet.** The sample account sees sample titles, new accounts start empty, and changes reset on refresh. No external search API.
 
-- Added titles, ticks, notes and groups reset on refresh or log out
-- Login lasts until the browser tab closes
 - Theme and accent colour are saved in the browser
+- There is no "forgot password" or email verification yet
 
 ## Run it
 
-Needs Node.js 20.9 or newer.
+Needs Node.js 20.9 or newer, and Docker for the database.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env   # fill in the passwords and BETTER_AUTH_SECRET
+npm run db:up          # start PostgreSQL on this computer only
+npm run db:migrate     # create or update the tables
+npm run db:seed        # sample account and data (replaces them)
+npm run dev            # http://localhost:3000
 ```
 
 | Command | What it does |
@@ -29,32 +32,22 @@ npm run dev        # http://localhost:3000
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
+| `npm test` | Tests (Node's built-in runner) |
+| `npm run db:down` | Stop the database; the data is kept |
 
-## Local database
+### Google sign-in (optional)
 
-The app doesn't use it yet, but the backend work does. Needs Docker running.
-
-```bash
-cp .env.example .env   # then choose a password in both lines
-npm run db:up          # start PostgreSQL on this computer only
-npm run db:migrate     # create or update the tables
-npm run db:seed        # load the sample data (replaces the sample account)
-npm run db:down        # stop it; the data is kept
-```
+Create an OAuth client in Google Cloud Console with the redirect address `http://localhost:3000/api/auth/callback/google`, put the ID and secret in `.env`, and restart the app.
 
 ## Trying it out
 
-Login is fake. Any valid email and a password work.
-
 | To see | Do this |
 |---|---|
-| The sample library | Sign in |
+| The sample library | Run the seed, then sign in as `nares@example.com` with `continuum-sample` (local only) |
 | An empty library | Sign up as a new user |
-| Sign-in error | Use the password `wrongpass` |
-| Google sign-in error | Open `/?google=fail`, then use the Google button |
 | Search results | Search `game`, `dune`, `one piece`, `titan`, `solo`, `tales` or `hobbit` |
 | Search error | Search `error` |
-| A group | Open **One Piece** in the sidebar |
+| A group | In the sample account, open **One Piece** in the sidebar |
 | A very long list | Open the One Piece anime or manga inside that group |
 
 ## What works
@@ -107,9 +100,10 @@ Colours, radii and shadows are CSS variables in `src/app/globals.css`. Component
 
 ## Not done yet
 
-- Real accounts (Auth.js) and saving to the database; see [the data design](docs/backend-schema.md)
+- Saving the library to the database; see [the data design](docs/backend-schema.md)
+- Password reset and email verification
 - Real search data (planned: TMDB, TVMaze, OMDb and Jikan). A source for manga chapter lists and for novels and other comics is still undecided
-- Automated tests in this repository
+- Wider test coverage: only a few helper functions are tested
 - Testing on Safari and real phones, especially hold-and-drag
 - Footer pages (About, Privacy, Terms) and TMDB attribution
 

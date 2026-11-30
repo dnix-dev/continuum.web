@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
-import { fakeSignIn } from "@/lib/fakeAuth";
+import { signInWithEmail } from "@/lib/authActions";
 import type { AuthFormProps } from "./types";
 import { Field } from "@/components/ui/Field";
 import { focusFirstError } from "./focusFirstError";
@@ -23,7 +23,7 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
     // Rendered first, so the focused field already points at its message.
     flushSync(() => setErrors(next));
     if (hasErrors(next)) focusFirstError(event.currentTarget, next);
-    else run("form", () => fakeSignIn(email, password));
+    else run("form", () => signInWithEmail(email, password));
   };
 
   return (

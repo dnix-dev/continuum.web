@@ -1,6 +1,6 @@
 # Backend step 1: data design
 
-**Status: approved; step 2 done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and leaves Auth.js tables for step 3.
+**Status: approved; steps 2 (database) and 3 (accounts) done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and has the Session, Account and Verification tables for Better Auth in place of the sketch's `passwordHash`.
 
 ## Confirmed choices
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | A1 | PostgreSQL: local for development, hosted (Supabase or Neon) when live | SQLite |
 | A2 | Shared catalog: episode lists are stored once; each user stores only their ticks and changes | Episodes copied per user |
-| A3 | Auth.js with email and password, plus Google | No change |
+| A3 | Better Auth with email and password, plus Google | Auth.js (its maintainers now recommend Better Auth for new projects) |
 | A4 | Prisma for schema, migrations and queries | No change |
 
 ## The idea
@@ -207,7 +207,8 @@ The server must enforce these; today they exist only in the browser.
 | Password | at least 8, stored only as a hash |
 
 - Every read and write is filtered by the signed-in user. An ID from the browser is never trusted on its own.
-- Auth.js uses signed-token sessions for password sign-in, so no session table is planned.
+- Better Auth keeps sessions in the database. Password hashes live on the Account table, not on User.
+- Linking Google to an existing account by email alone is turned off.
 - A Google sign-in must not silently take over a password account with the same email.
 - API keys stay in `.env.local`, which git ignores.
 

@@ -6,8 +6,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthProvider";
 import { LibraryProvider } from "@/context/LibraryProvider";
 import { ViewProvider } from "@/context/ViewProvider";
-import { dummyGroups, dummyLibrary } from "@/data/dummy";
-import { NEW_USER_ID } from "@/lib/fakeAuth";
+import { dummyGroups, dummyLibrary, dummyUser } from "@/data/dummy";
 import { AppShell } from "./AppShell";
 
 /** Shows the app to logged-in users and sends everyone else to `/`. */
@@ -28,12 +27,13 @@ export function AppGate() {
     );
   }
 
-  const isNew = user.id === NEW_USER_ID;
+  // Until saving is built (step 4), only the sample account sees sample titles.
+  const isSample = user.email === dummyUser.email;
 
   return (
     <LibraryProvider
-      initialItems={isNew ? [] : dummyLibrary}
-      initialGroups={isNew ? {} : dummyGroups}
+      initialItems={isSample ? dummyLibrary : []}
+      initialGroups={isSample ? dummyGroups : {}}
     >
       <ViewProvider>
         <AppShell />

@@ -52,5 +52,5 @@ export interface User {
   name: string;
   email: string;
   image?: string; // avatar, for example from Google
-  provider: "credentials" | "google";
+  provider?: "credentials" | "google";
 }

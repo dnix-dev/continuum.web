@@ -13,7 +13,7 @@ After signing up, the first thing the user does is **Add** media. They search (f
 **Must-have**
 - Landing page at `/` with the sign-in / sign-up form, shown before the app
 - Sign up, log in, log out with email and password (real accounts, stored locally for now)
-- "Continue with Google" login on the landing page (Google OAuth through Auth.js, no extra dependency)
+- "Continue with Google" login on the landing page (Google OAuth through Better Auth)
 - Search for movies and TV series across multiple APIs, with fallback when one has no result
 - Track anime by episode, and manga, manhwa, manhua and novels by chapter (marked as read)
 - Put related titles in a group (anime, manga, films, live action, fan-made), progress kept separately
@@ -46,7 +46,7 @@ After signing up, the first thing the user does is **Add** media. They search (f
 - Framework / language: Next.js (App Router) with TypeScript
 - Styling: Tailwind CSS
 - Data storage: PostgreSQL through Prisma (local for development, hosted when live)
-- Auth: Auth.js with email and password (credentials) and the Google provider. Google needs a free OAuth client ID and secret from Google Cloud Console, with `http://localhost:3000` as the local redirect. Keys go in `.env.local`. This is set up in the backend stage, not the UI stage.
+- Auth: Better Auth with email and password and Google sign-in. Google needs a free OAuth client ID and secret from Google Cloud Console, with `http://localhost:3000/api/auth/callback/google` as the local redirect. Keys go in `.env`. This is set up in the backend stage, not the UI stage.
 - Hosting / target: runs locally (`npm run dev`); later a host such as Vercel with a hosted PostgreSQL database
 - Data sources (tried in this order, fallback if no result):
   1. TMDB (movies, TV, collections, episodes). Needs a free API key and attribution.

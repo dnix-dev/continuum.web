@@ -1,6 +1,7 @@
 // Fills a LOCAL development database from the front end's sample data.
 // Safe to run again: it replaces the sample account and sample catalog only.
 import { existsSync } from "node:fs";
+import { hashPassword } from "better-auth/crypto";
 import { dummyGroups, dummyLibrary, dummyUser } from "@/data/dummy";
 import { Source, type MediaType } from "@/generated/prisma/enums";
 import type { Entry, MediaItem } from "@/types/media";
@@ -12,6 +13,8 @@ if (!["localhost", "127.0.0.1"].includes(host)) {
   throw new Error(`Refusing to seed a database that isn't local (${host}).`);
 }
 
+// Only ever used on a local database (checked above).
+const SAMPLE_PASSWORD = "continuum-sample";
 const SPACING = 1000;
 const toType = (type: MediaItem["type"]) => type.toUpperCase() as MediaType;
 const toDate = (iso?: string) => (iso ? new Date(iso) : null);
@@ -27,6 +30,15 @@ async function main() {
 
       const user = await tx.user.create({
         data: { email: dummyUser.email, name: dummyUser.name },
+      });
+      await tx.account.create({
+        data: {
+          id: `sample-${user.id}`,
+          userId: user.id,
+          accountId: user.id,
+          providerId: "credential",
+          password: await hashPassword(SAMPLE_PASSWORD),
+        },
       });
 
       const groupIds = new Map<string, string>();

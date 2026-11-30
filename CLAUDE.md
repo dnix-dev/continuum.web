@@ -9,7 +9,8 @@ Continuum is a web app that tracks progress through TV series, movies, anime, co
 - Next.js (App Router), TypeScript, Tailwind CSS v4
 - Starting codebase: TailAdmin free Next.js template, stripped down to the app shell only
 - Database: PostgreSQL through Prisma (local in Docker for development, hosted when live)
-- Later steps: Auth.js (email/password and Google login), TMDB / TVMaze / OMDb / Jikan
+- Accounts: Better Auth (email/password and Google login)
+- Later steps: TMDB / TVMaze / OMDb / Jikan
 - Never develop against a production database. Secrets stay in `.env` files that git ignores
 
 ## Design direction
@@ -19,7 +20,7 @@ Continuum is a web app that tracks progress through TV series, movies, anime, co
 - Never hard-code a color, radius or shadow in a component. Always use a token.
 
 ## Layout
-A public landing page at `/` with the sign-in / sign-up form comes first. The app lives at `/app` and requires login (fake login until the accounts step).
+A public landing page at `/` with the sign-in / sign-up form comes first. The app lives at `/app` and requires login (checked on the server).
 
 The app itself is a single page with dynamic content. Collapsible sidebar (drawer on mobile): app name at the top, search/add and saved media list in the middle, user info and settings at the bottom. See `docs/ui-structure.md`.
 
