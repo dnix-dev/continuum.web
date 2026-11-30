@@ -1,6 +1,6 @@
 # Backend step 1: data design
 
-**Status: approved; steps 2 (database) and 3 (accounts) done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and has the Session, Account and Verification tables for Better Auth in place of the sketch's `passwordHash`.
+**Status: approved; steps 2 (database), 3 (accounts) and 4 (saving) done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and has the Session, Account and Verification tables for Better Auth in place of the sketch's `passwordHash`.
 
 ## Confirmed choices
 
@@ -235,6 +235,15 @@ Catalog rows grow with the number of titles, not users. UserEntry grows with wha
 The terms also bar making "derivatives" of TMDB content. How that applies to a cached catalog with user edits is not clear from the text; ask TMDB if the app is ever opened to the public. TVMaze, OMDb and Jikan terms have **not** been checked yet; check each before connecting it.
 
 **Design change from this:** UserEntry rows for catalog entries also record `season` and `number`, not only rows the user added.
+
+## How saving works (step 4)
+
+- The page loads the whole library on the server. Each change shows at once, then goes to one server action as a small operation (`src/lib/libraryOps.ts`).
+- Changes are sent one at a time, in order. If one fails, the ones queued behind it are dropped, the library is reloaded and the user is told.
+- The action checks the session, validates every field (`src/server/library/validate.ts`) and confirms ownership before writing.
+- Ids for new things are made in the browser, so they can be used before the save returns. Adding from search waits for the server.
+- Not synced live: a second device shows changes after a refresh.
+- Theme and accent are still kept in the browser.
 
 ## After approval
 

@@ -26,7 +26,10 @@ async function main() {
     async (tx) => {
       // Deleting the user cascades to everything private to them.
       await tx.user.deleteMany({ where: { email: dummyUser.email } });
-      await tx.catalogTitle.deleteMany({ where: { source: Source.SAMPLE } });
+      // Sample titles nobody else is tracking.
+      await tx.catalogTitle.deleteMany({
+        where: { source: Source.SAMPLE, items: { none: {} } },
+      });
 
       const user = await tx.user.create({
         data: { email: dummyUser.email, name: dummyUser.name },
@@ -49,8 +52,10 @@ async function main() {
         groupIds.set(key, group.id);
       }
 
-      // Earlier titles get later times, which keeps the sample's order.
+      // Earlier titles get later times, which keeps the sample's order. Grouped
+      // ones use their sample progress dates, so the group shows the right part.
       const base = Date.now();
+      const untouched = Date.UTC(2026, 0, 1);
       for (const [position, item] of dummyLibrary.entries()) {
         const shared = {
           userId: user.id,
@@ -58,7 +63,9 @@ async function main() {
           tag: item.tag,
           notes: item.notes,
           progressAt: item.progressAt ? new Date(item.progressAt) : null,
-          updatedAt: new Date(base - position),
+          updatedAt: new Date(
+            item.progressAt ?? (item.groupId ? untouched : base) - position,
+          ),
         };
         const sortKeyAt = (index: number) => (index + 1) * SPACING;
         const kept = (entry: Entry) => ({
@@ -90,7 +97,7 @@ async function main() {
         const catalog = await tx.catalogTitle.create({
           data: {
             source: Source.SAMPLE,
-            externalId: item.id,
+            externalId: `seed:${item.id}`,
             type: toType(item.type),
             title: item.title,
             year: item.year,

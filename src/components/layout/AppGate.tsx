@@ -6,19 +6,29 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthProvider";
 import { LibraryProvider } from "@/context/LibraryProvider";
 import { ViewProvider } from "@/context/ViewProvider";
-import { dummyGroups, dummyLibrary, dummyUser } from "@/data/dummy";
+import type { LibraryData } from "@/lib/libraryOps";
 import { AppShell } from "./AppShell";
 
 /** Shows the app to logged-in users and sends everyone else to `/`. */
-export function AppGate() {
+export function AppGate({
+  userId,
+  library,
+}: {
+  /** Whose library the server sent. */
+  userId: string;
+  library: LibraryData;
+}) {
   const { user } = useAuth();
   const router = useRouter();
+  const stale = Boolean(user) && user!.id !== userId;
 
   useEffect(() => {
     if (user === null) router.replace("/");
-  }, [user, router]);
+    // A cached page for someone else: fetch it again.
+    if (stale) window.location.reload();
+  }, [user, stale, router]);
 
-  if (!user) {
+  if (!user || stale) {
     return (
       <div role="status" aria-label="Loading" className="flex h-dvh gap-4 p-4">
         <Skeleton className="hidden w-(--sidebar-w) lg:block" />
@@ -27,14 +37,8 @@ export function AppGate() {
     );
   }
 
-  // Until saving is built (step 4), only the sample account sees sample titles.
-  const isSample = user.email === dummyUser.email;
-
   return (
-    <LibraryProvider
-      initialItems={isSample ? dummyLibrary : []}
-      initialGroups={isSample ? dummyGroups : {}}
-    >
+    <LibraryProvider key={userId} initial={library}>
       <ViewProvider>
         <AppShell />
       </ViewProvider>

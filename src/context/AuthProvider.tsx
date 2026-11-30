@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { authClient } from "@/lib/authClient";
+import { savesSettled } from "./saveQueue";
 import type { User } from "@/types/media";
 
 interface AuthContextValue {
@@ -12,7 +13,16 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const signOut = () => void authClient.signOut();
+async function leave() {
+  await savesSettled();
+  await authClient.signOut();
+  // A full load drops the previous account's data from memory.
+  // A full load on purpose: it drops the account's data from memory.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/");
+}
+
+const signOut = () => void leave();
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data, isPending } = authClient.useSession();

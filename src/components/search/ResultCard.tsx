@@ -6,10 +6,15 @@ import type { SearchResult } from "@/types/media";
 export function ResultCard({
   result,
   added,
+  adding,
+  busy,
   onAdd,
 }: {
   result: SearchResult;
   added: boolean;
+  adding: boolean;
+  /** Another title is being added. */
+  busy: boolean;
   onAdd: () => void;
 }) {
   return (
@@ -23,11 +28,11 @@ export function ResultCard({
       </div>
       <Button
         variant={added ? "secondary" : "primary"}
-        disabled={added}
+        disabled={added || busy}
         aria-label={`${added ? "Added" : "Add"}: ${result.title}`}
         onClick={onAdd}
       >
-        {added ? "Added" : "Add"}
+        {added ? "Added" : adding ? "Adding…" : "Add"}
       </Button>
     </article>
   );

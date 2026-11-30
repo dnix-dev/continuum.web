@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { ResultCard } from "./ResultCard";
+import type { SearchResult } from "@/types/media";
 import type { SearchState } from "./useDummySearch";
 
 export function SearchResults({
@@ -19,6 +21,16 @@ export function SearchResults({
 }) {
   const { findInLibrary, addItem, addToGroup } = useLibrary();
   const { showView } = useView();
+  const [adding, setAdding] = useState<string>();
+
+  const add = async (result: SearchResult) => {
+    setAdding(result.id);
+    const id = await addItem(result);
+    setAdding(undefined);
+    if (!id) return; // The save error is already on screen.
+    if (groupId) addToGroup(groupId, [id]);
+    showView({ name: "media", id });
+  };
 
   if (state.status === "idle") {
     return (
@@ -65,11 +77,9 @@ export function SearchResults({
           <ResultCard
             result={result}
             added={Boolean(findInLibrary(result))}
-            onAdd={() => {
-              const id = addItem(result);
-              if (groupId) addToGroup(groupId, [id]);
-              showView({ name: "media", id });
-            }}
+            adding={adding === result.id}
+            busy={Boolean(adding)}
+            onAdd={() => void add(result)}
           />
         </li>
       ))}

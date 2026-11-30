@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { buildDummyEntries } from "@/data/dummy";
 import {
   buildCustomItem,
   defaultEntryTitle,
@@ -10,12 +9,19 @@ import {
   type CustomMediaInput,
 } from "@/lib/customMedia";
 import type { Groups } from "@/lib/group";
+import { newId } from "@/lib/ids";
+import type { LibraryData, LibraryOp } from "@/lib/libraryOps";
 import type { Entry, MediaItem, SearchResult } from "@/types/media";
+import { useSaveQueue } from "./saveQueue";
 
 interface LibraryContextValue {
   library: MediaItem[];
+  /** Set when a change could not be saved. */
+  saveError: string;
+  dismissSaveError: () => void;
   findInLibrary: (result: SearchResult) => MediaItem | undefined;
-  addItem: (result: SearchResult) => string;
+  /** Waits for the server, which builds the episode list. */
+  addItem: (result: SearchResult) => Promise<string | undefined>;
   addCustom: (input: CustomMediaInput) => string;
   addEntry: (
     itemId: string,
@@ -65,42 +71,35 @@ const touch = (item: MediaItem): MediaItem => ({
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
+/**
+ * Holds the library on screen. Each change is applied here at once and then
+ * saved to the account.
+ */
 export function LibraryProvider({
-  initialItems,
-  initialGroups,
+  initial,
   children,
 }: {
-  initialItems: MediaItem[];
-  initialGroups: Groups;
+  initial: LibraryData;
   children: ReactNode;
 }) {
-  const [library, setLibrary] = useState(initialItems);
+  const [library, setLibrary] = useState(initial.items);
+  const [groups, setGroups] = useState(initial.groups);
+  const [dismissedSuggestions, setDismissed] = useState(
+    () => new Set(initial.dismissed),
+  );
+  const [newestFirst, setNewestFirst] = useState(
+    () => new Set(initial.newestFirst),
+  );
 
-  const findInLibrary = (result: SearchResult) =>
-    library.find(
-      (item) =>
-        item.id === result.id ||
-        ((item.type === result.type ||
-          (result.type === "movie" && item.type === "collection")) &&
-          item.title === result.title &&
-          item.year === result.year),
-    );
+  const { save, error, dismissError } = useSaveQueue((data) => {
+    setLibrary(data.items);
+    setGroups(data.groups);
+    setDismissed(new Set(data.dismissed));
+    setNewestFirst(new Set(data.newestFirst));
+  });
+  const send = (op: LibraryOp) => void save(op);
 
-  const addItem = (result: SearchResult) => {
-    const existing = findInLibrary(result);
-    if (existing) return existing.id;
-    const item = touch({ ...result, entries: buildDummyEntries(result) });
-    setLibrary((items) => [item, ...items]);
-    return item.id;
-  };
-
-  const addCustom = (input: CustomMediaInput) => {
-    const item = touch(
-      buildCustomItem(input, `custom-${Date.now().toString(36)}`),
-    );
-    setLibrary((items) => [item, ...items]);
-    return item.id;
-  };
+  const find = (itemId: string) => library.find((item) => item.id === itemId);
 
   const updateItem = (
     itemId: string,
@@ -111,37 +110,73 @@ export function LibraryProvider({
     );
   };
 
+  const findInLibrary = (result: SearchResult) =>
+    library.find(
+      (item) =>
+        (item.type === result.type ||
+          (result.type === "movie" && item.type === "collection")) &&
+        item.title === result.title &&
+        item.year === result.year,
+    );
+
+  const addItem = async (result: SearchResult) => {
+    const existing = findInLibrary(result);
+    if (existing) return existing.id;
+    const outcome = await save({
+      type: "addFromSearch",
+      itemId: newId(),
+      resultId: result.id,
+    });
+    if (!outcome.ok || !outcome.item) return undefined;
+    const item = outcome.item;
+    setLibrary((items) => [item, ...items]);
+    return item.id;
+  };
+
+  const addCustom = (input: CustomMediaInput) => {
+    const item = touch(buildCustomItem(input, newId()));
+    setLibrary((items) => [item, ...items]);
+    send({ type: "addCustom", itemId: item.id, input });
+    return item.id;
+  };
+
   const addEntry = (
     itemId: string,
     season: number | undefined,
     number: number,
     title: string,
-  ) =>
+  ) => {
+    const entryId = newId();
     updateItem(itemId, (item) => ({
       ...item,
       entries: insertByNumber(item.entries, {
-        id: `${itemId}-added-${Date.now().toString(36)}-${number}`,
+        id: entryId,
         title: title || defaultEntryTitle(item.type, number),
         season,
         number,
         watched: false,
       }),
     }));
+    send({ type: "addEntry", itemId, entryId, season, number, title });
+  };
 
-  const addMovie = (itemId: string, title: string, year?: string) =>
+  const addMovie = (itemId: string, title: string, year?: string) => {
+    const entryId = newId();
     updateItem(itemId, (item) => ({
       ...item,
       type: "collection",
       entries: insertByYear(item.entries, {
-        id: `${itemId}-added-${Date.now().toString(36)}`,
+        id: entryId,
         title,
         releaseDate: year,
         number: item.entries.length + 1,
         watched: false,
       }),
     }));
+    send({ type: "addMovie", itemId, entryId, title, year });
+  };
 
-  const moveEntry = (itemId: string, entryId: string, targetId: string) =>
+  const moveEntry = (itemId: string, entryId: string, targetId: string) => {
     updateItem(itemId, (item) => {
       const from = item.entries.findIndex((entry) => entry.id === entryId);
       const to = item.entries.findIndex((entry) => entry.id === targetId);
@@ -153,23 +188,104 @@ export function LibraryProvider({
           .toSpliced(to, 0, item.entries[from]),
       };
     });
+    send({ type: "moveEntry", itemId, entryId, targetId });
+  };
 
-  const removeEntry = (itemId: string, entryId: string) =>
+  const renameEntry = (itemId: string, entryId: string, title: string) => {
+    updateItem(itemId, (item) => ({
+      ...item,
+      entries: item.entries.map((entry) =>
+        entry.id === entryId ? { ...entry, title } : entry,
+      ),
+    }));
+    send({ type: "renameEntry", itemId, entryId, title });
+  };
+
+  const removeEntry = (itemId: string, entryId: string) => {
     updateItem(itemId, (item) => ({
       ...item,
       entries: item.entries.filter((entry) => entry.id !== entryId),
     }));
+    send({ type: "removeEntry", itemId, entryId });
+  };
 
-  const insertEntry = (itemId: string, entry: Entry, index: number) =>
+  const insertEntry = (itemId: string, entry: Entry, index: number) => {
     updateItem(itemId, (item) => ({
       ...item,
       entries: item.entries.toSpliced(index, 0, entry),
     }));
+    send({ type: "restoreEntry", itemId, entry, index });
+  };
 
-  const setNotes = (itemId: string, notes: string) =>
+  /** Sets exact watched values; used for ticks, bulk marking and Undo. */
+  const applyWatched = (
+    itemId: string,
+    changed: Entry[],
+    progressAt: number | undefined,
+  ) => {
+    const byId = new Map(changed.map((entry) => [entry.id, entry]));
+    updateItem(itemId, (item) => ({
+      ...item,
+      progressAt,
+      entries: item.entries.map((entry) => byId.get(entry.id) ?? entry),
+    }));
+    send({
+      type: "setWatched",
+      itemId,
+      entries: changed.map(({ id, watched, watchedAt }) => ({
+        id,
+        watched,
+        watchedAt,
+      })),
+      progressAt: progressAt ?? null,
+    });
+  };
+
+  const toggleWatched = (itemId: string, entryId: string) => {
+    const item = find(itemId);
+    const entry = item?.entries.find((other) => other.id === entryId);
+    if (!item || !entry) return;
+    const now = new Date();
+    const marking = !entry.watched;
+    applyWatched(
+      itemId,
+      [
+        {
+          ...entry,
+          watched: marking,
+          watchedAt: marking ? now.toISOString() : undefined,
+        },
+      ],
+      // Only marking counts as progress, not unmarking.
+      marking ? now.getTime() : item.progressAt,
+    );
+  };
+
+  // No watched date: bulk catch-up wasn't all watched just now.
+  const setWatched = (itemId: string, entryIds: string[], watched: boolean) => {
+    const item = find(itemId);
+    if (!item) return;
+    const ids = new Set(entryIds);
+    applyWatched(
+      itemId,
+      item.entries
+        .filter((entry) => ids.has(entry.id))
+        .map((entry) => ({ ...entry, watched, watchedAt: undefined })),
+      watched ? Date.now() : item.progressAt,
+    );
+  };
+
+  const setNotes = (itemId: string, notes: string) => {
     updateItem(itemId, (item) => ({ ...item, notes }));
+    send({ type: "updateItem", itemId, notes: notes || null });
+  };
 
-  const updateDetails = (itemId: string, title: string, year?: number) =>
+  const setTag = (itemId: string, tag?: string) => {
+    updateItem(itemId, (item) => ({ ...item, tag }));
+    send({ type: "updateItem", itemId, tag: tag ?? null });
+  };
+
+  const updateDetails = (itemId: string, title: string, year?: number) => {
     updateItem(itemId, (item) => ({
       ...item,
       title,
@@ -180,124 +296,77 @@ export function LibraryProvider({
           ? item.entries.map((entry) => ({ ...entry, title }))
           : item.entries,
     }));
+    send({ type: "updateItem", itemId, title, year: year ?? null });
+  };
 
-  const removeItems = (itemIds: string[]) =>
+  const removeItems = (itemIds: string[]) => {
     setLibrary((items) => items.filter((item) => !itemIds.includes(item.id)));
+    send({ type: "removeItems", itemIds });
+  };
 
-  const [groups, setGroups] = useState(initialGroups);
-
-  const addToGroup = (groupId: string, itemIds: string[]) =>
+  const setGroup = (itemIds: string[], groupId: string | undefined) => {
     setLibrary((items) =>
       items.map((item) =>
         itemIds.includes(item.id) ? touch({ ...item, groupId }) : item,
       ),
     );
-
-  const createGroup = (name: string, itemIds: string[]) => {
-    const id = `group-${Date.now().toString(36)}`;
-    setGroups((current) => ({ ...current, [id]: name }));
-    addToGroup(id, itemIds);
   };
 
-  const removeFromGroup = (itemId: string) =>
-    updateItem(itemId, (item) => ({ ...item, groupId: undefined }));
+  const addToGroup = (groupId: string, itemIds: string[]) => {
+    setGroup(itemIds, groupId);
+    send({ type: "setGroup", itemIds, groupId });
+  };
+
+  const createGroup = (name: string, itemIds: string[]) => {
+    const groupId = newId();
+    setGroups((current) => ({ ...current, [groupId]: name }));
+    setGroup(itemIds, groupId);
+    send({ type: "createGroup", groupId, name, itemIds });
+  };
+
+  const removeFromGroup = (itemId: string) => {
+    setGroup([itemId], undefined);
+    send({ type: "setGroup", itemIds: [itemId], groupId: null });
+  };
+
+  const dissolveGroup = (groupId: string) => {
+    const itemIds = library
+      .filter((item) => item.groupId === groupId)
+      .map((item) => item.id);
+    setGroup(itemIds, undefined);
+    send({ type: "setGroup", itemIds, groupId: null });
+  };
 
   const renameGroup = (groupId: string, name: string) => {
     setGroups((current) => ({ ...current, [groupId]: name }));
     setLibrary((items) =>
       items.map((item) => (item.groupId === groupId ? touch(item) : item)),
     );
+    send({ type: "renameGroup", groupId, name });
   };
 
-  const dissolveGroup = (groupId: string) =>
-    setLibrary((items) =>
-      items.map((item) =>
-        item.groupId === groupId
-          ? touch({ ...item, groupId: undefined })
-          : item,
-      ),
-    );
-
-  const setTag = (itemId: string, tag?: string) =>
-    updateItem(itemId, (item) => ({ ...item, tag }));
-
-  const [dismissedSuggestions, setDismissed] = useState(
-    () => new Set<string>(),
-  );
-  const dismissSuggestion = (itemId: string) =>
+  const dismissSuggestion = (itemId: string) => {
     setDismissed((current) => new Set(current).add(itemId));
+    send({ type: "updateItem", itemId, suggestionDismissed: true });
+  };
 
-  const [newestFirst, setNewestFirst] = useState(() => new Set<string>());
-  const toggleSort = (itemId: string) =>
+  const toggleSort = (itemId: string) => {
+    const next = !newestFirst.has(itemId);
     setNewestFirst((current) => {
-      const next = new Set(current);
-      if (!next.delete(itemId)) next.add(itemId);
-      return next;
+      const copy = new Set(current);
+      if (next) copy.add(itemId);
+      else copy.delete(itemId);
+      return copy;
     });
-
-  const renameEntry = (itemId: string, entryId: string, title: string) =>
-    updateEntries(itemId, (entry) =>
-      entry.id === entryId ? { ...entry, title } : entry,
-    );
-
-  const updateEntries = (itemId: string, update: (entry: Entry) => Entry) =>
-    updateItem(itemId, (item) => ({
-      ...item,
-      entries: item.entries.map(update),
-    }));
-
-  const toggleWatched = (itemId: string, entryId: string) => {
-    const now = new Date();
-    updateItem(itemId, (item) => {
-      const marking = !item.entries.find((entry) => entry.id === entryId)
-        ?.watched;
-      return {
-        ...item,
-        // Only marking counts as progress, not unmarking.
-        progressAt: marking ? now.getTime() : item.progressAt,
-        entries: item.entries.map((entry) =>
-          entry.id !== entryId
-            ? entry
-            : {
-                ...entry,
-                watched: marking,
-                watchedAt: marking ? now.toISOString() : undefined,
-              },
-        ),
-      };
-    });
-  };
-
-  // No watched date: bulk catch-up wasn't all watched just now.
-  const setWatched = (itemId: string, entryIds: string[], watched: boolean) => {
-    const ids = new Set(entryIds);
-    const now = Date.now();
-    updateItem(itemId, (item) => ({
-      ...item,
-      progressAt: watched ? now : item.progressAt,
-      entries: item.entries.map((entry) =>
-        ids.has(entry.id) ? { ...entry, watched, watchedAt: undefined } : entry,
-      ),
-    }));
-  };
-
-  const restoreEntries = (
-    itemId: string,
-    previous: Entry[],
-    progressAt: number | undefined,
-  ) => {
-    const byId = new Map(previous.map((entry) => [entry.id, entry]));
-    updateItem(itemId, (item) => ({
-      ...item,
-      progressAt,
-      entries: item.entries.map((entry) => byId.get(entry.id) ?? entry),
-    }));
+    send({ type: "updateItem", itemId, newestFirst: next });
   };
 
   return (
     <LibraryContext
       value={{
         library,
+        saveError: error,
+        dismissSaveError: dismissError,
         findInLibrary,
         addItem,
         addCustom,
@@ -323,7 +392,7 @@ export function LibraryProvider({
         toggleSort,
         toggleWatched,
         setWatched,
-        restoreEntries,
+        restoreEntries: applyWatched,
       }}
     >
       {children}

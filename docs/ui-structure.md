@@ -110,10 +110,10 @@ src/
 └── lib/                      (helpers such as lastWatched)
 ```
 
-## State (UI stage)
-- `AuthProvider`: dummy logged-in flag and dummy user, in memory only; sign out returns to `/`
+## State
+- `AuthProvider`: the signed-in user from Better Auth; log out waits for unsent changes
 - `ViewProvider`: which view is active and which item is selected
-- `LibraryProvider`: dummy library in memory; toggling watched updates it in memory only
+- `LibraryProvider`: the library loaded from the account; changes apply at once and are saved in order (see `docs/backend-schema.md`)
 - `ThemeProvider`: mode and accent, saved to localStorage
 
 ## Behaviors to design

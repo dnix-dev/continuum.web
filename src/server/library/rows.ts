@@ -1,0 +1,86 @@
+// Turns database rows into the entries the app shows (docs/backend-schema.md).
+import type { CatalogEntry, UserEntry } from "@/generated/prisma/client";
+import { defaultEntryTitle } from "@/lib/customMedia";
+import type { Entry, MediaType } from "@/types/media";
+
+export const SPACING = 1000;
+
+export interface EntryRow {
+  /** The catalog entry's id, or the user's own row's id. */
+  id: string;
+  key: number;
+  entry: Entry;
+  catalog?: CatalogEntry;
+  user?: UserEntry;
+}
+
+const toNumber = (value: { toString(): string } | null | undefined) =>
+  value == null ? undefined : Number(value.toString());
+
+function releaseOf(date?: Date | null, year?: number | null) {
+  if (date) return date.toISOString().slice(0, 10);
+  return year ? String(year) : undefined;
+}
+
+function toEntry(
+  type: MediaType,
+  id: string,
+  catalog?: CatalogEntry,
+  user?: UserEntry,
+): Entry {
+  const season = catalog?.season ?? user?.season ?? undefined;
+  const number = toNumber(catalog?.number ?? user?.number);
+  return {
+    id,
+    title:
+      user?.title ?? catalog?.title ?? defaultEntryTitle(type, number ?? 1),
+    season,
+    number,
+    releaseDate: releaseOf(
+      catalog?.releaseDate,
+      catalog?.releaseYear ?? user?.releaseYear,
+    ),
+    watched: user?.watched ?? false,
+    watchedAt: user?.watchedAt?.toISOString(),
+  };
+}
+
+/**
+ * Lays the user's rows over the catalog's, drops what they deleted, adds their
+ * own entries, and orders by their key where set.
+ */
+export function mergeRows(
+  type: MediaType,
+  catalog: CatalogEntry[],
+  own: UserEntry[],
+): EntryRow[] {
+  const overlay = new Map(
+    own
+      .filter((row) => row.catalogEntryId)
+      .map((row) => [row.catalogEntryId, row]),
+  );
+  const listed = catalog.flatMap((source) => {
+    const user = overlay.get(source.id);
+    if (user?.hidden || (source.removedAt && !user)) return [];
+    return [
+      {
+        id: source.id,
+        key: user?.sortKey ?? source.sortKey,
+        entry: toEntry(type, source.id, source, user),
+        catalog: source,
+        user,
+      },
+    ];
+  });
+  const added = own
+    .filter((row) => !row.catalogEntryId && !row.hidden)
+    .map((user) => ({
+      id: user.id,
+      key: user.sortKey ?? 0,
+      entry: toEntry(type, user.id, undefined, user),
+      user,
+    }));
+  return [...listed, ...added].sort(
+    (a, b) => a.key - b.key || a.id.localeCompare(b.id),
+  );
+}

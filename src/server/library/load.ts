@@ -1,0 +1,64 @@
+// Reads one user's library. Every query is filtered by that user.
+import type { Prisma } from "@/generated/prisma/client";
+import type { LibraryData } from "@/lib/libraryOps";
+import { makeCustomType } from "@/lib/mediaTypes";
+import { db } from "@/server/db";
+import type { MediaItem, MediaType, TypeAction } from "@/types/media";
+import { mergeRows } from "./rows";
+
+export const ITEM_INCLUDE = {
+  customType: true,
+  entries: true,
+  catalogTitle: { include: { entries: true } },
+} satisfies Prisma.LibraryItemInclude;
+
+export type ItemRecord = Prisma.LibraryItemGetPayload<{
+  include: typeof ITEM_INCLUDE;
+}>;
+
+export function typeOf(record: ItemRecord): MediaType {
+  const type = record.type ?? record.catalogTitle?.type;
+  if (type === "CUSTOM" && record.customType) {
+    const { action, unit, name } = record.customType;
+    return makeCustomType(action.toLowerCase() as TypeAction, unit, name);
+  }
+  return (type ?? "SERIES").toLowerCase() as MediaType;
+}
+
+export const rowsOf = (record: ItemRecord) =>
+  mergeRows(typeOf(record), record.catalogTitle?.entries ?? [], record.entries);
+
+export function toMediaItem(record: ItemRecord): MediaItem {
+  const catalog = record.catalogTitle;
+  return {
+    id: record.id,
+    type: typeOf(record),
+    title: record.title ?? catalog?.title ?? "Untitled",
+    year: record.year ?? catalog?.year ?? undefined,
+    custom: !catalog,
+    groupId: record.groupId ?? undefined,
+    tag: record.tag ?? undefined,
+    notes: record.notes ?? undefined,
+    rating: record.rating ?? undefined,
+    updatedAt: record.updatedAt.getTime(),
+    progressAt: record.progressAt?.getTime(),
+    entries: rowsOf(record).map((row) => row.entry),
+  };
+}
+
+export async function loadLibrary(userId: string): Promise<LibraryData> {
+  const [records, groups] = await Promise.all([
+    db.libraryItem.findMany({
+      where: { userId },
+      include: ITEM_INCLUDE,
+      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+    }),
+    db.group.findMany({ where: { userId } }),
+  ]);
+  return {
+    items: records.map(toMediaItem),
+    groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),
+    newestFirst: records.filter((r) => r.newestFirst).map((r) => r.id),
+    dismissed: records.filter((r) => r.suggestionDismissed).map((r) => r.id),
+  };
+}

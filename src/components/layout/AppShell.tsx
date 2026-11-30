@@ -6,6 +6,7 @@ import { SkipLink } from "@/components/ui/SkipLink";
 import { cn } from "@/lib/cn";
 import { MainPane } from "./MainPane";
 import { MobileTopBar } from "./MobileTopBar";
+import { SaveError } from "./SaveError";
 import { Sidebar } from "./Sidebar";
 import { useViewTitle } from "./useViewTitle";
 
@@ -31,6 +32,7 @@ export function AppShell() {
   return (
     <div className="flex h-dvh overflow-hidden">
       <SkipLink />
+      <SaveError />
       <aside
         aria-label="Sidebar"
         className={cn(

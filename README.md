@@ -8,7 +8,7 @@ It is **not a streaming or reading site**. It only tracks progress.
 
 ## Status
 
-Accounts are real: sign-up, sign-in and log-out use the local database. **The library is not saved yet.** The sample account sees sample titles, new accounts start empty, and changes reset on refresh. No external search API.
+Accounts and the library are real: both are saved in the local database. New accounts start empty. **Search still uses sample data**, with made-up episode lists; there is no external API yet.
 
 - Theme and accent colour are saved in the browser
 - There is no "forgot password" or email verification yet
@@ -32,7 +32,7 @@ npm run dev            # http://localhost:3000
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Tests (Node's built-in runner) |
+| `npm test` | Tests (Node's built-in runner; the saving tests need the database) |
 | `npm run db:down` | Stop the database; the data is kept |
 
 ### Google sign-in (optional)
@@ -82,7 +82,8 @@ src/
 ├── components/     landing, auth, layout, views, media, group, home,
 │                   search, settings, ui
 ├── context/        auth, library, view and theme state
-├── data/dummy.ts   all sample library and search data
+├── data/dummy.ts   sample data for the seed and for search
+├── server/         database, sign-in and saving (server only)
 ├── lib/            helpers (progress, types, grouping, links)
 └── types/media.ts  data shapes
 ```
@@ -100,7 +101,6 @@ Colours, radii and shadows are CSS variables in `src/app/globals.css`. Component
 
 ## Not done yet
 
-- Saving the library to the database; see [the data design](docs/backend-schema.md)
 - Password reset and email verification
 - Real search data (planned: TMDB, TVMaze, OMDb and Jikan). A source for manga chapter lists and for novels and other comics is still undecided
 - Wider test coverage: only a few helper functions are tested
