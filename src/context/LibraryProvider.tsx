@@ -113,10 +113,11 @@ export function LibraryProvider({
   const findInLibrary = (result: SearchResult) =>
     library.find(
       (item) =>
-        (item.type === result.type ||
+        item.sourceId === result.id ||
+        ((item.type === result.type ||
           (result.type === "movie" && item.type === "collection")) &&
-        item.title === result.title &&
-        item.year === result.year,
+          item.title === result.title &&
+          item.year === result.year),
     );
 
   const addItem = async (result: SearchResult) => {

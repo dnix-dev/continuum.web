@@ -9,7 +9,7 @@ A public landing page comes first. It has the sign-in and sign-up form, so a vis
 | `/` | Logged-out visitor | Landing page with the sign-in / sign-up form |
 | `/app` | Logged-in user | The app shell (sidebar and main pane) |
 
-In the UI stage, login is fake: submitting the form sets a dummy "logged in" flag in memory and goes to `/app`. Opening `/app` while logged out sends the visitor back to `/`. Real auth comes later.
+Login is real (Better Auth). `/app` is checked on the server, and a logged-out visitor is sent to `/`.
 
 ## Landing page (mobile first)
 **Purpose:** explain Continuum in one glance and get the visitor to sign in or sign up.
@@ -104,8 +104,7 @@ src/
 │   ├── search/               (SearchBox, SearchResults, ResultCard)
 │   ├── settings/             (ThemePicker, AccentPicker)
 │   └── ui/                   (Button, IconButton, Checkbox, Input, Badge, EmptyState, Skeleton, Avatar, Drawer)
-├── context/                  (ThemeProvider, ViewProvider, LibraryProvider with dummy data)
-├── data/                     (dummy.ts)
+├── context/                  (ThemeProvider, ViewProvider, LibraryProvider, AuthProvider)
 ├── types/                    (media.ts)
 └── lib/                      (helpers such as lastWatched)
 ```
@@ -122,7 +121,7 @@ src/
 - The "series" type is labelled "TV Series" on screen
 - Manhwa, manhua and novels work like manga: chapters, "read" wording, listed under "Read" in groups
 - The landing page says plainly that Continuum is not a streaming site (under the headline and in the footer)
-- Titles with several seasons, and lists split into ranges, have an "Oldest first / Newest first" button. It reverses the seasons or ranges and the rows inside them, per title, for display only: "Continue from" still follows story order
+- Titles with several seasons, and lists split into ranges, have an "Oldest first / Newest first" button. It reverses the seasons or ranges and the rows inside them, and moves the add button to the top, per title, for display only: "Continue from" still follows story order
 - The group screen starts with a "Continue" card: the title you last made progress on that isn't finished, its next entry, and "Mark watched / read" with Undo
 - Every title's "Continue from" strip has the same button
 - The sidebar lists the last edited title or group first (ticking, adding, renaming, notes, tags, grouping). Opening alone doesn't move it
@@ -146,9 +145,9 @@ src/
 - Selecting a sidebar item closes the drawer on mobile
 - "Continue from" shows the first unwatched episode after the last watched one
 - Marking an episode watched updates "Continue from" immediately
-- Google button: fake in the UI stage (clicking logs in the dummy user after a short loading state); shows a loading state and an error state ("Couldn't connect to Google. Try again.")
+- Google button: redirects to Google; shows a loading state and an error if it is unavailable
 - Google button styling follows Google's sign-in branding guidelines (official "G" logo and wording) when it becomes real; a placeholder icon is fine until then
-- Signed-in user shows the Google avatar and name in the sidebar footer (dummy avatar for now)
+- Signed-in user shows the Google avatar (if any) and name in the sidebar footer
 - Auth form: switching between Sign in and Sign up keeps the email typed so far
 - Auth form: validation, show / hide password, loading and error states
 - Loading skeletons for search results and media view

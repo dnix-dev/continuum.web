@@ -36,6 +36,11 @@ export function toMediaItem(record: ItemRecord): MediaItem {
     title: record.title ?? catalog?.title ?? "Untitled",
     year: record.year ?? catalog?.year ?? undefined,
     custom: !catalog,
+    posterUrl: catalog?.posterUrl ?? undefined,
+    // The same form as a search result's id.
+    sourceId: catalog
+      ? `${catalog.source.toLowerCase()}:${catalog.externalId}`
+      : undefined,
     groupId: record.groupId ?? undefined,
     tag: record.tag ?? undefined,
     notes: record.notes ?? undefined,

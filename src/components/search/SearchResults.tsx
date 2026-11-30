@@ -8,7 +8,7 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { ResultCard } from "./ResultCard";
 import type { SearchResult } from "@/types/media";
-import type { SearchState } from "./useDummySearch";
+import type { SearchState } from "./useTitleSearch";
 
 export function SearchResults({
   state,
@@ -36,7 +36,7 @@ export function SearchResults({
     return (
       <EmptyState
         title="Find something to track"
-        description="Type the name of something you watch or read."
+        description="Type the name of a TV series or movie. Add comics and novels yourself, below."
       />
     );
   }

@@ -2,12 +2,26 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthProvider";
 import { LibraryProvider } from "@/context/LibraryProvider";
 import { ViewProvider } from "@/context/ViewProvider";
 import type { LibraryData } from "@/lib/libraryOps";
 import { AppShell } from "./AppShell";
+
+const RELOADED_KEY = "continuum-reloaded";
+
+/** Reloads for a mismatched page, but only once, so it can never loop. */
+function reloadOnce() {
+  try {
+    if (sessionStorage.getItem(RELOADED_KEY)) return;
+    sessionStorage.setItem(RELOADED_KEY, "1");
+    window.location.reload();
+  } catch {
+    // Without storage there is no safe way to count, so leave it to the button.
+  }
+}
 
 /** Shows the app to logged-in users and sends everyone else to `/`. */
 export function AppGate({
@@ -21,14 +35,32 @@ export function AppGate({
   const { user } = useAuth();
   const router = useRouter();
   const stale = Boolean(user) && user!.id !== userId;
+  const matched = Boolean(user) && !stale;
 
   useEffect(() => {
     if (user === null) router.replace("/");
     // A cached page for someone else: fetch it again.
-    if (stale) window.location.reload();
-  }, [user, stale, router]);
+    if (stale) reloadOnce();
+    if (matched) {
+      try {
+        sessionStorage.removeItem(RELOADED_KEY);
+      } catch {}
+    }
+  }, [user, stale, matched, router]);
 
-  if (!user || stale) {
+  if (stale) {
+    return (
+      <div
+        role="alert"
+        className="flex h-dvh flex-col items-center justify-center gap-4 p-6 text-center"
+      >
+        <p>This page is out of date. Reload it, or sign in again.</p>
+        <Button onClick={() => window.location.reload()}>Reload</Button>
+      </div>
+    );
+  }
+
+  if (!user) {
     return (
       <div role="status" aria-label="Loading" className="flex h-dvh gap-4 p-4">
         <Skeleton className="hidden w-(--sidebar-w) lg:block" />

@@ -1,0 +1,133 @@
+// Keeps the shared catalog in step with the sources.
+import type { MediaType as DbType } from "@/generated/prisma/client";
+import { db } from "@/server/db";
+import { SPACING } from "@/server/library/rows";
+import { fetchCatalog, parseResultId } from "./index";
+import type { CatalogData, CatalogEntryData, SourceName } from "./types";
+
+const DAY_MS = 86_400_000;
+const FRESH_DAYS = 1; // reuse without asking the source again
+const REFRESH_DAYS = 3; // look for new episodes after this
+const DROP_DAYS = 150; // unused copies go well within TMDB's 6 months
+const PER_VISIT = 3;
+
+const entryFields = (entry: CatalogEntryData, index: number) => ({
+  title: entry.title,
+  season: entry.season ?? null,
+  number: entry.number ?? null,
+  releaseDate: entry.releaseDate ? new Date(entry.releaseDate) : null,
+  sortKey: (index + 1) * SPACING,
+});
+
+/** Writes a source's current version over the stored one. */
+export async function storeCatalog(data: CatalogData) {
+  const key = {
+    source: data.source,
+    externalId: data.externalId,
+    type: data.type.toUpperCase() as DbType,
+  };
+  const details = {
+    title: data.title,
+    year: data.year ?? null,
+    posterUrl: data.posterUrl ?? null,
+    fetchedAt: new Date(),
+  };
+
+  return db.$transaction(
+    async (tx) => {
+      const title = await tx.catalogTitle.upsert({
+        where: { source_externalId_type: key },
+        create: { ...key, ...details },
+        update: details,
+      });
+      const stored = new Map(
+        (await tx.catalogEntry.findMany({ where: { titleId: title.id } })).map(
+          (row) => [row.externalId, row],
+        ),
+      );
+
+      const added = [];
+      for (const [index, entry] of data.entries.entries()) {
+        const fields = entryFields(entry, index);
+        const row = stored.get(entry.externalId);
+        stored.delete(entry.externalId);
+        if (!row) {
+          added.push({
+            ...fields,
+            titleId: title.id,
+            externalId: entry.externalId,
+          });
+        } else if (
+          row.removedAt ||
+          row.title !== fields.title ||
+          row.sortKey !== fields.sortKey ||
+          row.season !== fields.season ||
+          Number(row.number ?? -1) !== (fields.number ?? -1) ||
+          row.releaseDate?.getTime() !== fields.releaseDate?.getTime()
+        ) {
+          await tx.catalogEntry.update({
+            where: { id: row.id },
+            data: { ...fields, removedAt: null },
+          });
+        }
+      }
+      if (added.length) {
+        await tx.catalogEntry.createMany({
+          data: added,
+          skipDuplicates: true,
+        });
+      }
+      // Kept, not deleted, so users who ticked them keep their history.
+      const gone = [...stored.values()].filter((row) => !row.removedAt);
+      if (gone.length) {
+        await tx.catalogEntry.updateMany({
+          where: { id: { in: gone.map((row) => row.id) } },
+          data: { removedAt: new Date() },
+        });
+      }
+      return title;
+    },
+    { timeout: 60_000 },
+  );
+}
+
+/** The catalog title for a search result, fetched if we don't have it. */
+export async function catalogForResult(resultId: string) {
+  const { source, externalId } = parseResultId(resultId);
+  const stored = await db.catalogTitle.findFirst({
+    where: { source, externalId },
+  });
+  if (stored && Date.now() - stored.fetchedAt.getTime() < FRESH_DAYS * DAY_MS) {
+    return stored;
+  }
+  return storeCatalog(await fetchCatalog(source, externalId));
+}
+
+/** Run after a page is sent: brings a few of this user's stale titles up. */
+export async function refreshStale(userId: string) {
+  const stale = await db.catalogTitle.findMany({
+    where: {
+      source: { in: ["TMDB", "TVMAZE"] },
+      fetchedAt: { lt: new Date(Date.now() - REFRESH_DAYS * DAY_MS) },
+      items: { some: { userId } },
+    },
+    orderBy: { fetchedAt: "asc" },
+    take: PER_VISIT,
+  });
+  for (const title of stale) {
+    try {
+      await storeCatalog(
+        await fetchCatalog(title.source as SourceName, title.externalId),
+      );
+    } catch (error) {
+      console.error("Catalog refresh failed:", (error as Error).message);
+    }
+  }
+  await db.catalogTitle.deleteMany({
+    where: {
+      source: { in: ["TMDB", "TVMAZE"] },
+      fetchedAt: { lt: new Date(Date.now() - DROP_DAYS * DAY_MS) },
+      items: { none: {} },
+    },
+  });
+}

@@ -6,6 +6,8 @@ import { auth } from "@/server/auth";
 import { applyOp } from "@/server/library/apply";
 import { loadLibrary } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
+import { searchSources } from "@/server/search";
+import type { SearchResult } from "@/types/media";
 
 // These can be called by anyone, so each checks the session itself.
 async function currentUserId() {
@@ -29,4 +31,20 @@ export async function saveLibrary(change: unknown): Promise<SaveResult> {
 export async function fetchLibrary(): Promise<LibraryData | null> {
   const userId = await currentUserId();
   return userId ? loadLibrary(userId) : null;
+}
+
+/** `null` means the search failed (or the session has ended). */
+export async function searchTitles(
+  query: unknown,
+): Promise<SearchResult[] | null> {
+  if (!(await currentUserId())) return null;
+  if (typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return [];
+  try {
+    return await searchSources(term);
+  } catch (error) {
+    console.error("Search failed:", (error as Error).message);
+    return null;
+  }
 }

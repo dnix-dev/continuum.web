@@ -33,7 +33,7 @@ export function GroupMember({
       onClick={onOpen}
       className="flex min-h-14 w-full items-center gap-3 rounded-md p-2 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover"
     >
-      <Poster id={item.id} title={item.title} />
+      <Poster id={item.id} title={item.title} src={item.posterUrl} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2">
           <span className="font-medium">{typeLabel(item.type)}</span>

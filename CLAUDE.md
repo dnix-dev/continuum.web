@@ -3,7 +3,7 @@
 Continuum is a web app that tracks progress through TV series, movies, anime, comics and novels, including where you left off. It is not a streaming or reading site. Full brief: `continuum_restructure.md`.
 
 ## Current phase
-**Backend.** The UI is approved. Build the backend one step at a time, following `docs/backend-schema.md`: database, accounts, saving, real search, hardening, going live. The app keeps running on dummy data until a step replaces it. No real search API calls before that step.
+**Backend.** The UI is approved. Build the backend one step at a time, following `docs/backend-schema.md`: database, accounts, saving, real search, hardening, going live. Accounts, saving and TV and movie search are real. There is no sample data; only the landing page shows made-up examples.
 
 ## Stack
 - Next.js (App Router), TypeScript, Tailwind CSS v4
@@ -27,8 +27,7 @@ The app itself is a single page with dynamic content. Collapsible sidebar (drawe
 ## Docs to read before working
 1. `docs/ui-structure.md`: screens, layout, component tree, folder structure
 2. `docs/design-tokens.md`: themes, accents, tokens
-3. `docs/dummy-data.md`: types and fake data
-4. `docs/backend-schema.md`: approved data design for the backend
+3. `docs/backend-schema.md`: approved data design for the backend
 
 ## Working rules
 - Before writing code, summarize your understanding, list open questions, and propose a plan for the current stage.

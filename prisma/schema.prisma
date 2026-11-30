@@ -33,7 +33,7 @@ enum Source {
   TVMAZE
   OMDB
   JIKAN
-  /// Made-up development data from the seed script.
+  /// Not used any more; kept so the database needs no migration.
   SAMPLE
 }
 

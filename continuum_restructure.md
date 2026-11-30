@@ -51,7 +51,7 @@ After signing up, the first thing the user does is **Add** media. They search (f
 - Data sources (tried in this order, fallback if no result):
   1. TMDB (movies, TV, collections, episodes). Needs a free API key and attribution.
   2. TVMaze (TV shows and episodes). No key needed.
-  3. OMDb (movies). Needs a free API key. Optional.
+  3. OMDb (movies). Needs a free API key. Optional; not connected.
   - Anime and manga: Jikan. Its docs show anime episodes with titles and air dates. For manga only a chapter count (which can be empty) was found, so confirm the manga source before the backend stage.
 - UI starting point: TailAdmin free Next.js template (MIT license; Next.js, React, TypeScript, Tailwind CSS v4). It is used as a starting codebase that we own and edit, not as a locked dependency.
   - Keep only what Continuum needs: the app shell (collapsible sidebar, header, layout) and a few base components

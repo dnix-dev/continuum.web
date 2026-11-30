@@ -2,10 +2,16 @@
 // from the browser's data.
 import type { LibraryOp } from "@/lib/libraryOps";
 import { db } from "@/server/db";
+import { catalogForResult } from "@/server/search/catalog";
 import { applyEntryOp } from "./entryOps";
 import { applyTitleOp } from "./titleOps";
 
-export function applyOp(userId: string, op: LibraryOp) {
+export async function applyOp(userId: string, op: LibraryOp) {
+  // Asking a source can take seconds, so it happens outside the transaction.
+  const catalogTitleId =
+    op.type === "addFromSearch"
+      ? (await catalogForResult(op.resultId)).id
+      : undefined;
   return db.$transaction(
     async (tx) => {
       switch (op.type) {
@@ -19,7 +25,7 @@ export function applyOp(userId: string, op: LibraryOp) {
           await applyEntryOp(tx, userId, op);
           return undefined;
         default:
-          return applyTitleOp(tx, userId, op);
+          return applyTitleOp(tx, userId, op, catalogTitleId);
       }
     },
     { timeout: 30_000 },

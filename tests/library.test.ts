@@ -13,6 +13,9 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   let applyOp: typeof import("@/server/library/apply").applyOp;
   let load: typeof import("@/server/library/load").loadLibrary;
   let parse: typeof import("@/server/library/validate").parseOp;
+  // A made-up show stored as if just fetched, so no source is called.
+  const externalId = `tv:9${String(Date.now()).slice(-9)}`;
+  const resultId = `tmdb:${externalId}`;
   const users: string[] = [];
   const run = Date.now().toString(36);
 
@@ -43,6 +46,19 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     ({ applyOp } = await import("@/server/library/apply"));
     ({ loadLibrary: load } = await import("@/server/library/load"));
     ({ parseOp: parse } = await import("@/server/library/validate"));
+    const { storeCatalog } = await import("@/server/search/catalog");
+    await storeCatalog({
+      source: "TMDB",
+      externalId,
+      type: "series",
+      title: "Shared Show",
+      entries: [1, 2, 3].map((number) => ({
+        externalId: `e${number}`,
+        title: `Part ${number}`,
+        season: 1,
+        number,
+      })),
+    });
     alice = await newUser("alice");
     bob = await newUser("bob");
     await save(alice, {
@@ -54,6 +70,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
 
   after(async () => {
     await db.user.deleteMany({ where: { id: { in: users } } });
+    await db.catalogTitle.deleteMany({ where: { externalId } });
     await db.$disconnect();
   });
 
@@ -156,9 +173,13 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     const first = await save(alice, {
       type: "addFromSearch",
       itemId: a,
-      resultId: "s-dune",
+      resultId: resultId,
     });
-    await save(bob, { type: "addFromSearch", itemId: b, resultId: "s-dune" });
+    await save(bob, {
+      type: "addFromSearch",
+      itemId: b,
+      resultId: resultId,
+    });
     const [one] = first!.entries;
     await save(alice, {
       type: "renameEntry",

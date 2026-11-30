@@ -4,6 +4,7 @@ import { progressWords } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 import { Poster } from "./Poster";
+import { SourceLink } from "./SourceLink";
 
 export function MediaHeader({
   item,
@@ -16,7 +17,12 @@ export function MediaHeader({
 
   return (
     <header className="flex items-center gap-4">
-      <Poster id={item.id} title={item.title} className="w-20 rounded-md" />
+      <Poster
+        id={item.id}
+        title={item.title}
+        src={item.posterUrl}
+        className="w-20 rounded-md"
+      />
       <div className="min-w-0 flex-1">
         <h1 className="text-large-title font-semibold text-balance">
           {item.title}
@@ -32,6 +38,7 @@ export function MediaHeader({
           {item.tag && <Badge>{item.tag}</Badge>}
           {item.custom && <Badge>Added by you</Badge>}
         </div>
+        <SourceLink sourceId={item.sourceId} />
       </div>
       {menu && <div className="self-start">{menu}</div>}
     </header>

@@ -54,6 +54,7 @@ export function HomeView() {
                   {/* A group goes by its name, labelled with the part in progress. */}
                   <TitleLink
                     posterId={groupId ?? item.id}
+                    posterUrl={item.posterUrl}
                     title={groupId ? groups[groupId] : item.title}
                     detail={
                       // The title is named too when it differs from the group.
@@ -93,6 +94,7 @@ export function HomeView() {
                   {/* The type stays here, to say which part is finished. */}
                   <TitleLink
                     posterId={item.id}
+                    posterUrl={item.posterUrl}
                     title={item.groupId ? groups[item.groupId] : item.title}
                     detail={`${typeOf(item)} · ${count} ${unitName(item.type, count)} ${progressWords(item.type).done}`}
                     onOpen={() => open(item.id)}

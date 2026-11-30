@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchResults } from "@/components/search/SearchResults";
-import { useDummySearch } from "@/components/search/useDummySearch";
+import { SourceCredits } from "@/components/search/SourceCredits";
+import { useTitleSearch } from "@/components/search/useTitleSearch";
 import { Button } from "@/components/ui/Button";
 import { useLibrary } from "@/context/LibraryProvider";
 
@@ -13,7 +14,7 @@ export function SearchView({ groupId }: { groupId?: string }) {
   const [query, setQuery] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
-  const state = useDummySearch(query, attempt);
+  const state = useTitleSearch(query, attempt);
 
   if (adding) {
     return (
@@ -48,6 +49,7 @@ export function SearchView({ groupId }: { groupId?: string }) {
           Add your own
         </Button>
       </div>
+      <SourceCredits />
     </div>
   );
 }

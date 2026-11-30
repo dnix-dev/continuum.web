@@ -19,11 +19,19 @@ export function ResultCard({
 }) {
   return (
     <article className="flex items-center gap-3 rounded-lg bg-surface p-3 shadow-sm">
-      <Poster id={result.id} title={result.title} className="w-12" />
+      <Poster
+        id={result.id}
+        title={result.title}
+        src={result.posterUrl}
+        className="w-12"
+      />
       <div className="min-w-0 flex-1">
-        <h2 className="truncate font-semibold">{result.title}</h2>
+        <h2 className="line-clamp-2 font-semibold break-words">
+          {result.title}
+        </h2>
         <p className="text-caption text-secondary">
-          {typeLabel(result.type)} · {result.year}
+          {typeLabel(result.type)}
+          {result.year && ` · ${result.year}`}
         </p>
       </div>
       <Button

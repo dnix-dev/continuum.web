@@ -11,7 +11,7 @@ export function SearchBox({
     <Input
       type="search"
       aria-label="Search for something to watch or read"
-      placeholder="Shows, movies, comics, novels…"
+      placeholder="TV series and movies…"
       autoComplete="off"
       value={value}
       onChange={(event) => onChange(event.target.value)}

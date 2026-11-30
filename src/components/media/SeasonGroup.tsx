@@ -1,6 +1,7 @@
 import { watchedCount } from "@/lib/ranges";
 import { AddEntry } from "./AddEntry";
 import { DisclosureGroup } from "./DisclosureGroup";
+import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
@@ -14,6 +15,16 @@ export function SeasonGroup({
   defaultOpen: boolean;
 }) {
   const name = `Season ${season}`;
+  const newestFirst = useEntryEditing()?.newestFirst ?? false;
+  // The button sits where the new episode will appear.
+  const add = (
+    <AddEntry
+      type={props.type}
+      season={season}
+      entries={props.entries}
+      groupName={name}
+    />
+  );
 
   return (
     <DisclosureGroup
@@ -28,13 +39,9 @@ export function SeasonGroup({
       }
       className="rounded-lg bg-surface px-2 shadow-sm"
     >
+      {newestFirst && add}
       <GroupedEntries {...props} groupName={name} />
-      <AddEntry
-        type={props.type}
-        season={season}
-        entries={props.entries}
-        groupName={name}
-      />
+      {!newestFirst && add}
     </DisclosureGroup>
   );
 }

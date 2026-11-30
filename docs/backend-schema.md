@@ -1,6 +1,6 @@
 # Backend step 1: data design
 
-**Status: approved; steps 2 (database), 3 (accounts) and 4 (saving) done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and has the Session, Account and Verification tables for Better Auth in place of the sketch's `passwordHash`.
+**Status: approved; steps 2 (database), 3 (accounts), 4 (saving) and 5 (search, except comics and novels) done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and has the Session, Account and Verification tables for Better Auth in place of the sketch's `passwordHash`.
 
 ## Confirmed choices
 
@@ -244,6 +244,15 @@ The terms also bar making "derivatives" of TMDB content. How that applies to a c
 - Ids for new things are made in the browser, so they can be used before the save returns. Adding from search waits for the server.
 - Not synced live: a second device shows changes after a refresh.
 - Theme and accent are still kept in the browser.
+
+## How search works (step 5)
+
+- The browser asks the server; keys never leave it.
+- TMDB first (TV, movies, collections). TVmaze if TMDB fails or lists no show of that name. TMDB's Japanese animation is labelled Anime.
+- Adding fetches the entry list before saving: seasons without specials, and only episodes and films already out.
+- A stored title is reused for a day. After each visit, up to 3 of the user's titles older than 3 days are refreshed. Removed entries are kept (`removedAt`).
+- Unused TMDB and TVmaze copies are deleted after 150 days. **Before going live**, add a scheduled job: titles of users who never return would otherwise pass TMDB's 6-month limit.
+- Not done: Jikan (its API could not be reached), OMDb, the duplicate "merge or keep both" question, and the TMDB logo.
 
 ## After approval
 

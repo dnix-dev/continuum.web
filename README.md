@@ -8,7 +8,7 @@ It is **not a streaming or reading site**. It only tracks progress.
 
 ## Status
 
-Accounts and the library are real: both are saved in the local database. New accounts start empty. **Search still uses sample data**, with made-up episode lists; there is no external API yet.
+Accounts and the library are real: both are saved in the local database. New accounts start empty. **Search is real** for TV series, movies and movie franchises, using TMDB with TVmaze as the fallback. Anime comes through the same sources. Comics and novels are added by hand.
 
 - Theme and accent colour are saved in the browser
 - There is no "forgot password" or email verification yet
@@ -22,7 +22,6 @@ npm install
 cp .env.example .env   # fill in the passwords and BETTER_AUTH_SECRET
 npm run db:up          # start PostgreSQL on this computer only
 npm run db:migrate     # create or update the tables
-npm run db:seed        # sample account and data (replaces them)
 npm run dev            # http://localhost:3000
 ```
 
@@ -41,14 +40,11 @@ Create an OAuth client in Google Cloud Console with the redirect address `http:/
 
 ## Trying it out
 
-| To see | Do this |
-|---|---|
-| The sample library | Run the seed, then sign in as `nares@example.com` with `continuum-sample` (local only) |
-| An empty library | Sign up as a new user |
-| Search results | Search `game`, `dune`, `one piece`, `titan`, `solo`, `tales` or `hobbit` |
-| Search error | Search `error` |
-| A group | In the sample account, open **One Piece** in the sidebar |
-| A very long list | Open the One Piece anime or manga inside that group |
+Sign up with any email and a password of at least 8 characters. A new account starts empty.
+
+For a quick local login, run `npm run db:admin`, then sign in as `admin@admin.local` with the password `admin`. It is an ordinary account with a deliberately weak password, and the script refuses to run against a database that isn't local.
+
+Search needs `TMDB_ACCESS_TOKEN` in `.env` (without it, only TVmaze is used). Comics and novels are added with **Add your own**.
 
 ## What works
 
@@ -82,7 +78,6 @@ src/
 ├── components/     landing, auth, layout, views, media, group, home,
 │                   search, settings, ui
 ├── context/        auth, library, view and theme state
-├── data/dummy.ts   sample data for the seed and for search
 ├── server/         database, sign-in and saving (server only)
 ├── lib/            helpers (progress, types, grouping, links)
 └── types/media.ts  data shapes
@@ -95,14 +90,15 @@ Colours, radii and shadows are CSS variables in `src/app/globals.css`. Component
 - [Project brief](continuum_restructure.md)
 - [UI structure and behaviour](docs/ui-structure.md)
 - [Design tokens](docs/design-tokens.md)
-- [Sample data](docs/dummy-data.md)
 - [Stage 1](docs/stage-1-plan.md) and [stage 2](docs/stage-2-plan.md) checklists
 - [Project rules](CLAUDE.md)
 
 ## Not done yet
 
 - Password reset and email verification
-- Real search data (planned: TMDB, TVMaze, OMDb and Jikan). A source for manga chapter lists and for novels and other comics is still undecided
+- A search source for manga, manhwa, manhua and novels (Jikan could not be reached; undecided)
+- The TMDB logo next to its credit
+- Asking before merging an entry you added with one the source later publishes
 - Wider test coverage: only a few helper functions are tested
 - Testing on Safari and real phones, especially hold-and-drag
 - Footer pages (About, Privacy, Terms) and TMDB attribution

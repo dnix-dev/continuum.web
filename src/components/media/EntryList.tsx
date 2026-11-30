@@ -4,6 +4,7 @@ import { AddMovie } from "./AddMovie";
 import { RANGE_SIZE } from "@/lib/ranges";
 import { MarkAllButton } from "./MarkAllButton";
 import { SortButton } from "./SortButton";
+import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
 
@@ -12,6 +13,13 @@ export function EntryList({
   heading,
   ...props
 }: Omit<EntriesProps, "groupName"> & { heading: string }) {
+  const newestFirst = useEntryEditing()?.newestFirst ?? false;
+  // The button sits where the new entry will appear.
+  const add = isMovieType(props.type) ? (
+    <AddMovie entries={props.entries} groupName={heading} />
+  ) : (
+    <AddEntry type={props.type} entries={props.entries} groupName={heading} />
+  );
   return (
     <section className="rounded-lg bg-surface p-2 shadow-sm">
       <div className="flex min-h-14 items-center justify-between gap-2 pl-2">
@@ -23,16 +31,9 @@ export function EntryList({
           <SortButton groupName={heading} />
         )}
       </div>
+      {newestFirst && add}
       <GroupedEntries {...props} groupName={heading} />
-      {isMovieType(props.type) ? (
-        <AddMovie entries={props.entries} groupName={heading} />
-      ) : (
-        <AddEntry
-          type={props.type}
-          entries={props.entries}
-          groupName={heading}
-        />
-      )}
+      {!newestFirst && add}
     </section>
   );
 }

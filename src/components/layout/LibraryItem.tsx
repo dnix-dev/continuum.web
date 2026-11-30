@@ -4,6 +4,7 @@ import { cn } from "@/lib/cn";
 /** A sidebar row: one title, or a whole group. */
 export function LibraryItem({
   posterId,
+  posterUrl,
   title,
   detail,
   active,
@@ -11,6 +12,7 @@ export function LibraryItem({
   onSelect,
 }: {
   posterId: string;
+  posterUrl?: string;
   title: string;
   detail: string;
   active: boolean;
@@ -30,7 +32,7 @@ export function LibraryItem({
         collapsed && "justify-center",
       )}
     >
-      <Poster id={posterId} title={title} />
+      <Poster id={posterId} title={title} src={posterUrl} />
       {!collapsed && (
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body font-medium">{title}</span>

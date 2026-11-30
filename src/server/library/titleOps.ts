@@ -1,5 +1,4 @@
 // Saving added, edited, deleted and grouped titles.
-import { buildDummyEntries, dummySearchResults } from "@/data/dummy";
 import type {
   MediaType as DbType,
   TypeAction,
@@ -48,47 +47,18 @@ async function tidy(tx: Tx, userId: string) {
   await tx.customType.deleteMany({ where: { userId, items: { none: {} } } });
 }
 
-/** Shared catalog title for a sample search result, built once. */
-async function catalogFor(tx: Tx, resultId: string) {
-  // Step 5 replaces this with real search sources.
-  const result = dummySearchResults.find((r) => r.id === resultId);
-  if (!result) throw new NotAllowed("unknown search result");
-  const key = {
-    source: "SAMPLE" as const,
-    externalId: result.id,
-    type: toDbType(result.type),
-  };
-  const existing = await tx.catalogTitle.findUnique({
-    where: { source_externalId_type: key },
-  });
-  if (existing) return existing;
-
-  return tx.catalogTitle.create({
-    data: {
-      ...key,
-      title: result.title,
-      year: result.year,
-      fetchedAt: new Date(),
-      entries: {
-        create: buildDummyEntries(result).map((entry, index) => ({
-          externalId: entry.id,
-          title: entry.title,
-          season: entry.season,
-          number: entry.number,
-          releaseDate: entry.releaseDate ? new Date(entry.releaseDate) : null,
-          sortKey: (index + 1) * SPACING,
-        })),
-      },
-    },
-  });
-}
-
-export async function applyTitleOp(tx: Tx, userId: string, op: TitleOp) {
+export async function applyTitleOp(
+  tx: Tx,
+  userId: string,
+  op: TitleOp,
+  /** For `addFromSearch`: fetched beforehand. */
+  catalogTitleId?: string,
+) {
   switch (op.type) {
     case "addFromSearch": {
-      const catalog = await catalogFor(tx, op.resultId);
+      if (!catalogTitleId) throw new NotAllowed("no catalog title");
       const item = await tx.libraryItem.create({
-        data: { id: op.itemId, userId, catalogTitleId: catalog.id },
+        data: { id: op.itemId, userId, catalogTitleId },
         include: ITEM_INCLUDE,
       });
       return toMediaItem(item);

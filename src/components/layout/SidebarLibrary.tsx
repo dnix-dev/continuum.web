@@ -76,6 +76,11 @@ export function SidebarLibrary({
               <li key={id}>
                 <LibraryItem
                   posterId={id}
+                  posterUrl={
+                    row.kind === "item"
+                      ? row.item.posterUrl
+                      : row.members.find((m) => m.posterUrl)?.posterUrl
+                  }
                   title={title}
                   detail={detail}
                   active={active}
