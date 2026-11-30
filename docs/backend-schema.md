@@ -193,6 +193,10 @@ model CustomType {
 
 **Deleting.** Removing a title removes the user's rows only. Deleting an account removes everything that belongs to that user.
 
+## Posters chosen by the user
+
+`LibraryItem.posterUrl` overrides the catalog's picture: an address on a source's own image host, or `/api/posters/<item>` for an upload. Uploads are JPEG, at most 300 KB, stored in `ItemPoster` and served only to their owner. Moving them to file storage is the step to take if there are many users.
+
 ## Limits and safety
 
 The server must enforce these; today they exist only in the browser.

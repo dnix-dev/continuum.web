@@ -17,6 +17,7 @@ export default function Privacy() {
             "Your password, only as a scrambled form (a hash) that can't be turned back into the password.",
             "If you sign in with Google: the name, email and picture Google shares, and the keys it issues for that sign-in.",
             "Your library: titles, what you ticked and when, notes, tags, groups and your own entries.",
+            "Pictures you upload as posters. They are shrunk on your device first, which drops details such as where a photo was taken, and only you can see them.",
             "For each sign-in: its expiry and, where available, the IP address and browser it came from.",
           ]}
         />
@@ -47,7 +48,8 @@ export default function Privacy() {
               : when you search to add a title, our server sends them the words
               you typed, not who you are.
             </>,
-            "Posters load straight from TMDB or TVmaze, so they can see your IP address and browser, as with any image on the web.",
+            "If you search for a poster, our server sends the words you typed to TMDB or Open Library.",
+            "Posters load straight from TMDB, TVmaze or Open Library (with the Internet Archive, which hosts its covers), so they can see your IP address and browser, as with any image on the web.",
             <>
               <External href="https://policies.google.com/privacy">
                 Google

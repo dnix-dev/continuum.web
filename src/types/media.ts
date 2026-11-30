@@ -33,7 +33,8 @@ export interface MediaItem {
   tag?: string; // "Live action", "Fan-made" and so on
   updatedAt?: number; // last change, in ms; the sidebar sorts by it
   progressAt?: number; // last time something was marked watched or read
-  posterUrl?: string; // from the source; otherwise a placeholder is drawn
+  posterUrl?: string; // chosen, uploaded or from the source; else a placeholder
+  ownPoster?: boolean; // the user chose it, so it can be reset
   sourceId?: string; // which search result this came from
   rating?: number;
   notes?: string;

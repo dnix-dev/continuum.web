@@ -9,9 +9,10 @@ import type { MediaItem } from "@/types/media";
 import { EditDetailsForm } from "./EditDetailsForm";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
+import { PosterDialog } from "./PosterDialog";
 import { TagForm } from "./TagForm";
 
-type Panel = "edit" | "tag" | "group" | "delete";
+type Panel = "edit" | "tag" | "group" | "poster" | "delete";
 
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
@@ -65,6 +66,10 @@ export function ItemActions({
         ]
       : []),
     { label: "Set tag", onSelect: () => show("tag") },
+    {
+      label: item.posterUrl ? "Change poster" : "Add poster",
+      onSelect: () => show("poster"),
+    },
     item.groupId
       ? {
           label: "Remove from group",
@@ -83,6 +88,7 @@ export function ItemActions({
     <div className="flex flex-col gap-3">
       <MediaHeader
         item={item}
+        onAddPoster={() => setOpen("poster")}
         menu={
           <ActionMenu
             label={`Options for ${item.title}`}
@@ -98,6 +104,7 @@ export function ItemActions({
       />
       {open === "edit" && <EditDetailsForm item={item} onClose={close} />}
       {open === "tag" && <TagForm item={item} onClose={close} />}
+      {open === "poster" && <PosterDialog item={item} onClose={close} />}
       {open === "group" && !item.groupId && (
         <GroupPicker
           item={item}

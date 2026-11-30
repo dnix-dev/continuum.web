@@ -6,11 +6,12 @@ export class SourceError extends Error {}
 export async function getJson<T>(
   url: string,
   headers: Record<string, string> = {},
+  timeout = TIMEOUT_MS,
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(url, {
       headers: { "user-agent": "Continuum/0.1", ...headers },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
       cache: "no-store",
     });
     // Both sources ask callers to pause and retry when limited.
@@ -24,7 +25,11 @@ export async function getJson<T>(
   }
 }
 
-const IMAGE_HOSTS = ["image.tmdb.org", "static.tvmaze.com"];
+const IMAGE_HOSTS = [
+  "image.tmdb.org",
+  "static.tvmaze.com",
+  "covers.openlibrary.org",
+];
 
 /** Only https pictures from the sources themselves are ever shown. */
 export function safeImage(url: string | null | undefined) {

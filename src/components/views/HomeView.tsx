@@ -64,11 +64,8 @@ export function HomeView() {
                         ? `${typeOf(item)} · ${item.title}`
                         : typeOf(item)
                     }
-                    onOpen={() =>
-                      groupId
-                        ? showView({ name: "group", id: groupId })
-                        : open(item.id)
-                    }
+                    // Straight to the title; its page links back to the group.
+                    onOpen={() => open(item.id)}
                     onMarkNext={(entry) => quick.mark(item, entry)}
                   />
                 </li>

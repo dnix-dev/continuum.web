@@ -39,6 +39,8 @@ interface LibraryContextValue {
   setNotes: (itemId: string, notes: string) => void;
   updateDetails: (itemId: string, title: string, year?: number) => void;
   renameTitle: (itemId: string, title: string) => void;
+  /** Shows a poster the server has already saved. */
+  showPoster: (itemId: string, url: string | undefined, own: boolean) => void;
   removeItems: (itemIds: string[]) => void;
   groups: Groups;
   createGroup: (name: string, itemIds: string[]) => void;
@@ -307,6 +309,12 @@ export function LibraryProvider({
     send({ type: "updateItem", itemId, title });
   };
 
+  const showPoster = (
+    itemId: string,
+    posterUrl: string | undefined,
+    ownPoster: boolean,
+  ) => updateItem(itemId, (item) => ({ ...item, posterUrl, ownPoster }));
+
   const removeItems = (itemIds: string[]) => {
     setLibrary((items) => items.filter((item) => !itemIds.includes(item.id)));
     send({ type: "removeItems", itemIds });
@@ -387,6 +395,7 @@ export function LibraryProvider({
         setNotes,
         updateDetails,
         renameTitle,
+        showPoster,
         removeItems,
         groups,
         createGroup,

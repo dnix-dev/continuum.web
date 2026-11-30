@@ -175,6 +175,10 @@ model LibraryItem {
   /// Set by the app: only real edits change it (see the design).
   updatedAt           DateTime  @default(now())
 
+  /// A poster the user chose: an online address, or this app's own for an upload.
+  posterUrl String?     @db.VarChar(500)
+  poster    ItemPoster?
+
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   // NoAction is checked after cascades, so deleting an account still works.
   catalogTitle CatalogTitle? @relation(fields: [catalogTitleId], references: [id], onDelete: NoAction)
@@ -240,4 +244,13 @@ model CustomType {
   items LibraryItem[]
 
   @@unique([userId, name])
+}
+
+/// An uploaded poster, already shrunk by the browser. Private to its owner.
+model ItemPoster {
+  itemId    String   @id
+  data      Bytes
+  updatedAt DateTime @default(now()) @updatedAt
+
+  item LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
 }

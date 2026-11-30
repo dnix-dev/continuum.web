@@ -37,7 +37,8 @@ export default function About() {
           <External href="https://creativecommons.org/licenses/by-sa/4.0/">
             CC BY-SA
           </External>
-          .
+          . Book covers you search for come from{" "}
+          <External href="https://openlibrary.org/">Open Library</External>.
         </p>
         <p>
           Posters and titles belong to their owners. The information can be
