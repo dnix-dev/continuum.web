@@ -38,16 +38,20 @@ enum Source {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  emailVerified Boolean  @default(false)
-  name          String
-  image         String?
+  id              String   @id @default(cuid())
+  email           String   @unique
+  emailVerified   Boolean  @default(false)
+  name            String
+  image           String?
+  /// For signing in without the email. Stored in lower case.
+  username        String?  @unique @db.VarChar(30)
+  /// The username as it was typed.
+  displayUsername String?  @db.VarChar(30)
   /// light, dark or system.
-  themeMode     String?
-  accent        String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now()) @updatedAt
+  themeMode       String?
+  accent          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
 
   sessions    Session[]
   accounts    Account[]

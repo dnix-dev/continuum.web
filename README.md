@@ -36,13 +36,13 @@ npm run dev            # http://localhost:3000
 
 ### Google sign-in (optional)
 
-Create an OAuth client in Google Cloud Console with the redirect address `http://localhost:3000/api/auth/callback/google`, put the ID and secret in `.env`, and restart the app.
+Create an OAuth client in Google Cloud Console with the redirect address `http://localhost:3000/api/auth/callback/google`, put the ID and secret in `.env`, and restart the app. The button is hidden until both are set.
 
 ## Trying it out
 
 Sign up with any email and a password of at least 8 characters. A new account starts empty.
 
-For a quick local login, run `npm run db:admin`, then sign in as `admin@admin.local` with the password `admin`. It is an ordinary account with a deliberately weak password, and the script refuses to run against a database that isn't local.
+For a quick local login, run `npm run db:admin`, then sign in as `admin` (or `admin@admin.local`) with the password `admin`. It is an ordinary account with a deliberately weak password, and the script refuses to run against a database that isn't local.
 
 Search needs `TMDB_ACCESS_TOKEN` in `.env` (without it, only TVmaze is used). Comics and novels are added with **Add your own**.
 

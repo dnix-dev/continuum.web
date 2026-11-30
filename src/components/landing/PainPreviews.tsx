@@ -5,26 +5,35 @@ import { StatusMark } from "@/components/ui/StatusMark";
 import type { LandingData } from "@/lib/landingData";
 import { PreviewRow } from "./PreviewRow";
 
+/**
+ * Poster beside an example. It stretches to the example's height, trimming its
+ * sides if need be. On phones the heading sits above both, to keep that small.
+ */
 function WithPoster({
   id,
   title,
   posterUrl,
+  heading,
   children,
 }: {
   id: string;
   title: string;
   posterUrl?: string;
+  heading: string;
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 lg:gap-5">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 lg:grid-rows-[auto_1fr] lg:gap-x-5">
+      <p className="col-span-2 font-semibold text-balance lg:col-span-1 lg:col-start-2">
+        {heading}
+      </p>
       <Poster
         id={id}
         title={title}
         src={posterUrl}
-        className="w-20 rounded-md lg:w-40"
+        className="col-start-1 row-start-2 aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md sm:w-28 lg:row-span-2 lg:row-start-1 lg:min-h-60 lg:w-40"
       />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 lg:col-start-2">{children}</div>
     </div>
   );
 }
@@ -35,9 +44,13 @@ export function EpisodePreview({
   posterUrl,
 }: LandingData["episodes"]) {
   return (
-    <WithPoster id="got" title="Game of Thrones" posterUrl={posterUrl}>
-      <p className="font-semibold text-balance">{show}</p>
-      <ul className="mt-2 flex flex-col gap-1">
+    <WithPoster
+      id="got"
+      title="Game of Thrones"
+      posterUrl={posterUrl}
+      heading={show}
+    >
+      <ul className="flex flex-col gap-1">
         {titles.map((title, i) => {
           const next = i === titles.length - 1;
           return (
@@ -61,9 +74,13 @@ const RANGES = [
 
 export function ChapterPreview({ posterUrl }: { posterUrl?: string }) {
   return (
-    <WithPoster id="solo-leveling" title="Solo Leveling" posterUrl={posterUrl}>
-      <p className="font-semibold">Solo Leveling · Manhwa</p>
-      <div className="mt-3 rounded-md bg-accent-soft p-3">
+    <WithPoster
+      id="solo-leveling"
+      title="Solo Leveling"
+      posterUrl={posterUrl}
+      heading="Solo Leveling · Manhwa"
+    >
+      <div className="rounded-md bg-accent-soft p-3">
         <p className="text-caption text-secondary">Continue reading from</p>
         <p className="font-medium">Chapter 142</p>
       </div>

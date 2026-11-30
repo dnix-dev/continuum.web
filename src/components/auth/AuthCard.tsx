@@ -14,7 +14,7 @@ const TABS = [
   { value: "sign-up", label: "Sign up" },
 ] as const;
 
-export function AuthCard() {
+export function AuthCard({ google }: { google: boolean }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("sign-in");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
@@ -52,16 +52,20 @@ export function AuthCard() {
           setError("");
         }}
       />
-      <GoogleButton
-        loading={busy === "google"}
-        disabled={busy !== null}
-        onClick={() => run("google", signInWithGoogle)}
-      />
-      <div className="flex items-center gap-3 text-caption text-muted">
-        <span className="h-px flex-1 bg-border" />
-        or
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {google && (
+        <>
+          <GoogleButton
+            loading={busy === "google"}
+            disabled={busy !== null}
+            onClick={() => run("google", signInWithGoogle)}
+          />
+          <div className="flex items-center gap-3 text-caption text-muted">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      )}
       {error && (
         <p
           role="alert"

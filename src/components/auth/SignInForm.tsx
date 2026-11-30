@@ -3,12 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
-import { signInWithEmail } from "@/lib/authActions";
+import { signIn } from "@/lib/authActions";
 import type { AuthFormProps } from "./types";
 import { Field } from "@/components/ui/Field";
 import { focusFirstError } from "./focusFirstError";
 import { PasswordInput } from "./PasswordInput";
-import { hasErrors, validateEmail, type Errors } from "./validation";
+import { hasErrors, validateIdentifier, type Errors } from "./validation";
 
 export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const [password, setPassword] = useState("");
@@ -17,13 +17,13 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next: Errors = {
-      email: validateEmail(email),
+      email: validateIdentifier(email.trim()),
       password: password ? undefined : "Enter your password.",
     };
     // Rendered first, so the focused field already points at its message.
     flushSync(() => setErrors(next));
     if (hasErrors(next)) focusFirstError(event.currentTarget, next);
-    else run("form", () => signInWithEmail(email, password));
+    else run("form", () => signIn(email.trim(), password));
   };
 
   return (
@@ -35,10 +35,11 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
       className="flex flex-col gap-4"
     >
       <Field
-        label="Email"
-        type="email"
+        label="Email or username"
         name="email"
-        autoComplete="email"
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
         value={email}
         onChange={(event) => onEmailChange(event.target.value)}
         error={errors.email}

@@ -18,9 +18,9 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 1. **Top bar:** "Continuum" name, theme toggle
 2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of this week's trending titles (swipe, dots, pause; auto-advance is off for reduced motion)
 3. **Auth card:** form with a Sign in / Sign up switch
-   - At the top: "Continue with Google" button (same on both tabs), then a divider line with "or"
-   - Sign in: email, password, "Sign in" button
-   - Sign up: name, email, password, confirm password, "Create account" button
+   - At the top, only when the Google keys are set: "Continue with Google" button (same on both tabs), then a divider line with "or"
+   - Sign in: email or username, password, "Sign in" button
+   - Sign up: name, username (optional), email, password, confirm password, "Create account" button
    - Inline validation messages, show / hide password, loading state on submit, error state (for example "That password doesn't match")
 4. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each beside a static preview of the screen that answers it, sides alternating on desktop
 5. **How it works:** three connected steps (Search a title, Add it, Tick off what you've finished), then a closing "Get started" link back to the form
@@ -116,6 +116,7 @@ src/
 - `ThemeProvider`: mode and accent, saved to localStorage
 
 ## Behaviors to design
+- Sign in takes an email or a username. Sign up has an optional username: 3 to 30 letters, numbers, dots or underscores, unique, case ignored
 - A TV drama added from search starts with the tag K-Drama, C-Drama, J-Drama or Thai Drama, by its first country on TMDB. The type stays TV Series; the tag can be changed or removed and is never put back. TVmaze results and titles added earlier get none
 - The ⋮ menu of an episode, chapter or release starts with when it was finished ("Watched Dec 1, 2026, 9:14 PM"), "date not recorded" after bulk marking, or "Not watched yet"
 - The resume label follows the type: "Continue watching from", "Continue reading from", "Continue listening from" (own types marked "complete": "Continue from")

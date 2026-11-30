@@ -16,7 +16,8 @@ export function ShowcaseSlide({
         id={item.id}
         title={item.title}
         src={item.posterUrl}
-        className="w-24 rounded-md lg:w-48"
+        // As tall as the card, whatever its text needs.
+        className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md lg:min-h-72 lg:w-48"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div>

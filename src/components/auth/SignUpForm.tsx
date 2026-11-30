@@ -12,11 +12,13 @@ import {
   hasErrors,
   validateEmail,
   validatePassword,
+  validateUsername,
   type Errors,
 } from "./validation";
 
 export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -25,6 +27,7 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
     event.preventDefault();
     const next: Errors = {
       name: name.trim() ? undefined : "Enter your name.",
+      username: validateUsername(username),
       email: validateEmail(email),
       password: validatePassword(password),
       confirm: confirm === password ? undefined : "Passwords don't match.",
@@ -32,7 +35,11 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
     // Rendered first, so the focused field already points at its message.
     flushSync(() => setErrors(next));
     if (hasErrors(next)) focusFirstError(event.currentTarget, next);
-    else run("form", () => signUpWithEmail(name.trim(), email, password));
+    else {
+      run("form", () =>
+        signUpWithEmail(name.trim(), email, password, username || undefined),
+      );
+    }
   };
 
   return (
@@ -50,6 +57,17 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         value={name}
         onChange={(event) => setName(event.target.value)}
         error={errors.name}
+      />
+      <Field
+        label="Username (optional)"
+        name="username"
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
+        maxLength={30}
+        value={username}
+        onChange={(event) => setUsername(event.target.value.trim())}
+        error={errors.username}
       />
       <Field
         label="Email"

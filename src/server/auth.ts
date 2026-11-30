@@ -3,10 +3,11 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { username } from "better-auth/plugins";
 import { db } from "./db";
+import { googleKeys } from "./google";
 
 const MAX_NAME = 120;
-const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
@@ -15,16 +16,7 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
   },
-  // Google sign-in appears once both keys are set.
-  socialProviders:
-    GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
-      ? {
-          google: {
-            clientId: GOOGLE_CLIENT_ID,
-            clientSecret: GOOGLE_CLIENT_SECRET,
-          },
-        }
-      : {},
+  socialProviders: googleKeys ? { google: googleKeys } : {},
   // A Google sign-in must never take over a password account by email alone.
   account: { accountLinking: { disableImplicitLinking: true } },
   databaseHooks: {
@@ -43,6 +35,8 @@ export const auth = betterAuth({
       },
     },
   },
-  // Keep this last: it lets server code set cookies.
-  plugins: [nextCookies()],
+  // It would tell anyone whether a username exists.
+  disabledPaths: ["/is-username-available"],
+  // Keep nextCookies last: it lets server code set cookies.
+  plugins: [username(), nextCookies()],
 });

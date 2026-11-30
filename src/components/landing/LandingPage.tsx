@@ -13,7 +13,14 @@ import { LandingFooter } from "./LandingFooter";
 import { LandingTopBar } from "./LandingTopBar";
 import { PainPoints } from "./PainPoints";
 
-export function LandingPage({ data }: { data: LandingData }) {
+export function LandingPage({
+  data,
+  google,
+}: {
+  data: LandingData;
+  /** Whether Google sign-in is set up. */
+  google: boolean;
+}) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -35,7 +42,7 @@ export function LandingPage({ data }: { data: LandingData }) {
           className="mx-auto grid w-full max-w-md scroll-mt-24 gap-8 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-16"
         >
           <Hero trending={data.trending} />
-          <AuthCard />
+          <AuthCard google={google} />
         </div>
         <PainPoints data={data} />
         <HowItWorks />

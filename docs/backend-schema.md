@@ -1,6 +1,6 @@
 # Backend step 1: data design
 
-**Status: approved; steps 2 (database), 3 (accounts), 4 (saving) and 5 (search, except comics and novels) done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, column length limits, two database checks, and has the Session, Account and Verification tables for Better Auth in place of the sketch's `passwordHash`.
+**Status: approved; steps 2 (database), 3 (accounts), 4 (saving) and 5 (search, except comics and novels) done.** The real schema is [prisma/schema.prisma](../prisma/schema.prisma), which is authoritative where it differs from the sketch below: it adds a `SAMPLE` source for seed data, optional unique usernames, column length limits, two database checks, and has the Session, Account and Verification tables for Better Auth in place of the sketch's `passwordHash`.
 
 ## Confirmed choices
 
