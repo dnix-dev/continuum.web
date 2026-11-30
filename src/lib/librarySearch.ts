@@ -7,7 +7,7 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-/** Your titles whose name, or group's name, contains the words. No requests. */
+/** Your titles whose name, group name or note contains the words. No requests. */
 export function searchLibrary(
   library: MediaItem[],
   groups: Groups,
@@ -16,8 +16,10 @@ export function searchLibrary(
   const term = plain(query.trim());
   if (!term) return [];
   return library.filter((item) =>
-    [item.title, item.groupId ? groups[item.groupId] : ""].some((name) =>
-      plain(name).includes(term),
-    ),
+    [
+      item.title,
+      item.groupId ? groups[item.groupId] : "",
+      item.notes ?? "",
+    ].some((text) => plain(text).includes(term)),
   );
 }
