@@ -1,6 +1,7 @@
 // Server actions can be called by anyone with any data, so nothing from the
 // browser is trusted until it has been through here.
 import { MAX_ENTRIES, type CustomMediaInput } from "@/lib/customMedia";
+import { isEntryNumber } from "@/lib/entryNumber";
 import type { LibraryOp, WatchedState } from "@/lib/libraryOps";
 import { BUILT_IN } from "@/lib/mediaTypes";
 import type { Entry, MediaType } from "@/types/media";
@@ -57,7 +58,7 @@ function list<T>(value: unknown, read: (v: unknown) => T, max = MAX_ENTRIES) {
 }
 
 const entryNumber = (value: unknown) => {
-  check(typeof value === "number" && value >= 0 && value <= 99999, "number");
+  check(typeof value === "number" && isEntryNumber(value), "number");
   return value;
 };
 const year = (value: unknown) => whole(value, 1880, 2100, "year");
