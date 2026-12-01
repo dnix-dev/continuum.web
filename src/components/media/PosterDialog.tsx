@@ -21,13 +21,19 @@ export function PosterDialog({
     onClose,
   );
   const file = useRef<HTMLInputElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
   const source = posterSource(item.type);
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-30 bg-backdrop" />
-        <Dialog.Popup className="fixed top-1/2 left-1/2 z-30 flex max-h-[85dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto overscroll-contain rounded-lg bg-raised p-5 shadow-lg">
+        <Dialog.Popup
+          ref={popup}
+          // The window itself, so no box is selected and no keyboard opens.
+          initialFocus={popup}
+          className="fixed top-1/2 left-1/2 z-30 flex max-h-[85dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto overscroll-contain rounded-lg bg-raised p-5 shadow-lg"
+        >
           <Dialog.Title className="text-title font-semibold break-words">
             Poster for {item.title}
           </Dialog.Title>

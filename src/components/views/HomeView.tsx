@@ -45,7 +45,7 @@ export function HomeView() {
       {heading}
       <section aria-labelledby="continue" className="flex flex-col gap-3">
         <h2 id="continue" className="text-title font-semibold">
-          Continue
+          Continue tracking progress...
         </h2>
         {unfinished.length ? (
           <ul className={cn(COLUMNS, "gap-3")}>
