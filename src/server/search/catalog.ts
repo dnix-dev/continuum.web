@@ -10,6 +10,7 @@ const FRESH_DAYS = 1; // reuse without asking the source again
 const REFRESH_DAYS = 3; // look for new episodes after this
 const DROP_DAYS = 150; // unused copies go well within TMDB's 6 months
 const PER_VISIT = 3;
+const DAILY_AGE_DAYS = 30; // the daily job leaves newer ones alone
 const REFRESHED: SourceName[] = ["TMDB", "TVMAZE", "MANGAUPDATES"];
 
 const entryFields = (entry: CatalogEntryData, index: number) => ({
@@ -114,6 +115,39 @@ export async function catalogForResult(resultId: string) {
   return storeCatalog(await fetchCatalog(source, externalId));
 }
 
+/**
+ * For the daily job: brings up the oldest copies in anyone's library, so those
+ * of people who don't come back stay within TMDB's six months.
+ */
+export async function refreshOldest(limit: number, now = Date.now()) {
+  const stale = await db.catalogTitle.findMany({
+    where: {
+      source: { in: REFRESHED },
+      fetchedAt: { lt: new Date(now - DAILY_AGE_DAYS * DAY_MS) },
+      items: { some: {} },
+    },
+    orderBy: { fetchedAt: "asc" },
+    take: limit,
+  });
+  return refresh(stale);
+}
+
+/** One at a time; one that fails is left as it was and tried again. */
+async function refresh(titles: { source: string; externalId: string }[]) {
+  let done = 0;
+  for (const title of titles) {
+    try {
+      await storeCatalog(
+        await fetchCatalog(title.source as SourceName, title.externalId),
+      );
+      done++;
+    } catch (error) {
+      console.error("Catalog refresh failed:", (error as Error).message);
+    }
+  }
+  return { tried: titles.length, done };
+}
+
 /** Run after a page is sent: brings a few of this user's stale titles up. */
 export async function refreshStale(userId: string) {
   const stale = await db.catalogTitle.findMany({
@@ -125,20 +159,18 @@ export async function refreshStale(userId: string) {
     orderBy: { fetchedAt: "asc" },
     take: PER_VISIT,
   });
-  for (const title of stale) {
-    try {
-      await storeCatalog(
-        await fetchCatalog(title.source as SourceName, title.externalId),
-      );
-    } catch (error) {
-      console.error("Catalog refresh failed:", (error as Error).message);
-    }
-  }
-  await db.catalogTitle.deleteMany({
+  await refresh(stale);
+  await dropUnused();
+}
+
+/** Copies nobody has in their library go before they are too old to keep. */
+export async function dropUnused() {
+  const { count } = await db.catalogTitle.deleteMany({
     where: {
       source: { in: REFRESHED },
       fetchedAt: { lt: new Date(Date.now() - DROP_DAYS * DAY_MS) },
       items: { none: {} },
     },
   });
+  return count;
 }

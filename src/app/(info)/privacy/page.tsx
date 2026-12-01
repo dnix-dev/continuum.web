@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { External, InfoPage, List, Section } from "@/components/info/InfoPage";
+import {
+  Contact,
+  External,
+  InfoPage,
+  List,
+  Section,
+} from "@/components/info/InfoPage";
 
 export const metadata: Metadata = { title: "Privacy · Continuum" };
 
@@ -26,6 +32,26 @@ export default function Privacy() {
           We use this only to sign you in, protect accounts and show you your
           library. There is no advertising and no analytics, and we don&apos;t
           sell your information.
+        </p>
+      </Section>
+      <Section heading="The demo">
+        <p>
+          &quot;Try the demo&quot; makes a temporary account without your name
+          or email, filled with sample titles. What you do in it is removed
+          after a day, usually within the day that follows. Pictures can&apos;t
+          be uploaded to it.
+        </p>
+      </Section>
+      <Section heading="Where it runs">
+        <p>
+          The live site runs on{" "}
+          <External href="https://vercel.com/legal/privacy-policy">
+            Vercel
+          </External>{" "}
+          and keeps its database with{" "}
+          <External href="https://neon.com/privacy-policy">Neon</External>. They
+          process what is described here on our behalf, and may keep ordinary
+          server logs, including IP addresses.
         </p>
       </Section>
       <Section heading="Cookies and browser storage">
@@ -76,8 +102,8 @@ export default function Privacy() {
         </p>
         <p>
           If you used Google, it may keep listing Continuum among your connected
-          apps until you remove it in your Google account. There is no contact
-          address for requests yet.
+          apps until you remove it in your Google account. Copies in the
+          database&apos;s restore history go after a short while. <Contact />
         </p>
       </Section>
       <Section heading="Changes">

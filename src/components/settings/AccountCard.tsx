@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { ChevronIcon, PencilIcon } from "@/components/ui/icons";
 import { useAuth } from "@/context/AuthProvider";
+import { isDemoEmail } from "@/lib/demo";
 import { useState } from "react";
 import { AvatarDialog } from "./AvatarDialog";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
@@ -27,6 +28,8 @@ export function AccountCard() {
     setForm(next);
   };
   if (!user) return null;
+  // Nobody knows a demo's password, and it goes by itself.
+  const demo = isDemoEmail(user.email);
 
   return (
     <section className="rounded-lg bg-surface p-4 shadow-sm">
@@ -54,7 +57,9 @@ export function AccountCard() {
               <PencilIcon />
             </IconButton>
           </div>
-          <p className="truncate text-caption text-secondary">{user.email}</p>
+          <p className="truncate text-caption text-secondary">
+            {demo ? "Demo account" : user.email}
+          </p>
         </div>
       </div>
       {form === "name" && (
@@ -62,7 +67,13 @@ export function AccountCard() {
           <NameForm name={user.name} onClose={close} />
         </div>
       )}
-      <div className="mt-3 border-t border-border pt-2">
+      {demo && (
+        <p className="mt-3 rounded-md bg-hover px-3 py-2 text-caption text-secondary">
+          This is a demo, removed after a day. To keep a library, log out and
+          sign up.
+        </p>
+      )}
+      <div className={demo ? "hidden" : "mt-3 border-t border-border pt-2"}>
         {form === "password" ? (
           <PasswordForm
             onClose={close}
@@ -97,7 +108,7 @@ export function AccountCard() {
         Log out
       </Button>
       {/* Quieter than Log out, and last, so it isn't pressed by habit. */}
-      {hasPassword !== undefined && (
+      {!demo && hasPassword !== undefined && (
         <button
           type="button"
           onClick={() => setDeleting(true)}

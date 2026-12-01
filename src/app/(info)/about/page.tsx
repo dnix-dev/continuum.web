@@ -27,6 +27,15 @@ export default function About() {
         />
       </Section>
       <Section heading="Where the information comes from">
+        {/* TMDB's terms ask for its logo with the notice below. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/tmdb-logo.svg"
+          alt="TMDB"
+          width={154}
+          height={20}
+          className="self-start"
+        />
         <p>
           This product uses TMDB and the TMDB APIs but is not endorsed,
           certified, or otherwise approved by TMDB. Titles, episode lists and

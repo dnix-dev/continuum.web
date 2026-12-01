@@ -56,6 +56,22 @@ export function List({ items }: { items: ReactNode[] }) {
   );
 }
 
+/** Where to write about your data, once the host sets CONTACT_EMAIL. */
+export function Contact() {
+  const address = process.env.CONTACT_EMAIL;
+  return address ? (
+    <>
+      For requests, write to{" "}
+      <a className={LINK} href={`mailto:${address}`}>
+        {address}
+      </a>
+      .
+    </>
+  ) : (
+    "There is no contact address for requests yet."
+  );
+}
+
 export function External({
   href,
   children,

@@ -120,7 +120,7 @@ src/
 - `ThemeProvider`: mode and accent, saved to localStorage
 
 ## Behaviors to design
-- Poster: tapping the poster on a title opens the choices ("Add poster" on the placeholder, a pencil on an existing poster); the ⋮ menu has the same. The dialog first finds one online on pressing Search, and last uploads from the device (trimmed to 2:3, shrunk in the browser, private). Online: TMDB for watchable types, Open Library for novels and own "read" types, volume covers from Open Library plus TMDB artwork for manga, manhwa and manhua; upload only for other types. "Reset to original" when you chose one
+- Poster: tapping the poster on a title opens the choices ("Add poster" on the placeholder, a pencil on an existing poster); the ⋮ menu has the same. The dialog is large (up to 56rem wide and nearly the screen's height; two to four posters a row), only the pictures scroll, and it first finds one online on pressing Search, and last uploads from the device (trimmed to 2:3, shrunk in the browser, private). Online: TMDB for watchable types, Open Library for novels and own "read" types, volume covers from Open Library plus TMDB artwork for manga, manhwa and manhua; upload only for other types. "Reset to original" when you chose one
 - The pencil on a poster is hidden until hover or keyboard focus; on touch screens the first tap shows it and the next opens the choices
 - From 1024px, every title's page, reading ones and your own included, shows a larger poster (240px wide) on their page, with the details aligned to its top and what "More info" would say written out in place of the button (asked for when the page opens), small enough to match the poster's height: the description stops at three lines, with "Read more"
 - Those facts are a grid with each label above its value (two columns, three from 1280px when there are more than four), and the blocks share spare height equally. On wide screens they match the poster; narrower ones may run a little past it
@@ -152,7 +152,7 @@ src/
 - Same names are suggested, never grouped automatically. Titles join from their ⋮ menu, the overview's "Add to group", or by searching from there
 - The group ⋮ menu renames, ungroups (keeping titles) or deletes it with its titles
 - Watched or read rows get a soft accent-colored background and border, besides the checkbox
-- "Add your own" under search: title, type, optional year, number of episodes / chapters / parts (movie: a watched checkbox), optional progress and notes. "Start at chapter 0" adds a number 0 before 1 (and then allows a total of 0). "Add episode / chapter" accepts 0 too
+- "Add your own" under search: title, type, optional year, number of episodes / chapters / parts (movie: a watched checkbox), optional progress and notes. "Start at chapter 0" adds a number 0 before 1 (and then allows a total of 0). "Add episode / chapter" accepts 0 and decimals to two places (552.1, 552.2) too, and offers the next of the same kind
 - Every title: each season or list has an add button, and each row a ⋮ menu: Rename, Move up, Move down, Delete (only those that apply). Series, anime and manga: "Add episode / chapter" (number, optional title). Movies and collections: "Add missing or unlisted" (search TMDB movies and shorts, or choose "Type it in instead" for a title and optional year; placed by year; only the title, year and whether it is a short are saved). A release says "Short film" (40 minutes or less) or "Movie" beside its date, and nothing when the running time isn't known. The running time comes from TMDB, or a Movie / Short film choice when typed in, and the ⋮ menu has "Mark as short film" or "Mark as movie"; a movie given a second one becomes a collection. Deleting offers Undo; one entry always stays
 - On touch screens, "Add missing or unlisted" keeps the box being typed in above the keyboard: the page scrolls just far enough to put the form above it, adding only the room needed to do that
 - Notes: shown only when a title has one; otherwise "Add note" in the title's ⋮ menu opens it. Text is kept only on "Save note"; saving it empty removes it. A saved note shows as text with a pencil ("Edit note") beside the Notes heading; http(s) and www addresses are clickable (new tab). Rendered as text only, never as HTML
@@ -180,3 +180,7 @@ src/
 ## When something is wrong
 
 An unknown address shows "Page not found" with a link to the front page. A page that fails shows "Something went wrong" with "Try again" and that link; `global-error.tsx` does the same if the frame around every page fails. No error details are shown.
+
+## The demo
+
+"Try the demo" under the sign-in form opens a filled sample library without signing up. In it, Settings shows "Demo account" with only Log out, and pictures can't be uploaded.

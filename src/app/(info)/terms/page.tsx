@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { InfoPage, List, Section } from "@/components/info/InfoPage";
+import { Contact, InfoPage, List, Section } from "@/components/info/InfoPage";
 
 export const metadata: Metadata = { title: "Terms · Continuum" };
 
@@ -12,9 +12,9 @@ export default function Terms() {
     >
       <Section heading="The service">
         <p>
-          Continuum is a free, non-commercial tool for tracking your progress
-          through things you watch and read. It doesn&apos;t host, stream or
-          link to any of them.
+          Continuum is a free, non-commercial portfolio project for tracking
+          your progress through things you watch and read. It doesn&apos;t host,
+          stream or link to any of them.
         </p>
       </Section>
       <Section heading="Your account">
@@ -25,6 +25,12 @@ export default function Terms() {
             "You are responsible for what is done with your account.",
           ]}
         />
+      </Section>
+      <Section heading="The demo">
+        <p>
+          A demo account is temporary and removed after a day. Don&apos;t put
+          anything in it that you want to keep, or anything personal.
+        </p>
       </Section>
       <Section heading="What you add">
         <p>
@@ -58,7 +64,7 @@ export default function Terms() {
       <Section heading="Changes">
         <p>
           These terms may change. Continuing to use Continuum means you accept
-          the current version.
+          the current version. <Contact />
         </p>
       </Section>
     </InfoPage>

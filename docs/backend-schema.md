@@ -228,6 +228,8 @@ The server must enforce these; today they exist only in the browser.
 
 - Every read and write is filtered by the signed-in user. An ID from the browser is never trusted on its own.
 - Security headers are set in `next.config.ts` from `src/lib/securityHeaders.ts`: a content policy (inline scripts allowed, as Next.js and the theme script need them), no framing, no type guessing, a referrer and permissions policy, and HTTPS only outside development. A new picture host goes in `src/lib/imageHosts.ts`, or the browser blocks it.
+- Demo accounts (`src/server/demo.ts`) are real users with an address at `demo.continuum.invalid`, which can't be signed up for. Each gets its own sample library, can't upload pictures, and is removed after 24 hours by the daily job or the next demo. At most 200 at once and 5 an hour per address.
+- `/api/cron/daily` (needs `CRON_SECRET`) refreshes 25 of the oldest catalog titles in anyone's library once over 30 days old, drops unused ones and expired demos. A title a source can no longer give is left as it was and logged.
 - Deleting an account is Better Auth's `/delete-user`, with a hook that always requires the password where there is one. A Google-only account needs a sign-in less than a day old. Every table of the user's cascades from `User`.
 - Better Auth keeps sessions in the database. Password hashes live on the Account table, not on User.
 - Linking Google to an existing account by email alone is turned off.
@@ -280,7 +282,7 @@ The terms also bar making "derivatives" of TMDB content. How that applies to a c
 - TMDB first (TV, movies, collections). TVmaze if TMDB fails or lists no show of that name. TMDB's Japanese animation is labelled Anime.
 - Adding fetches the entry list before saving: seasons without specials, and only episodes and films already out.
 - A stored title is reused for a day. After each visit, up to 3 of the user's titles older than 3 days are refreshed. Removed entries are kept (`removedAt`).
-- Unused TMDB and TVmaze copies are deleted after 150 days. **Before going live**, add a scheduled job: titles of users who never return would otherwise pass TMDB's 6-month limit.
+- Unused TMDB and TVmaze copies are deleted after 150 days. A daily job keeps titles of users who never return within TMDB's 6-month limit.
 - Comics and novels come from MangaUpdates (manga, manhwa, manhua, Asian web and light novels), asked alongside TMDB. Its policy asks for credit, caching and spaced requests: one request a second, titles stored like the others. Adult and fan-made works are filtered out.
 - Chapters are plain numbers up to the source's best count (for novels, only the count written in its status). The user confirms the total when adding: higher adds their own rows, which stand once the source lists the same numbers; lower hides the rest until the source goes past its earlier count. Refreshing never removes chapters.
 - Not done: Western comics and novels (Comic Vine, Open Library), OMDb, the duplicate "merge or keep both" question, and the TMDB logo.

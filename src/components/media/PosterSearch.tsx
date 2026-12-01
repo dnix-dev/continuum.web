@@ -57,7 +57,10 @@ export function PosterSearch({
       )}
       {options?.length === 0 && <p role="status">No pictures found.</p>}
       {Array.isArray(options) && options.length > 0 && (
-        <ul aria-label="Posters found" className="grid grid-cols-3 gap-2">
+        <ul
+          aria-label="Posters found"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+        >
           {options.map((option) => (
             <li key={option.url}>
               <button

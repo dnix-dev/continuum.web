@@ -2,14 +2,18 @@
 
 import { headers } from "next/headers";
 import { MAX_AVATAR_BYTES } from "@/lib/avatars";
+import { isDemoEmail } from "@/lib/demo";
 import { auth } from "@/server/auth";
 import { renameUser } from "@/server/account";
 import { choosePreset, uploadAvatar } from "@/server/avatars";
 
 // These can be called by anyone with any data, so each checks both.
-async function attempt(work: (userId: string) => Promise<unknown>) {
+async function attempt(
+  work: (userId: string) => Promise<unknown>,
+  { forDemo = true } = {},
+) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return false;
+  if (!session || (!forDemo && isDemoEmail(session.user.email))) return false;
   try {
     await work(session.user.id);
     return true;
@@ -28,7 +32,7 @@ export async function saveAvatarUpload(form: FormData) {
   const file = form.get("file");
   if (!(file instanceof Blob) || file.size > MAX_AVATAR_BYTES) return false;
   const data = new Uint8Array(await file.arrayBuffer());
-  return attempt((userId) => uploadAvatar(userId, data));
+  return attempt((userId) => uploadAvatar(userId, data), { forDemo: false });
 }
 
 export async function saveDisplayName(name: unknown) {

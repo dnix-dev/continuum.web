@@ -3,6 +3,8 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { useRef } from "react";
 import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/context/AuthProvider";
+import { isDemoEmail } from "@/lib/demo";
 import { AVATARS, avatarPath } from "@/lib/avatars";
 import { cn } from "@/lib/cn";
 import { useAvatarChange } from "./useAvatarChange";
@@ -18,6 +20,9 @@ export function AvatarDialog({
   const { busy, error, choose, upload } = useAvatarChange(onClose);
   const file = useRef<HTMLInputElement>(null);
   const popup = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
+  // A demo visitor hasn't signed up, so can't store pictures.
+  const demo = user ? isDemoEmail(user.email) : false;
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
@@ -66,30 +71,32 @@ export function AvatarDialog({
               );
             })}
           </ul>
-          <div className="flex flex-col gap-2">
-            <input
-              ref={file}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(event) => {
-                const chosen = event.target.files?.[0];
-                // So picking the same file again still counts.
-                event.target.value = "";
-                if (chosen) void upload(chosen);
-              }}
-            />
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => file.current?.click()}
-            >
-              {busy ? "Saving…" : "Upload from your device"}
-            </Button>
-            <p className="text-caption text-secondary">
-              Trimmed to a square. Only you can see it.
-            </p>
-          </div>
+          {!demo && (
+            <div className="flex flex-col gap-2">
+              <input
+                ref={file}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) => {
+                  const chosen = event.target.files?.[0];
+                  // So picking the same file again still counts.
+                  event.target.value = "";
+                  if (chosen) void upload(chosen);
+                }}
+              />
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => file.current?.click()}
+              >
+                {busy ? "Saving…" : "Upload from your device"}
+              </Button>
+              <p className="text-caption text-secondary">
+                Trimmed to a square. Only you can see it.
+              </p>
+            </div>
+          )}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
             {image && (
               <Button

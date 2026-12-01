@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { isDemoEmail } from "@/lib/demo";
 import {
   MAX_POSTER_BYTES,
   posterSource,
@@ -40,6 +41,8 @@ export async function savePosterUpload(form: FormData) {
   const file = form.get("file");
   if (typeof itemId !== "string" || !(file instanceof Blob)) return null;
   if (file.size > MAX_POSTER_BYTES) return null;
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || isDemoEmail(session.user.email)) return null;
   const data = new Uint8Array(await file.arrayBuffer());
   return attempt((userId) => uploadPoster(userId, itemId, data));
 }

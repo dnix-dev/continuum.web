@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { signInWithGoogle } from "@/lib/authActions";
+import { DemoButton } from "./DemoButton";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
@@ -76,6 +77,7 @@ export function AuthCard({ google }: { google: boolean }) {
         </p>
       )}
       <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
+      <DemoButton disabled={busy !== null} />
     </section>
   );
 }

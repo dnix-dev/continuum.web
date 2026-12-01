@@ -8,6 +8,7 @@ import {
 } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { lanAddresses } from "@/lib/lanAddresses";
+import { isDemoEmail } from "@/lib/demo";
 import { cleanName } from "@/lib/names";
 import { db } from "./db";
 import { googleKeys } from "./google";
@@ -35,6 +36,15 @@ export const auth = betterAuth({
     // The library lets a recent sign-in delete without a password. An account
     // that has one must always give it; the library then checks it.
     before: createAuthMiddleware(async (context) => {
+      // Demo addresses are made by the server only. Its own calls carry no
+      // request.
+      if (
+        context.path === "/sign-up/email" &&
+        context.request &&
+        isDemoEmail(String(context.body?.email ?? ""))
+      ) {
+        throw new APIError("BAD_REQUEST", { message: "Use your own email." });
+      }
       if (context.path !== "/delete-user" || context.body?.password) return;
       const session = await getSessionFromCtx(context);
       if (!session) return; // Refused further on.
