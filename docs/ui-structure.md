@@ -23,8 +23,9 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
    - Sign up: name, username (optional), email, password, confirm password, "Create account" button
    - Inline validation messages, show / hide password, loading state on submit, error state (for example "That password doesn't match")
 4. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each beside a static preview of the screen that answers it, sides alternating on desktop
-5. **How it works:** three connected steps (Search a title, Add it, Tick off what you've finished), then a closing "Get started" link back to the form
-6. **Footer:** TMDB and TVmaze attribution, and links to the public pages `/about`, `/privacy` and `/terms` (Privacy and Terms are marked as drafts). Those pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
+5. **Your place stays with you:** two cards on why to keep your place here (a title removed from a streaming service; watching or reading downloads), side by side on desktop
+6. **How it works:** three connected steps (Search a title, Add it, Tick off what you've finished), then a closing "Get started" link back to the form
+7. **Footer:** TMDB and TVmaze attribution, and links to the public pages `/about`, `/privacy` and `/terms` (Privacy and Terms are marked as drafts). Those pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
 
 **Desktop:** two columns. Hero and sliding showcase on the left, auth card on the right. The "How it works" row sits below.
 
@@ -66,6 +67,7 @@ LandingPage
 ├── Hero                     (headline, supporting line, Showcase)
 ├── AuthCard                 (mode switch, GoogleButton, divider, SignInForm, SignUpForm)
 ├── PainPoints               (three frustrations)
+├── KeepYourPlace            (two reasons)
 ├── ClosingCta               (link back to the form)
 ├── HowItWorks               (three steps)
 └── LandingFooter
@@ -96,7 +98,7 @@ src/
 │   └── app/
 │       └── page.tsx          (renders AppShell at /app)
 ├── components/
-│   ├── landing/              (LandingTopBar, Hero, Showcase, PainPoints, HowItWorks, LandingFooter)
+│   ├── landing/              (LandingTopBar, Hero, Showcase, PainPoints, KeepYourPlace, HowItWorks, LandingFooter)
 │   ├── auth/                 (AuthCard, GoogleButton, SignInForm, SignUpForm, PasswordInput)
 │   ├── layout/               (AppShell, Sidebar*, MobileTopBar, MainPane)
 │   ├── views/                (EmptyView, SearchView, MediaView, SettingsView)

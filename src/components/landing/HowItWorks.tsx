@@ -1,7 +1,7 @@
 const STEPS = [
   {
     title: "Search a title",
-    text: "Find the TV series, movie, anime or manga you want to keep track of.",
+    text: "Find the series, movie, anime, comic or novel you want to keep track of.",
   },
   {
     title: "Add it",
@@ -9,7 +9,7 @@ const STEPS = [
   },
   {
     title: "Tick off what you've finished",
-    text: "Next time, your place is right there. No more scrubbing.",
+    text: "Next time, your place is right there.",
   },
 ];
 

@@ -5,17 +5,17 @@ import { ChapterPreview, EpisodePreview, MoviePreview } from "./PainPreviews";
 const PAINS = [
   {
     question: "“What episode was I on?”",
-    text: "You started that series months ago. Instead of scrubbing through episodes to find a scene you recognise, check the last one you watched.",
+    text: "You started that series months ago. Don't hunt for a scene you recognise. Check the last one you watched.",
     preview: "episode",
   },
   {
     question: "“Which chapter did I stop at?”",
-    text: "Long anime and manga blur together. Keep your place by episode or chapter, and skip the rereading and rewatching.",
+    text: "Long manga and manhwa blur together. Keep your place by chapter and skip the rereading.",
     preview: "chapter",
   },
   {
     question: "“What was that movie called?”",
-    text: "You finished it long ago and the title is gone. Your watched list still has it, so you don't have to dig for it.",
+    text: "You finished it long ago and can't remember the name. Your watched list still has it.",
     preview: "movie",
   },
 ];
