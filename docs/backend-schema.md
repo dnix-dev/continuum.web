@@ -75,6 +75,7 @@ model CatalogEntry {
   title       String
   releaseDate DateTime? @db.Date
   releaseYear Int?      // when only the year is known
+  isShort     Boolean?  // films only; empty when the running time isn't known
   sortKey     Float
   removedAt   DateTime? // gone from the source, kept for users' history
 
@@ -128,6 +129,8 @@ model UserEntry {
   // Empty means "use the catalog value".
   title          String?
   sortKey        Float?
+  isShort        Boolean? // the user's choice, over the catalog's
+  tmdbId         Int?     // a film added by search, for More info
 
   // Always kept, so progress survives if catalog data is cleared.
   season         Int?
@@ -186,6 +189,8 @@ model CustomType {
 **Duplicates.** When a source publishes an entry matching one the user added (same season and number), the app asks. *Merge* links the user's row to the catalog entry and keeps their ticks; *keep both* sets `keepSeparate` so it isn't asked again.
 
 **Movies.** Adding a second movie to a movie turns it into a collection, for that user only.
+
+**Short films.** 40 minutes or less. A collection asks TMDB for each film's running time; an unknown one leaves what is stored.
 
 **Manga chapters** from search are plain numbers generated from the source's chapter count.
 

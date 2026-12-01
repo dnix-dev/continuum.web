@@ -11,7 +11,12 @@ import {
 import type { Groups } from "@/lib/group";
 import { newId } from "@/lib/ids";
 import type { LibraryData, LibraryOp } from "@/lib/libraryOps";
-import type { Entry, MediaItem, SearchResult } from "@/types/media";
+import type {
+  Entry,
+  MediaItem,
+  SearchResult,
+  FilmDetails,
+} from "@/types/media";
 import { useSaveQueue } from "./saveQueue";
 
 interface LibraryContextValue {
@@ -30,7 +35,13 @@ interface LibraryContextValue {
     title: string,
   ) => void;
   /** A movie given a second release becomes a collection. */
-  addMovie: (itemId: string, title: string, year?: string) => void;
+  addMovie: (
+    itemId: string,
+    title: string,
+    year?: string,
+    film?: FilmDetails,
+  ) => void;
+  setShort: (itemId: string, entryId: string, isShort: boolean) => void;
   moveEntry: (itemId: string, entryId: string, targetId: string) => void;
   renameEntry: (itemId: string, entryId: string, title: string) => void;
   removeEntry: (itemId: string, entryId: string) => void;
@@ -164,7 +175,12 @@ export function LibraryProvider({
     send({ type: "addEntry", itemId, entryId, season, number, title });
   };
 
-  const addMovie = (itemId: string, title: string, year?: string) => {
+  const addMovie = (
+    itemId: string,
+    title: string,
+    year?: string,
+    film?: FilmDetails,
+  ) => {
     const entryId = newId();
     updateItem(itemId, (item) => ({
       ...item,
@@ -173,11 +189,12 @@ export function LibraryProvider({
         id: entryId,
         title,
         releaseDate: year,
+        ...film,
         number: item.entries.length + 1,
         watched: false,
       }),
     }));
-    send({ type: "addMovie", itemId, entryId, title, year });
+    send({ type: "addMovie", itemId, entryId, title, year, ...film });
   };
 
   const moveEntry = (itemId: string, entryId: string, targetId: string) => {
@@ -203,6 +220,16 @@ export function LibraryProvider({
       ),
     }));
     send({ type: "renameEntry", itemId, entryId, title });
+  };
+
+  const setShort = (itemId: string, entryId: string, isShort: boolean) => {
+    updateItem(itemId, (item) => ({
+      ...item,
+      entries: item.entries.map((entry) =>
+        entry.id === entryId ? { ...entry, isShort } : entry,
+      ),
+    }));
+    send({ type: "setShort", itemId, entryId, isShort });
   };
 
   const removeEntry = (itemId: string, entryId: string) => {
@@ -390,6 +417,7 @@ export function LibraryProvider({
         addMovie,
         moveEntry,
         renameEntry,
+        setShort,
         removeEntry,
         insertEntry,
         setNotes,

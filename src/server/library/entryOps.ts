@@ -25,6 +25,7 @@ type EntryOpType =
   | "addMovie"
   | "moveEntry"
   | "renameEntry"
+  | "setShort"
   | "removeEntry"
   | "restoreEntry";
 export type EntryOp = Extract<LibraryOp, { type: EntryOpType }>;
@@ -124,6 +125,8 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           title: added.title,
           number: added.number,
           releaseYear: yearOf(op.year),
+          isShort: op.isShort,
+          tmdbId: op.tmdbId,
           sortKey: await keyAt(tx, item.id, rows, index),
         },
       });
@@ -152,6 +155,13 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
     case "renameEntry":
       await writeRow(tx, item.id, findRow(rows, op.entryId), {
         title: op.title,
+      });
+      break;
+
+    case "setShort":
+      if (!isMovieType(type)) throw new NotAllowed("not a movie list");
+      await writeRow(tx, item.id, findRow(rows, op.entryId), {
+        isShort: op.isShort,
       });
       break;
 
@@ -188,6 +198,8 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           season: entry.season,
           number: entry.number,
           releaseYear: yearOf(entry.releaseDate),
+          isShort: entry.isShort,
+          tmdbId: entry.tmdbId,
           watched: entry.watched,
           watchedAt: entry.watchedAt ? new Date(entry.watchedAt) : null,
           sortKey: await keyAt(tx, item.id, rows, Math.min(index, rows.length)),

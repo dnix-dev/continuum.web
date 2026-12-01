@@ -62,6 +62,9 @@ const entryNumber = (value: unknown) => {
 };
 const year = (value: unknown) => whole(value, 1880, 2100, "year");
 
+// The largest whole number the database column holds.
+const tmdbId = (value: unknown) => whole(value, 1, 2_147_483_647, "film");
+
 function timestamp(value: unknown): number {
   const latest = Date.now() + 86_400_000;
   check(typeof value === "number" && value >= 0 && value <= latest, "time");
@@ -90,6 +93,8 @@ function entry(value: unknown): Entry {
     season: optional(data.season, (v) => whole(v, 1, 1000, "season")),
     number: optional(data.number, entryNumber),
     releaseDate: optional(data.releaseDate, isoDate),
+    isShort: optional(data.isShort, flag),
+    tmdbId: optional(data.tmdbId, tmdbId),
   };
 }
 
@@ -159,6 +164,15 @@ export function parseOp(value: unknown): LibraryOp {
           year(Number(v));
           return v;
         }),
+        isShort: optional(data.isShort, flag),
+        tmdbId: optional(data.tmdbId, tmdbId),
+      };
+    case "setShort":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryId: entryId(),
+        isShort: flag(data.isShort),
       };
     case "moveEntry":
       return {

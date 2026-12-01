@@ -19,9 +19,14 @@ export interface Entry {
   season?: number; // TV and anime
   number?: number; // episode, chapter, or order in a collection
   releaseDate?: string; // ISO date; unknown for chapters
+  isShort?: boolean; // a short film; films only
+  tmdbId?: number; // the film on TMDB, when known; films only
   watched: boolean; // means "read" for comics and novels
   watchedAt?: string;
 }
+
+/** What a search knows about a film being added. */
+export type FilmDetails = Pick<Entry, "isShort" | "tmdbId">;
 
 export interface MediaItem {
   id: string;

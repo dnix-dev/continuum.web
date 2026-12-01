@@ -10,10 +10,12 @@ import {
   formatDate,
   progressWords,
   rowTitle,
+  isMovieType,
 } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
+import { EntryInfoDialog } from "./EntryInfoDialog";
 import { useDragSort } from "./useDragSort";
 
 /** An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move. */
@@ -37,11 +39,32 @@ export function EntryRow({
   const [editor, setEditor] = useState<"idle" | "open" | "closed">("idle");
   // The editor takes focus itself, so the menu must not pull it back.
   const renaming = useRef(false);
+  const [showInfo, setShowInfo] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
+  const details = [
+    entry.releaseDate && formatDate(entry.releaseDate),
+    // Nothing is said when the running time isn't known.
+    entry.isShort === true && "Short film",
+    entry.isShort === false && "Movie",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const drag = useDragSort((targetId) => editing?.move(entry.id, targetId));
 
   const actions: MenuAction[] = editing
     ? [
+        ...(entry.tmdbId
+          ? [
+              {
+                label: "More info",
+                onSelect: () => {
+                  renaming.current = true;
+                  setShowInfo(true);
+                },
+              },
+            ]
+          : []),
         {
           label: "Rename",
           onSelect: () => {
@@ -62,6 +85,23 @@ export function EntryRow({
               {
                 label: "Move down",
                 onSelect: () => editing.move(entry.id, followingId),
+              },
+            ]
+          : []),
+        // Both are offered while it isn't known which this is.
+        ...(isMovieType(type) && entry.isShort !== true
+          ? [
+              {
+                label: "Mark as short film",
+                onSelect: () => editing.setShort(entry, true),
+              },
+            ]
+          : []),
+        ...(isMovieType(type) && entry.isShort !== false
+          ? [
+              {
+                label: "Mark as movie",
+                onSelect: () => editing.setShort(entry, false),
               },
             ]
           : []),
@@ -106,10 +146,8 @@ export function EntryRow({
         />
         <span className="min-w-0 flex-1">
           <span className="block font-medium break-words">{title}</span>
-          {entry.releaseDate && (
-            <span className="block text-caption text-secondary">
-              {formatDate(entry.releaseDate)}
-            </span>
+          {details && (
+            <span className="block text-caption text-secondary">{details}</span>
           )}
         </span>
         {isNext && <Badge>Next</Badge>}
@@ -119,6 +157,7 @@ export function EntryRow({
           label={`Options: ${title}`}
           info={finishedInfo(type, entry)}
           actions={actions}
+          triggerRef={menuButton}
           autoFocus={editor === "closed"}
           className="touch-none select-none [-webkit-touch-callout:none]"
           keepFocus={() => {
@@ -127,6 +166,18 @@ export function EntryRow({
             return keep;
           }}
           hold={{ ...drag, description: "Hold and drag to move" }}
+        />
+      )}
+      {showInfo && editing && entry.tmdbId && (
+        <EntryInfoDialog
+          itemId={editing.itemId}
+          entryId={entry.id}
+          tmdbId={entry.tmdbId}
+          title={title}
+          onClose={() => {
+            menuButton.current?.focus();
+            setShowInfo(false);
+          }}
         />
       )}
     </div>

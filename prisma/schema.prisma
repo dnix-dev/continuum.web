@@ -140,6 +140,8 @@ model CatalogEntry {
   releaseDate DateTime? @db.Date
   releaseYear Int?
   sortKey     Float
+  /// Films only; empty when the running time isn't known.
+  isShort     Boolean?
   /// Gone from the source, kept for users' history.
   removedAt   DateTime?
 
@@ -209,6 +211,9 @@ model UserEntry {
   // Empty means "use the catalog value".
   title   String? @db.VarChar(160)
   sortKey Float?
+  isShort Boolean?
+  /// A film added by search, so its details can be asked for later.
+  tmdbId  Int?
 
   // Always kept, so progress survives if catalog data is cleared.
   season      Int?

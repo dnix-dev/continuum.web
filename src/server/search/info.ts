@@ -1,8 +1,8 @@
 // Descriptions are asked for only when someone wants to read them, not stored.
 import { formatDate } from "@/lib/entries";
 import { duration, facts, type TitleInfo } from "@/lib/titleInfo";
-import { clean, getJson, isoDate } from "./http";
-import { tmdbGet } from "./tmdb";
+import { clean, getJson, isoDate, safeImage } from "./http";
+import { IMAGE, tmdbGet } from "./tmdb";
 import type { SourceName } from "./types";
 
 const MAX_OVERVIEW = 2000;
@@ -32,12 +32,17 @@ export interface TmdbInfo {
   number_of_seasons?: number;
   number_of_episodes?: number;
   parts?: unknown[];
+  poster_path?: string | null;
 }
 
 export function fromTmdb(kind: string, data: TmdbInfo): TitleInfo {
   const episode =
     data.episode_run_time?.[0] ?? data.last_episode_to_air?.runtime;
+  const posterUrl = data.poster_path
+    ? safeImage(IMAGE + data.poster_path)
+    : undefined;
   return {
+    ...(posterUrl && { posterUrl }),
     overview: overview(data.overview),
     facts: facts([
       ...(kind === "movie"

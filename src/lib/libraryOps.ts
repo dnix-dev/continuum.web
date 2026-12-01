@@ -38,9 +38,12 @@ export type LibraryOp =
       entryId: string;
       title: string;
       year?: string;
+      isShort?: boolean;
+      tmdbId?: number;
     }
   | { type: "moveEntry"; itemId: string; entryId: string; targetId: string }
   | { type: "renameEntry"; itemId: string; entryId: string; title: string }
+  | { type: "setShort"; itemId: string; entryId: string; isShort: boolean }
   | { type: "removeEntry"; itemId: string; entryId: string }
   | { type: "restoreEntry"; itemId: string; entry: Entry; index: number }
   | {

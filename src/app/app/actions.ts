@@ -4,11 +4,16 @@ import { headers } from "next/headers";
 import type { LibraryData, SaveResult } from "@/lib/libraryOps";
 import { auth } from "@/server/auth";
 import { applyOp } from "@/server/library/apply";
-import { loadLibrary } from "@/server/library/load";
+import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { db } from "@/server/db";
 import { searchSources } from "@/server/search";
 import { sourceInfo } from "@/server/search/info";
+import {
+  searchTmdbMovies,
+  tmdbConfigured,
+  tmdbIsShort,
+} from "@/server/search/tmdb";
 import type { SourceName } from "@/server/search/types";
 import type { TitleInfo } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
@@ -51,6 +56,54 @@ export async function searchTitles(
     console.error("Search failed:", (error as Error).message);
     return null;
   }
+}
+
+/** Films to add to a movie list; `null` means the search failed. */
+export async function searchMovies(
+  query: unknown,
+): Promise<SearchResult[] | null> {
+  if (!(await currentUserId()) || !tmdbConfigured()) return null;
+  if (typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return [];
+  try {
+    return await searchTmdbMovies(term);
+  } catch (error) {
+    console.error("Movie search failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/** The same for one film in your list; `null` if it fails. */
+export async function fetchEntryInfo(
+  itemId: unknown,
+  entryId: unknown,
+): Promise<TitleInfo | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string" || typeof entryId !== "string") {
+    return null;
+  }
+  // Filtered by user, and the film's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    include: ITEM_INCLUDE,
+  });
+  const row = item && rowsOf(item).find((other) => other.id === entryId);
+  const tmdbId = row?.entry.tmdbId;
+  if (!tmdbId) return null;
+  try {
+    return await sourceInfo("TMDB", `movie:${tmdbId}`);
+  } catch (error) {
+    console.error("Film details failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/** Whether a searched film is a short; `undefined` if that isn't known. */
+export async function fetchIsShort(resultId: unknown) {
+  if (!(await currentUserId()) || typeof resultId !== "string") return;
+  const id = /^tmdb:movie:(\d{1,10})$/.exec(resultId)?.[1];
+  return id ? tmdbIsShort(id) : undefined;
 }
 
 /** Description and facts for one of your searched titles; `null` if it fails. */

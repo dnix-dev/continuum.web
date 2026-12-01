@@ -8,6 +8,8 @@ export interface CatalogEntryData {
   season?: number;
   number?: number;
   releaseDate?: string;
+  /** Films only. Left out when the running time isn't known. */
+  isShort?: boolean;
 }
 
 /** A title as a source describes it, ready to store. */

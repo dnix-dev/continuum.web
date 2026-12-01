@@ -16,6 +16,8 @@ const entryFields = (entry: CatalogEntryData, index: number) => ({
   season: entry.season ?? null,
   number: entry.number ?? null,
   releaseDate: entry.releaseDate ? new Date(entry.releaseDate) : null,
+  // Left alone when not known, so a failed request loses nothing.
+  isShort: entry.isShort,
   sortKey: (index + 1) * SPACING,
 });
 
@@ -60,6 +62,7 @@ export async function storeCatalog(data: CatalogData) {
         } else if (
           row.removedAt ||
           row.title !== fields.title ||
+          (fields.isShort !== undefined && row.isShort !== fields.isShort) ||
           row.sortKey !== fields.sortKey ||
           row.season !== fields.season ||
           Number(row.number ?? -1) !== (fields.number ?? -1) ||

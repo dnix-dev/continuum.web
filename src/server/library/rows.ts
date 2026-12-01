@@ -1,6 +1,7 @@
 // Turns database rows into the entries the app shows (docs/backend-schema.md).
 import type { CatalogEntry, UserEntry } from "@/generated/prisma/client";
 import { defaultEntryTitle } from "@/lib/customMedia";
+import { isMovieType } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 
 export const SPACING = 1000;
@@ -40,6 +41,11 @@ function toEntry(
       catalog?.releaseDate,
       catalog?.releaseYear ?? user?.releaseYear,
     ),
+    isShort: user?.isShort ?? catalog?.isShort ?? undefined,
+    // A film list's catalog entries come from TMDB, one film each.
+    tmdbId: isMovieType(type)
+      ? (user?.tmdbId ?? (Number(catalog?.externalId) || undefined))
+      : undefined,
     watched: user?.watched ?? false,
     watchedAt: user?.watchedAt?.toISOString(),
   };

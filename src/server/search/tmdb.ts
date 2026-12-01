@@ -1,9 +1,10 @@
+import { isShortRuntime } from "@/lib/shortFilm";
 import type { MediaType, SearchResult } from "@/types/media";
 import { clean, getJson, isoDate, safeImage, yearOf } from "./http";
 import { released, type CatalogData, type CatalogEntryData } from "./types";
 
 const API = "https://api.themoviedb.org/3";
-const IMAGE = "https://image.tmdb.org/t/p/w342";
+export const IMAGE = "https://image.tmdb.org/t/p/w342";
 const ANIMATION_GENRE = 16;
 const SEASONS_PER_REQUEST = 20;
 const MAX_SEASONS = 100;
@@ -63,6 +64,17 @@ export async function searchTmdb(query: string): Promise<SearchResult[]> {
     .map((found) => toResult(found, "collection"));
   // The best match first, then franchises, then the rest.
   return [...titles.slice(0, 1), ...sets, ...titles.slice(1, 15)];
+}
+
+/** Films only, short ones included, for adding to a list. */
+export async function searchTmdbMovies(query: string): Promise<SearchResult[]> {
+  const { results } = await tmdbGet<{ results: Found[] }>(
+    `/search/movie?include_adult=false&query=${encodeURIComponent(query)}`,
+  );
+  return results
+    .filter((found) => !found.adult)
+    .slice(0, 10)
+    .map((found) => toResult(found, "movie"));
 }
 
 interface Episode {
@@ -126,6 +138,8 @@ interface Movie {
   title?: string;
   release_date?: string;
   poster_path?: string | null;
+  /** Minutes. Only on a film's own page, not in lists. */
+  runtime?: number | null;
 }
 
 const movieEntry = (movie: Movie, number: number): CatalogEntryData => ({
@@ -133,7 +147,14 @@ const movieEntry = (movie: Movie, number: number): CatalogEntryData => ({
   title: clean(movie.title, "Untitled"),
   number,
   releaseDate: isoDate(movie.release_date),
+  isShort: isShortRuntime(movie.runtime),
 });
+
+/** Whether a film is a short; `undefined` if TMDB can't say. */
+export const tmdbIsShort = (id: string | number) =>
+  tmdbGet<Movie>(`/movie/${id}`)
+    .then((movie) => isShortRuntime(movie.runtime))
+    .catch(() => undefined);
 
 async function movieDetails(id: string): Promise<CatalogData> {
   const movie = await tmdbGet<Movie>(`/movie/${id}`);
@@ -158,7 +179,15 @@ async function collectionDetails(id: string): Promise<CatalogData> {
     // Films without a date go last.
     (a.release_date || "9999").localeCompare(b.release_date || "9999"),
   );
-  const entries = released(parts.map((part, i) => movieEntry(part, i + 1)));
+  // One more request per film: the list has no running times.
+  const entries = await Promise.all(
+    released(parts.map((part, i) => movieEntry(part, i + 1))).map(
+      async (entry) => ({
+        ...entry,
+        isShort: await tmdbIsShort(entry.externalId),
+      }),
+    ),
+  );
   return {
     source: "TMDB",
     externalId: `collection:${id}`,

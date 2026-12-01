@@ -24,6 +24,7 @@ export async function applyOp(userId: string, op: LibraryOp) {
         case "addMovie":
         case "moveEntry":
         case "renameEntry":
+        case "setShort":
         case "removeEntry":
         case "restoreEntry":
           await applyEntryOp(tx, userId, op);

@@ -46,6 +46,7 @@ type UserFields = {
   sortKey?: number;
   hidden?: boolean;
   watched?: boolean;
+  isShort?: boolean;
 };
 
 /** Changes the user's row for an entry, creating it for a catalog one. */

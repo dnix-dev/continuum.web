@@ -74,6 +74,40 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     await db.$disconnect();
   });
 
+  test("a release can be marked as a short film, by its owner only", async () => {
+    const films = `films-${run}`;
+    const short = `short-${run}`;
+    const entryOf = async () =>
+      (await item(alice, films)).entries.find((e) => e.id === short)!;
+    await save(alice, {
+      type: "addCustom",
+      itemId: films,
+      input: { title: "Films", type: "movie", count: 1, done: 0 },
+    });
+    await save(alice, {
+      type: "addMovie",
+      itemId: films,
+      entryId: short,
+      title: "A Short",
+      isShort: true,
+      tmdbId: 123,
+    });
+    assert.equal((await entryOf()).tmdbId, 123, "kept for More info");
+    assert.equal((await entryOf()).isShort, true);
+
+    const unmark = {
+      type: "setShort",
+      itemId: films,
+      entryId: short,
+      isShort: false,
+    } as const;
+    await assert.rejects(save(bob, unmark), "not theirs");
+    assert.equal((await entryOf()).isShort, true);
+    await save(alice, unmark);
+    assert.equal((await entryOf()).isShort, false);
+    await save(alice, { type: "removeItems", itemIds: [films] });
+  });
+
   test("an added title comes back as it was entered", async () => {
     const saved = await item(alice, show);
     assert.equal(saved.title, "My Show");

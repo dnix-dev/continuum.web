@@ -1,5 +1,7 @@
 /** What a source says about a title. Only what it actually has is listed. */
 export interface TitleInfo {
+  /** From TMDB, when it has one. */
+  posterUrl?: string;
   overview?: string;
   facts: { label: string; value: string }[];
 }
