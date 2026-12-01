@@ -8,15 +8,17 @@ longer apply.
 
 1. Neon: create a project near the region Vercel will use. Copy both addresses:
    the **pooled** one and the **direct** one.
-2. Vercel: import the GitHub repository.
-3. In Vercel's environment variables, enter these yourself. Never commit them.
+2. Create the tables (below), using the direct address.
+3. Merge the work into `master`, then import the repository into Vercel. Skip
+   its database integrations.
+4. In Vercel's environment variables, enter these yourself. Never commit them,
+   and don't import your local `.env`.
 
 | Name | Value |
 |---|---|
 | `DATABASE_URL` | Neon's pooled address |
-| `DIRECT_URL` | Neon's direct address (migrations) |
 | `BETTER_AUTH_SECRET` | A new one: `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | The site's address, such as `https://name.vercel.app` |
+| `BETTER_AUTH_URL` | The site's address exactly as listed under Domains, with no slash at the end. Redeploy after changing it |
 | `TMDB_ACCESS_TOKEN` | Your TMDB token |
 | `CRON_SECRET` | A new one: `openssl rand -base64 32` |
 | `CONTACT_EMAIL` | Shown on Privacy and Terms. Not your personal address |
@@ -27,12 +29,15 @@ redirect address.
 
 ## Each release with a database change
 
-Apply migrations before the new code goes live, from your computer with the
-live direct address set for that command only:
+Apply migrations before the new code goes live, from your computer. This asks
+for Neon's direct address (not the pooled one) without showing it or saving it
+in your history. In bash:
 
 ```
-DIRECT_URL='<direct address>' npm run db:deploy
+(read -rsp "Direct address: " DIRECT_URL && echo && export DIRECT_URL && npm run db:deploy)
 ```
+
+In zsh, begin with `read -rs "DIRECT_URL?Direct address: "` instead.
 
 Never run `db:migrate`, `db:admin` or the tests against the live database.
 

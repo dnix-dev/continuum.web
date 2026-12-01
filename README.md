@@ -1,114 +1,106 @@
 # Continuum
 
-> **Temporary README.** It describes the front-end prototype and will be rewritten once the backend exists.
+Remembers where you left off: the last episode of a series, the last chapter of a comic or novel, or whether you already finished that movie.
 
-Continuum keeps track of where you left off: the last episode of a series, the last chapter of a comic or novel, or whether you already finished a movie.
+**Live: [continuum-web-two.vercel.app](https://continuum-web-two.vercel.app)**. Press **Try the demo** for a filled library, with no sign-up.
 
-It is **not a streaming or reading site**. It only tracks progress.
+> **Work in progress:** the app works, but the design is still changing.
 
-## Status
+Continuum is **not a streaming or reading site**. It only tracks progress. It is a non-commercial portfolio project.
 
-Accounts and the library are real: both are saved in the local database. New accounts start empty. **Search is real** for TV series, movies and movie franchises, using TMDB with TVmaze as the fallback. Anime comes through the same sources. Manga, manhwa, manhua and Asian web and light novels come from MangaUpdates. Western comics and novels are added by hand.
+![Dashboard showing titles to continue](docs/screenshots/dashboard.png)
 
-- Theme and accent colour are saved in the browser
-- There is no "forgot password" or email verification yet
+| A title and its episodes | Searching to add |
+|---|---|
+| ![A series with its details and seasons](docs/screenshots/title.png) | ![Search results as cards](docs/screenshots/search.png) |
 
-## Run it
+<img src="docs/screenshots/phone.png" alt="The dashboard on a phone in light mode" width="300">
+
+## What it does
+
+- **Tracks** TV series, movies, movie collections, anime, manga, manhwa, manhua, novels and types you name yourself
+- **Marks progress** one entry at a time, everything before one, or a whole season or range, with Undo
+- **Shows where to continue**, and for a part-watched film, the minute you stopped
+- **Finds titles** through TMDB, TVmaze and MangaUpdates, with covers, ratings and running times; anything else can be added by hand
+- **Organises** a library with search, groups, tags and notes
+- **Adapts** to light and dark, five accent colours, phones and desktops
+
+## How it's built
+
+| Area | Choice |
+|---|---|
+| Framework | Next.js (App Router), React, TypeScript |
+| Styling | Tailwind CSS v4 with CSS variable tokens, Base UI for dialogs and menus |
+| Data | PostgreSQL through Prisma |
+| Sign-in | Better Auth: email and password, optionally Google |
+| Hosting | Vercel and Neon |
+
+Some parts worth a look:
+
+- **A shared catalog with per-user changes.** Episode lists are stored once; each user's rows hold only what they ticked, renamed, moved or added. See [the data design](docs/backend-schema.md) and [`rows.ts`](src/server/library/rows.ts).
+- **One way to change a library.** The browser applies a change at once, then sends it as a small operation that the server validates and checks ownership of. See [`validate.ts`](src/server/library/validate.ts) and [`apply.ts`](src/server/library/apply.ts).
+- **Being polite to outside services.** Searches wait for a pause in typing, answers are remembered, MangaUpdates requests are spaced and a long queue turns searches away, and each user and address is limited. See [`src/server/search/`](src/server/search/).
+- **A demo that can't be spoiled.** Every visitor gets a temporary account, removed after a day. See [`demo.ts`](src/server/demo.ts).
+- **The basics of running it:** account deletion, security headers, error pages and a daily cleanup job.
+
+## Known limits
+
+- No password reset or email verification
+- Search memory, queues and rate limits live in each server's memory, so they are weaker when several run
+- Western comics and novels aren't searchable
+- Chapter counts from MangaUpdates are estimates, which you can correct when adding
+- Changes aren't synced live between devices; refresh to see them
+- Not load-tested, and not thoroughly tested on Safari or real phones
+- The Privacy and Terms pages are drafts without legal review
+
+## Run it locally
 
 Needs Node.js 20.9 or newer, and Docker for the database.
 
 ```bash
 npm install
 cp .env.example .env   # fill in the passwords and BETTER_AUTH_SECRET
-npm run db:up          # start PostgreSQL on this computer only
-npm run db:migrate     # create or update the tables
+npm run db:up          # PostgreSQL, reachable only from this computer
+npm run db:migrate     # create the tables
 npm run dev            # http://localhost:3000
 ```
 
+Search for TV and films needs a free `TMDB_ACCESS_TOKEN` in `.env`; without it, TV comes from TVmaze only. MangaUpdates needs no key.
+
 | Command | What it does |
 |---|---|
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Tests (Node's built-in runner; the saving tests need the database) |
-| `npm run db:down` | Stop the database; the data is kept |
+| `npm test` | Tests with Node's built-in runner; those that need a database run only against a local one |
+| `npm run build` | Production build |
+| `npm run db:admin` | A deliberately weak local login (`admin@admin.local` / `admin`); refuses any other database |
+| `npm run db:down` | Stop the database, keeping its data |
 
-### Using it from a phone
+**Google sign-in** is optional: register `http://localhost:3000/api/auth/callback/google` as a redirect address in Google Cloud, and put the ID and secret in `.env`.
 
-With `npm run dev` running, open `http://<your computer's IP>:3000` on a device on the same Wi-Fi. The app finds this computer's network addresses itself; restart the dev server after changing networks. Google sign-in only works at `localhost`.
+**From a phone** on the same Wi-Fi, open `http://<your computer's IP>:3000` while `npm run dev` runs. Anyone on that network can reach it too, including the weak local login, so don't do this on public Wi-Fi.
 
-Anyone on that network can open it too, including with the weak `admin` / `admin` login, so don't do this on shared or public Wi-Fi.
+To put it online, see [deployment](docs/deploy.md).
 
-### Google sign-in (optional)
-
-Create an OAuth client in Google Cloud Console with the redirect address `http://localhost:3000/api/auth/callback/google`, put the ID and secret in `.env`, and restart the app. The button is hidden until both are set.
-
-## Trying it out
-
-Sign up with any email and a password of at least 8 characters. A new account starts empty.
-
-For a quick local login, run `npm run db:admin`, then sign in as `admin` (or `admin@admin.local`) with the password `admin`. It is an ordinary account with a deliberately weak password, and the script refuses to run against a database that isn't local.
-
-Search needs `TMDB_ACCESS_TOKEN` in `.env` (without it, TV comes from TVmaze only). MangaUpdates needs no key. Anything not found can be added with **Add your own**.
-
-## What works
-
-**Tracking**
-- TV series, movies, collections, anime, manga, manhwa, manhua, novels and your own custom types
-- Mark one entry, "mark everything before it", or a whole season or range, with Undo
-- "Last watched / Continue watching from" (or "reading", by type) with a one-tap mark button
-- Seasons, plus ranges of 100 for long lists, oldest or newest first
-
-**Library**
-- Dashboard with titles to continue and titles that are done or caught up
-- Sidebar ordered by what you edited last
-- Search your library from the sidebar; add new titles with ＋, from search or as your own
-- Add, rename, delete and drag to reorder entries (hold the three dots)
-- Notes with clickable web links
-- Groups (for example anime, manga and films of one story), with tags such as OVA or Live action
-
-**Appearance**
-- Light, dark and system modes with five accent colours
-- Designed mobile first
-
-## Stack
-
-Next.js (App Router), React, TypeScript, Tailwind CSS v4 and Base UI.
-
-## Layout of the code
+## Layout
 
 ```
 src/
-├── app/            routes: / (landing) and /app
-├── components/     landing, auth, layout, views, media, group, home,
-│                   search, settings, ui
-├── context/        auth, library, view and theme state
-├── server/         database, sign-in and saving (server only)
-├── lib/            helpers (progress, types, grouping, links)
-└── types/media.ts  data shapes
+├── app/            routes: the landing page, /app, public pages and APIs
+├── components/     screens and controls, one job each
+├── context/        library, sign-in, view and theme state
+├── server/         database, sign-in, saving and search (server only)
+├── lib/            shared helpers
+└── types/
+prisma/             schema and migrations
+tests/
 ```
 
-Colours, radii and shadows are CSS variables in `src/app/globals.css`. Components use tokens and don't hard-code colours.
-
-## Documents
-
-- [Project brief](continuum_restructure.md)
-- [UI structure and behaviour](docs/ui-structure.md)
-- [Design tokens](docs/design-tokens.md)
-- [Stage 1](docs/stage-1-plan.md) and [stage 2](docs/stage-2-plan.md) checklists
-- [Project rules](CLAUDE.md)
-
-## Not done yet
-
-- Password reset and email verification
-- Search for Western comics and novels
-- The TMDB logo next to its credit
-- Asking before merging an entry you added with one the source later publishes
-- Wider test coverage: only a few helper functions are tested
-- Testing on Safari and real phones, especially hold-and-drag
-- Legal review of the Privacy and Terms drafts, a contact address, and account deletion
+More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and the original [project brief](continuum_restructure.md).
 
 ## Credits
 
-Project setup began from the [TailAdmin free Next.js template](https://github.com/TailAdmin/free-nextjs-admin-dashboard) (MIT). Its licence is kept in `LICENSE.tailadmin`.
+- This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+- Some TV information from [TVmaze](https://www.tvmaze.com/) (CC BY-SA), comics and novels from [MangaUpdates](https://www.mangaupdates.com/), and some covers from [Open Library](https://openlibrary.org/).
+- Posters and titles in the screenshots belong to their owners.
+- Set up from the [TailAdmin free Next.js template](https://github.com/TailAdmin/free-nextjs-admin-dashboard) (MIT); its licence is in `LICENSE.tailadmin`.
