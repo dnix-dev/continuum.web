@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Drawer } from "@/components/ui/Drawer";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { cn } from "@/lib/cn";
@@ -18,6 +19,15 @@ export function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const title = useViewTitle();
+
+  // iPhones open the keyboard only for a box focused during the tap itself, so
+  // the panel is drawn at once rather than on the next render.
+  const openSearch = () => {
+    flushSync(() => setSearchOpen(true));
+    document
+      .querySelector<HTMLElement>("[data-library-search]")
+      ?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (title) document.title = `${title} · Continuum`;
@@ -61,7 +71,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar
           onOpenMenu={() => setDrawerOpen(true)}
-          onOpenSearch={() => setSearchOpen(true)}
+          onOpenSearch={openSearch}
         />
         <MainPane />
       </div>

@@ -63,6 +63,7 @@ export function MobileSearch({
           <div role="search" className="flex items-center gap-2 px-3">
             <Input
               ref={input}
+              data-library-search
               type="search"
               aria-label="Search your library"
               placeholder="Search library"
