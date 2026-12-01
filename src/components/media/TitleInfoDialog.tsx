@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import type { TitleInfo } from "@/lib/titleInfo";
 import { Poster } from "./Poster";
+import { FactGrid } from "./FactGrid";
 import { Overview } from "./Overview";
 import { SourceLink } from "./SourceLink";
 
@@ -36,42 +37,24 @@ export function InfoBody({
       </div>
     );
   }
-  const paired = compact && info.facts.length > 4;
   return (
     <>
       <Overview
         text={info.overview ?? "No description available."}
         compact={compact}
       />
-      <dl
-        className={cn(
-          "flex flex-col divide-y divide-border",
-          compact && "text-caption",
-          // A series has more facts, so they pair up to keep the height.
-          paired && "grid grid-cols-2 gap-x-4",
-        )}
-      >
-        {info.facts.map(({ label, value }) => (
-          <div
-            key={label}
-            className={cn(
-              "flex gap-3",
-              compact ? "py-0.5" : "py-2",
-              paired && label === "Genres" && "col-span-2",
-            )}
-          >
-            <dt
-              className={cn(
-                "shrink-0 text-secondary",
-                compact ? "w-24" : "w-32",
-              )}
-            >
-              {label}
-            </dt>
-            <dd className="min-w-0 font-medium break-words">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {compact ? (
+        <FactGrid facts={info.facts} />
+      ) : (
+        <dl className="flex flex-col divide-y divide-border">
+          {info.facts.map(({ label, value }) => (
+            <div key={label} className="flex gap-3 py-2">
+              <dt className="w-32 shrink-0 text-secondary">{label}</dt>
+              <dd className="min-w-0 font-medium break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </>
   );
 }

@@ -32,7 +32,7 @@ export function TitleDetails({
   }, [ask]);
 
   return (
-    <div className="mt-3 flex w-full flex-1 flex-col gap-0.5 border-t border-border pt-2">
+    <div className="mt-3 flex w-full flex-1 flex-col justify-between gap-3 border-t border-border pt-3">
       <InfoBody
         compact
         info={info}
@@ -41,8 +41,8 @@ export function TitleDetails({
           void ask();
         }}
       />
-      {/* Level with the foot of the poster. */}
-      <div className="mt-auto -mb-3">
+      {/* Last, so it sits level with the foot of the poster. */}
+      <div className="-mb-3">
         <SourceLink sourceId={sourceId} />
       </div>
     </div>

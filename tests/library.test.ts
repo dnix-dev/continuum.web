@@ -143,6 +143,34 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     await save(alice, { type: "removeItems", itemIds: [films] });
   });
 
+  test("chapters can start at 0", async () => {
+    const zero = `zero-${run}`;
+    const input = {
+      title: "Prologue",
+      type: "manga",
+      count: 2,
+      fromZero: true,
+      done: 1,
+    } as const;
+    await save(alice, { type: "addCustom", itemId: zero, input });
+    assert.deepEqual(
+      (await item(alice, zero)).entries.map((e) => [e.title, e.watched]),
+      [
+        ["Chapter 0", true],
+        ["Chapter 1", false],
+        ["Chapter 2", false],
+      ],
+    );
+    assert.throws(() =>
+      parse({
+        type: "addCustom",
+        itemId: "x",
+        input: { ...input, fromZero: false, count: 0, done: 0 },
+      }),
+    );
+    await save(alice, { type: "removeItems", itemIds: [zero] });
+  });
+
   test("an added title comes back as it was entered", async () => {
     const saved = await item(alice, show);
     assert.equal(saved.title, "My Show");

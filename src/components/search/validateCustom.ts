@@ -15,6 +15,7 @@ export interface CustomFields {
   year: string;
   count: string;
   done: string;
+  fromZero: boolean;
   finished: boolean;
   notes: string;
 }
@@ -51,7 +52,7 @@ export function validateCustom(
   fields: CustomFields,
   typeNames: string[],
 ): CustomErrors {
-  const { title, year, count, done } = fields;
+  const { title, year, count, done, fromZero } = fields;
   const type = effectiveType(fields);
   const errors: CustomErrors = validateDetails(title, year);
 
@@ -70,10 +71,13 @@ export function validateCustom(
   }
   if (type === "movie") return errors;
 
-  if (!isWhole(count, 1, MAX_ENTRIES)) {
-    errors.count = `Enter how many ${countNoun(type)}, from 1 to ${MAX_ENTRIES}.`;
-  } else if (done && !isWhole(done, 0, Number(count))) {
-    errors.done = `Enter a number from 0 to ${count}, or leave it empty.`;
+  // With a number 0 there is one more entry than the last number.
+  const extra = fromZero ? 1 : 0;
+  const [min, max] = [1 - extra, MAX_ENTRIES - extra];
+  if (!isWhole(count, min, max)) {
+    errors.count = `Enter how many ${countNoun(type)}, from ${min} to ${max}.`;
+  } else if (done && !isWhole(done, 0, Number(count) + extra)) {
+    errors.done = `Enter a number from 0 to ${Number(count) + extra}, or leave it empty.`;
   }
   return errors;
 }

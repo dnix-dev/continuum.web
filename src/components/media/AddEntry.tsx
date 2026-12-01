@@ -51,7 +51,7 @@ export function AddEntry({
     event.preventDefault();
     const value = Number(number);
     let problem = "";
-    if (!/^\d+$/.test(number) || value < 1 || value > 100000) {
+    if (!/^\d+$/.test(number) || value < 0 || value > 99999) {
       problem = `Enter the ${noun} number.`;
     } else if (entries.some((entry) => entry.number === value)) {
       problem = `${groupName} already has ${noun} ${value}.`;

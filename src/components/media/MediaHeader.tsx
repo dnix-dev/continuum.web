@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusMark } from "@/components/ui/StatusMark";
-import { cn } from "@/lib/cn";
 import {
   progressWords,
   titleFinishedInfo,
@@ -32,25 +31,19 @@ export function MediaHeader({
   // Partway through something says more than when the last mark was made.
   const note = titleStoppedInfo(item) ?? titleFinishedInfo(item);
 
-  // Things you watch get a large poster from 1024px.
-  const large = ["movie", "collection", "series", "anime"].includes(item.type);
   // Beside that poster the details are written out, so none are asked for twice.
   const wide = useWideScreen();
 
   return (
     <header className="flex items-start gap-3 sm:gap-4">
-      <div
-        className={cn("relative flex self-stretch", large && "lg:self-start")}
-      >
+      <div className="relative flex self-stretch lg:self-start">
         <Poster
           id={item.id}
           title={item.title}
           src={item.posterUrl}
-          // As tall as the text beside it, trimming its sides if it must.
-          className={cn(
-            "aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md",
-            large && "lg:aspect-2/3 lg:w-60",
-          )}
+          // On phones as tall as the text beside it, trimming its sides if it
+          // must; from 1024px a full-size poster.
+          className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md lg:aspect-2/3 lg:w-60 lg:text-large-title"
         />
         {onAddPoster && (
           // The whole poster is the button.
@@ -61,12 +54,7 @@ export function MediaHeader({
           />
         )}
       </div>
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 flex-col items-start justify-center self-stretch",
-          large && "lg:justify-start",
-        )}
-      >
+      <div className="flex min-w-0 flex-1 flex-col items-start justify-center self-stretch lg:justify-start">
         {/* Smaller on phones, where it shares the line with the poster. */}
         <h1 className="text-title font-semibold text-balance break-words sm:text-large-title">
           {item.title}
@@ -85,7 +73,7 @@ export function MediaHeader({
         </div>
         {note && <p className="mt-3 text-caption text-secondary">{note}</p>}
         {item.sourceId &&
-          (large && wide ? (
+          (wide ? (
             <TitleDetails
               key={item.id}
               itemId={item.id}

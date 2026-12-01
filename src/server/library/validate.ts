@@ -116,13 +116,17 @@ function mediaType(value: unknown): MediaType {
 
 function customInput(value: unknown): CustomMediaInput {
   const data = object(value);
-  const count = whole(data.count, 1, MAX_ENTRIES, "count");
+  const fromZero = optional(data.fromZero, flag);
+  // With a number 0 there is one more entry than the last number.
+  const extra = fromZero ? 1 : 0;
+  const count = whole(data.count, 1 - extra, MAX_ENTRIES - extra, "count");
   return {
     title: text(data.title, 120, "title"),
     type: mediaType(data.type),
     year: optional(data.year, year),
     count,
-    done: whole(data.done, 0, count, "done"),
+    fromZero,
+    done: whole(data.done, 0, count + extra, "done"),
     notes: optional(data.notes, (v) => text(v, 1000, "notes", 0)) || undefined,
     tag: optional(data.tag, (v) => text(v, 40, "tag", 0)) || undefined,
   };

@@ -25,7 +25,7 @@ export function DisclosureGroup({
   defaultOpen: boolean;
   /** A button on the header line, shown while open. */
   action?: ReactNode;
-  /** Puts the count under the title, for long titles beside a short button. */
+  /** On phones, puts the count under the title to leave the title room. */
   stacked?: boolean;
   className?: string;
   children: ReactNode;
@@ -63,7 +63,10 @@ export function DisclosureGroup({
         <span
           className={cn(
             "min-w-0 flex-1",
-            stacked ? "flex flex-col" : "flex items-center gap-2",
+            "flex",
+            stacked
+              ? "flex-col sm:flex-row sm:items-center sm:gap-2"
+              : "items-center gap-2",
           )}
         >
           <Heading className="min-w-0 flex-1 font-semibold">{title}</Heading>
