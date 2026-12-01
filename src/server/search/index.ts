@@ -34,26 +34,40 @@ async function searchScreen(query: string): Promise<SearchResult[] | null> {
   return results;
 }
 
-const searchReading = (query: string) =>
-  searchMangaUpdates(query).catch((error: Error) => {
+// With TV and films also wanted, comics aren't waited for longer than this.
+const READING_DEADLINE_MS = 3500;
+
+/** Comics and novels; `null` if they couldn't be searched, or not in time. */
+function searchReading(query: string, deadline?: number) {
+  const search = searchMangaUpdates(query).catch((error: Error) => {
     console.error("MangaUpdates search failed:", error.message);
     return null;
   });
+  if (!deadline) return search;
+  // A late answer is still remembered, so trying again finds it.
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), deadline);
+  });
+  return Promise.race([search, late]).finally(() => clearTimeout(timer));
+}
 
-export async function searchSources(
-  query: string,
-  scope: SearchScope = "all",
-): Promise<SearchResult[]> {
+export async function searchSources(query: string, scope: SearchScope = "all") {
   // Only the sources the scope needs are asked. `undefined` means not asked.
   const [screen, reading] = await Promise.all([
     scope === "read" ? undefined : searchScreen(query),
-    scope === "watch" ? undefined : searchReading(query),
+    scope === "watch"
+      ? undefined
+      : searchReading(query, scope === "all" ? READING_DEADLINE_MS : undefined),
   ]);
   // One side failing is no reason to show nothing.
-  if (!screen && !reading?.length && (screen === null || reading === null)) {
+  if (screen === null && !reading?.length) {
     throw new SourceError("no source answered");
   }
-  return rankResults(query, screen ?? [], reading ?? []);
+  return {
+    results: rankResults(query, screen ?? [], reading ?? []),
+    readingMissing: reading === null,
+  };
 }
 
 const RESULT_ID =

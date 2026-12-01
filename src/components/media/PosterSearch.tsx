@@ -21,7 +21,7 @@ export function PosterSearch({
   const [query, setQuery] = useState(title);
   const [loading, setLoading] = useState(false);
   // `undefined` before searching, `null` if the search failed.
-  const [options, setOptions] = useState<PosterOption[] | null>();
+  const [options, setOptions] = useState<PosterOption[] | "limited" | null>();
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
@@ -52,8 +52,11 @@ export function PosterSearch({
       {options === null && (
         <p role="alert">Search didn&apos;t work. Try again.</p>
       )}
+      {options === "limited" && (
+        <p role="alert">Too many searches. Wait a minute, then try again.</p>
+      )}
       {options?.length === 0 && <p role="status">No pictures found.</p>}
-      {options && options.length > 0 && (
+      {Array.isArray(options) && options.length > 0 && (
         <ul aria-label="Posters found" className="grid grid-cols-3 gap-2">
           {options.map((option) => (
             <li key={option.url}>

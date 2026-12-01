@@ -2,8 +2,10 @@
 
 import { headers } from "next/headers";
 import type { LibraryData, SaveResult } from "@/lib/libraryOps";
+import type { SearchAnswer } from "@/lib/searchAnswer";
 import { parseScope } from "@/lib/searchScope";
 import { auth } from "@/server/auth";
+import { allow } from "@/server/rateLimit";
 import { applyOp } from "@/server/library/apply";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
@@ -48,13 +50,15 @@ export async function fetchLibrary(): Promise<LibraryData | null> {
 export async function searchTitles(
   query: unknown,
   scope?: unknown,
-): Promise<SearchResult[] | null> {
-  if (!(await currentUserId())) return null;
-  if (typeof query !== "string") return null;
+): Promise<SearchAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof query !== "string") return null;
   const term = query.trim().slice(0, 100);
-  if (!term) return [];
+  if (!term) return { status: "ok", results: [], readingMissing: false };
+  if (!allow(userId, "search")) return { status: "limited" };
   try {
-    return await searchSources(term, parseScope(scope));
+    const found = await searchSources(term, parseScope(scope));
+    return { status: "ok", ...found };
   } catch (error) {
     console.error("Search failed:", (error as Error).message);
     return null;
@@ -64,11 +68,13 @@ export async function searchTitles(
 /** Films to add to a movie list; `null` means the search failed. */
 export async function searchMovies(
   query: unknown,
-): Promise<SearchResult[] | null> {
-  if (!(await currentUserId()) || !tmdbConfigured()) return null;
+): Promise<SearchResult[] | "limited" | null> {
+  const userId = await currentUserId();
+  if (!userId || !tmdbConfigured()) return null;
   if (typeof query !== "string") return null;
   const term = query.trim().slice(0, 100);
   if (!term) return [];
+  if (!allow(userId, "search")) return "limited";
   try {
     return await searchTmdbMovies(term);
   } catch (error) {
@@ -93,7 +99,7 @@ export async function fetchEntryInfo(
   });
   const row = item && rowsOf(item).find((other) => other.id === entryId);
   const tmdbId = row?.entry.tmdbId;
-  if (!tmdbId) return null;
+  if (!tmdbId || !allow(userId, "details")) return null;
   try {
     return await sourceInfo("TMDB", `movie:${tmdbId}`);
   } catch (error) {
@@ -109,8 +115,10 @@ export async function fetchEntryInfo(
 export async function fetchChapterCount(
   resultId: unknown,
 ): Promise<number | null> {
-  if (!(await currentUserId()) || typeof resultId !== "string") return null;
+  const userId = await currentUserId();
+  if (!userId || typeof resultId !== "string") return null;
   if (!/^mangaupdates:series:\d{1,15}$/.test(resultId)) return null;
+  if (!allow(userId, "details")) return null;
   try {
     // Stored now, so adding it doesn't ask the source again.
     const title = await catalogForResult(resultId);
@@ -125,11 +133,16 @@ export async function fetchChapterCount(
   }
 }
 
-/** Lengths in minutes for the movies in a search; unknown ones are left out. */
+/**
+ * Lengths in minutes for movies on screen; unknown ones are left out. `null`
+ * means they weren't asked, so try again later.
+ */
 export async function fetchRuntimes(
   resultIds: unknown,
-): Promise<Record<string, number>> {
-  if (!(await currentUserId()) || !Array.isArray(resultIds)) return {};
+): Promise<Record<string, number> | null> {
+  const userId = await currentUserId();
+  if (!userId || !Array.isArray(resultIds)) return null;
+  if (!allow(userId, "runtimes")) return null;
   const found = await Promise.all(
     // No more than a search shows.
     resultIds.slice(0, 25).map(async (resultId) => {
@@ -143,7 +156,9 @@ export async function fetchRuntimes(
 
 /** A searched film's length in minutes; `undefined` if that isn't known. */
 export async function fetchRuntime(resultId: unknown) {
-  if (!(await currentUserId()) || typeof resultId !== "string") return;
+  const userId = await currentUserId();
+  if (!userId || typeof resultId !== "string") return;
+  if (!allow(userId, "runtimes")) return;
   const id = /^tmdb:movie:(\d{1,10})$/.exec(resultId)?.[1];
   return id ? tmdbRuntime(id) : undefined;
 }
@@ -160,7 +175,7 @@ export async function fetchTitleInfo(
     select: { catalogTitle: { select: { source: true, externalId: true } } },
   });
   const title = item?.catalogTitle;
-  if (!title) return null;
+  if (!title || !allow(userId, "details")) return null;
   try {
     return await sourceInfo(title.source as SourceName, title.externalId);
   } catch (error) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { searchTitles } from "@/app/app/actions";
+import type { SearchAnswer } from "@/lib/searchAnswer";
 import type { SearchScope } from "@/lib/searchScope";
 import type { SearchResult } from "@/types/media";
 
@@ -26,7 +27,9 @@ export type SearchState =
   | { status: "short" }
   | { status: "loading" }
   | { status: "error" }
-  | { status: "done"; results: SearchResult[] };
+  /** Searched too often this minute. */
+  | { status: "limited" }
+  | { status: "done"; results: SearchResult[]; readingMissing?: boolean };
 
 export function useTitleSearch(
   query: string,
@@ -43,7 +46,7 @@ export function useTitleSearch(
   const [answer, setAnswer] = useState<{
     request: string;
     term: string;
-    results: SearchResult[] | null;
+    reply: SearchAnswer | null;
   }>();
   // Read while drawing, so words searched before show without a flash.
   const [known, setKnown] = useState(() => remembered(key));
@@ -52,20 +55,23 @@ export function useTitleSearch(
     setLastKey(key);
     setKnown(remembered(key));
   }
+  // Already answered; asking again is only for new words or "Try again".
+  const answered = answer?.request === request;
   // Enter, or only the scope changing, means there's no typing to wait for.
   const now = asked || answer?.term === term;
 
   useEffect(() => {
-    if (!wanted || known) return;
+    if (!wanted || known || answered) return;
     let current = true;
     const timer = setTimeout(
       async () => {
-        const results = await searchTitles(term, scope).catch(() => null);
-        if (results) {
-          answers.set(key, { at: Date.now(), results });
+        const reply = await searchTitles(term, scope).catch(() => null);
+        // Only a whole answer is worth keeping.
+        if (reply?.status === "ok" && !reply.readingMissing) {
+          answers.set(key, { at: Date.now(), results: reply.results });
         }
         // A slower, older search must not replace a newer one.
-        if (current) setAnswer({ request, term, results });
+        if (current) setAnswer({ request, term, reply });
       },
       now ? 0 : DELAY_MS,
     );
@@ -73,12 +79,18 @@ export function useTitleSearch(
       current = false;
       clearTimeout(timer);
     };
-  }, [term, scope, key, request, wanted, now, known]);
+  }, [term, scope, key, request, wanted, now, known, answered]);
 
   if (!term) return { status: "idle" };
   if (known) return { status: "done", results: known };
   if (!wanted) return { status: "short" };
   if (answer?.request !== request) return { status: "loading" };
-  if (!answer.results) return { status: "error" };
-  return { status: "done", results: answer.results };
+  const { reply } = answer;
+  if (!reply) return { status: "error" };
+  if (reply.status === "limited") return { status: "limited" };
+  return {
+    status: "done",
+    results: reply.results,
+    readingMissing: reply.readingMissing,
+  };
 }

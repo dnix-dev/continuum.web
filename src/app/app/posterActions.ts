@@ -8,6 +8,7 @@ import {
 } from "@/lib/posters";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import { allow } from "@/server/rateLimit";
 import { typeOf, ITEM_INCLUDE } from "@/server/library/load";
 import { choosePoster, uploadPoster } from "@/server/library/posters";
 import { findPosters } from "@/server/search/posters";
@@ -55,7 +56,7 @@ export async function savePosterChoice(itemId: unknown, url: unknown) {
 export async function searchPosters(
   itemId: unknown,
   query: unknown,
-): Promise<PosterOption[] | null> {
+): Promise<PosterOption[] | "limited" | null> {
   const userId = await currentUserId();
   if (!userId || typeof itemId !== "string" || typeof query !== "string") {
     return null;
@@ -67,6 +68,7 @@ export async function searchPosters(
   const source = item && posterSource(typeOf(item));
   const term = query.trim().slice(0, 100);
   if (!source || !term) return [];
+  if (!allow(userId, "search")) return "limited";
   try {
     return await findPosters(source, term);
   } catch (error) {

@@ -14,6 +14,7 @@ import { ChapterPrompt } from "./ChapterPrompt";
 import { ResultCard } from "./ResultCard";
 import { TypeChoices, typesIn } from "./TypeFilter";
 import { useRuntimes } from "./useRuntimes";
+import { useSeen } from "./useSeen";
 import { EVERYTHING, isTicked } from "@/lib/typeFilter";
 import type { SearchResult } from "@/types/media";
 import type { SearchState } from "./useTitleSearch";
@@ -35,7 +36,13 @@ export function SearchResults({
 
   // The comic or novel whose chapter total is being asked for.
   const [asking, setAsking] = useState<string>();
-  const runtimes = useRuntimes(state.status === "done" ? state.results : []);
+  // Running times are asked only for movies that have been on screen.
+  const [seen, see] = useSeen();
+  const runtimes = useRuntimes(
+    state.status === "done"
+      ? state.results.filter((result) => seen.has(result.id))
+      : [],
+  );
   // The kinds ticked. Kept while you retype.
   const [filter, setFilter] = useState(EVERYTHING);
 
@@ -87,6 +94,28 @@ export function SearchResults({
       </div>
     );
   }
+  if (state.status === "limited") {
+    return (
+      <div role="alert">
+        <EmptyState
+          title="Too many searches"
+          description="Wait a minute, then try again."
+          action={<Button onClick={onRetry}>Try again</Button>}
+        />
+      </div>
+    );
+  }
+  if (state.results.length === 0 && state.readingMissing) {
+    return (
+      <div role="alert">
+        <EmptyState
+          title="Comics and novels are busy"
+          description="Try again in a moment."
+          action={<Button onClick={onRetry}>Try again</Button>}
+        />
+      </div>
+    );
+  }
   if (state.results.length === 0) {
     return (
       <div role="status">
@@ -109,6 +138,19 @@ export function SearchResults({
 
   return (
     <div className="flex flex-col gap-5">
+      {state.readingMissing && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-hover px-4 py-2"
+        >
+          <p className="text-caption text-secondary">
+            Comics and novels are busy, so only TV and movies are shown.
+          </p>
+          <Button variant="secondary" onClick={onRetry}>
+            Try again
+          </Button>
+        </div>
+      )}
       <TypeChoices
         results={state.results}
         filter={filter}
@@ -124,7 +166,12 @@ export function SearchResults({
         className={cn(CARD_COLUMNS, "gap-4 lg:gap-5")}
       >
         {shown.map((result) => (
-          <li key={result.id} className="@container">
+          <li
+            key={result.id}
+            ref={see}
+            data-id={result.id}
+            className="@container"
+          >
             <ResultCard
               result={result}
               runtime={runtimes[result.id]}

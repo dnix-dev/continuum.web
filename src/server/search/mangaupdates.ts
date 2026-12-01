@@ -6,6 +6,7 @@ import type { MediaType, SearchResult } from "@/types/media";
 import { cached } from "./cache";
 import { clean, getJson, safeImage } from "./http";
 import { plainText, rated, summary } from "./text";
+import { createQueue } from "./queue";
 import type { CatalogData } from "./types";
 
 const API = "https://api.mangaupdates.com/v1";
@@ -38,19 +39,15 @@ export interface Series {
   rating_votes?: number | null;
 }
 
-let turn = Promise.resolve();
-/** Resolves when this request may start: one a second. */
-function spaced() {
-  const mine = turn;
-  turn = mine.then(
-    () => new Promise<void>((resolve) => setTimeout(resolve, GAP_MS)),
-  );
-  return mine;
-}
+// One request a second. A search gives up rather than wait long; adding or
+// refreshing a title can afford to.
+const turn = createQueue(GAP_MS);
+const SEARCH_WAIT_MS = 2000;
+const TITLE_WAIT_MS = 20_000;
 
-const remembered = <T>(key: string, ask: () => Promise<T>) =>
+const remembered = <T>(key: string, wait: number, ask: () => Promise<T>) =>
   cached(`mangaupdates:${key}`, async () => {
-    await spaced();
+    await turn(wait);
     return ask();
   });
 
@@ -99,14 +96,17 @@ const genreNames = ({ genres }: Series) =>
 export async function searchMangaUpdates(
   query: string,
 ): Promise<SearchResult[]> {
-  const { results } = await remembered(`search:${query.toLowerCase()}`, () =>
-    getJson<{ results: { record: Series }[] }>(
-      `${API}/series/search`,
-      {},
-      undefined,
-      // More than are shown, as some are filtered out.
-      { search: query, perpage: 40 },
-    ),
+  const { results } = await remembered(
+    `search:${query.toLowerCase()}`,
+    SEARCH_WAIT_MS,
+    () =>
+      getJson<{ results: { record: Series }[] }>(
+        `${API}/series/search`,
+        {},
+        undefined,
+        // More than are shown, as some are filtered out.
+        { search: query, perpage: 40 },
+      ),
   );
   return results
     .flatMap(({ record }) => {
@@ -126,7 +126,9 @@ export async function searchMangaUpdates(
 }
 
 const series = (id: string) =>
-  remembered(`series:${id}`, () => getJson<Series>(`${API}/series/${id}`));
+  remembered(`series:${id}`, TITLE_WAIT_MS, () =>
+    getJson<Series>(`${API}/series/${id}`),
+  );
 
 export async function mangaUpdatesDetails(id: string): Promise<CatalogData> {
   const data = await series(id);

@@ -17,7 +17,7 @@ export function MovieSearch({
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   // `undefined` before searching, `null` if the search failed.
-  const [results, setResults] = useState<SearchResult[] | null>();
+  const [results, setResults] = useState<SearchResult[] | "limited" | null>();
 
   // The one being added; others wait, so nothing is added twice.
   const [adding, setAdding] = useState<string>();
@@ -62,8 +62,11 @@ export function MovieSearch({
       {results === null && (
         <p role="alert">Search didn&apos;t work. You can still type it in.</p>
       )}
+      {results === "limited" && (
+        <p role="alert">Too many searches. Wait a minute, then try again.</p>
+      )}
       {results?.length === 0 && <p role="status">No movies found.</p>}
-      {results && results.length > 0 && (
+      {Array.isArray(results) && results.length > 0 && (
         // Cards like the dashboard's: the poster, then the words and button.
         <ul
           aria-label="Movies found"
@@ -110,7 +113,7 @@ export function MovieSearch({
           })}
         </ul>
       )}
-      {results && results.length > 0 && (
+      {Array.isArray(results) && results.length > 0 && (
         <p className="text-caption text-secondary">Results from TMDB.</p>
       )}
     </div>
