@@ -113,6 +113,28 @@ async function askTmdb(query: string): Promise<SearchResult[]> {
   return [...titles.slice(0, 1), ...sets, ...titles.slice(1, 15)];
 }
 
+/** Films and shows of one year, which the search above can't ask for. */
+export const searchTmdbYear = (query: string, year: number) =>
+  cached(`tmdb:year:${year}:${query.toLowerCase()}`, async () => {
+    const q = `?include_adult=false&query=${encodeURIComponent(query)}`;
+    const [films, shows] = await Promise.all([
+      tmdbGet<{ results: Found[] }>(
+        `/search/movie${q}&primary_release_year=${year}`,
+      ),
+      tmdbGet<{ results: Found[] }>(
+        `/search/tv${q}&first_air_date_year=${year}`,
+      ),
+    ]);
+    return [
+      ...films.results
+        .filter((found) => !found.adult)
+        .map((found) => described(found, "movie")),
+      ...shows.results
+        .filter((found) => !found.adult)
+        .map((found) => described(found, "tv")),
+    ];
+  });
+
 /** Films only, short ones included, for adding to a list. */
 export const searchTmdbMovies = (query: string) =>
   cached(`tmdb:movies:${query.toLowerCase()}`, () => askTmdbMovies(query));

@@ -151,6 +151,13 @@ export function SearchResults({
           </Button>
         </div>
       )}
+      {state.note && (
+        <p role="status" className="text-caption text-secondary">
+          {state.note === "close"
+            ? "No exact match, so close titles are shown. Check the spelling."
+            : "Nothing from that year. Showing other years."}
+        </p>
+      )}
       <TypeChoices
         results={state.results}
         filter={filter}
