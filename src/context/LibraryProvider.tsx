@@ -248,7 +248,8 @@ export function LibraryProvider({
     }));
 
   const setPosition = (itemId: string, entryId: string, position?: number) => {
-    patchEntry(itemId, entryId, { position });
+    const positionAt = position ? new Date().toISOString() : undefined;
+    patchEntry(itemId, entryId, { position, positionAt });
     send({
       type: "setPosition",
       itemId,
@@ -293,11 +294,12 @@ export function LibraryProvider({
     send({
       type: "setWatched",
       itemId,
-      entries: changed.map(({ id, watched, watchedAt, position }) => ({
-        id,
-        watched,
-        watchedAt,
-        position,
+      entries: changed.map((entry) => ({
+        id: entry.id,
+        watched: entry.watched,
+        watchedAt: entry.watchedAt,
+        position: entry.position,
+        positionAt: entry.positionAt,
       })),
       progressAt: progressAt ?? null,
     });
@@ -317,6 +319,7 @@ export function LibraryProvider({
           watched: marking,
           watchedAt: marking ? now.toISOString() : undefined,
           position: marking ? undefined : entry.position,
+          positionAt: marking ? undefined : entry.positionAt,
         },
       ],
       // Only marking counts as progress, not unmarking.
@@ -338,6 +341,7 @@ export function LibraryProvider({
           watched,
           watchedAt: undefined,
           position: watched ? undefined : entry.position,
+          positionAt: watched ? undefined : entry.positionAt,
         })),
       watched ? Date.now() : item.progressAt,
     );

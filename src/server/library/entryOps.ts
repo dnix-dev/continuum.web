@@ -5,7 +5,7 @@ import {
   insertByYear,
   MAX_ENTRIES,
 } from "@/lib/customMedia";
-import { isMovieType } from "@/lib/entries";
+import { canStop, isMovieType } from "@/lib/entries";
 import type { LibraryOp } from "@/lib/libraryOps";
 import type { Entry } from "@/types/media";
 import {
@@ -56,6 +56,9 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           watchedAt: state.watchedAt ? new Date(state.watchedAt) : null,
           // Finishing clears the stopping point; Undo sends it back.
           positionMinutes: state.watched ? null : state.position,
+          positionAt: state.watched
+            ? null
+            : state.positionAt && new Date(state.positionAt),
         };
         if (row.user) {
           const key = JSON.stringify(data);
@@ -171,14 +174,17 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       break;
 
     case "setPosition": {
-      if (!isMovieType(type)) throw new NotAllowed("not a movie list");
+      if (!canStop(type)) throw new NotAllowed("not something watched");
       const row = findRow(rows, op.entryId);
       const { runtime, watched } = row.entry;
       if (watched) throw new NotAllowed("already watched");
       if (op.position && runtime && op.position > runtime) {
         throw new NotAllowed("past the end");
       }
-      await writeRow(tx, item.id, row, { positionMinutes: op.position });
+      await writeRow(tx, item.id, row, {
+        positionMinutes: op.position,
+        positionAt: op.position ? new Date() : null,
+      });
       break;
     }
 
@@ -226,6 +232,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           tmdbId: entry.tmdbId,
           runtime: entry.runtime,
           positionMinutes: entry.position,
+          positionAt: entry.positionAt ? new Date(entry.positionAt) : null,
           note: entry.note,
           watched: entry.watched,
           watchedAt: entry.watchedAt ? new Date(entry.watchedAt) : null,

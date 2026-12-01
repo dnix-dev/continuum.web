@@ -3,7 +3,6 @@ import {
   ProgressSummaries,
 } from "@/components/media/ContinueFrom";
 import { Poster } from "@/components/media/Poster";
-import { ChevronIcon } from "@/components/ui/icons";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
@@ -43,16 +42,13 @@ export function ContinueItem({
         <button
           type="button"
           onClick={onOpen}
-          className="flex min-h-11 w-full items-center gap-2 rounded-md text-left after:absolute after:inset-0 after:rounded-lg"
+          className="flex min-h-11 w-full items-center rounded-md text-left after:absolute after:inset-0 after:rounded-lg"
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{title}</span>
             <span className="block truncate text-caption text-secondary">
               {detail}
             </span>
-          </span>
-          <span className="hidden lg:contents">
-            <ChevronIcon />
           </span>
         </button>
         <ProgressSummaries

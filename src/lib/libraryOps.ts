@@ -14,7 +14,7 @@ export interface LibraryData {
 
 export type WatchedState = Pick<
   Entry,
-  "id" | "watched" | "watchedAt" | "position"
+  "id" | "watched" | "watchedAt" | "position" | "positionAt"
 >;
 
 /** One change to a library. The browser sends it; the server checks it. */

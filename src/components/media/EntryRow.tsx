@@ -12,6 +12,7 @@ import {
   progressWords,
   rowTitle,
   isMovieType,
+  canStop,
 } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
@@ -48,7 +49,8 @@ export function EntryRow({
   const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
   const film = isMovieType(type);
-  const position = film && !entry.watched ? entry.position : undefined;
+  const stoppable = canStop(type) && !entry.watched;
+  const position = stoppable ? entry.position : undefined;
   const open = (panel: "rename" | "position" | "note") => {
     renaming.current = true;
     setEditor(panel);
@@ -85,7 +87,7 @@ export function EntryRow({
           label: "Rename",
           onSelect: () => open("rename"),
         },
-        ...(film && !entry.watched
+        ...(stoppable
           ? [
               {
                 label: "Set where I stopped",

@@ -48,6 +48,7 @@ function toEntry(
       : undefined,
     runtime: user?.runtime ?? catalog?.runtime ?? undefined,
     position: user?.positionMinutes ?? undefined,
+    positionAt: user?.positionAt?.toISOString(),
     note: user?.note ?? undefined,
     watched: user?.watched ?? false,
     watchedAt: user?.watchedAt?.toISOString(),

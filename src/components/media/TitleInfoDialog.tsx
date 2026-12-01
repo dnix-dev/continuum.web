@@ -4,14 +4,18 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import type { TitleInfo } from "@/lib/titleInfo";
 import { Poster } from "./Poster";
+import { Overview } from "./Overview";
 import { SourceLink } from "./SourceLink";
 
-function Body({
+export function InfoBody({
   info,
   onRetry,
+  compact,
 }: {
   info: TitleInfo | null | undefined;
   onRetry: () => void;
+  /** Smaller, with a long description cut short, to sit beside a poster. */
+  compact?: boolean;
 }) {
   if (info === undefined) {
     return (
@@ -32,15 +36,38 @@ function Body({
       </div>
     );
   }
+  const paired = compact && info.facts.length > 4;
   return (
     <>
-      <p className="break-words text-secondary">
-        {info.overview ?? "No description available."}
-      </p>
-      <dl className="flex flex-col divide-y divide-border">
+      <Overview
+        text={info.overview ?? "No description available."}
+        compact={compact}
+      />
+      <dl
+        className={cn(
+          "flex flex-col divide-y divide-border",
+          compact && "text-caption",
+          // A series has more facts, so they pair up to keep the height.
+          paired && "grid grid-cols-2 gap-x-4",
+        )}
+      >
         {info.facts.map(({ label, value }) => (
-          <div key={label} className="flex gap-3 py-2">
-            <dt className="w-32 shrink-0 text-secondary">{label}</dt>
+          <div
+            key={label}
+            className={cn(
+              "flex gap-3",
+              compact ? "py-0.5" : "py-2",
+              paired && label === "Genres" && "col-span-2",
+            )}
+          >
+            <dt
+              className={cn(
+                "shrink-0 text-secondary",
+                compact ? "w-24" : "w-32",
+              )}
+            >
+              {label}
+            </dt>
             <dd className="min-w-0 font-medium break-words">{value}</dd>
           </div>
         ))}
@@ -124,7 +151,7 @@ export function TitleInfoDialog({
               withPoster && "sm:overflow-y-auto sm:overscroll-contain",
             )}
           >
-            <Body info={info} onRetry={onRetry} />
+            <InfoBody info={info} onRetry={onRetry} />
           </div>
           <div
             className={cn(

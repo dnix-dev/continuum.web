@@ -23,6 +23,7 @@ export interface Entry {
   tmdbId?: number; // the film on TMDB, when known; films only
   runtime?: number; // minutes; films only
   position?: number; // minutes in, while unwatched; films only
+  positionAt?: string; // when that was set
   note?: string;
   watched: boolean; // means "read" for comics and novels
   watchedAt?: string;

@@ -1,13 +1,22 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { PencilIcon } from "@/components/ui/icons";
 import { StatusMark } from "@/components/ui/StatusMark";
-import { progressWords } from "@/lib/entries";
+import { cn } from "@/lib/cn";
+import {
+  progressWords,
+  titleFinishedInfo,
+  titleStoppedInfo,
+} from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 import { Poster } from "./Poster";
+import { PosterButton } from "./PosterButton";
+import { TitleDetails } from "./TitleDetails";
 import { TitleInfoButton } from "./TitleInfoButton";
+import { useWideScreen } from "./useWideScreen";
 
 export function MediaHeader({
   item,
@@ -20,38 +29,44 @@ export function MediaHeader({
   onAddPoster?: () => void;
 }) {
   const watched = item.entries.filter((entry) => entry.watched).length;
+  // Partway through something says more than when the last mark was made.
+  const note = titleStoppedInfo(item) ?? titleFinishedInfo(item);
+
+  // Things you watch get a large poster from 1024px.
+  const large = ["movie", "collection", "series", "anime"].includes(item.type);
+  // Beside that poster the details are written out, so none are asked for twice.
+  const wide = useWideScreen();
 
   return (
     <header className="flex items-start gap-3 sm:gap-4">
-      <div className="relative flex self-stretch">
+      <div
+        className={cn("relative flex self-stretch", large && "lg:self-start")}
+      >
         <Poster
           id={item.id}
           title={item.title}
           src={item.posterUrl}
           // As tall as the text beside it, trimming its sides if it must.
-          className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md"
+          className={cn(
+            "aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md",
+            large && "lg:aspect-2/3 lg:w-60",
+          )}
         />
         {onAddPoster && (
           // The whole poster is the button.
-          <button
-            type="button"
-            onClick={onAddPoster}
-            aria-label={item.posterUrl ? "Change poster" : "Add poster"}
-            className="absolute inset-0 flex items-end justify-center rounded-md p-1.5"
-          >
-            {item.posterUrl ? (
-              <span className="ml-auto rounded-sm bg-raised p-1 text-primary shadow-sm">
-                <PencilIcon />
-              </span>
-            ) : (
-              <span className="rounded-sm bg-raised px-2 py-1 text-caption font-medium text-primary shadow-sm">
-                Add poster
-              </span>
-            )}
-          </button>
+          <PosterButton
+            key={item.id}
+            hasPoster={Boolean(item.posterUrl)}
+            onOpen={onAddPoster}
+          />
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col items-start justify-center self-stretch">
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col items-start justify-center self-stretch",
+          large && "lg:justify-start",
+        )}
+      >
         {/* Smaller on phones, where it shares the line with the poster. */}
         <h1 className="text-title font-semibold text-balance break-words sm:text-large-title">
           {item.title}
@@ -68,13 +83,21 @@ export function MediaHeader({
           {item.tag && <Badge>{item.tag}</Badge>}
           {item.custom && <Badge>Added by you</Badge>}
         </div>
-        {item.sourceId && (
-          <TitleInfoButton
-            itemId={item.id}
-            title={item.title}
-            sourceId={item.sourceId}
-          />
-        )}
+        {note && <p className="mt-3 text-caption text-secondary">{note}</p>}
+        {item.sourceId &&
+          (large && wide ? (
+            <TitleDetails
+              key={item.id}
+              itemId={item.id}
+              sourceId={item.sourceId}
+            />
+          ) : (
+            <TitleInfoButton
+              itemId={item.id}
+              title={item.title}
+              sourceId={item.sourceId}
+            />
+          ))}
       </div>
       {menu}
     </header>

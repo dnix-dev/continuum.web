@@ -82,6 +82,7 @@ interface Episode {
   name?: string;
   episode_number: number;
   air_date?: string | null;
+  runtime?: number | null;
 }
 
 type Show = {
@@ -114,6 +115,7 @@ async function tvDetails(id: string): Promise<CatalogData> {
           season,
           number: episode.episode_number,
           releaseDate: isoDate(episode.air_date),
+          runtime: episode.runtime || undefined,
         });
       }
     }

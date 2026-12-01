@@ -49,7 +49,7 @@ export default function Privacy() {
               you typed, not who you are.
             </>,
             "If you search for a poster, our server sends the words you typed to TMDB or Open Library.",
-            "If you open More info, our server asks TMDB or TVmaze about that title.",
+            "If you open More info, or a movie's page on a wide screen, our server asks TMDB or TVmaze about that title.",
             "Posters load straight from TMDB, TVmaze or Open Library (with the Internet Archive, which hosts its covers), so they can see your IP address and browser, as with any image on the web.",
             <>
               <External href="https://policies.google.com/privacy">

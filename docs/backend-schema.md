@@ -134,6 +134,7 @@ model UserEntry {
   tmdbId         Int?     // a film added by search, for More info
   runtime        Int?     // a film's length in minutes
   positionMinutes Int?    // where they stopped; empty once watched
+  positionAt     DateTime? // when that was set
   note           String?  // up to 1,000 characters
 
   // Always kept, so progress survives if catalog data is cleared.

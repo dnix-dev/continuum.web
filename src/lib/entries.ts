@@ -1,4 +1,6 @@
+import { getContinueFrom } from "@/lib/getContinueFrom";
 import { typeInfo } from "@/lib/mediaTypes";
+import { duration } from "@/lib/titleInfo";
 import type { Entry, MediaItem, MediaType } from "@/types/media";
 
 /** The latest watched entry in release order. */
@@ -11,6 +13,10 @@ export const isReadType = (type: MediaType) => typeInfo(type).action === "read";
 /** Movies and franchises list releases, not numbered episodes. */
 export const isMovieType = (type: MediaType) =>
   type === "movie" || type === "collection";
+
+/** Anything watched can be left partway through. */
+export const canStop = (type: MediaType) => typeInfo(type).action === "watch";
+const isShow = (type: MediaType) => type === "series" || type === "anime";
 
 const WORDS = {
   watch: {
@@ -95,17 +101,50 @@ export function formatDate(iso: string) {
   }).format(new Date(iso));
 }
 
+/** A moment in the reader's own time zone. */
+const formatWhen = (time: number | string) =>
+  new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(time));
+
+/**
+ * When the last mark was made, a bulk one included. For a series or anime it
+ * shows once anything is watched; for others once nothing is left.
+ */
+export function titleFinishedInfo({ type, entries, progressAt }: MediaItem) {
+  const all = entries.length > 0 && entries.every((entry) => entry.watched);
+  const some = isShow(type) && entries.some((entry) => entry.watched);
+  if (!all && !some) return null;
+  const { done, Done } = progressWords(type);
+  if (progressAt) return `Last changed to ${done} on ${formatWhen(progressAt)}`;
+  return all ? `${Done}, date not recorded` : null;
+}
+
+/** Where you stopped in what you'd continue with, or `null`. */
+export function titleStoppedInfo(item: MediaItem) {
+  const entry = getContinueFrom(item);
+  if (!entry?.position) return null;
+  const time = [duration(entry.position), duration(entry.runtime)]
+    .filter(Boolean)
+    .join(" of ");
+  // A list names the entry; a single one is already named above.
+  const stopped =
+    item.entries.length > 1
+      ? `${entryLabel(item.type, entry)}: stopped at ${time}`
+      : `Stopped at ${time}`;
+  return entry.positionAt
+    ? `${stopped} · ${formatWhen(entry.positionAt)}`
+    : stopped;
+}
+
 /** When an entry was finished, in the reader's own time zone. */
 export function finishedInfo(type: MediaType, entry: Entry) {
   const { done, Done } = progressWords(type);
   if (!entry.watched) return `Not ${done} yet`;
   // Bulk marking saves no date.
   if (!entry.watchedAt) return `${Done}, date not recorded`;
-  const when = new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(entry.watchedAt));
-  return `${Done} ${when}`;
+  return `${Done} ${formatWhen(entry.watchedAt)}`;
 }
 
 export function groupBySeason(entries: Entry[]) {

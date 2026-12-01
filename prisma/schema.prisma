@@ -219,6 +219,8 @@ model UserEntry {
   runtime Int?
   /// Minutes into a film; empty once it is marked watched.
   positionMinutes Int?
+  /// When the stopping time was set.
+  positionAt      DateTime?
   note            String? @db.VarChar(1000)
 
   // Always kept, so progress survives if catalog data is cleared.

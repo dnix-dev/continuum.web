@@ -120,6 +120,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       note: "the snowmen",
     });
     assert.equal((await entryOf()).position, 5);
+    assert.ok((await entryOf()).positionAt, "says when");
     assert.equal((await entryOf()).note, "the snowmen");
 
     await save(alice, {

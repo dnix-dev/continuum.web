@@ -19,6 +19,7 @@ interface Episode {
   season: number;
   number: number | null;
   airdate?: string;
+  runtime?: number | null;
 }
 
 const typeOf = (show: Show): MediaType =>
@@ -60,6 +61,7 @@ export async function tvmazeDetails(id: string): Promise<CatalogData> {
         season: episode.season,
         number: episode.number ?? undefined,
         releaseDate: isoDate(episode.airdate),
+        runtime: episode.runtime || undefined,
       })),
     ),
   };

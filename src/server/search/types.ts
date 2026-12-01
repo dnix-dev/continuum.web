@@ -10,7 +10,7 @@ export interface CatalogEntryData {
   releaseDate?: string;
   /** Films only. Left out when the running time isn't known. */
   isShort?: boolean;
-  /** Films only, in minutes. */
+  /** Films and episodes, in minutes. */
   runtime?: number;
 }
 

@@ -86,6 +86,7 @@ function watchedState(value: unknown): WatchedState {
     watched: flag(data.watched),
     watchedAt: optional(data.watchedAt, isoDate),
     position: optional(data.position, minutes),
+    positionAt: optional(data.positionAt, isoDate),
   };
 }
 
