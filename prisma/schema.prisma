@@ -58,6 +58,7 @@ model User {
   items       LibraryItem[]
   groups      Group[]
   customTypes CustomType[]
+  avatar          UserAvatar?
 }
 
 // ---- Sign-in (tables Better Auth reads and writes). ----
@@ -257,6 +258,15 @@ model CustomType {
   items LibraryItem[]
 
   @@unique([userId, name])
+}
+
+/// An uploaded profile picture, already shrunk by the browser. Private.
+model UserAvatar {
+  userId    String   @id
+  data      Bytes
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// An uploaded poster, already shrunk by the browser. Private to its owner.

@@ -39,7 +39,7 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 | Add | The sidebar's ＋ button | Box (focused on arrival) that searches online as you type, results list (poster, title, year, type), "Add" action, "Add your own" |
 | Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
 | Group | A group clicked | Under its name, the title you last made progress on and what its page says about that (last changed, or where you stopped). Its titles under Watch and Read, each as the same card as on the dashboard, and "Add to group" |
-| Settings | Settings clicked | Theme (light / dark / system), accent presets, account placeholder, log out |
+| Settings | Settings clicked | Theme (light / dark / system), accent presets, account (name, email, "Change name", "Change picture": 12 preset avatars, upload or remove), log out |
 
 The landing page and its auth form are not part of the main pane. See "Landing page" above.
 

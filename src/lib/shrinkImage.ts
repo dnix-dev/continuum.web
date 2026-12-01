@@ -1,22 +1,27 @@
 // Browser only.
+import { AVATAR_SIZE } from "@/lib/avatars";
 import { POSTER_HEIGHT, POSTER_WIDTH } from "@/lib/posters";
 
 /**
- * A poster-sized JPEG made from any picture: trimmed to 2:3 from the middle,
- * and never enlarged. The photo's other details (such as location) are dropped.
+ * A small JPEG made from any picture: trimmed to shape from the middle, and
+ * never enlarged. The photo's other details (such as location) are dropped.
  */
-export async function shrinkToPoster(file: File): Promise<Blob> {
+async function shrink(
+  file: File,
+  maxWidth: number,
+  maxHeight: number,
+): Promise<Blob> {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
 
-    const ratio = POSTER_WIDTH / POSTER_HEIGHT;
+    const ratio = maxWidth / maxHeight;
     const width = Math.min(image.naturalWidth, image.naturalHeight * ratio);
     const height = width / ratio;
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(Math.min(POSTER_WIDTH, width));
+    canvas.width = Math.round(Math.min(maxWidth, width));
     canvas.height = Math.round(canvas.width / ratio);
     const context = canvas.getContext("2d");
     if (!context) throw new Error("no canvas");
@@ -42,3 +47,9 @@ export async function shrinkToPoster(file: File): Promise<Blob> {
     URL.revokeObjectURL(url);
   }
 }
+
+export const shrinkToPoster = (file: File) =>
+  shrink(file, POSTER_WIDTH, POSTER_HEIGHT);
+
+export const shrinkToAvatar = (file: File) =>
+  shrink(file, AVATAR_SIZE, AVATAR_SIZE);

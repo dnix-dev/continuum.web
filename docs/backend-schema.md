@@ -207,6 +207,10 @@ model CustomType {
 
 `LibraryItem.posterUrl` overrides the catalog's picture: an address on a source's own image host, or `/api/posters/<item>` for an upload. Uploads are JPEG, at most 300 KB, stored in `ItemPoster` and served only to their owner. Moving them to file storage is the step to take if there are many users.
 
+## Profile pictures
+
+`User.image` is a preset (`/avatars/<name>.svg`), `/api/avatar` for an upload, a Google account's own address, or empty. Uploads are 256 × 256 JPEG, at most 100 KB, stored in `UserAvatar` and served only to their owner. Better Auth's `/update-user` is disabled, and email sign-up can't set a picture. The display name (1 to 120 characters) is changed through the app's own action.
+
 ## Limits and safety
 
 The server must enforce these; today they exist only in the browser.

@@ -1,0 +1,37 @@
+"use server";
+
+import { headers } from "next/headers";
+import { MAX_AVATAR_BYTES } from "@/lib/avatars";
+import { auth } from "@/server/auth";
+import { renameUser } from "@/server/account";
+import { choosePreset, uploadAvatar } from "@/server/avatars";
+
+// These can be called by anyone with any data, so each checks both.
+async function attempt(work: (userId: string) => Promise<unknown>) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return false;
+  try {
+    await work(session.user.id);
+    return true;
+  } catch (error) {
+    console.error("Profile change rejected:", (error as Error).message);
+    return false;
+  }
+}
+
+export async function saveAvatarChoice(preset: unknown) {
+  if (preset !== null && typeof preset !== "string") return false;
+  return attempt((userId) => choosePreset(userId, preset));
+}
+
+export async function saveAvatarUpload(form: FormData) {
+  const file = form.get("file");
+  if (!(file instanceof Blob) || file.size > MAX_AVATAR_BYTES) return false;
+  const data = new Uint8Array(await file.arrayBuffer());
+  return attempt((userId) => uploadAvatar(userId, data));
+}
+
+export async function saveDisplayName(name: unknown) {
+  if (typeof name !== "string") return false;
+  return attempt((userId) => renameUser(userId, name));
+}

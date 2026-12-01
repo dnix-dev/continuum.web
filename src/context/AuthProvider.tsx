@@ -9,6 +9,8 @@ interface AuthContextValue {
   /** `undefined` until the server has answered, `null` when logged out. */
   user: User | null | undefined;
   signOut: () => void;
+  /** Asks again, after the account changed. */
+  refreshUser: () => Promise<unknown>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -25,7 +27,7 @@ async function leave() {
 const signOut = () => void leave();
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data, isPending } = authClient.useSession();
+  const { data, isPending, refetch } = authClient.useSession();
   const account = data?.user;
   const user = useMemo<User | null | undefined>(() => {
     if (account) {
@@ -35,7 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return isPending ? undefined : null;
   }, [account, isPending]);
 
-  return <AuthContext value={{ user, signOut }}>{children}</AuthContext>;
+  return (
+    <AuthContext value={{ user, signOut, refreshUser: () => refetch() }}>
+      {children}
+    </AuthContext>
+  );
 }
 
 export function useAuth() {

@@ -4,10 +4,9 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { lanAddresses } from "@/lib/lanAddresses";
+import { cleanName } from "@/lib/names";
 import { db } from "./db";
 import { googleKeys } from "./google";
-
-const MAX_NAME = 120;
 
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
@@ -19,18 +18,23 @@ export const auth = betterAuth({
   socialProviders: googleKeys ? { google: googleKeys } : {},
   // A Google sign-in must never take over a password account by email alone.
   account: { accountLinking: { disableImplicitLinking: true } },
+  // The app has no use for it, and it would let any address be set as a
+  // profile picture.
+  disabledPaths: ["/update-user"],
   databaseHooks: {
     user: {
       create: {
         // The browser's limits aren't enough: check names here too.
-        before: async (user) => {
-          const name = user.name.trim();
-          if (!name || name.length > MAX_NAME) {
+        before: async (user, context) => {
+          const name = cleanName(user.name);
+          if (!name) {
             throw new APIError("BAD_REQUEST", {
               message: "Enter a name of up to 120 characters.",
             });
           }
-          return { data: { ...user, name } };
+          // Signing up can't bring a picture address; Google still can.
+          const image = context?.path === "/sign-up/email" ? null : user.image;
+          return { data: { ...user, name, image } };
         },
       },
     },
