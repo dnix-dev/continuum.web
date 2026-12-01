@@ -8,6 +8,7 @@ import { MAX_ENTRIES } from "@/lib/customMedia";
 import type { Entry, FilmDetails } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { MovieSearch } from "./MovieSearch";
+import { useAboveKeyboard } from "./useAboveKeyboard";
 
 const KINDS = [
   { value: "movie", label: "Movie" },
@@ -32,6 +33,8 @@ export function AddMovie({
   // Typing it in is the exception, so those fields wait to be asked for.
   const [byHand, setByHand] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useAboveKeyboard(panel, open);
   if (!editing) return null;
 
   const start = () => {
@@ -103,6 +106,8 @@ export function AddMovie({
 
   return (
     <div
+      ref={panel}
+      data-above-keyboard
       role="group"
       onKeyDown={(event) => event.key === "Escape" && close()}
       aria-label={`Add missing or unlisted: ${groupName}`}
@@ -114,6 +119,7 @@ export function AddMovie({
       <MovieSearch isListed={isListed} onAdd={addFound} />
       {byHand ? (
         <form
+          data-above-keyboard
           noValidate
           onSubmit={submit}
           aria-labelledby="add-by-hand"

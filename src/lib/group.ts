@@ -1,4 +1,4 @@
-import { titleFinishedInfo, titleStoppedInfo } from "@/lib/entries";
+import { lastProgress, titleLastInfo } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem, MediaType } from "@/types/media";
 
@@ -105,15 +105,6 @@ export function suggestGroup(
   return other && { kind: "item", item: other };
 }
 
-/** When anything in a title was last marked or given a stopping time. */
-const lastProgress = (item: MediaItem) =>
-  Math.max(
-    item.progressAt ?? 0,
-    ...item.entries.map((entry) =>
-      entry.positionAt ? Date.parse(entry.positionAt) : 0,
-    ),
-  );
-
 /**
  * The title in a group you last made progress on, with what its page says about
  * that, or `null` when there is nothing to say.
@@ -121,7 +112,7 @@ const lastProgress = (item: MediaItem) =>
 export function groupLastInfo(members: MediaItem[], groupName: string) {
   const [latest] = members
     .flatMap((item) => {
-      const info = titleStoppedInfo(item) ?? titleFinishedInfo(item);
+      const info = titleLastInfo(item);
       return info ? [{ item, info }] : [];
     })
     .sort((a, b) => lastProgress(b.item) - lastProgress(a.item));

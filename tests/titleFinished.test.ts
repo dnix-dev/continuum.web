@@ -1,49 +1,74 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { titleFinishedInfo, titleStoppedInfo } from "@/lib/entries";
-import type { MediaItem } from "@/types/media";
+import { finishedInfo, titleLastInfo } from "@/lib/entries";
+import type { MediaItem, MediaType } from "@/types/media";
 
-const item = (watched: boolean[], progressAt?: number): MediaItem => ({
+const item = (
+  type: MediaType,
+  names: string[],
+  extra: Partial<MediaItem> = {},
+): MediaItem => ({
   id: "t",
-  type: "manga",
+  type,
   title: "T",
-  progressAt,
-  entries: watched.map((mark, i) => ({
+  entries: names.map((title, i) => ({
     id: String(i),
-    title: String(i),
-    watched: mark,
+    title,
+    number: i + 1,
+    watched: false,
   })),
+  ...extra,
 });
 
-test("a title says when it last changed once anything is finished", () => {
-  const when = Date.UTC(2026, 11, 1, 12);
-  assert.equal(titleFinishedInfo(item([false, false], when)), null);
+const day = (date: number) => `2026-12-0${date}T12:00:00Z`;
+
+test("nothing is said before anything is marked or stopped", () => {
+  assert.equal(titleLastInfo(item("movie", ["A"])), null);
+  // Marked in bulk or added as done, with no time to give.
+  const done = item("manga", ["Chapter 1"]);
+  done.entries[0].watched = true;
+  assert.equal(titleLastInfo(done), "Read, date not recorded");
+});
+
+test("the newer of the last mark and the stopping time is shown", () => {
+  const films = item("collection", ["Frozen II", "Frozen Fever"]);
+  const [two, fever] = films.entries;
+  Object.assign(two, { position: 62, runtime: 103, positionAt: day(1) });
   assert.match(
-    titleFinishedInfo(item([true, false], when))!,
-    /^Last changed to read on Dec /,
+    titleLastInfo(films)!,
+    /^Frozen II: stopped at 1h 2m of 1h 43m · Dec 1/,
   );
-  assert.equal(titleFinishedInfo(item([true, false])), null);
-  assert.equal(titleFinishedInfo(item([true])), "Read, date not recorded");
+
+  // Watching another film afterwards takes its place.
+  Object.assign(fever, { watched: true, watchedAt: day(2) });
+  films.progressAt = Date.parse(day(2));
+  assert.match(
+    titleLastInfo(films)!,
+    /^Frozen Fever: last changed to watched on Dec 2/,
+  );
+
+  // And a later stopping time takes it back.
+  two.positionAt = day(3);
+  assert.match(titleLastInfo(films)!, /^Frozen II: stopped at /);
 });
 
-test("a partly watched film says where you stopped", () => {
-  const films: MediaItem = { ...item([false, false]), type: "collection" };
-  assert.equal(titleStoppedInfo(films), null);
-  Object.assign(films.entries[1], { position: 50, runtime: 103 });
-  assert.equal(titleStoppedInfo(films), "1: stopped at 50m of 1h 43m");
-  const one: MediaItem = { ...item([false]), type: "movie" };
-  Object.assign(one.entries[0], {
-    position: 50,
-    positionAt: "2026-12-01T12:00:00Z",
+test("a single film, or a bulk mark, names no entry", () => {
+  const one = item("movie", ["A"], { progressAt: Date.parse(day(2)) });
+  Object.assign(one.entries[0], { watched: true, watchedAt: day(2) });
+  assert.match(titleLastInfo(one)!, /^Last changed to watched on Dec 2/);
+
+  const bulk = item("series", ["One", "Two"], {
+    progressAt: Date.parse(day(2)),
   });
-  assert.match(titleStoppedInfo(one)!, /^Stopped at 50m · Dec /);
+  bulk.entries.forEach((entry) => (entry.watched = true));
+  assert.match(titleLastInfo(bulk)!, /^Last changed to watched on Dec 2/);
 });
 
-test("a series says when it last changed as soon as anything is watched", () => {
-  const show: MediaItem = { ...item([true, false], Date.UTC(2026, 11, 1, 12)) };
-  show.type = "series";
-  assert.match(titleFinishedInfo(show)!, /^Last changed to watched on Dec /);
-  assert.equal(titleFinishedInfo({ ...show, progressAt: undefined }), null);
-  Object.assign(show.entries[1], { season: 1, number: 2, position: 20 });
-  assert.match(titleStoppedInfo(show)!, /^S1 · E2 .*stopped at 20m$/);
+test("an entry's menu says when its stopping time was set", () => {
+  const [entry] = item("movie", ["A"]).entries;
+  assert.equal(finishedInfo("movie", entry), "Not watched yet");
+  entry.position = 20;
+  assert.equal(finishedInfo("movie", entry), "Stopped, date not recorded");
+  entry.positionAt = day(1);
+  assert.match(finishedInfo("movie", entry), /^Stopped Dec 1, 2026, /);
 });

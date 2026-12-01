@@ -3,11 +3,7 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusMark } from "@/components/ui/StatusMark";
-import {
-  progressWords,
-  titleFinishedInfo,
-  titleStoppedInfo,
-} from "@/lib/entries";
+import { progressWords, titleLastInfo } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
@@ -28,8 +24,7 @@ export function MediaHeader({
   onAddPoster?: () => void;
 }) {
   const watched = item.entries.filter((entry) => entry.watched).length;
-  // Partway through something says more than when the last mark was made.
-  const note = titleStoppedInfo(item) ?? titleFinishedInfo(item);
+  const note = titleLastInfo(item);
 
   // Beside that poster the details are written out, so none are asked for twice.
   const wide = useWideScreen();
