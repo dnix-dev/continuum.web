@@ -26,6 +26,11 @@ export const auth = betterAuth({
   // profile picture.
   disabledPaths: ["/update-user"],
   user: { deleteUser: { enabled: true } },
+  // Applies in production only, counted by address. The library's own limit
+  // (3 tries in 10 seconds) would still let one make a thousand an hour.
+  rateLimit: {
+    customRules: { "/sign-up/email": { window: 3600, max: 5 } },
+  },
   hooks: {
     // The library lets a recent sign-in delete without a password. An account
     // that has one must always give it; the library then checks it.

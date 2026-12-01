@@ -8,7 +8,7 @@ import {
 } from "@/lib/posters";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
-import { allow } from "@/server/rateLimit";
+import { allowed } from "@/server/allowed";
 import { typeOf, ITEM_INCLUDE } from "@/server/library/load";
 import { choosePoster, uploadPoster } from "@/server/library/posters";
 import { findPosters } from "@/server/search/posters";
@@ -68,7 +68,7 @@ export async function searchPosters(
   const source = item && posterSource(typeOf(item));
   const term = query.trim().slice(0, 100);
   if (!source || !term) return [];
-  if (!allow(userId, "search")) return "limited";
+  if (!(await allowed(userId, "search"))) return "limited";
   try {
     return await findPosters(source, term);
   } catch (error) {

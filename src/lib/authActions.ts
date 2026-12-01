@@ -24,7 +24,12 @@ type Result = Promise<{ error: AuthFailure | null }>;
 /** The sign-in is too old for something this serious. */
 export class SignInAgain extends Error {}
 
-async function run(request: () => Result, fallback?: string) {
+async function run(
+  request: () => Result,
+  fallback?: string,
+  /** What to say when turned away for trying too often. */
+  tooMany?: string,
+) {
   let error: AuthFailure | null;
   try {
     ({ error } = await request());
@@ -32,6 +37,7 @@ async function run(request: () => Result, fallback?: string) {
     throw new Error("Couldn't reach the server. Check your connection.");
   }
   if (error?.code === "SESSION_EXPIRED") throw new SignInAgain();
+  if (error?.status === 429 && tooMany) throw new Error(tooMany);
   if (error) throw new Error(fallback ?? messageFor(error));
 }
 
@@ -42,7 +48,12 @@ export const signUpWithEmail = (
   name: string,
   email: string,
   password: string,
-) => run(() => authClient.signUp.email({ name, email, password }));
+) =>
+  run(
+    () => authClient.signUp.email({ name, email, password }),
+    undefined,
+    "Too many sign-ups from your connection. Try again in an hour.",
+  );
 
 /** Also signs out every other device. */
 export const changePassword = (currentPassword: string, newPassword: string) =>

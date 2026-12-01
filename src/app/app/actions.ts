@@ -5,7 +5,7 @@ import type { LibraryData, SaveResult } from "@/lib/libraryOps";
 import type { SearchAnswer } from "@/lib/searchAnswer";
 import { parseScope } from "@/lib/searchScope";
 import { auth } from "@/server/auth";
-import { allow } from "@/server/rateLimit";
+import { allowed } from "@/server/allowed";
 import { applyOp } from "@/server/library/apply";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
@@ -55,7 +55,7 @@ export async function searchTitles(
   if (!userId || typeof query !== "string") return null;
   const term = query.trim().slice(0, 100);
   if (!term) return { status: "ok", results: [], readingMissing: false };
-  if (!allow(userId, "search")) return { status: "limited" };
+  if (!(await allowed(userId, "search"))) return { status: "limited" };
   try {
     const found = await searchSources(term, parseScope(scope));
     return { status: "ok", ...found };
@@ -74,7 +74,7 @@ export async function searchMovies(
   if (typeof query !== "string") return null;
   const term = query.trim().slice(0, 100);
   if (!term) return [];
-  if (!allow(userId, "search")) return "limited";
+  if (!(await allowed(userId, "search"))) return "limited";
   try {
     return await searchTmdbMovies(term);
   } catch (error) {
@@ -99,7 +99,7 @@ export async function fetchEntryInfo(
   });
   const row = item && rowsOf(item).find((other) => other.id === entryId);
   const tmdbId = row?.entry.tmdbId;
-  if (!tmdbId || !allow(userId, "details")) return null;
+  if (!tmdbId || !(await allowed(userId, "details"))) return null;
   try {
     return await sourceInfo("TMDB", `movie:${tmdbId}`);
   } catch (error) {
@@ -118,7 +118,7 @@ export async function fetchChapterCount(
   const userId = await currentUserId();
   if (!userId || typeof resultId !== "string") return null;
   if (!/^mangaupdates:series:\d{1,15}$/.test(resultId)) return null;
-  if (!allow(userId, "details")) return null;
+  if (!(await allowed(userId, "details"))) return null;
   try {
     // Stored now, so adding it doesn't ask the source again.
     const title = await catalogForResult(resultId);
@@ -142,7 +142,7 @@ export async function fetchRuntimes(
 ): Promise<Record<string, number> | null> {
   const userId = await currentUserId();
   if (!userId || !Array.isArray(resultIds)) return null;
-  if (!allow(userId, "runtimes")) return null;
+  if (!(await allowed(userId, "runtimes"))) return null;
   const found = await Promise.all(
     // No more than a search shows.
     resultIds.slice(0, 25).map(async (resultId) => {
@@ -158,7 +158,7 @@ export async function fetchRuntimes(
 export async function fetchRuntime(resultId: unknown) {
   const userId = await currentUserId();
   if (!userId || typeof resultId !== "string") return;
-  if (!allow(userId, "runtimes")) return;
+  if (!(await allowed(userId, "runtimes"))) return;
   const id = /^tmdb:movie:(\d{1,10})$/.exec(resultId)?.[1];
   return id ? tmdbRuntime(id) : undefined;
 }
@@ -175,7 +175,7 @@ export async function fetchTitleInfo(
     select: { catalogTitle: { select: { source: true, externalId: true } } },
   });
   const title = item?.catalogTitle;
-  if (!title || !allow(userId, "details")) return null;
+  if (!title || !(await allowed(userId, "details"))) return null;
   try {
     return await sourceInfo(title.source as SourceName, title.externalId);
   } catch (error) {

@@ -273,6 +273,8 @@ The terms also bar making "derivatives" of TMDB content. How that applies to a c
 - Searches, movie running times and MangaUpdates titles are remembered for an hour in the server's memory (`src/server/search/cache.ts`; 1,500 answers and 20,000 running times), and each browser keeps its own search answers for 10 minutes.
 - MangaUpdates gets one request a second. A search that would wait more than 2 seconds is turned away, and with All, comics aren't waited for beyond 3.5 seconds; the user is told and can try again. Running times are asked only for movies that have been on screen.
 - Each user may search 30 times a minute (add, film and poster searches together), ask running times 60 times and title details 60 times (`src/server/rateLimit.ts`).
+- The same limits also count by IP address, at three times the per-user figure. Sign-up by email is limited to 5 an hour per address (production only, like Better Auth's other limits). Google sign-ups aren't covered by that rule.
+- Before going live: the address comes from `x-forwarded-for`, so the host or a proxy must set it. Without that a client can fake it, and if it holds several addresses, set Better Auth's `trustedProxies`, or everyone shares one sign-up limit.
 - The memory, queue and limits are per server process. With more than one server they must move to a shared store before going live.
 - TMDB first (TV, movies, collections). TVmaze if TMDB fails or lists no show of that name. TMDB's Japanese animation is labelled Anime.
 - Adding fetches the entry list before saving: seasons without specials, and only episodes and films already out.

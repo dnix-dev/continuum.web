@@ -19,6 +19,7 @@ export default function Privacy() {
             "Your library: titles, what you ticked and when, where you stopped, notes, tags, groups and your own entries.",
             "Pictures you upload as posters. They are shrunk on your device first, which drops details such as where a photo was taken, and only you can see them.",
             "For each sign-in: its expiry and, where available, the IP address and browser it came from.",
+            "To stop abuse, how often an IP address has signed up, signed in or searched. This is held briefly in the server's memory, not in the database.",
           ]}
         />
         <p>
