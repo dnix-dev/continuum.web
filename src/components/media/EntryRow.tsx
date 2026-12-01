@@ -203,7 +203,9 @@ export function EntryRow({
             <span className="block text-caption text-secondary">{details}</span>
           )}
           {position && (
-            <span className="block text-caption font-medium">{stoppedAt}</span>
+            <span className="mt-1 block text-caption font-medium">
+              {stoppedAt}
+            </span>
           )}
           {position && entry.runtime && (
             // The words above already say this to a screen reader.
