@@ -76,6 +76,7 @@ model CatalogEntry {
   releaseDate DateTime? @db.Date
   releaseYear Int?      // when only the year is known
   isShort     Boolean?  // films only; empty when the running time isn't known
+  runtime     Int?      // films only, minutes
   sortKey     Float
   removedAt   DateTime? // gone from the source, kept for users' history
 
@@ -131,6 +132,9 @@ model UserEntry {
   sortKey        Float?
   isShort        Boolean? // the user's choice, over the catalog's
   tmdbId         Int?     // a film added by search, for More info
+  runtime        Int?     // a film's length in minutes
+  positionMinutes Int?    // where they stopped; empty once watched
+  note           String?  // up to 1,000 characters
 
   // Always kept, so progress survives if catalog data is cleared.
   season         Int?
@@ -176,7 +180,7 @@ model CustomType {
 
 **Ordering.** Catalog keys are spaced (1000, 2000, 3000). Moving an entry gives it a value between its new neighbours. If the gap gets too small, that title is renumbered.
 
-**Continue from** is worked out, not stored: the first unwatched entry after the last watched one, otherwise the earliest unwatched.
+**Continue from** is worked out, not stored: a partly watched film (the first in order), otherwise the first unwatched entry after the last watched one, otherwise the earliest unwatched.
 
 **`updatedAt`** (sidebar and dashboard order) changes on ticking, adding, renaming, deleting, reordering, notes, details, tags and grouping. It does not change on opening a title or switching sort order.
 

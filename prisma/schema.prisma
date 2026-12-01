@@ -142,6 +142,8 @@ model CatalogEntry {
   sortKey     Float
   /// Films only; empty when the running time isn't known.
   isShort     Boolean?
+  /// A film's length in minutes.
+  runtime     Int?
   /// Gone from the source, kept for users' history.
   removedAt   DateTime?
 
@@ -214,6 +216,10 @@ model UserEntry {
   isShort Boolean?
   /// A film added by search, so its details can be asked for later.
   tmdbId  Int?
+  runtime Int?
+  /// Minutes into a film; empty once it is marked watched.
+  positionMinutes Int?
+  note            String? @db.VarChar(1000)
 
   // Always kept, so progress survives if catalog data is cleared.
   season      Int?

@@ -12,7 +12,10 @@ export interface LibraryData {
   dismissed: string[];
 }
 
-export type WatchedState = Pick<Entry, "id" | "watched" | "watchedAt">;
+export type WatchedState = Pick<
+  Entry,
+  "id" | "watched" | "watchedAt" | "position"
+>;
 
 /** One change to a library. The browser sends it; the server checks it. */
 export type LibraryOp =
@@ -40,10 +43,19 @@ export type LibraryOp =
       year?: string;
       isShort?: boolean;
       tmdbId?: number;
+      runtime?: number;
     }
   | { type: "moveEntry"; itemId: string; entryId: string; targetId: string }
   | { type: "renameEntry"; itemId: string; entryId: string; title: string }
   | { type: "setShort"; itemId: string; entryId: string; isShort: boolean }
+  /** `null` clears it. */
+  | {
+      type: "setPosition";
+      itemId: string;
+      entryId: string;
+      position: number | null;
+    }
+  | { type: "setEntryNote"; itemId: string; entryId: string; note: string }
   | { type: "removeEntry"; itemId: string; entryId: string }
   | { type: "restoreEntry"; itemId: string; entry: Entry; index: number }
   | {

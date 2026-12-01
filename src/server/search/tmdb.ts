@@ -148,12 +148,13 @@ const movieEntry = (movie: Movie, number: number): CatalogEntryData => ({
   number,
   releaseDate: isoDate(movie.release_date),
   isShort: isShortRuntime(movie.runtime),
+  runtime: movie.runtime || undefined,
 });
 
-/** Whether a film is a short; `undefined` if TMDB can't say. */
-export const tmdbIsShort = (id: string | number) =>
+/** A film's length in minutes; `undefined` if TMDB can't say. */
+export const tmdbRuntime = (id: string | number) =>
   tmdbGet<Movie>(`/movie/${id}`)
-    .then((movie) => isShortRuntime(movie.runtime))
+    .then((movie) => movie.runtime || undefined)
     .catch(() => undefined);
 
 async function movieDetails(id: string): Promise<CatalogData> {
@@ -182,10 +183,10 @@ async function collectionDetails(id: string): Promise<CatalogData> {
   // One more request per film: the list has no running times.
   const entries = await Promise.all(
     released(parts.map((part, i) => movieEntry(part, i + 1))).map(
-      async (entry) => ({
-        ...entry,
-        isShort: await tmdbIsShort(entry.externalId),
-      }),
+      async (entry) => {
+        const runtime = await tmdbRuntime(entry.externalId);
+        return { ...entry, runtime, isShort: isShortRuntime(runtime) };
+      },
     ),
   );
   return {

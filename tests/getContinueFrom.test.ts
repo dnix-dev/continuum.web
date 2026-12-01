@@ -26,3 +26,13 @@ const cases: [marks: string, next: string | undefined, why: string][] = [
 for (const [marks, next, why] of cases) {
   test(why, () => assert.equal(getContinueFrom(item(marks))?.id, next));
 }
+
+test("a partly watched film comes before the next in order", () => {
+  const films = item("x...");
+  films.entries[3].position = 50;
+  assert.equal(getContinueFrom(films)?.id, "3");
+  // The first of several, and never one already watched.
+  films.entries[2].position = 10;
+  films.entries[0].position = 5;
+  assert.equal(getContinueFrom(films)?.id, "2");
+});

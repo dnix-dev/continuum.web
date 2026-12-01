@@ -46,6 +46,9 @@ function toEntry(
     tmdbId: isMovieType(type)
       ? (user?.tmdbId ?? (Number(catalog?.externalId) || undefined))
       : undefined,
+    runtime: user?.runtime ?? catalog?.runtime ?? undefined,
+    position: user?.positionMinutes ?? undefined,
+    note: user?.note ?? undefined,
     watched: user?.watched ?? false,
     watchedAt: user?.watchedAt?.toISOString(),
   };

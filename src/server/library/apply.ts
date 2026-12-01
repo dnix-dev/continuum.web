@@ -25,6 +25,8 @@ export async function applyOp(userId: string, op: LibraryOp) {
         case "moveEntry":
         case "renameEntry":
         case "setShort":
+        case "setPosition":
+        case "setEntryNote":
         case "removeEntry":
         case "restoreEntry":
           await applyEntryOp(tx, userId, op);

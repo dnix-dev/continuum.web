@@ -16,7 +16,7 @@ export default function Privacy() {
             "Your account: name, email and, if you choose one, a username.",
             "Your password, only as a scrambled form (a hash) that can't be turned back into the password.",
             "If you sign in with Google: the name, email and picture Google shares, and the keys it issues for that sign-in.",
-            "Your library: titles, what you ticked and when, notes, tags, groups and your own entries.",
+            "Your library: titles, what you ticked and when, where you stopped, notes, tags, groups and your own entries.",
             "Pictures you upload as posters. They are shrunk on your device first, which drops details such as where a photo was taken, and only you can see them.",
             "For each sign-in: its expiry and, where available, the IP address and browser it came from.",
           ]}

@@ -26,6 +26,8 @@ type EntryOpType =
   | "moveEntry"
   | "renameEntry"
   | "setShort"
+  | "setPosition"
+  | "setEntryNote"
   | "removeEntry"
   | "restoreEntry";
 export type EntryOp = Extract<LibraryOp, { type: EntryOpType }>;
@@ -52,6 +54,8 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
         const data = {
           watched: state.watched,
           watchedAt: state.watchedAt ? new Date(state.watchedAt) : null,
+          // Finishing clears the stopping point; Undo sends it back.
+          positionMinutes: state.watched ? null : state.position,
         };
         if (row.user) {
           const key = JSON.stringify(data);
@@ -127,6 +131,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           releaseYear: yearOf(op.year),
           isShort: op.isShort,
           tmdbId: op.tmdbId,
+          runtime: op.runtime,
           sortKey: await keyAt(tx, item.id, rows, index),
         },
       });
@@ -165,6 +170,25 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       });
       break;
 
+    case "setPosition": {
+      if (!isMovieType(type)) throw new NotAllowed("not a movie list");
+      const row = findRow(rows, op.entryId);
+      const { runtime, watched } = row.entry;
+      if (watched) throw new NotAllowed("already watched");
+      if (op.position && runtime && op.position > runtime) {
+        throw new NotAllowed("past the end");
+      }
+      await writeRow(tx, item.id, row, { positionMinutes: op.position });
+      break;
+    }
+
+    case "setEntryNote":
+      if (!isMovieType(type)) throw new NotAllowed("not a movie list");
+      await writeRow(tx, item.id, findRow(rows, op.entryId), {
+        note: op.note || null,
+      });
+      break;
+
     case "removeEntry": {
       const row = findRow(rows, op.entryId);
       if (rows.length <= 1) throw new NotAllowed("the last entry stays");
@@ -200,6 +224,9 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           releaseYear: yearOf(entry.releaseDate),
           isShort: entry.isShort,
           tmdbId: entry.tmdbId,
+          runtime: entry.runtime,
+          positionMinutes: entry.position,
+          note: entry.note,
           watched: entry.watched,
           watchedAt: entry.watchedAt ? new Date(entry.watchedAt) : null,
           sortKey: await keyAt(tx, item.id, rows, Math.min(index, rows.length)),

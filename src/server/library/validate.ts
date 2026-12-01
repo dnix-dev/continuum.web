@@ -76,12 +76,16 @@ function isoDate(value: unknown): string {
   return value;
 }
 
+const minutes = (value: unknown) => whole(value, 1, 1000, "minutes");
+const entryNote = (value: unknown) => text(value, 1000, "note", 0);
+
 function watchedState(value: unknown): WatchedState {
   const data = object(value);
   return {
     id: id(data.id),
     watched: flag(data.watched),
     watchedAt: optional(data.watchedAt, isoDate),
+    position: optional(data.position, minutes),
   };
 }
 
@@ -95,6 +99,8 @@ function entry(value: unknown): Entry {
     releaseDate: optional(data.releaseDate, isoDate),
     isShort: optional(data.isShort, flag),
     tmdbId: optional(data.tmdbId, tmdbId),
+    runtime: optional(data.runtime, minutes),
+    note: optional(data.note, entryNote),
   };
 }
 
@@ -166,6 +172,21 @@ export function parseOp(value: unknown): LibraryOp {
         }),
         isShort: optional(data.isShort, flag),
         tmdbId: optional(data.tmdbId, tmdbId),
+        runtime: optional(data.runtime, minutes),
+      };
+    case "setPosition":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryId: entryId(),
+        position: data.position === null ? null : minutes(data.position),
+      };
+    case "setEntryNote":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryId: entryId(),
+        note: entryNote(data.note),
       };
     case "setShort":
       return {

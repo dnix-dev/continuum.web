@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { cn } from "@/lib/cn";
+import { duration } from "@/lib/titleInfo";
 import {
   finishedInfo,
   formatDate,
@@ -16,6 +17,8 @@ import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
 import { EntryInfoDialog } from "./EntryInfoDialog";
+import { EntryNoteEditor } from "./EntryNoteEditor";
+import { PositionEditor } from "./PositionEditor";
 import { useDragSort } from "./useDragSort";
 
 /** An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move. */
@@ -36,12 +39,25 @@ export function EntryRow({
 }) {
   const editing = useEntryEditing();
   // "closed" means the editor was just used, so focus returns to the ⋮ button.
-  const [editor, setEditor] = useState<"idle" | "open" | "closed">("idle");
+  const [editor, setEditor] = useState<
+    "idle" | "rename" | "position" | "note" | "closed"
+  >("idle");
   // The editor takes focus itself, so the menu must not pull it back.
   const renaming = useRef(false);
   const [showInfo, setShowInfo] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
+  const film = isMovieType(type);
+  const position = film && !entry.watched ? entry.position : undefined;
+  const open = (panel: "rename" | "position" | "note") => {
+    renaming.current = true;
+    setEditor(panel);
+  };
+  const close = () => setEditor("closed");
+  // Its own line, so the time never breaks apart on a phone.
+  const stoppedAt = [duration(position), duration(entry.runtime)]
+    .filter(Boolean)
+    .join(" of ");
   const details = [
     entry.releaseDate && formatDate(entry.releaseDate),
     // Nothing is said when the running time isn't known.
@@ -67,11 +83,24 @@ export function EntryRow({
           : []),
         {
           label: "Rename",
-          onSelect: () => {
-            renaming.current = true;
-            setEditor("open");
-          },
+          onSelect: () => open("rename"),
         },
+        ...(film && !entry.watched
+          ? [
+              {
+                label: "Set where I stopped",
+                onSelect: () => open("position"),
+              },
+            ]
+          : []),
+        ...(film
+          ? [
+              {
+                label: entry.note ? "Edit note" : "Add note",
+                onSelect: () => open("note"),
+              },
+            ]
+          : []),
         ...(previousId
           ? [
               {
@@ -118,7 +147,29 @@ export function EntryRow({
       ]
     : [];
 
-  if (editing && editor === "open") {
+  if (editing && editor === "position") {
+    return (
+      <PositionEditor
+        entry={entry}
+        title={title}
+        onSave={(next) => editing.setPosition(entry, next)}
+        onClose={close}
+      />
+    );
+  }
+
+  if (editing && editor === "note") {
+    return (
+      <EntryNoteEditor
+        note={entry.note ?? ""}
+        title={title}
+        onSave={(next) => editing.setNote(entry, next)}
+        onClose={close}
+      />
+    );
+  }
+
+  if (editing && editor === "rename") {
     return (
       <EntryEditor
         type={type}
@@ -148,6 +199,26 @@ export function EntryRow({
           <span className="block font-medium break-words">{title}</span>
           {details && (
             <span className="block text-caption text-secondary">{details}</span>
+          )}
+          {position && (
+            <span className="block text-caption font-medium">{stoppedAt}</span>
+          )}
+          {position && entry.runtime && (
+            // The words above already say this to a screen reader.
+            <span
+              aria-hidden="true"
+              className="mt-1 block h-1 max-w-48 overflow-hidden rounded-full bg-selected"
+            >
+              <span
+                className="block h-full rounded-full bg-accent"
+                style={{ width: `${(position / entry.runtime) * 100}%` }}
+              />
+            </span>
+          )}
+          {entry.note && (
+            <span className="mt-1 line-clamp-2 text-caption break-words whitespace-pre-line text-secondary italic">
+              {entry.note}
+            </span>
           )}
         </span>
         {isNext && <Badge>Next</Badge>}

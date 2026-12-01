@@ -119,7 +119,7 @@ src/
 
 ## Behaviors to design
 - Poster: tapping the poster on a title opens the choices ("Add poster" on the placeholder, a pencil on an existing poster); the ⋮ menu has the same. The dialog first finds one online on pressing Search, and last uploads from the device (trimmed to 2:3, shrunk in the browser, private). Online: TMDB for watchable types, Open Library for novels and own "read" types, volume covers from Open Library plus TMDB artwork for manga, manhwa and manhua; upload only for other types. "Reset to original" when you chose one
-- Searched titles have a "More info" button (icon and text). It opens a dialog, with the "Data from …" link at the bottom, showing the description and what the source has: duration and release date (movie); episode length, seasons, episodes and first air date (TV); number of movies (collection); genres and status. Fetched when asked, not stored. Hand-added titles have none. In movie and collection lists, a release known on TMDB (listed by it, or added by search) also has "More info" in its ⋮ menu, showing the poster, description, duration, release date, genres and status
+- Searched titles have a "More info" button (icon and text). It opens a dialog, with the "Data from …" link at the bottom, showing the description and what the source has: duration and release date (movie); episode length, seasons, episodes and first air date (TV); number of movies (collection); genres and status. Fetched when asked, not stored. Hand-added titles have none. In movie and collection lists, a release known on TMDB (listed by it, or added by search) also has "More info" in its ⋮ menu, showing the poster, description, duration, release date, genres and status. Each release can also hold a note ("Add note" / "Edit note") and, while unwatched, "Set where I stopped" (hours and minutes, up to the film's length when known). The row shows "50m of 1h 43m" with a bar and up to two lines of the note, and "Continue watching from" adds "at 50m". Marking watched clears the time and keeps the note
 - Below 1024px the public top bar has a "Sign in" link beside the theme button that goes to the sign-in / sign-up card (`/#sign-in`)
 - Sign in takes an email or a username. Sign up has an optional username: 3 to 30 letters, numbers, dots or underscores, unique, case ignored
 - A TV drama added from search starts with the tag K-Drama, C-Drama, J-Drama or Thai Drama, by its first country on TMDB. The type stays TV Series; the tag can be changed or removed and is never put back. TVmaze results and titles added earlier get none
@@ -154,7 +154,7 @@ src/
 - Lists or seasons with more than 100 entries are grouped in collapsible ranges of 100; the range holding "Continue from" starts open
 - Drawer opens and closes with menu button, backdrop tap and Escape
 - Selecting a sidebar item closes the drawer on mobile
-- "Continue from" shows the first unwatched episode after the last watched one
+- "Continue from" shows the first unwatched episode after the last watched one; in a movie list, a partly watched film takes priority
 - Marking an episode watched updates "Continue from" immediately
 - Google button: redirects to Google; shows a loading state and an error if it is unavailable
 - Google button styling follows Google's sign-in branding guidelines (official "G" logo and wording) when it becomes real; a placeholder icon is fine until then

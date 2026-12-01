@@ -42,6 +42,9 @@ interface LibraryContextValue {
     film?: FilmDetails,
   ) => void;
   setShort: (itemId: string, entryId: string, isShort: boolean) => void;
+  setPosition: (itemId: string, entryId: string, position?: number) => void;
+  /** An empty string removes the note. */
+  setEntryNote: (itemId: string, entryId: string, note: string) => void;
   moveEntry: (itemId: string, entryId: string, targetId: string) => void;
   renameEntry: (itemId: string, entryId: string, title: string) => void;
   removeEntry: (itemId: string, entryId: string) => void;
@@ -232,6 +235,33 @@ export function LibraryProvider({
     send({ type: "setShort", itemId, entryId, isShort });
   };
 
+  const patchEntry = (
+    itemId: string,
+    entryId: string,
+    changes: Partial<Entry>,
+  ) =>
+    updateItem(itemId, (item) => ({
+      ...item,
+      entries: item.entries.map((entry) =>
+        entry.id === entryId ? { ...entry, ...changes } : entry,
+      ),
+    }));
+
+  const setPosition = (itemId: string, entryId: string, position?: number) => {
+    patchEntry(itemId, entryId, { position });
+    send({
+      type: "setPosition",
+      itemId,
+      entryId,
+      position: position ?? null,
+    });
+  };
+
+  const setEntryNote = (itemId: string, entryId: string, note: string) => {
+    patchEntry(itemId, entryId, { note: note || undefined });
+    send({ type: "setEntryNote", itemId, entryId, note });
+  };
+
   const removeEntry = (itemId: string, entryId: string) => {
     updateItem(itemId, (item) => ({
       ...item,
@@ -263,10 +293,11 @@ export function LibraryProvider({
     send({
       type: "setWatched",
       itemId,
-      entries: changed.map(({ id, watched, watchedAt }) => ({
+      entries: changed.map(({ id, watched, watchedAt, position }) => ({
         id,
         watched,
         watchedAt,
+        position,
       })),
       progressAt: progressAt ?? null,
     });
@@ -285,6 +316,7 @@ export function LibraryProvider({
           ...entry,
           watched: marking,
           watchedAt: marking ? now.toISOString() : undefined,
+          position: marking ? undefined : entry.position,
         },
       ],
       // Only marking counts as progress, not unmarking.
@@ -301,7 +333,12 @@ export function LibraryProvider({
       itemId,
       item.entries
         .filter((entry) => ids.has(entry.id))
-        .map((entry) => ({ ...entry, watched, watchedAt: undefined })),
+        .map((entry) => ({
+          ...entry,
+          watched,
+          watchedAt: undefined,
+          position: watched ? undefined : entry.position,
+        })),
       watched ? Date.now() : item.progressAt,
     );
   };
@@ -418,6 +455,8 @@ export function LibraryProvider({
         moveEntry,
         renameEntry,
         setShort,
+        setPosition,
+        setEntryNote,
         removeEntry,
         insertEntry,
         setNotes,

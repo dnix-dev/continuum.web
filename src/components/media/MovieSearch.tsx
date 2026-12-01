@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { fetchIsShort, searchMovies } from "@/app/app/actions";
+import { fetchRuntime, searchMovies } from "@/app/app/actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { isShortRuntime } from "@/lib/shortFilm";
 import type { FilmDetails, SearchResult } from "@/types/media";
 import { Poster } from "./Poster";
 
@@ -23,10 +24,14 @@ export function MovieSearch({
 
   const add = async ({ id, title, year }: SearchResult) => {
     setAdding(id);
-    const isShort = await fetchIsShort(id).catch(() => undefined);
+    const runtime = await fetchRuntime(id).catch(() => undefined);
     // The id reads like "tmdb:movie:123".
     const tmdbId = Number(id.split(":")[2]) || undefined;
-    onAdd(title, year?.toString(), { isShort, tmdbId });
+    onAdd(title, year?.toString(), {
+      isShort: isShortRuntime(runtime),
+      runtime,
+      tmdbId,
+    });
     setAdding(undefined);
   };
 

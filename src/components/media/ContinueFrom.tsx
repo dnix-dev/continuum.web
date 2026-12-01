@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { DoneIcon } from "@/components/ui/icons";
 import { StatusMark } from "@/components/ui/StatusMark";
 import { cn } from "@/lib/cn";
+import { duration } from "@/lib/titleInfo";
 import { entryLabel, getLastWatched, progressWords } from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import type { Status } from "@/lib/status";
@@ -66,7 +67,12 @@ export function ProgressSummaries({
       <Summary
         label={words.resume}
         status={next ? "progress" : "done"}
-        value={next ? entryLabel(item.type, next) : "All caught up"}
+        value={
+          next
+            ? entryLabel(item.type, next) +
+              (next.position ? ` at ${duration(next.position)}` : "")
+            : "All caught up"
+        }
         truncate={truncate}
       />
     </dl>

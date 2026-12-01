@@ -97,6 +97,8 @@ function MediaDetails({ item }: { item: MediaItem }) {
     moveEntry,
     renameEntry,
     setShort,
+    setPosition,
+    setEntryNote,
     setNotes,
     newestFirst,
     toggleSort,
@@ -117,6 +119,10 @@ function MediaDetails({ item }: { item: MediaItem }) {
       addMovie(item.id, title, year, film),
     setShort: (entry: Entry, isShort: boolean) =>
       setShort(item.id, entry.id, isShort),
+    setPosition: (entry: Entry, position?: number) =>
+      setPosition(item.id, entry.id, position),
+    setNote: (entry: Entry, note: string) =>
+      setEntryNote(item.id, entry.id, note),
     newestFirst: newestFirst.has(item.id),
     toggleSort: () => toggleSort(item.id),
   };

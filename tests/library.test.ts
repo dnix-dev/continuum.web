@@ -105,6 +105,40 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.equal((await entryOf()).isShort, true);
     await save(alice, unmark);
     assert.equal((await entryOf()).isShort, false);
+    const stop = {
+      type: "setPosition",
+      itemId: films,
+      entryId: short,
+      position: 5,
+    } as const;
+    await assert.rejects(save(bob, stop), "not theirs");
+    await save(alice, stop);
+    await save(alice, {
+      type: "setEntryNote",
+      itemId: films,
+      entryId: short,
+      note: "the snowmen",
+    });
+    assert.equal((await entryOf()).position, 5);
+    assert.equal((await entryOf()).note, "the snowmen");
+
+    await save(alice, {
+      type: "setWatched",
+      itemId: films,
+      entries: [{ id: short, watched: true }],
+      progressAt: Date.now(),
+    });
+    assert.equal((await entryOf()).position, undefined, "finished");
+    assert.equal((await entryOf()).note, "the snowmen");
+    await assert.rejects(save(alice, stop), "no time once finished");
+    // Undo sends the stopping point back.
+    await save(alice, {
+      type: "setWatched",
+      itemId: films,
+      entries: [{ id: short, watched: false, position: 5 }],
+      progressAt: null,
+    });
+    assert.equal((await entryOf()).position, 5);
     await save(alice, { type: "removeItems", itemIds: [films] });
   });
 

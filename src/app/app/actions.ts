@@ -12,7 +12,7 @@ import { sourceInfo } from "@/server/search/info";
 import {
   searchTmdbMovies,
   tmdbConfigured,
-  tmdbIsShort,
+  tmdbRuntime,
 } from "@/server/search/tmdb";
 import type { SourceName } from "@/server/search/types";
 import type { TitleInfo } from "@/lib/titleInfo";
@@ -99,11 +99,11 @@ export async function fetchEntryInfo(
   }
 }
 
-/** Whether a searched film is a short; `undefined` if that isn't known. */
-export async function fetchIsShort(resultId: unknown) {
+/** A searched film's length in minutes; `undefined` if that isn't known. */
+export async function fetchRuntime(resultId: unknown) {
   if (!(await currentUserId()) || typeof resultId !== "string") return;
   const id = /^tmdb:movie:(\d{1,10})$/.exec(resultId)?.[1];
-  return id ? tmdbIsShort(id) : undefined;
+  return id ? tmdbRuntime(id) : undefined;
 }
 
 /** Description and facts for one of your searched titles; `null` if it fails. */

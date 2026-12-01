@@ -13,6 +13,8 @@ export interface EntryEditing {
   add: (season: number | undefined, number: number, title: string) => void;
   addMovie: (title: string, year?: string, film?: FilmDetails) => void;
   setShort: (entry: Entry, isShort: boolean) => void;
+  setPosition: (entry: Entry, position?: number) => void;
+  setNote: (entry: Entry, note: string) => void;
   /** How grouped lists are shown. The stored order doesn't change. */
   newestFirst: boolean;
   toggleSort: () => void;
