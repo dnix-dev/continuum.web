@@ -49,6 +49,15 @@ export function splitYear(query: string) {
   return match ? { words: match[1], year: Number(match[2]) } : undefined;
 }
 
+/**
+ * Two or three words written as one, in case the title has no space there.
+ * Longer searches aren't a split word.
+ */
+export function joinedWords(query: string) {
+  const words = query.trim().split(/\s+/);
+  return words.length === 2 || words.length === 3 ? words.join("") : undefined;
+}
+
 const MAX_TRIES = 5;
 
 /**

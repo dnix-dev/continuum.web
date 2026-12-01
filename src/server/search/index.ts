@@ -3,7 +3,7 @@
 import { MAX_ENTRIES } from "@/lib/customMedia";
 import type { SearchNote } from "@/lib/searchAnswer";
 import type { SearchScope } from "@/lib/searchScope";
-import { looksFound, plain, splitYear } from "@/lib/titleMatch";
+import { joinedWords, looksFound, plain, splitYear } from "@/lib/titleMatch";
 import type { SearchResult } from "@/types/media";
 import { closeTitles, nearest, unique } from "./forgiving";
 import { SourceError } from "./http";
@@ -59,6 +59,15 @@ async function searchScreen(
     }
   }
   return results;
+}
+
+/** TMDB's titles with this word in the name; none if it can't be asked. */
+async function containing(name: string, year?: number) {
+  if (!tmdbConfigured()) return [];
+  const results = await (
+    year ? searchTmdbYear(name, year) : searchTmdb(name)
+  ).catch(() => []);
+  return results.filter((result) => plain(result.title).includes(plain(name)));
 }
 
 // With TV and films also wanted, comics aren't waited for longer than this.
@@ -121,6 +130,23 @@ export async function searchSources(
   }
 
   let { screen } = found;
+  // "clay face" may be one word, "Clayface", which the sources won't find.
+  // Tried even when something matched: "Super Girl" isn't only "Supergirl".
+  const joined = joinedWords(words);
+  if (joined && scope !== "read") {
+    const more = await containing(joined, year);
+    const exact = [...screen, ...found.reading].some(
+      (result) => plain(result.title) === plain(words),
+    );
+    // Where the spelling as typed matched, it keeps its place and only the
+    // identical joined ones are added; otherwise the joined ones lead.
+    screen = exact
+      ? unique([
+          ...screen,
+          ...more.filter((result) => plain(result.title) === plain(joined)),
+        ])
+      : unique([...more, ...screen]);
+  }
   let note: Found["note"];
   const hit = [...screen, ...found.reading].some((result) =>
     looksFound(words, result.title),

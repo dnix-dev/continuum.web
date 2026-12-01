@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  joinedWords,
   looksFound,
   plain,
   similarity,
@@ -39,4 +40,12 @@ test("a misspelling is retried a few likely ways", () => {
   assert.ok(spellingTries("brekaing bad").includes("bad"));
   assert.ok(spellingTries("inceptoin").includes("incep"));
   assert.ok(spellingTries("a bb cc dd ee ff gg").length <= 5);
+});
+
+test("a word typed with a space is also tried as one", () => {
+  assert.equal(joinedWords("clay face"), "clayface");
+  assert.equal(joinedWords("bat man"), "batman");
+  assert.equal(joinedWords("clayface"), undefined);
+  assert.equal(joinedWords("the lord of the rings"), undefined);
+  assert.equal(similarity("clay face", "Clayface"), 1);
 });
