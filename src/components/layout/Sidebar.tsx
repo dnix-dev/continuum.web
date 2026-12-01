@@ -1,33 +1,41 @@
+import { useLibrary } from "@/context/LibraryProvider";
+import { useView } from "@/context/ViewProvider";
+import { LibraryList } from "./LibraryList";
 import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
-import { SidebarLibrary } from "./SidebarLibrary";
 
 /**
- * Shared by the desktop sidebar (collapsible) and the mobile drawer. In the
- * drawer, search and ＋ are left to the top bar.
+ * Your list, shared by the desktop sidebar (an icon strip until opened) and the
+ * mobile drawer. Searching and adding are in the top bar.
  */
 export function Sidebar({
   collapsed = false,
-  onToggleCollapsed,
   onClose,
 }: {
   collapsed?: boolean;
-  onToggleCollapsed?: () => void;
   onClose?: () => void;
 }) {
+  const { showView } = useView();
+  const hasTitles = useLibrary().library.length > 0;
+
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-      <SidebarHeader
-        collapsed={collapsed}
-        onToggleCollapsed={onToggleCollapsed}
-        onClose={onClose}
-      />
-      <SidebarLibrary
-        collapsed={collapsed}
-        showSearch={!onClose}
-        onNavigate={onClose}
-        onExpand={onToggleCollapsed}
-      />
+      <SidebarHeader collapsed={collapsed} onClose={onClose} />
+      <div className="flex min-h-0 flex-1 flex-col">
+        {/* The strip has no room for it. Named for the order of the list. */}
+        {!collapsed && hasTitles && (
+          <h2 className="px-4.5 pt-1 pb-1 text-caption font-medium text-secondary">
+            Recently updated
+          </h2>
+        )}
+        <LibraryList
+          // The whole list: searching is done from the top bar.
+          term=""
+          collapsed={collapsed}
+          onNavigate={onClose}
+          onAdd={(words) => showView({ name: "search", query: words })}
+        />
+      </div>
       <SidebarFooter collapsed={collapsed} onNavigate={onClose} />
     </div>
   );

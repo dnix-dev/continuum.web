@@ -63,7 +63,7 @@ export function AppGate({
   if (!user) {
     return (
       <div role="status" aria-label="Loading" className="flex h-dvh gap-4 p-4">
-        <Skeleton className="hidden w-(--sidebar-w) lg:block" />
+        <Skeleton className="hidden w-(--sidebar-w-collapsed) lg:block" />
         <Skeleton className="flex-1" />
       </div>
     );

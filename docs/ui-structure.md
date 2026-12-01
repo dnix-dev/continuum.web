@@ -36,7 +36,7 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 |---|---|---|
 | Dashboard | After login, and from the "Continuum" logo | "Pick up where you left off" (every unfinished title, most recently used first, each a card with the poster on the left and the name, last and next progress and Mark button on the right (only the poster is on the left, stretched to the card's height, with the button below the text on the right, full width of that column on phones; long text is truncated). The whole card opens the title it shows, also for a grouped one (its page links back to the group), except the Mark button; the cards have no right arrow, and the arrows in the finished list show only from 1024px. Only the dashboard uses the full width: both lists fit as many columns of at least 416px as there is room for; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
 | Empty | Dashboard, when the library has no items | Invitation to add first media, "Add media" button |
-| Add | The sidebar's ＋ button | An All / Watch / Read switch (remembered on the device; Watch asks only TMDB and TVmaze, Read only MangaUpdates) beside a box (focused on arrival) that searches online after a one-second pause in typing, from three characters, or at once on Enter; answers are remembered; "Too many searches" appears after 30 in a minute, and a notice with "Try again" when comics are busy, result cards of one height, the poster filling the left side; nothing scrolls, and the description ends with "…" where the card runs out of room ("Add" floats over the bottom right, appearing on hover or keyboard focus; always shown on touch), in as many columns as fit (like the dashboard; Add uses the full width), with a large poster, title, type, year, rating out of 10 (when ten or more voted, or the source gives no count), running time for movies (filled in just after), genres and as much description as fits, "Add" action, "Add your own" |
+| Add | The top bar's Add button | An All / Watch / Read switch (remembered on the device; Watch asks only TMDB and TVmaze, Read only MangaUpdates) beside a box (focused on arrival) that searches online after a one-second pause in typing, from three characters, or at once on Enter; answers are remembered; "Too many searches" appears after 30 in a minute, and a notice with "Try again" when comics are busy, result cards of one height, the poster filling the left side; nothing scrolls, and the description ends with "…" where the card runs out of room ("Add" floats over the bottom right, appearing on hover or keyboard focus; always shown on touch), in as many columns as fit (like the dashboard; Add uses the full width), with a large poster, title, type, year, rating out of 10 (when ten or more voted, or the source gives no count), running time for movies (filled in just after), genres and as much description as fits, "Add" action, "Add your own" |
 | Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
 | Group | A group clicked | Under its name, the title you last made progress on and what its page says about that (last changed, or where you stopped). Its titles under Watch and Read, each as the same card as on the dashboard, and "Add to group" |
 | Settings | Settings clicked | One card with theme (light / dark / system) and accent presets, then account: the picture with a pencil on hover (touch: first tap shows it) that opens 12 preset avatars, upload or remove; the name with a pencil beside it; a "Change password" row (current, new and re-entered new, which signs out other devices; a Google-only account sees that Google manages its password instead); and a red "Log out" |
@@ -52,15 +52,15 @@ The landing page and its auth form are not part of the main pane. See "Landing p
 - Touch targets at least 44px
 
 ### Desktop (1024px and up)
-- Sidebar fixed on the left, collapsible to an icon strip
+- Sidebar on the left, resting as an icon strip. The mouse over it opens it above the page, and it closes shortly after leaving A button at the left of a slim top bar, which stays beside the sidebar and slides along when it opens, keeps it open (a home button for the Dashboard sits next to it and moves with it), taking its own room; the choice is remembered on the device. Touch screens use the button
 - In the icon strip the library list is compact, with round thumbnails and no visible scrollbar (it still scrolls)
 - Main pane takes the rest, content centered with a max width
 - A title's or group's page is wider: 85% of the main pane from 1024px, and never narrower than the other screens
 
 ### Sidebar sections
-1. **Top:** app name "Continuum" (goes to the Dashboard; "C" in the icon strip) and collapse button
-2. **Middle:** (on phones, tapping the top bar's search icon focuses the box within the tap, so the keyboard opens at once) a "Search library" box that filters the list below as you type (titles, group names, notes and the names of films in movie lists and collections, which the result then shows; no requests; with no match it offers to add those words) and a ＋ button that opens Add. The icon strip shows both as icons, and its search icon expands the sidebar. Below 1024px the top bar has a home button (Dashboard) beside the menu button, hidden on the Dashboard itself, which is the only screen with a title in the bar ("Dashboard"), and both move out of the drawer to the top bar's right: the search icon opens a panel from the top that filters the library (it ends above the keyboard; the first swipe puts the keyboard away and only the list scrolls), ＋ opens Add. Then the saved media list (scrolls on its own). Active item is highlighted.
-3. **Bottom:** user avatar and name, settings button
+1. **Top:** app name "Continuum" (goes to the Dashboard; "C" in the icon strip)
+2. **Middle:** under the heading "Recently updated" (not in the icon strip), the saved media list (scrolls on its own); the active item is highlighted. Searching and adding are in the top bar at every width. From 1024px its right side has a "Search library" box that lists matches from your own library underneath as you type (titles, group names, notes and the names of films in movie lists and collections, which the result then shows; no requests; with no match it offers to add those words; Escape closes) and an "Add" button that opens Add. Below 1024px (tapping the search icon focuses the box within the tap, so the keyboard opens at once) the top bar has a home button (Dashboard) beside the menu button, hidden on the Dashboard itself, which is the only screen with a title in the bar ("Dashboard"), and on its right the search icon, which opens a panel from the top that filters the library (it ends above the keyboard; the first swipe puts the keyboard away and only the list scrolls), and ＋ for Add.
+3. **Bottom:** user avatar and name, settings button. The icon strip shows only the picture, which opens Settings.
 
 ## Component tree
 ```
@@ -76,8 +76,8 @@ LandingPage
 
 AppShell
 ├── Sidebar
-│   ├── SidebarHeader        (app name, collapse button)
-│   ├── SidebarLibrary       (SidebarSearch with ＋, list of LibraryItem)
+│   ├── SidebarHeader        (app name)
+│   ├── LibraryList          (list of LibraryItem)
 │   └── SidebarFooter        (UserBadge, settings button)
 ├── MobileTopBar             (menu button, title)
 └── MainPane

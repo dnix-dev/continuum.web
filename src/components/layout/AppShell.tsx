@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Drawer } from "@/components/ui/Drawer";
 import { SkipLink } from "@/components/ui/SkipLink";
-import { cn } from "@/lib/cn";
+import { DesktopSidebar } from "./DesktopSidebar";
+import { DesktopTopBar } from "./DesktopTopBar";
 import { MainPane } from "./MainPane";
 import { MobileSearch } from "./MobileSearch";
 import { MobileTopBar } from "./MobileTopBar";
 import { SaveError } from "./SaveError";
 import { Sidebar } from "./Sidebar";
+import { useSidebarOpening } from "./useSidebarOpening";
+import { useSidebarPin } from "./useSidebarPin";
 import { useViewTitle } from "./useViewTitle";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
@@ -17,7 +20,8 @@ const DESKTOP_QUERY = "(min-width: 1024px)";
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [pinned, setPinned] = useSidebarPin();
+  const opening = useSidebarOpening();
   const title = useViewTitle();
 
   // iPhones open the keyboard only for a box focused during the tap itself, so
@@ -49,18 +53,7 @@ export function AppShell() {
     <div className="flex h-dvh overflow-hidden">
       <SkipLink />
       <SaveError />
-      <aside
-        aria-label="Sidebar"
-        className={cn(
-          "hidden shrink-0 border-r border-border bg-glass backdrop-blur-glass transition-[width] duration-(--dur-base) ease-(--ease) lg:block",
-          collapsed ? "w-(--sidebar-w-collapsed)" : "w-(--sidebar-w)",
-        )}
-      >
-        <Sidebar
-          collapsed={collapsed}
-          onToggleCollapsed={() => setCollapsed((value) => !value)}
-        />
-      </aside>
+      <DesktopSidebar pinned={pinned} opening={opening} />
 
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Menu">
         <Sidebar onClose={() => setDrawerOpen(false)} />
@@ -69,6 +62,11 @@ export function AppShell() {
       <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} />
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <DesktopTopBar
+          pinned={pinned}
+          opening={opening}
+          onToggle={() => setPinned(!pinned)}
+        />
         <MobileTopBar
           onOpenMenu={() => setDrawerOpen(true)}
           onOpenSearch={openSearch}

@@ -6,7 +6,7 @@ import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { LibraryItem } from "./LibraryItem";
-import { NoMatch } from "./SidebarSearch";
+import { NoMatch } from "./NoMatch";
 
 /** Your titles and groups, or only those matching `term`. */
 export function LibraryList({
