@@ -19,7 +19,7 @@ export function LandingFooter() {
         <p className="max-w-md">
           This product uses TMDB and the TMDB APIs but is not endorsed,
           certified, or otherwise approved by TMDB. TV data also from TVmaze (CC
-          BY-SA).
+          BY-SA). Comics and novels from MangaUpdates.
         </p>
       </div>
       <nav aria-label="Footer" className="flex gap-2">

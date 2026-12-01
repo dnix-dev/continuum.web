@@ -125,6 +125,22 @@ export async function searchMangaUpdates(
     .slice(0, MAX_RESULTS);
 }
 
+/** This week's most followed, of everything or of one type. */
+export async function popularSeries(type?: "Novel"): Promise<Series[]> {
+  const { results } = await remembered(
+    `popular:${type ?? "all"}`,
+    TITLE_WAIT_MS,
+    () =>
+      getJson<{ results: { record: Series }[] }>(
+        `${API}/series/search`,
+        {},
+        undefined,
+        { orderby: "week_pos", perpage: 100, ...(type && { type: [type] }) },
+      ),
+  );
+  return results.map(({ record }) => record);
+}
+
 const series = (id: string) =>
   remembered(`series:${id}`, TITLE_WAIT_MS, () =>
     getJson<Series>(`${API}/series/${id}`),

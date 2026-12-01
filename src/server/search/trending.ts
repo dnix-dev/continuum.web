@@ -90,24 +90,43 @@ export async function trendingReleasedMovies(count: number) {
     .slice(0, count);
 }
 
-/** The first three episodes of Game of Thrones season 2, for the preview. */
+// Shows tried for the episode preview; a new one may have no episode names.
+const TRIES = 5;
+
+/**
+ * Three episodes from a popular series, for the "What episode was I on?"
+ * preview. Not the one the slider leads with.
+ */
 export async function previewEpisodes() {
-  const [show, season] = await Promise.all([
-    tmdbGet<Found>("/tv/1399"),
-    tmdbGet<{ episodes?: { name?: string }[] }>("/tv/1399/season/2"),
-  ]);
-  const names = (season.episodes ?? []).slice(0, 3).map((e) => e.name);
-  if (names.length < 3 || !names.every(Boolean)) return null;
-  return {
-    show: "Game of Thrones · Season 2",
-    titles: names.map((name, i) => `${i + 1}. ${name!.slice(0, 160)}`),
-    posterUrl: toResult(show, "tv").posterUrl,
-  };
+  const pages = await list("tv");
+  const series = ranked(
+    pages.filter((show) => !show.genre_ids?.includes(ANIMATION_GENRE)),
+    "tv",
+  ).filter((show) => show.released);
+  for (const show of series.slice(1, 1 + TRIES)) {
+    const { entries } = await tmdbDetails("tv", show.id.split(":")[2]);
+    const named = entries.filter((entry) => !/^Episode \d+$/.test(entry.title));
+    // The latest season with three episodes to show.
+    const season = named
+      .map((entry) => entry.season)
+      .reverse()
+      .find((n) => named.filter((entry) => entry.season === n).length >= 3);
+    if (season === undefined) continue;
+    return {
+      show: `${show.title} · Season ${season}`,
+      titles: named
+        .filter((entry) => entry.season === season)
+        .slice(0, 3)
+        .map((entry) => `${entry.number}. ${entry.title}`),
+      posterUrl: show.posterUrl,
+    };
+  }
+  return null;
 }
 
 /**
- * Artwork for the chapter preview. TMDB has no comics, so this is the poster of
- * the anime made from the same story.
+ * Artwork for the chapter preview's stand-in. TMDB has no comics, so this is the
+ * poster of the anime made from the same story.
  */
 export async function adaptationPoster(title: string) {
   const found = await tmdbGet<{ results: Found[] }>(

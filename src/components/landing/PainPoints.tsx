@@ -24,7 +24,7 @@ const PAINS = [
 export function PainPoints({ data }: { data: LandingData }) {
   const previews = {
     episode: <EpisodePreview {...data.episodes} />,
-    chapter: <ChapterPreview posterUrl={data.chapterPosterUrl} />,
+    chapter: <ChapterPreview {...data.chapters} />,
     movie: <MoviePreview movies={data.movies} />,
   };
 

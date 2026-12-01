@@ -9,7 +9,7 @@ export interface TrendingTitle {
   posterUrl: string;
   /** Whether it is out yet. */
   released: boolean;
-  /** An example stopping point, from the show's real episode list. */
+  /** An example stopping point, from the real episode or chapter count. */
   place?: { next: string; unwatched: number };
 }
 
@@ -18,8 +18,13 @@ export interface LandingData {
   trending: TrendingTitle[];
   /** The "What episode was I on?" preview. */
   episodes: { show: string; titles: string[]; posterUrl?: string };
-  /** Thumbnail for the "Which chapter did I stop at?" preview. */
-  chapterPosterUrl?: string;
+  /** The "Which chapter did I stop at?" preview. */
+  chapters: {
+    title: string;
+    type: MediaType;
+    posterUrl?: string;
+    total: number;
+  };
   /** The "What was that movie called?" preview. */
   movies: {
     id: string;
@@ -40,6 +45,7 @@ export const LANDING_FALLBACK: LandingData = {
       "3. What Is Dead May Never Die",
     ],
   },
+  chapters: { title: "Solo Leveling", type: "manhwa", total: 200 },
   movies: [
     { id: "inception", title: "Inception", year: 2010 },
     { id: "arrival", title: "Arrival", year: 2016 },

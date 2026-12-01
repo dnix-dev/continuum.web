@@ -42,7 +42,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
         ))}
       </ul>
       <p className="text-center text-caption text-muted">
-        Watch statuses are examples.
+        These statuses are examples.
       </p>
       <SliderControls
         labels={titles.map((item) => item.title)}

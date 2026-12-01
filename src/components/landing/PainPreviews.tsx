@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
 import { Badge } from "@/components/ui/Badge";
 import { StatusMark } from "@/components/ui/StatusMark";
+import { chapterExample } from "@/lib/chapterExample";
 import type { LandingData } from "@/lib/landingData";
+import { typeLabel } from "@/lib/mediaTypes";
 import { PreviewRow } from "./PreviewRow";
 
 /**
@@ -44,12 +46,7 @@ export function EpisodePreview({
   posterUrl,
 }: LandingData["episodes"]) {
   return (
-    <WithPoster
-      id="got"
-      title="Game of Thrones"
-      posterUrl={posterUrl}
-      heading={show}
-    >
+    <WithPoster id={show} title={show} posterUrl={posterUrl} heading={show}>
       <ul className="flex flex-col gap-1">
         {titles.map((title, i) => {
           const next = i === titles.length - 1;
@@ -67,33 +64,34 @@ export function EpisodePreview({
   );
 }
 
-const RANGES = [
-  { title: "Chapters 1–100", read: 100 },
-  { title: "Chapters 101–200", read: 41 },
-];
-
-export function ChapterPreview({ posterUrl }: { posterUrl?: string }) {
+export function ChapterPreview({
+  title,
+  type,
+  posterUrl,
+  total,
+}: LandingData["chapters"]) {
+  const { next, ranges } = chapterExample(total);
   return (
     <WithPoster
-      id="solo-leveling"
-      title="Solo Leveling"
+      id={title}
+      title={title}
       posterUrl={posterUrl}
-      heading="Solo Leveling · Manhwa"
+      heading={`${title} · ${typeLabel(type)}`}
     >
       <div className="rounded-md bg-accent-soft p-3">
         <p className="text-caption text-secondary">Continue reading from</p>
-        <p className="font-medium">Chapter 142</p>
+        <p className="font-medium">Chapter {next}</p>
       </div>
       <ul className="mt-2 divide-y divide-border">
-        {RANGES.map((range) => (
+        {ranges.map((range) => (
           <li key={range.title} className="flex min-h-14 items-center gap-3">
             <StatusMark
-              status={range.read === 100 ? "done" : "progress"}
+              status={range.read === range.size ? "done" : "progress"}
               size="sm"
             />
             <span className="flex-1 font-medium">{range.title}</span>
             <span className="text-caption text-secondary">
-              {range.read}/100
+              {range.read}/{range.size}
             </span>
           </li>
         ))}

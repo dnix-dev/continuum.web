@@ -1,39 +1,38 @@
 import { StatusMark } from "@/components/ui/StatusMark";
 import type { TrendingTitle } from "@/lib/landingData";
 import { cn } from "@/lib/cn";
-import { progressWords } from "@/lib/entries";
+import { progressWords, unitName } from "@/lib/entries";
 
 type Status = "done" | "watching" | "new";
 
 // Examples that vary from slide to slide.
 const PATTERN: Status[] = [
   "done",
-  "watching",
   "new",
-  "done",
-  "done",
   "watching",
+  "watching",
+  "done",
+  "new",
 ];
 
 function statusFor(item: TrendingTitle, index: number): Status {
   // Nothing that isn't out yet can be shown as watched.
   if (!item.released) return "new";
   const status = PATTERN[index % PATTERN.length];
-  // Only a show with a stopping point can be part-way through; a film is
+  // Only a title with a stopping point can be part-way through; a film is
   // watched or not.
   return status === "watching" && !item.place ? "done" : status;
 }
 
 function wording(status: Status, { type, place }: TrendingTitle) {
-  if (status === "new") return ["Not yet watched", "Saved for later"];
+  const { done, resume } = progressWords(type);
+  if (status === "new") return [`Not yet ${done}`, "Saved for later"];
   if (status === "watching" && place) {
-    const noun = place.unwatched === 1 ? "episode" : "episodes";
-    return [
-      `${progressWords(type).resume} ${place.next}`,
-      `${place.unwatched} ${noun} unwatched`,
-    ];
+    const left = `${place.unwatched} ${unitName(type, place.unwatched)}`;
+    return [`${resume} ${place.next}`, `${left} un${done}`];
   }
-  return ["Watched", type === "movie" ? "Done" : "All caught up"];
+  const Done = done.charAt(0).toUpperCase() + done.slice(1);
+  return [Done, type === "movie" ? "Done" : "All caught up"];
 }
 
 /** An example of how the app marks a title, in its own style. */
