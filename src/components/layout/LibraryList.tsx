@@ -1,7 +1,7 @@
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { libraryRows } from "@/lib/group";
-import { searchLibrary } from "@/lib/librarySearch";
+import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { LibraryItem } from "./LibraryItem";
@@ -43,6 +43,8 @@ export function LibraryList({
               ? {
                   title: row.item.title,
                   detail: [
+                    // First, so it is still there when the line is cut short.
+                    term && matchingRelease(row.item, term),
                     typeLabel(row.item.type),
                     row.item.year,
                     term && row.item.groupId && groups[row.item.groupId],
