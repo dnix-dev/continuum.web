@@ -9,9 +9,15 @@ import { cn } from "@/lib/cn";
 export function PosterButton({
   hasPoster,
   onOpen,
+  label = hasPoster ? "Change poster" : "Add poster",
+  className,
 }: {
   hasPoster: boolean;
   onOpen: () => void;
+  /** For other pictures that are changed the same way. */
+  label?: string;
+  /** Shape and where the pencil sits, if not a poster's. */
+  className?: string;
 }) {
   const [revealed, setRevealed] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -41,8 +47,11 @@ export function PosterButton({
       ref={button}
       type="button"
       onClick={click}
-      aria-label={hasPoster ? "Change poster" : "Add poster"}
-      className="group absolute inset-0 flex items-end justify-center rounded-md p-1.5"
+      aria-label={label}
+      className={cn(
+        "group absolute inset-0 flex items-end justify-center rounded-md p-1.5",
+        className,
+      )}
     >
       {hasPoster ? (
         <span

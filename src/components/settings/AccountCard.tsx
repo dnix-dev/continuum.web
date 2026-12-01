@@ -1,7 +1,10 @@
 "use client";
 
 import { Avatar } from "@/components/ui/Avatar";
+import { PosterButton } from "@/components/media/PosterButton";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { ChevronIcon, PencilIcon } from "@/components/ui/icons";
 import { useAuth } from "@/context/AuthProvider";
 import { useState } from "react";
 import { AvatarDialog } from "./AvatarDialog";
@@ -17,22 +20,48 @@ export function AccountCard() {
   const [saved, setSaved] = useState("");
   const hasPassword = useHasPassword();
   const close = () => setForm(undefined);
+  const open = (next: "name" | "password") => {
+    setSaved("");
+    setForm(next);
+  };
   if (!user) return null;
 
   return (
     <section className="rounded-lg bg-surface p-4 shadow-sm">
       <h2 className="mb-2 font-semibold">Account</h2>
       <div className="flex items-center gap-3">
-        <Avatar name={user.name} image={user.image} className="size-12" />
-        <div className="min-w-0">
-          <p className="truncate font-medium">{user.name}</p>
+        {/* The same pencil as on a title's poster. */}
+        <div className="relative shrink-0">
+          <Avatar name={user.name} image={user.image} className="size-14" />
+          <PosterButton
+            hasPoster
+            label="Change picture"
+            className="items-center rounded-full p-0 [&>span]:ml-0"
+            onOpen={() => setChanging(true)}
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1">
+            <p className="truncate font-medium">{user.name}</p>
+            {/* Always shown: text doesn't invite a hover. */}
+            <IconButton
+              label="Change name"
+              className="-my-2 shrink-0"
+              onClick={() => open("name")}
+            >
+              <PencilIcon />
+            </IconButton>
+          </div>
           <p className="truncate text-caption text-secondary">{user.email}</p>
         </div>
       </div>
-      <div className="mt-3">
-        {form === "name" ? (
+      {form === "name" && (
+        <div className="mt-3">
           <NameForm name={user.name} onClose={close} />
-        ) : form === "password" ? (
+        </div>
+      )}
+      <div className="mt-3 border-t border-border pt-2">
+        {form === "password" ? (
           <PasswordForm
             onClose={close}
             onChanged={() => {
@@ -41,53 +70,30 @@ export function AccountCard() {
             }}
           />
         ) : (
-          // One line where it fits, with Log out at the far end.
-          <div className="flex flex-wrap gap-1.5">
-            <Button
-              variant="secondary"
-              className="px-2.5 text-caption"
-              onClick={() => setForm("name")}
+          hasPassword && (
+            <button
+              type="button"
+              onClick={() => open("password")}
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover"
             >
-              Change name
-            </Button>
-            <Button
-              variant="secondary"
-              className="px-2.5 text-caption"
-              onClick={() => setChanging(true)}
-            >
-              Change picture
-            </Button>
-            {hasPassword && (
-              <Button
-                variant="secondary"
-                className="px-2.5 text-caption"
-                onClick={() => {
-                  setSaved("");
-                  setForm("password");
-                }}
-              >
-                Change password
-              </Button>
-            )}
-            <Button
-              variant="danger"
-              className="ml-auto px-2.5 text-caption"
-              onClick={signOut}
-            >
-              Log out
-            </Button>
-          </div>
+              Change password
+              <ChevronIcon />
+            </button>
+          )
         )}
-      </div>
-      <p role="status" className="text-caption text-secondary">
-        {saved}
-      </p>
-      {hasPassword === false && (
-        <p className="mt-2 text-caption text-secondary">
-          You sign in with Google, so your password is managed in your Google
-          account.
+        {hasPassword === false && (
+          <p className="px-2 py-2 text-caption text-secondary">
+            You sign in with Google, so your password is managed in your Google
+            account.
+          </p>
+        )}
+        <p role="status" className="px-2 text-caption text-secondary">
+          {saved}
         </p>
-      )}
+      </div>
+      <Button variant="danger" className="mt-2 w-full" onClick={signOut}>
+        Log out
+      </Button>
       {changing && (
         <AvatarDialog image={user.image} onClose={() => setChanging(false)} />
       )}
