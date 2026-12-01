@@ -1,4 +1,6 @@
 // Calls to outside sources, always from the server so keys stay here.
+import { IMAGE_HOSTS } from "@/lib/imageHosts";
+
 const TIMEOUT_MS = 8000;
 
 export class SourceError extends Error {}
@@ -34,13 +36,6 @@ export async function getJson<T>(
     return (await response.json()) as T;
   }
 }
-
-const IMAGE_HOSTS = [
-  "image.tmdb.org",
-  "static.tvmaze.com",
-  "covers.openlibrary.org",
-  "cdn.mangaupdates.com",
-];
 
 /** Only https pictures from the sources themselves are ever shown. */
 export function safeImage(url: string | null | undefined) {

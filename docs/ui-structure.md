@@ -176,3 +176,7 @@ src/
 ## Deleting an account
 
 "Delete account" sits last on the Account card, quieter than Log out. Its window asks for the password (a Google account types DELETE, and signs in again first if the sign-in is over a day old). Afterwards the front page says "Your account was deleted."
+
+## When something is wrong
+
+An unknown address shows "Page not found" with a link to the front page. A page that fails shows "Something went wrong" with "Try again" and that link; `global-error.tsx` does the same if the frame around every page fails. No error details are shown.
