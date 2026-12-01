@@ -13,7 +13,7 @@ export default function Privacy() {
       <Section heading="What we keep">
         <List
           items={[
-            "Your account: name, email and, if you choose one, a username.",
+            "Your account: name and email.",
             "Your password, only as a scrambled form (a hash) that can't be turned back into the password.",
             "If you sign in with Google: the name, email and picture Google shares, and the keys it issues for that sign-in.",
             "Your library: titles, what you ticked and when, where you stopped, notes, tags, groups and your own entries.",

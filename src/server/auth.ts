@@ -3,7 +3,6 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { username } from "better-auth/plugins";
 import { lanAddresses } from "@/lib/lanAddresses";
 import { db } from "./db";
 import { googleKeys } from "./google";
@@ -42,8 +41,6 @@ export const auth = betterAuth({
     process.env.NODE_ENV === "development"
       ? () => lanAddresses().map((address) => `http://${address}:*`)
       : [],
-  // It would tell anyone whether a username exists.
-  disabledPaths: ["/is-username-available"],
   // Keep nextCookies last: it lets server code set cookies.
-  plugins: [username(), nextCookies()],
+  plugins: [nextCookies()],
 });

@@ -43,7 +43,7 @@ model User {
   emailVerified   Boolean  @default(false)
   name            String
   image           String?
-  /// For signing in without the email. Stored in lower case.
+  /// Not used any more; kept so no data is lost.
   username        String?  @unique @db.VarChar(30)
   /// The username as it was typed.
   displayUsername String?  @db.VarChar(30)

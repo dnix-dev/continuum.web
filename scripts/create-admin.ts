@@ -1,6 +1,6 @@
 // Creates a throwaway login for LOCAL development. Its password is far too weak
 // for anything reachable by others, so it refuses to run anywhere else.
-// Safe to run again: it only resets the username and password, and keeps the library.
+// Safe to run again: it only resets the password, and keeps the library.
 import { existsSync } from "node:fs";
 import { hashPassword } from "better-auth/crypto";
 
@@ -8,7 +8,6 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 
 const EMAIL = "admin@admin.local";
 const PASSWORD = "admin";
-const USERNAME = "admin";
 
 const host = new URL(process.env.DATABASE_URL ?? "").hostname;
 if (
@@ -22,13 +21,11 @@ async function main() {
   const { db } = await import("@/server/db");
   const user = await db.user.upsert({
     where: { email: EMAIL },
-    update: { username: USERNAME, displayUsername: USERNAME },
+    update: {},
     create: {
       id: "local-admin",
       email: EMAIL,
       name: "Admin",
-      username: USERNAME,
-      displayUsername: USERNAME,
     },
   });
   const password = await hashPassword(PASSWORD);
@@ -45,7 +42,7 @@ async function main() {
       password,
     },
   });
-  console.log(`Local login ready: ${USERNAME} (or ${EMAIL}) / ${PASSWORD}`);
+  console.log(`Local login ready: ${EMAIL} / ${PASSWORD}`);
   await db.$disconnect();
 }
 

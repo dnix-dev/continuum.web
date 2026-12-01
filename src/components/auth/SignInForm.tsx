@@ -8,7 +8,7 @@ import type { AuthFormProps } from "./types";
 import { Field } from "@/components/ui/Field";
 import { focusFirstError } from "./focusFirstError";
 import { PasswordInput } from "./PasswordInput";
-import { hasErrors, validateIdentifier, type Errors } from "./validation";
+import { hasErrors, validateEmail, type Errors } from "./validation";
 
 export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const [password, setPassword] = useState("");
@@ -17,7 +17,7 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next: Errors = {
-      email: validateIdentifier(email.trim()),
+      email: validateEmail(email.trim()),
       password: password ? undefined : "Enter your password.",
     };
     // Rendered first, so the focused field already points at its message.
@@ -35,7 +35,8 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
       className="flex flex-col gap-4"
     >
       <Field
-        label="Email or username"
+        label="Email"
+        type="email"
         name="email"
         autoComplete="username"
         autoCapitalize="none"

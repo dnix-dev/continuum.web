@@ -19,8 +19,8 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of this week's trending titles (swipe, dots, pause; auto-advance is off for reduced motion)
 3. **Auth card:** form with a Sign in / Sign up switch
    - At the top, only when the Google keys are set: "Continue with Google" button (same on both tabs), then a divider line with "or"
-   - Sign in: email or username, password, "Sign in" button
-   - Sign up: name, username (optional), email, password, confirm password, "Create account" button
+   - Sign in: email, password, "Sign in" button
+   - Sign up: name, email, password, confirm password, "Create account" button
    - Inline validation messages, show / hide password, loading state on submit, error state (for example "That password doesn't match")
 4. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each beside a static preview of the screen that answers it, sides alternating on desktop
 5. **Your place stays with you:** two cards on why to keep your place here (a title removed from a streaming service; watching or reading downloads), side by side on desktop
@@ -123,7 +123,7 @@ src/
 - From 1024px, movies, collections, series and anime show a larger poster (240px wide) on their page, with the details aligned to its top and what "More info" would say written out in place of the button (asked for when the page opens), small enough to match the poster's height: the description stops at three lines, with "Read more"
 - Searched titles have a "More info" button (icon and text). It opens a dialog, with the "Data from …" link at the bottom, showing the description and what the source has: duration and release date (movie); episode length, seasons, episodes and first air date (TV); number of movies (collection); genres and status. Fetched when asked, not stored. Hand-added titles have none. In movie and collection lists, a release known on TMDB (listed by it, or added by search) also has "More info" in its ⋮ menu, showing the poster, description, duration, release date, genres and status. Each release can also hold a note ("Add note" / "Edit note") and, while unwatched, "Set where I stopped" (hours and minutes, up to the film's length when known). The row shows "50m of 1h 43m" with a bar and up to two lines of the note, and "Continue watching from" adds "at 50m". Marking watched clears the time and keeps the note
 - Below 1024px the public top bar has a "Sign in" link beside the theme button that goes to the sign-in / sign-up card (`/#sign-in`)
-- Sign in takes an email or a username. Sign up has an optional username: 3 to 30 letters, numbers, dots or underscores, unique, case ignored
+- Sign in is by email and password, or Google. There are no usernames
 - A TV drama added from search starts with the tag K-Drama, C-Drama, J-Drama or Thai Drama, by its first country on TMDB. The type stays TV Series; the tag can be changed or removed and is never put back. TVmaze results and titles added earlier get none
 - The ⋮ menu of an episode, chapter or release starts with when it was finished ("Watched Dec 1, 2026, 9:14 PM"), "date not recorded" after bulk marking, or "Not watched yet"
 - Once nothing is left, a title's page says under its labels when that happened ("Last changed to watched on Dec 1, 2026, 12:10 PM", or "… to read on …"): the time of the last mark, bulk marking included, or "date not recorded" if it never had one
