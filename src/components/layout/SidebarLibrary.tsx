@@ -1,92 +1,56 @@
 "use client";
 
-import { SearchIcon } from "@/components/ui/icons";
-import { useLibrary } from "@/context/LibraryProvider";
+import { useState } from "react";
 import { useView } from "@/context/ViewProvider";
-import { cn } from "@/lib/cn";
-import { libraryRows } from "@/lib/group";
-import { typeLabel } from "@/lib/mediaTypes";
-import { LibraryItem } from "./LibraryItem";
+import { LibraryList } from "./LibraryList";
+import { SidebarSearch } from "./SidebarSearch";
 
 export function SidebarLibrary({
   collapsed,
+  showSearch,
   onNavigate,
+  onExpand,
 }: {
   collapsed: boolean;
+  showSearch: boolean;
   onNavigate?: () => void;
+  onExpand?: () => void;
 }) {
-  const { library, groups } = useLibrary();
   const { view, showView } = useView();
+  const [query, setQuery] = useState("");
+  const [focusSearch, setFocusSearch] = useState(false);
+  // The icon strip has no box, so nothing is filtered there.
+  const term = collapsed ? "" : query.trim();
+
+  const add = (words?: string) => {
+    showView({ name: "search", query: words });
+    onNavigate?.();
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="px-3">
-        {/* Looks like a search field, but opens the Search view. */}
-        <button
-          type="button"
-          aria-label="Search / Add"
-          title={collapsed ? "Search / Add" : undefined}
-          aria-current={view.name === "search" ? "page" : undefined}
-          className={cn(
-            "flex min-h-11 w-full items-center gap-2 rounded-md border border-border bg-surface px-3 text-body text-muted transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover hover:text-secondary aria-[current=page]:border-accent aria-[current=page]:text-primary",
-            collapsed && "justify-center px-0",
-          )}
-          onClick={() => {
-            showView({ name: "search" });
-            onNavigate?.();
+      {showSearch && (
+        <SidebarSearch
+          collapsed={collapsed}
+          value={query}
+          onChange={setQuery}
+          autoFocus={focusSearch}
+          onFocus={() => setFocusSearch(false)}
+          onExpand={() => {
+            setFocusSearch(true);
+            onExpand?.();
           }}
-        >
-          <SearchIcon />
-          {!collapsed && "Search / Add"}
-        </button>
-      </div>
+          adding={view.name === "search"}
+          onAdd={() => add()}
+        />
+      )}
 
-      <nav aria-label="Library" className="min-h-0 flex-1 overflow-y-auto px-3">
-        <ul className="flex flex-col gap-1 py-1">
-          {libraryRows(library, groups).map((row) => {
-            const id = row.kind === "item" ? row.item.id : row.id;
-            const { title, detail } =
-              row.kind === "item"
-                ? {
-                    title: row.item.title,
-                    detail: [typeLabel(row.item.type), row.item.year]
-                      .filter(Boolean)
-                      .join(" · "),
-                  }
-                : {
-                    title: row.name,
-                    detail: `Group · ${row.members.length} ${row.members.length === 1 ? "title" : "titles"}`,
-                  };
-            const open = () => {
-              showView(
-                row.kind === "item"
-                  ? { name: "media", id }
-                  : { name: "group", id },
-              );
-              onNavigate?.();
-            };
-            const active =
-              row.kind === "item"
-                ? view.name === "media" && view.id === id
-                : (view.name === "group" && view.id === id) ||
-                  (view.name === "media" &&
-                    row.members.some((member) => member.id === view.id));
-
-            return (
-              <li key={id}>
-                <LibraryItem
-                  posterId={id}
-                  title={title}
-                  detail={detail}
-                  active={active}
-                  collapsed={collapsed}
-                  onSelect={open}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <LibraryList
+        term={term}
+        collapsed={collapsed}
+        onNavigate={onNavigate}
+        onAdd={add}
+      />
     </div>
   );
 }

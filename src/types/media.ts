@@ -19,9 +19,18 @@ export interface Entry {
   season?: number; // TV and anime
   number?: number; // episode, chapter, or order in a collection
   releaseDate?: string; // ISO date; unknown for chapters
+  isShort?: boolean; // a short film; films only
+  tmdbId?: number; // the film on TMDB, when known; films only
+  runtime?: number; // minutes; films only
+  position?: number; // minutes in, while unwatched; films only
+  positionAt?: string; // when that was set
+  note?: string;
   watched: boolean; // means "read" for comics and novels
   watchedAt?: string;
 }
+
+/** What a search knows about a film being added. */
+export type FilmDetails = Pick<Entry, "isShort" | "tmdbId" | "runtime">;
 
 export interface MediaItem {
   id: string;
@@ -33,7 +42,9 @@ export interface MediaItem {
   tag?: string; // "Live action", "Fan-made" and so on
   updatedAt?: number; // last change, in ms; the sidebar sorts by it
   progressAt?: number; // last time something was marked watched or read
-  posterUrl?: string; // placeholder gradient or local image for now
+  posterUrl?: string; // chosen, uploaded or from the source; else a placeholder
+  ownPoster?: boolean; // the user chose it, so it can be reset
+  sourceId?: string; // which search result this came from
   rating?: number;
   notes?: string;
   entries: Entry[]; // already in release order
@@ -43,8 +54,12 @@ export interface SearchResult {
   id: string;
   type: MediaType;
   title: string;
-  year: number;
+  year?: number;
   posterUrl?: string;
+  /** To tell results apart; not stored. */
+  overview?: string;
+  genres?: string[];
+  rating?: number; // out of 10
 }
 
 export interface User {
@@ -52,5 +67,5 @@ export interface User {
   name: string;
   email: string;
   image?: string; // avatar, for example from Google
-  provider: "credentials" | "google";
+  provider?: "credentials" | "google";
 }

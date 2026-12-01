@@ -8,14 +8,14 @@ export function AccentPicker() {
   const { accent, setAccent } = useTheme();
 
   return (
-    <fieldset className="rounded-lg bg-surface p-4 shadow-sm">
-      <legend className="float-left mb-3 w-full font-semibold">Accent</legend>
+    <fieldset>
+      <legend className="float-left mb-2 w-full font-semibold">Accent</legend>
       <div className="clear-both flex flex-wrap justify-between gap-2 sm:justify-start sm:gap-4">
         {ACCENTS.map((value) => (
           <label
             key={value}
             data-accent={value}
-            className="group relative flex cursor-pointer flex-col items-center gap-1"
+            className="group relative flex min-w-11 cursor-pointer flex-col items-center gap-1"
           >
             <input
               type="radio"
@@ -25,7 +25,7 @@ export function AccentPicker() {
               onChange={() => setAccent(value)}
               className="peer sr-only"
             />
-            <span className="flex size-11 items-center justify-center rounded-full bg-accent text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
+            <span className="flex size-9 items-center justify-center rounded-full bg-accent text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
               <CheckIcon />
             </span>
             <span className="text-caption text-secondary capitalize">

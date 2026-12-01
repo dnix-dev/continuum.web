@@ -1,0 +1,82 @@
+import { authClient } from "@/lib/authClient";
+
+interface AuthFailure {
+  code?: string;
+  status?: number;
+}
+
+/** Plain-language text for what the server reported. */
+function messageFor({ code, status }: AuthFailure) {
+  if (status === 429) return "Too many attempts. Wait a moment and try again.";
+  if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
+  if (code === "PASSWORD_REQUIRED") return "Enter your password.";
+  if (code === "INVALID_EMAIL_OR_PASSWORD") {
+    return "Those sign-in details don't match.";
+  }
+  if (code?.startsWith("USER_ALREADY_EXISTS")) {
+    return "An account with that email already exists. Sign in instead.";
+  }
+  return "Something went wrong. Try again.";
+}
+
+type Result = Promise<{ error: AuthFailure | null }>;
+
+/** The sign-in is too old for something this serious. */
+export class SignInAgain extends Error {}
+
+async function run(
+  request: () => Result,
+  fallback?: string,
+  /** What to say when turned away for trying too often. */
+  tooMany?: string,
+) {
+  let error: AuthFailure | null;
+  try {
+    ({ error } = await request());
+  } catch {
+    throw new Error("Couldn't reach the server. Check your connection.");
+  }
+  if (error?.code === "SESSION_EXPIRED") throw new SignInAgain();
+  if (error?.status === 429 && tooMany) throw new Error(tooMany);
+  if (error) throw new Error(fallback ?? messageFor(error));
+}
+
+export const signIn = (email: string, password: string) =>
+  run(() => authClient.signIn.email({ email, password }));
+
+export const signUpWithEmail = (
+  name: string,
+  email: string,
+  password: string,
+) =>
+  run(
+    () => authClient.signUp.email({ name, email, password }),
+    undefined,
+    "Too many sign-ups from your connection. Try again in an hour.",
+  );
+
+/** Also signs out every other device. */
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  run(() =>
+    authClient.changePassword({
+      currentPassword,
+      newPassword,
+      revokeOtherSessions: true,
+    }),
+  );
+
+/** For good. Without a password only for an account that has none. */
+export const deleteAccount = (password?: string) =>
+  run(() => authClient.deleteUser(password ? { password } : {}));
+
+/** Leaves the page for Google; comes back to /app, or to / with `?error=`. */
+export const signInWithGoogle = () =>
+  run(
+    () =>
+      authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/app",
+        errorCallbackURL: "/",
+      }),
+    "Google sign-in isn't available right now.",
+  );

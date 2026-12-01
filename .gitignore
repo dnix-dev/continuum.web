@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# example settings are safe to commit
+!.env.example
+
+# generated database client
+/src/generated/

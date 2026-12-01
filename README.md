@@ -8,19 +8,21 @@ It is **not a streaming or reading site**. It only tracks progress.
 
 ## Status
 
-Front end only, running on sample data. There is no backend, database, real authentication or external API.
+Accounts and the library are real: both are saved in the local database. New accounts start empty. **Search is real** for TV series, movies and movie franchises, using TMDB with TVmaze as the fallback. Anime comes through the same sources. Manga, manhwa, manhua and Asian web and light novels come from MangaUpdates. Western comics and novels are added by hand.
 
-- Added titles, ticks, notes and groups reset on refresh or log out
-- Login lasts until the browser tab closes
 - Theme and accent colour are saved in the browser
+- There is no "forgot password" or email verification yet
 
 ## Run it
 
-Needs Node.js 20.9 or newer.
+Needs Node.js 20.9 or newer, and Docker for the database.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env   # fill in the passwords and BETTER_AUTH_SECRET
+npm run db:up          # start PostgreSQL on this computer only
+npm run db:migrate     # create or update the tables
+npm run dev            # http://localhost:3000
 ```
 
 | Command | What it does |
@@ -29,34 +31,39 @@ npm run dev        # http://localhost:3000
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
+| `npm test` | Tests (Node's built-in runner; the saving tests need the database) |
+| `npm run db:down` | Stop the database; the data is kept |
+
+### Using it from a phone
+
+With `npm run dev` running, open `http://<your computer's IP>:3000` on a device on the same Wi-Fi. The app finds this computer's network addresses itself; restart the dev server after changing networks. Google sign-in only works at `localhost`.
+
+Anyone on that network can open it too, including with the weak `admin` / `admin` login, so don't do this on shared or public Wi-Fi.
+
+### Google sign-in (optional)
+
+Create an OAuth client in Google Cloud Console with the redirect address `http://localhost:3000/api/auth/callback/google`, put the ID and secret in `.env`, and restart the app. The button is hidden until both are set.
 
 ## Trying it out
 
-Login is fake. Any valid email and a password work.
+Sign up with any email and a password of at least 8 characters. A new account starts empty.
 
-| To see | Do this |
-|---|---|
-| The sample library | Sign in |
-| An empty library | Sign up as a new user |
-| Sign-in error | Use the password `wrongpass` |
-| Google sign-in error | Open `/?google=fail`, then use the Google button |
-| Search results | Search `game`, `dune`, `one piece`, `titan`, `solo`, `tales` or `hobbit` |
-| Search error | Search `error` |
-| A group | Open **One Piece** in the sidebar |
-| A very long list | Open the One Piece anime or manga inside that group |
+For a quick local login, run `npm run db:admin`, then sign in as `admin` (or `admin@admin.local`) with the password `admin`. It is an ordinary account with a deliberately weak password, and the script refuses to run against a database that isn't local.
+
+Search needs `TMDB_ACCESS_TOKEN` in `.env` (without it, TV comes from TVmaze only). MangaUpdates needs no key. Anything not found can be added with **Add your own**.
 
 ## What works
 
 **Tracking**
 - TV series, movies, collections, anime, manga, manhwa, manhua, novels and your own custom types
 - Mark one entry, "mark everything before it", or a whole season or range, with Undo
-- "Last watched / Continue from" with a one-tap mark button
+- "Last watched / Continue watching from" (or "reading", by type) with a one-tap mark button
 - Seasons, plus ranges of 100 for long lists, oldest or newest first
 
 **Library**
 - Dashboard with titles to continue and titles that are done or caught up
 - Sidebar ordered by what you edited last
-- Add from sample search, or add your own
+- Search your library from the sidebar; add new titles with ＋, from search or as your own
 - Add, rename, delete and drag to reorder entries (hold the three dots)
 - Notes with clickable web links
 - Groups (for example anime, manga and films of one story), with tags such as OVA or Live action
@@ -77,7 +84,7 @@ src/
 ├── components/     landing, auth, layout, views, media, group, home,
 │                   search, settings, ui
 ├── context/        auth, library, view and theme state
-├── data/dummy.ts   all sample library and search data
+├── server/         database, sign-in and saving (server only)
 ├── lib/            helpers (progress, types, grouping, links)
 └── types/media.ts  data shapes
 ```
@@ -89,17 +96,18 @@ Colours, radii and shadows are CSS variables in `src/app/globals.css`. Component
 - [Project brief](continuum_restructure.md)
 - [UI structure and behaviour](docs/ui-structure.md)
 - [Design tokens](docs/design-tokens.md)
-- [Sample data](docs/dummy-data.md)
 - [Stage 1](docs/stage-1-plan.md) and [stage 2](docs/stage-2-plan.md) checklists
 - [Project rules](CLAUDE.md)
 
 ## Not done yet
 
-- Backend, database and real accounts (planned: SQLite with Prisma, Auth.js)
-- Real search data (planned: TMDB, TVMaze, OMDb and Jikan). A source for manga chapter lists and for novels and other comics is still undecided
-- Automated tests in this repository
+- Password reset and email verification
+- Search for Western comics and novels
+- The TMDB logo next to its credit
+- Asking before merging an entry you added with one the source later publishes
+- Wider test coverage: only a few helper functions are tested
 - Testing on Safari and real phones, especially hold-and-drag
-- Footer pages (About, Privacy, Terms) and TMDB attribution
+- Legal review of the Privacy and Terms drafts, a contact address, and account deletion
 
 ## Credits
 

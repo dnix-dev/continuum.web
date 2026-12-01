@@ -1,0 +1,185 @@
+"use server";
+
+import { headers } from "next/headers";
+import type { LibraryData, SaveResult } from "@/lib/libraryOps";
+import type { SearchAnswer } from "@/lib/searchAnswer";
+import { parseScope } from "@/lib/searchScope";
+import { auth } from "@/server/auth";
+import { allowed } from "@/server/allowed";
+import { applyOp } from "@/server/library/apply";
+import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
+import { parseOp } from "@/server/library/validate";
+import { db } from "@/server/db";
+import { searchSources } from "@/server/search";
+import { catalogForResult } from "@/server/search/catalog";
+import { sourceInfo } from "@/server/search/info";
+import {
+  searchTmdbMovies,
+  tmdbConfigured,
+  tmdbRuntime,
+} from "@/server/search/tmdb";
+import type { SourceName } from "@/server/search/types";
+import type { TitleInfo } from "@/lib/titleInfo";
+import type { SearchResult } from "@/types/media";
+
+// These can be called by anyone, so each checks the session itself.
+async function currentUserId() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  return session?.user.id;
+}
+
+export async function saveLibrary(change: unknown): Promise<SaveResult> {
+  const userId = await currentUserId();
+  if (!userId) return { ok: false, reason: "signed-out" };
+  try {
+    const item = await applyOp(userId, parseOp(change));
+    return { ok: true, item: item ?? undefined };
+  } catch (error) {
+    // Details stay in the server log.
+    console.error("Library change rejected:", error);
+    return { ok: false, reason: "failed" };
+  }
+}
+
+export async function fetchLibrary(): Promise<LibraryData | null> {
+  const userId = await currentUserId();
+  return userId ? loadLibrary(userId) : null;
+}
+
+/** `null` means the search failed (or the session has ended). */
+export async function searchTitles(
+  query: unknown,
+  scope?: unknown,
+): Promise<SearchAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return { status: "ok", results: [], readingMissing: false };
+  if (!(await allowed(userId, "search"))) return { status: "limited" };
+  try {
+    const found = await searchSources(term, parseScope(scope));
+    return { status: "ok", ...found };
+  } catch (error) {
+    console.error("Search failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/** Films to add to a movie list; `null` means the search failed. */
+export async function searchMovies(
+  query: unknown,
+): Promise<SearchResult[] | "limited" | null> {
+  const userId = await currentUserId();
+  if (!userId || !tmdbConfigured()) return null;
+  if (typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return [];
+  if (!(await allowed(userId, "search"))) return "limited";
+  try {
+    return await searchTmdbMovies(term);
+  } catch (error) {
+    console.error("Movie search failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/** The same for one film in your list; `null` if it fails. */
+export async function fetchEntryInfo(
+  itemId: unknown,
+  entryId: unknown,
+): Promise<TitleInfo | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string" || typeof entryId !== "string") {
+    return null;
+  }
+  // Filtered by user, and the film's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    include: ITEM_INCLUDE,
+  });
+  const row = item && rowsOf(item).find((other) => other.id === entryId);
+  const tmdbId = row?.entry.tmdbId;
+  if (!tmdbId || !(await allowed(userId, "details"))) return null;
+  try {
+    return await sourceInfo("TMDB", `movie:${tmdbId}`);
+  } catch (error) {
+    console.error("Film details failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
+ * The source's chapter count for a comic or novel about to be added: 0 if it
+ * doesn't know, `null` if it can't be asked.
+ */
+export async function fetchChapterCount(
+  resultId: unknown,
+): Promise<number | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof resultId !== "string") return null;
+  if (!/^mangaupdates:series:\d{1,15}$/.test(resultId)) return null;
+  if (!(await allowed(userId, "details"))) return null;
+  try {
+    // Stored now, so adding it doesn't ask the source again.
+    const title = await catalogForResult(resultId);
+    const last = await db.catalogEntry.aggregate({
+      where: { titleId: title.id },
+      _max: { number: true },
+    });
+    return Number(last._max.number ?? 0);
+  } catch (error) {
+    console.error("Chapter count failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Lengths in minutes for movies on screen; unknown ones are left out. `null`
+ * means they weren't asked, so try again later.
+ */
+export async function fetchRuntimes(
+  resultIds: unknown,
+): Promise<Record<string, number> | null> {
+  const userId = await currentUserId();
+  if (!userId || !Array.isArray(resultIds)) return null;
+  if (!(await allowed(userId, "runtimes"))) return null;
+  const found = await Promise.all(
+    // No more than a search shows.
+    resultIds.slice(0, 25).map(async (resultId) => {
+      const id = /^tmdb:movie:(\d{1,10})$/.exec(String(resultId))?.[1];
+      const minutes = id && (await tmdbRuntime(id));
+      return minutes ? [[String(resultId), minutes] as const] : [];
+    }),
+  );
+  return Object.fromEntries(found.flat());
+}
+
+/** A searched film's length in minutes; `undefined` if that isn't known. */
+export async function fetchRuntime(resultId: unknown) {
+  const userId = await currentUserId();
+  if (!userId || typeof resultId !== "string") return;
+  if (!(await allowed(userId, "runtimes"))) return;
+  const id = /^tmdb:movie:(\d{1,10})$/.exec(resultId)?.[1];
+  return id ? tmdbRuntime(id) : undefined;
+}
+
+/** Description and facts for one of your searched titles; `null` if it fails. */
+export async function fetchTitleInfo(
+  itemId: unknown,
+): Promise<TitleInfo | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string") return null;
+  // Filtered by user, and the source's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    select: { catalogTitle: { select: { source: true, externalId: true } } },
+  });
+  const title = item?.catalogTitle;
+  if (!title || !(await allowed(userId, "details"))) return null;
+  try {
+    return await sourceInfo(title.source as SourceName, title.externalId);
+  } catch (error) {
+    console.error("Title details failed:", (error as Error).message);
+    return null;
+  }
+}

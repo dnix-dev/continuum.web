@@ -9,22 +9,23 @@ A public landing page comes first. It has the sign-in and sign-up form, so a vis
 | `/` | Logged-out visitor | Landing page with the sign-in / sign-up form |
 | `/app` | Logged-in user | The app shell (sidebar and main pane) |
 
-In the UI stage, login is fake: submitting the form sets a dummy "logged in" flag in memory and goes to `/app`. Opening `/app` while logged out sends the visitor back to `/`. Real auth comes later.
+Login is real (Better Auth). `/app` is checked on the server, and a logged-out visitor is sent to `/`.
 
 ## Landing page (mobile first)
 **Purpose:** explain Continuum in one glance and get the visitor to sign in or sign up.
 
 **Sections, top to bottom on mobile:**
 1. **Top bar:** "Continuum" name, theme toggle
-2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of sample series, anime, manga and movies (swipe, dots, pause; auto-advance is off for reduced motion)
+2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of this week's trending titles (swipe, dots, pause; auto-advance is off for reduced motion)
 3. **Auth card:** form with a Sign in / Sign up switch
-   - At the top: "Continue with Google" button (same on both tabs), then a divider line with "or"
+   - At the top, only when the Google keys are set: "Continue with Google" button (same on both tabs), then a divider line with "or"
    - Sign in: email, password, "Sign in" button
    - Sign up: name, email, password, confirm password, "Create account" button
    - Inline validation messages, show / hide password, loading state on submit, error state (for example "That password doesn't match")
 4. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each beside a static preview of the screen that answers it, sides alternating on desktop
-5. **How it works:** three connected steps (Search a title, Add it, Tick off what you've finished), then a closing "Get started" link back to the form
-6. **Footer:** simple links and the TMDB attribution placeholder
+5. **Your place stays with you:** two cards on why to keep your place here (a title removed from a streaming service; watching or reading downloads), side by side on desktop
+6. **How it works:** three connected steps (Search a title, Add it, Tick off what you've finished), then a closing "Get started" link back to the form
+7. **Footer:** TMDB, TVmaze and MangaUpdates attribution, and links to the public pages `/about`, `/privacy` and `/terms` (Privacy and Terms are marked as drafts). Those pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
 
 **Desktop:** two columns. Hero and sliding showcase on the left, auth card on the right. The "How it works" row sits below.
 
@@ -33,12 +34,12 @@ In the UI stage, login is fake: submitting the form sets a dummy "logged in" fla
 ## Views (main pane)
 | View | When shown | Content |
 |---|---|---|
-| Dashboard | After login, and from the "Continuum" logo | "Continue" (every unfinished title, most recently used first, each with the Continue from strip and Mark button; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
+| Dashboard | After login, and from the "Continuum" logo | "Pick up where you left off" (every unfinished title, most recently used first, each a card with the poster on the left and the name, last and next progress and Mark button on the right (only the poster is on the left, stretched to the card's height, with the button below the text on the right, full width of that column on phones; long text is truncated). The whole card opens the title it shows, also for a grouped one (its page links back to the group), except the Mark button; the cards have no right arrow, and the arrows in the finished list show only from 1024px. Only the dashboard uses the full width: both lists fit as many columns of at least 416px as there is room for; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
 | Empty | Dashboard, when the library has no items | Invitation to add first media, "Add media" button |
-| Search | "Search / Add" clicked | Search box, results list (poster, title, year, type), "Add" action |
+| Add | The sidebar's ＋ button | An All / Watch / Read switch (remembered on the device; Watch asks only TMDB and TVmaze, Read only MangaUpdates) beside a box (focused on arrival) that searches online after a one-second pause in typing, from three characters, or at once on Enter; answers are remembered; "Too many searches" appears after 30 in a minute, and a notice with "Try again" when comics are busy, result cards of one height, the poster filling the left side; nothing scrolls, and the description ends with "…" where the card runs out of room ("Add" floats over the bottom right, appearing on hover or keyboard focus; always shown on touch), in as many columns as fit (like the dashboard; Add uses the full width), with a large poster, title, type, year, rating out of 10 (when ten or more voted, or the source gives no count), running time for movies (filled in just after), genres and as much description as fits, "Add" action, "Add your own" |
 | Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
-| Group | A group clicked | Its titles under Watch and Read, with progress, and "Add to group" |
-| Settings | Settings clicked | Theme (light / dark / system), accent presets, account placeholder, log out |
+| Group | A group clicked | Under its name, the title you last made progress on and what its page says about that (last changed, or where you stopped). Its titles under Watch and Read, each as the same card as on the dashboard, and "Add to group" |
+| Settings | Settings clicked | One card with theme (light / dark / system) and accent presets, then account: the picture with a pencil on hover (touch: first tap shows it) that opens 12 preset avatars, upload or remove; the name with a pencil beside it; a "Change password" row (current, new and re-entered new, which signs out other devices; a Google-only account sees that Google manages its password instead); and a red "Log out" |
 
 The landing page and its auth form are not part of the main pane. See "Landing page" above.
 
@@ -52,11 +53,13 @@ The landing page and its auth form are not part of the main pane. See "Landing p
 
 ### Desktop (1024px and up)
 - Sidebar fixed on the left, collapsible to an icon strip
+- In the icon strip the library list is compact, with round thumbnails and no visible scrollbar (it still scrolls)
 - Main pane takes the rest, content centered with a max width
+- A title's or group's page is wider: 85% of the main pane from 1024px, and never narrower than the other screens
 
 ### Sidebar sections
 1. **Top:** app name "Continuum" (goes to the Dashboard; "C" in the icon strip) and collapse button
-2. **Middle:** "Search / Add" (looks like a quiet search field, behaves as a button), then the saved media list (scrolls on its own). Active item is highlighted.
+2. **Middle:** (on phones, tapping the top bar's search icon focuses the box within the tap, so the keyboard opens at once) a "Search library" box that filters the list below as you type (titles, group names, notes and the names of films in movie lists and collections, which the result then shows; no requests; with no match it offers to add those words) and a ＋ button that opens Add. The icon strip shows both as icons, and its search icon expands the sidebar. Below 1024px the top bar has a home button (Dashboard) beside the menu button, hidden on the Dashboard itself, which is the only screen with a title in the bar ("Dashboard"), and both move out of the drawer to the top bar's right: the search icon opens a panel from the top that filters the library (it ends above the keyboard; the first swipe puts the keyboard away and only the list scrolls), ＋ opens Add. Then the saved media list (scrolls on its own). Active item is highlighted.
 3. **Bottom:** user avatar and name, settings button
 
 ## Component tree
@@ -66,6 +69,7 @@ LandingPage
 ├── Hero                     (headline, supporting line, Showcase)
 ├── AuthCard                 (mode switch, GoogleButton, divider, SignInForm, SignUpForm)
 ├── PainPoints               (three frustrations)
+├── KeepYourPlace            (two reasons)
 ├── ClosingCta               (link back to the form)
 ├── HowItWorks               (three steps)
 └── LandingFooter
@@ -73,7 +77,7 @@ LandingPage
 AppShell
 ├── Sidebar
 │   ├── SidebarHeader        (app name, collapse button)
-│   ├── SidebarLibrary       (search/add button, list of LibraryItem)
+│   ├── SidebarLibrary       (SidebarSearch with ＋, list of LibraryItem)
 │   └── SidebarFooter        (UserBadge, settings button)
 ├── MobileTopBar             (menu button, title)
 └── MainPane
@@ -96,7 +100,7 @@ src/
 │   └── app/
 │       └── page.tsx          (renders AppShell at /app)
 ├── components/
-│   ├── landing/              (LandingTopBar, Hero, Showcase, PainPoints, HowItWorks, LandingFooter)
+│   ├── landing/              (LandingTopBar, Hero, Showcase, PainPoints, KeepYourPlace, HowItWorks, LandingFooter)
 │   ├── auth/                 (AuthCard, GoogleButton, SignInForm, SignUpForm, PasswordInput)
 │   ├── layout/               (AppShell, Sidebar*, MobileTopBar, MainPane)
 │   ├── views/                (EmptyView, SearchView, MediaView, SettingsView)
@@ -104,39 +108,54 @@ src/
 │   ├── search/               (SearchBox, SearchResults, ResultCard)
 │   ├── settings/             (ThemePicker, AccentPicker)
 │   └── ui/                   (Button, IconButton, Checkbox, Input, Badge, EmptyState, Skeleton, Avatar, Drawer)
-├── context/                  (ThemeProvider, ViewProvider, LibraryProvider with dummy data)
-├── data/                     (dummy.ts)
+├── context/                  (ThemeProvider, ViewProvider, LibraryProvider, AuthProvider)
 ├── types/                    (media.ts)
 └── lib/                      (helpers such as lastWatched)
 ```
 
-## State (UI stage)
-- `AuthProvider`: dummy logged-in flag and dummy user, in memory only; sign out returns to `/`
+## State
+- `AuthProvider`: the signed-in user from Better Auth; log out waits for unsent changes
 - `ViewProvider`: which view is active and which item is selected
-- `LibraryProvider`: dummy library in memory; toggling watched updates it in memory only
+- `LibraryProvider`: the library loaded from the account; changes apply at once and are saved in order (see `docs/backend-schema.md`)
 - `ThemeProvider`: mode and accent, saved to localStorage
 
 ## Behaviors to design
+- Poster: tapping the poster on a title opens the choices ("Add poster" on the placeholder, a pencil on an existing poster); the ⋮ menu has the same. The dialog is large (up to 56rem wide and nearly the screen's height; two to four posters a row), only the pictures scroll, and it first finds one online on pressing Search, and last uploads from the device (trimmed to 2:3, shrunk in the browser, private). Online: TMDB for watchable types, Open Library for novels and own "read" types, volume covers from Open Library plus TMDB artwork for manga, manhwa and manhua; upload only for other types. "Reset to original" when you chose one
+- The pencil on a poster is hidden until hover or keyboard focus; on touch screens the first tap shows it and the next opens the choices
+- From 1024px, every title's page, reading ones and your own included, shows a larger poster (240px wide) on their page, with the details aligned to its top and what "More info" would say written out in place of the button (asked for when the page opens), small enough to match the poster's height: the description stops at three lines, with "Read more"
+- Those facts are a grid with each label above its value (two columns, three from 1280px when there are more than four), and the blocks share spare height equally. On wide screens they match the poster; narrower ones may run a little past it
+- Searched titles have a "More info" button (icon and text). It opens a dialog, with the "Data from …" link at the bottom, showing the description and what the source has: duration and release date (movie); episode length, seasons, episodes and first air date (TV); number of movies (collection); genres and status. Fetched when asked, not stored. Hand-added titles have none. In movie and collection lists, a release known on TMDB (listed by it, or added by search) also has "More info" in its ⋮ menu, showing the poster, description, duration, release date, genres and status. Each release can also hold a note ("Add note" / "Edit note") and, while unwatched, "Set where I stopped" (hours and minutes, up to the film's length when known). The row shows "50m of 1h 43m" with a bar and up to two lines of the note, and "Continue watching from" adds "at 50m". Marking watched clears the time and keeps the note
+- Below 1024px the public top bar has a "Sign in" link beside the theme button that goes to the sign-in / sign-up card (`/#sign-in`)
+- Sign in is by email and password, or Google. There are no usernames
+- Search covers TV, films and anime (TMDB, TVmaze) and manga, manhwa, manhua and Asian web and light novels (MangaUpdates). Titles named exactly what was typed come first, from both. Adult and fan-made works aren't listed. "Add" on a comic or novel first asks "How many chapters so far?", filled in with the source's count when it has one. Compact checkboxes above the results (one sideways-scrolling line on phones) narrow them by type (a "select all" list: everything starts ticked, unticking one unticks "All", unticking "All" clears every box; only types found are offered, with counts). Western comics and novels are still added by hand
+- A TV drama added from search starts with the tag K-Drama, C-Drama, J-Drama or Thai Drama, by its first country on TMDB. The type stays TV Series; the tag can be changed or removed and is never put back. TVmaze results and titles added earlier get none
+- The ⋮ menu of an episode, chapter or release starts with when it was finished ("Watched Dec 1, 2026, 9:14 PM"), "date not recorded" after bulk marking, when its stopping time was set ("Stopped Dec 1, 2026, 12:55 PM"), or "Not watched yet"
+- A title's page says under its labels what you did last: "Frozen Fever: last changed to watched on Dec 1, 2026, 12:10 PM" (or "… to read on …"), or "Frozen II: stopped at 1h 2m of 1h 43m · …", whichever is newer. A list names the entry (not after bulk marking); a single movie doesn't. With no time saved it says "date not recorded" once all is done
+- Series and anime episodes (and other watched types) also have "Set where I stopped"
+- The resume label follows the type: "Continue watching from", "Continue reading from", "Continue listening from" (own types marked "complete": "Continue from")
+- Progress uses one set of icons everywhere (`StatusMark`): double check = done, bookmark = where you are, clock = not started. Rows, season and range headers, title badge, strip, group rows, dashboard, sidebar and landing page. Unticked row toggles keep a ring
+- The landing slider takes turns between something to watch and something to read: a movie, series and anime from TMDB's trending list, and this week's popular manga, manhwa and novel from MangaUpdates (covers required; nothing tagged adult, mature or ecchi). Without MangaUpdates it shows six from TMDB, each with an example status styled like the app (Watched; "Continue from" a real episode with the unwatched count; or Not yet watched, always for unreleased ones), marked by a double-check, bookmark or clock icon; the episode preview shows three episodes from a popular series' latest season, the chapter preview an example place in a popular manhwa or manga from its real chapter count (Solo Leveling stands in until MangaUpdates answers), and the movie preview current top released films. Cached an hour; the slider is hidden if TMDB can't be reached
 - "Custom type…" in Add your own: a name, what you do with it (watch, read, listen, complete) and what one part is called. It sets all the wording, and stays in the list while a title uses it
 - Deleting a title or a group asks in a centred modal; Cancel is focused, Escape cancels, a backdrop tap does nothing
 - The "series" type is labelled "TV Series" on screen
 - Manhwa, manhua and novels work like manga: chapters, "read" wording, listed under "Read" in groups
 - The landing page says plainly that Continuum is not a streaming site (under the headline and in the footer)
-- Titles with several seasons, and lists split into ranges, have an "Oldest first / Newest first" button. It reverses the seasons or ranges and the rows inside them, per title, for display only: "Continue from" still follows story order
-- The group screen starts with a "Continue" card: the title you last made progress on that isn't finished, its next entry, and "Mark watched / read" with Undo
+- Every list with more than one entry, including a single season, has an "Oldest first / Newest first" button. It reverses the seasons or ranges and the rows inside them (with one season, just its episodes), and moves the add button to the top, per title, for display only: "Continue from" still follows story order
+- On the group screen, each title's card has "Mark watched / read", with Undo
 - Every title's "Continue from" strip has the same button
 - The sidebar lists the last edited title or group first (ticking, adding, renaming, notes, tags, grouping). Opening alone doesn't move it
 - "Mark all" sits on the season, range or list header line (shortened to "Mark all" / "Unmark all" on ranges)
 - Hold a row's ⋮ (about a third of a second) and drag (other rows slide aside to show where it will land) to reorder within its season, range or list; "Move up" / "Move down" in the ⋮ menu do the same without dragging. Numbers stay with their entries, and "Continue from" follows the new order
-- A ⋮ menu beside the title holds Edit details, Set tag, Add to or Remove from group, and Delete (only those that apply)
+- A ⋮ menu beside the title holds Rename (every type; titles you added can also change the year, searched ones keep the source's), Set tag, Add to or Remove from group, and Delete (only those that apply)
 - A group holds any titles: one sidebar row, and an overview with "Watch" and "Read" sections showing your place in each. Progress and notes stay separate; nothing is synced
 - Each title can have a tag (Original, OVA, Special, Live action, Fan-made, Spin-off or your own), apart from its type
 - Same names are suggested, never grouped automatically. Titles join from their ⋮ menu, the overview's "Add to group", or by searching from there
 - The group ⋮ menu renames, ungroups (keeping titles) or deletes it with its titles
 - Watched or read rows get a soft accent-colored background and border, besides the checkbox
-- "Add your own" under search: title, type, optional year, number of episodes / chapters / parts (movie: a watched checkbox), optional progress and notes
-- Every title: each season or list has an add button, and each row a ⋮ menu: Rename, Move up, Move down, Delete (only those that apply). Series, anime and manga: "Add episode / chapter" (number, optional title). Movies and collections: "Add missing movie" (title, optional year, placed by year); a movie given a second one becomes a collection. Deleting offers Undo; one entry always stays
-- Notes: shown only when a title has one; otherwise "Add note" in the title's ⋮ menu opens it. Text is kept only on "Save note"; saving it empty removes it. A saved note shows as text with an "Edit note" button; http(s) and www addresses are clickable (new tab). Rendered as text only, never as HTML
+- "Add your own" under search: title, type, optional year, number of episodes / chapters / parts (movie: a watched checkbox), optional progress and notes. "Start at chapter 0" adds a number 0 before 1 (and then allows a total of 0). "Add episode / chapter" accepts 0 and decimals to two places (552.1, 552.2) too, and offers the next of the same kind
+- Every title: each season or list has an add button, and each row a ⋮ menu: Rename, Move up, Move down, Delete (only those that apply). Series, anime and manga: "Add episode / chapter" (number, optional title). Movies and collections: "Add missing or unlisted" (search TMDB movies and shorts, or choose "Type it in instead" for a title and optional year; placed by year; only the title, year and whether it is a short are saved). A release says "Short film" (40 minutes or less) or "Movie" beside its date, and nothing when the running time isn't known. The running time comes from TMDB, or a Movie / Short film choice when typed in, and the ⋮ menu has "Mark as short film" or "Mark as movie"; a movie given a second one becomes a collection. Deleting offers Undo; one entry always stays
+- On touch screens, "Add missing or unlisted" keeps the box being typed in above the keyboard: the page scrolls just far enough to put the form above it, adding only the room needed to do that
+- Notes: shown only when a title has one; otherwise "Add note" in the title's ⋮ menu opens it. Text is kept only on "Save note"; saving it empty removes it. A saved note shows as text with a pencil ("Edit note") beside the Notes heading; http(s) and www addresses are clickable (new tab). Rendered as text only, never as HTML
 - Any title can be deleted, after an in-page confirmation; your own titles can also have title and year edited
 - Ticking an entry with unwatched ones before it offers "Mark all" for those; nothing is marked automatically
 - Each open list, season or range has "Mark all watched" (or "unwatched" when complete)
@@ -144,12 +163,24 @@ src/
 - Lists or seasons with more than 100 entries are grouped in collapsible ranges of 100; the range holding "Continue from" starts open
 - Drawer opens and closes with menu button, backdrop tap and Escape
 - Selecting a sidebar item closes the drawer on mobile
-- "Continue from" shows the first unwatched episode after the last watched one
+- "Continue from" shows the first unwatched episode after the last watched one; in a movie list, a partly watched film takes priority
 - Marking an episode watched updates "Continue from" immediately
-- Google button: fake in the UI stage (clicking logs in the dummy user after a short loading state); shows a loading state and an error state ("Couldn't connect to Google. Try again.")
+- Google button: redirects to Google; shows a loading state and an error if it is unavailable
 - Google button styling follows Google's sign-in branding guidelines (official "G" logo and wording) when it becomes real; a placeholder icon is fine until then
-- Signed-in user shows the Google avatar and name in the sidebar footer (dummy avatar for now)
+- Signed-in user shows the Google avatar (if any) and name in the sidebar footer
 - Auth form: switching between Sign in and Sign up keeps the email typed so far
 - Auth form: validation, show / hide password, loading and error states
 - Loading skeletons for search results and media view
 - Empty and no-results states
+
+## Deleting an account
+
+"Delete account" sits last on the Account card, quieter than Log out. Its window asks for the password (a Google account types DELETE, and signs in again first if the sign-in is over a day old). Afterwards the front page says "Your account was deleted."
+
+## When something is wrong
+
+An unknown address shows "Page not found" with a link to the front page. A page that fails shows "Something went wrong" with "Try again" and that link; `global-error.tsx` does the same if the frame around every page fails. No error details are shown.
+
+## The demo
+
+"Try the demo" under the sign-in form opens a filled sample library without signing up. In it, Settings shows "Demo account" with only Log out, and pictures can't be uploaded.

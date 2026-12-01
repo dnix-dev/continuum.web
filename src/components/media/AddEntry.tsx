@@ -4,11 +4,13 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { entryNoun, MAX_ENTRIES } from "@/lib/customMedia";
+import { numberAfter, readEntryNumber } from "@/lib/entryNumber";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 
+// The next whole number, even after a decimal one.
 const nextNumber = (entries: Entry[]) =>
-  Math.max(0, ...entries.map((entry) => entry.number ?? 0)) + 1;
+  Math.floor(Math.max(0, ...entries.map((entry) => entry.number ?? 0))) + 1;
 
 /** "Add episode" for one season or list. Stays open to add several. */
 export function AddEntry({
@@ -49,21 +51,21 @@ export function AddEntry({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const value = Number(number);
+    const value = readEntryNumber(number);
     let problem = "";
-    if (!/^\d+$/.test(number) || value < 1 || value > 100000) {
-      problem = `Enter the ${noun} number.`;
+    if (value === undefined) {
+      problem = `Enter the ${noun} number, such as 12 or 12.1.`;
     } else if (entries.some((entry) => entry.number === value)) {
       problem = `${groupName} already has ${noun} ${value}.`;
     } else if (editing.all.length >= MAX_ENTRIES) {
       problem = `A title can hold up to ${MAX_ENTRIES}.`;
     }
     setError(problem);
-    if (problem) return;
+    if (problem || value === undefined) return;
 
     editing.add(season, value, title.trim());
     setAdded(`Added ${noun} ${value}.`);
-    setNumber(String(value + 1));
+    setNumber(String(numberAfter(value)));
     setTitle("");
   };
 
@@ -94,7 +96,7 @@ export function AddEntry({
       <div className="grid gap-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
         <Field
           label="Number"
-          inputMode="numeric"
+          inputMode="decimal"
           autoFocus
           value={number}
           onChange={(event) => setNumber(event.target.value.trim())}

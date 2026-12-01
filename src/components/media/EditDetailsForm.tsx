@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/Field";
 import { useLibrary } from "@/context/LibraryProvider";
 import type { MediaItem } from "@/types/media";
 
+/** Renames a title. The year of a searched title belongs to its source. */
 export function EditDetailsForm({
   item,
   onClose,
@@ -14,7 +15,7 @@ export function EditDetailsForm({
   item: MediaItem;
   onClose: () => void;
 }) {
-  const { library, updateDetails } = useLibrary();
+  const { library, updateDetails, renameTitle } = useLibrary();
   const [title, setTitle] = useState(item.title);
   const [year, setYear] = useState(item.year ? String(item.year) : "");
   const [errors, setErrors] = useState<ReturnType<typeof validateDetails>>({});
@@ -22,7 +23,7 @@ export function EditDetailsForm({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const name = title.trim();
-    const next = validateDetails(name, year);
+    const next = validateDetails(name, item.custom ? year : "");
     const duplicate = library.some(
       (other) =>
         other.id !== item.id &&
@@ -32,7 +33,11 @@ export function EditDetailsForm({
     if (duplicate) next.title = "That's already in your library.";
     setErrors(next);
     if (Object.keys(next).length) return;
-    updateDetails(item.id, name, year ? Number(year) : undefined);
+    if (item.custom) {
+      updateDetails(item.id, name, year ? Number(year) : undefined);
+    } else {
+      renameTitle(item.id, name);
+    }
     onClose();
   };
 
@@ -41,7 +46,7 @@ export function EditDetailsForm({
       noValidate
       onSubmit={submit}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      aria-label="Edit details"
+      aria-label="Rename"
       className="flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-sm"
     >
       <Field
@@ -52,13 +57,15 @@ export function EditDetailsForm({
         onChange={(event) => setTitle(event.target.value)}
         error={errors.title}
       />
-      <Field
-        label="Year (optional)"
-        inputMode="numeric"
-        value={year}
-        onChange={(event) => setYear(event.target.value.trim())}
-        error={errors.year}
-      />
+      {item.custom && (
+        <Field
+          label="Year (optional)"
+          inputMode="numeric"
+          value={year}
+          onChange={(event) => setYear(event.target.value.trim())}
+          error={errors.year}
+        />
+      )}
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
           Cancel

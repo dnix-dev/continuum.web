@@ -1,0 +1,88 @@
+// Server only: never import this from a client component.
+import { prismaAdapter } from "@better-auth/prisma-adapter";
+import { betterAuth } from "better-auth";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
+import { nextCookies } from "better-auth/next-js";
+import { lanAddresses } from "@/lib/lanAddresses";
+import { isDemoEmail } from "@/lib/demo";
+import { cleanName } from "@/lib/names";
+import { db } from "./db";
+import { googleKeys } from "./google";
+
+export const auth = betterAuth({
+  database: prismaAdapter(db, { provider: "postgresql" }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+  },
+  socialProviders: googleKeys ? { google: googleKeys } : {},
+  // A Google sign-in must never take over a password account by email alone.
+  account: { accountLinking: { disableImplicitLinking: true } },
+  // The app has no use for it, and it would let any address be set as a
+  // profile picture.
+  disabledPaths: ["/update-user"],
+  user: { deleteUser: { enabled: true } },
+  // Applies in production only, counted by address. The library's own limit
+  // (3 tries in 10 seconds) would still let one make a thousand an hour.
+  rateLimit: {
+    customRules: { "/sign-up/email": { window: 3600, max: 5 } },
+  },
+  hooks: {
+    // The library lets a recent sign-in delete without a password. An account
+    // that has one must always give it; the library then checks it.
+    before: createAuthMiddleware(async (context) => {
+      // Demo addresses are made by the server only. Its own calls carry no
+      // request.
+      if (
+        context.path === "/sign-up/email" &&
+        context.request &&
+        isDemoEmail(String(context.body?.email ?? ""))
+      ) {
+        throw new APIError("BAD_REQUEST", { message: "Use your own email." });
+      }
+      if (context.path !== "/delete-user" || context.body?.password) return;
+      const session = await getSessionFromCtx(context);
+      if (!session) return; // Refused further on.
+      const accounts = await context.context.internalAdapter.findAccounts(
+        session.user.id,
+      );
+      if (accounts.some((account) => account.password)) {
+        throw new APIError("BAD_REQUEST", {
+          code: "PASSWORD_REQUIRED",
+          message: "Enter your password.",
+        });
+      }
+    }),
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // The browser's limits aren't enough: check names here too.
+        before: async (user, context) => {
+          const name = cleanName(user.name);
+          if (!name) {
+            throw new APIError("BAD_REQUEST", {
+              message: "Enter a name of up to 120 characters.",
+            });
+          }
+          // Signing up can't bring a picture address; Google still can.
+          const image = context?.path === "/sign-up/email" ? null : user.image;
+          return { data: { ...user, name, image } };
+        },
+      },
+    },
+  },
+  // In development, also accept sign-in from this computer's network address.
+  // BETTER_AUTH_URL stays the only origin anywhere else.
+  trustedOrigins:
+    process.env.NODE_ENV === "development"
+      ? () => lanAddresses().map((address) => `http://${address}:*`)
+      : [],
+  // Keep nextCookies last: it lets server code set cookies.
+  plugins: [nextCookies()],
+});

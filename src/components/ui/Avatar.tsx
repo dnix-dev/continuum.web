@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 export function Avatar({
@@ -19,7 +18,14 @@ export function Avatar({
       )}
     >
       {image ? (
-        <Image src={image} alt="" width={36} height={36} unoptimized />
+        // Small already, and an uploaded one needs the signed-in cookie.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={image}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="size-full object-cover"
+        />
       ) : (
         name.charAt(0).toUpperCase()
       )}

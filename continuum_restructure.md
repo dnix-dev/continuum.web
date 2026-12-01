@@ -13,7 +13,7 @@ After signing up, the first thing the user does is **Add** media. They search (f
 **Must-have**
 - Landing page at `/` with the sign-in / sign-up form, shown before the app
 - Sign up, log in, log out with email and password (real accounts, stored locally for now)
-- "Continue with Google" login on the landing page (Google OAuth through Auth.js, no extra dependency)
+- "Continue with Google" login on the landing page (Google OAuth through Better Auth)
 - Search for movies and TV series across multiple APIs, with fallback when one has no result
 - Track anime by episode, and manga, manhwa, manhua and novels by chapter (marked as read)
 - Put related titles in a group (anime, manga, films, live action, fan-made), progress kept separately
@@ -45,13 +45,13 @@ After signing up, the first thing the user does is **Add** media. They search (f
 ## 3. Tech stack and constraints
 - Framework / language: Next.js (App Router) with TypeScript
 - Styling: Tailwind CSS
-- Data storage: SQLite (local file) through Prisma
-- Auth: Auth.js with email and password (credentials) and the Google provider. Google needs a free OAuth client ID and secret from Google Cloud Console, with `http://localhost:3000` as the local redirect. Keys go in `.env.local`. This is set up in the backend stage, not the UI stage.
-- Hosting / target: runs locally (`npm run dev`); later movable to Postgres and a host such as Vercel
+- Data storage: PostgreSQL through Prisma (local for development, hosted when live)
+- Auth: Better Auth with email and password and Google sign-in. Google needs a free OAuth client ID and secret from Google Cloud Console, with `http://localhost:3000/api/auth/callback/google` as the local redirect. Keys go in `.env`. This is set up in the backend stage, not the UI stage.
+- Hosting / target: runs locally (`npm run dev`); later a host such as Vercel with a hosted PostgreSQL database
 - Data sources (tried in this order, fallback if no result):
   1. TMDB (movies, TV, collections, episodes). Needs a free API key and attribution.
   2. TVMaze (TV shows and episodes). No key needed.
-  3. OMDb (movies). Needs a free API key. Optional.
+  3. OMDb (movies). Needs a free API key. Optional; not connected.
   - Anime and manga: Jikan. Its docs show anime episodes with titles and air dates. For manga only a chapter count (which can be empty) was found, so confirm the manga source before the backend stage.
 - UI starting point: TailAdmin free Next.js template (MIT license; Next.js, React, TypeScript, Tailwind CSS v4). It is used as a starting codebase that we own and edit, not as a locked dependency.
   - Keep only what Continuum needs: the app shell (collapsible sidebar, header, layout) and a few base components
@@ -85,6 +85,8 @@ After signing up, the first thing the user does is **Add** media. They search (f
 2. The main pane immediately shows the last watched episode, or the watched status of the movie.
 
 ## 5. Data model
+> The approved backend design is in [docs/backend-schema.md](docs/backend-schema.md) and replaces the lists below where they differ (shared episode catalog, per-user progress).
+
 **User**
 - id (string)
 - email (string, unique)
@@ -128,7 +130,7 @@ After signing up, the first thing the user does is **Add** media. They search (f
 
 Entries are stored in release order (sorted by `releaseDate`, then season and number).
 
-Stored in: local SQLite database file, accessed through Prisma.
+Stored in: PostgreSQL, accessed through Prisma.
 
 ## 6. UI direction
 **Landing page:** a public page at `/` with a short hero, a preview of the app, a "how it works" row, and the sign-in / sign-up form. On mobile it is one column with the form below the hero; on desktop it is two columns. It uses the same themes and accent presets as the app.
@@ -174,7 +176,7 @@ UI first, mobile first, with dummy data. Backend work starts only after I approv
 2. **Full UI with dummy data:** landing page with the sign-in / sign-up form, search view, results list, media view (seasons, episodes, watched toggles, "Last watched / Continue from"), empty states, settings. All screens work from fake data and in-memory state.
 3. **UI review:** I review the design at 375px and 1280px and request changes before anything else is built
 4. **Core flow (backend):** search API route (TMDB, then TVMaze fallback), results from real APIs, add to library, fetch episodes in release order
-5. **Persistence and accounts:** SQLite and Prisma, sign up and login, save library and watched progress per user
+5. **Persistence and accounts:** PostgreSQL and Prisma, sign up and login, save library and watched progress per user
 6. **Polish and edge cases:** ratings and notes, loading and error states, nice-to-haves
 
 ## 9. Working rules for Claude

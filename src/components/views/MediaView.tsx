@@ -18,7 +18,7 @@ import { useView } from "@/context/ViewProvider";
 import { listHeading } from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { suggestGroup } from "@/lib/group";
-import type { Entry, MediaItem } from "@/types/media";
+import type { Entry, MediaItem, FilmDetails } from "@/types/media";
 
 // Fake delay so the skeleton can be designed.
 const LOAD_MS = 400;
@@ -96,6 +96,9 @@ function MediaDetails({ item }: { item: MediaItem }) {
     addMovie,
     moveEntry,
     renameEntry,
+    setShort,
+    setPosition,
+    setEntryNote,
     setNotes,
     newestFirst,
     toggleSort,
@@ -103,6 +106,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
   const next = getContinueFrom(item);
   const openSeason = next?.season ?? 1;
   const editing = {
+    itemId: item.id,
     all: item.entries,
     rename: (entry: Entry, title: string) =>
       renameEntry(item.id, entry.id, title),
@@ -111,7 +115,14 @@ function MediaDetails({ item }: { item: MediaItem }) {
       moveEntry(item.id, entryId, targetId),
     add: (season: number | undefined, number: number, title: string) =>
       addEntry(item.id, season, number, title),
-    addMovie: (title: string, year?: string) => addMovie(item.id, title, year),
+    addMovie: (title: string, year?: string, film?: FilmDetails) =>
+      addMovie(item.id, title, year, film),
+    setShort: (entry: Entry, isShort: boolean) =>
+      setShort(item.id, entry.id, isShort),
+    setPosition: (entry: Entry, position?: number) =>
+      setPosition(item.id, entry.id, position),
+    setNote: (entry: Entry, note: string) =>
+      setEntryNote(item.id, entry.id, note),
     newestFirst: newestFirst.has(item.id),
     toggleSort: () => toggleSort(item.id),
   };

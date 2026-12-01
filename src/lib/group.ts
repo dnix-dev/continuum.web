@@ -1,3 +1,5 @@
+import { lastProgress, titleLastInfo } from "@/lib/entries";
+import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem, MediaType } from "@/types/media";
 
 /** Group names by id. A group exists while a title points at it. */
@@ -101,4 +103,25 @@ export function suggestGroup(
       normalizeName(entry.title) === name,
   );
   return other && { kind: "item", item: other };
+}
+
+/**
+ * The title in a group you last made progress on, with what its page says about
+ * that, or `null` when there is nothing to say.
+ */
+export function groupLastInfo(members: MediaItem[], groupName: string) {
+  const [latest] = members
+    .flatMap((item) => {
+      const info = titleLastInfo(item);
+      return info ? [{ item, info }] : [];
+    })
+    .sort((a, b) => lastProgress(b.item) - lastProgress(a.item));
+  if (!latest) return null;
+  const { item, info } = latest;
+  // A title named like its group goes by its type instead.
+  const name =
+    item.title === groupName
+      ? [typeLabel(item.type), item.tag].filter(Boolean).join(" · ")
+      : item.title;
+  return `${name} · ${info}`;
 }

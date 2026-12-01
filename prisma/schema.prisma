@@ -1,0 +1,284 @@
+// Design and rules: docs/backend-schema.md
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MediaType {
+  SERIES
+  MOVIE
+  COLLECTION
+  ANIME
+  MANGA
+  MANHWA
+  MANHUA
+  NOVEL
+  CUSTOM
+}
+
+enum TypeAction {
+  WATCH
+  READ
+  LISTEN
+  COMPLETE
+}
+
+enum Source {
+  TMDB
+  TVMAZE
+  OMDB
+  JIKAN
+  MANGAUPDATES
+  /// Not used any more; kept so the database needs no migration.
+  SAMPLE
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  emailVerified   Boolean  @default(false)
+  name            String
+  image           String?
+  /// Not used any more; kept so no data is lost.
+  username        String?  @unique @db.VarChar(30)
+  /// The username as it was typed.
+  displayUsername String?  @db.VarChar(30)
+  /// light, dark or system.
+  themeMode       String?
+  accent          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  sessions    Session[]
+  accounts    Account[]
+  items       LibraryItem[]
+  groups      Group[]
+  customTypes CustomType[]
+  avatar          UserAvatar?
+}
+
+// ---- Sign-in (tables Better Auth reads and writes). ----
+
+model Session {
+  id        String   @id
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// One way of signing in. A password account keeps its hash here.
+model Account {
+  id                    String    @id
+  userId                String
+  accountId             String
+  providerId            String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+/// Short-lived values, such as the state of a Google sign-in.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// ---- Catalog: what a source says exists. Shared by all users. ----
+
+model CatalogTitle {
+  id         String    @id @default(cuid())
+  source     Source
+  externalId String
+  type       MediaType
+  title      String
+  year       Int?
+  posterUrl  String?
+  /// TMDB data may not be cached for more than 6 months.
+  fetchedAt  DateTime
+
+  entries CatalogEntry[]
+  items   LibraryItem[]
+
+  @@unique([source, externalId, type])
+}
+
+model CatalogEntry {
+  id          String    @id @default(cuid())
+  titleId     String
+  externalId  String?
+  season      Int?
+  number      Decimal?  @db.Decimal(7, 2)
+  title       String
+  releaseDate DateTime? @db.Date
+  releaseYear Int?
+  sortKey     Float
+  /// Films only; empty when the running time isn't known.
+  isShort     Boolean?
+  /// A film's length in minutes.
+  runtime     Int?
+  /// Gone from the source, kept for users' history.
+  removedAt   DateTime?
+
+  titleRef    CatalogTitle @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  userEntries UserEntry[]
+
+  @@unique([titleId, externalId])
+  @@index([titleId, sortKey])
+}
+
+// ---- Private to one user. ----
+
+model LibraryItem {
+  id             String  @id @default(cuid())
+  userId         String
+  /// Empty for "Add your own".
+  catalogTitleId String?
+
+  // Empty means "use the catalog value". Required without a catalog title.
+  type  MediaType?
+  title String?    @db.VarChar(120)
+  year  Int?
+
+  customTypeId        String?
+  groupId             String?
+  tag                 String?   @db.VarChar(40)
+  notes               String?   @db.VarChar(1000)
+  rating              Int?
+  newestFirst         Boolean   @default(false)
+  suggestionDismissed Boolean   @default(false)
+  /// A chapter total you set below the source's, and the source's total then.
+  /// Dropped from view only until the source goes past that.
+  chapterLimit        Int?
+  chapterLimitOf      Int?
+  progressAt          DateTime?
+  createdAt           DateTime  @default(now())
+  /// Set by the app: only real edits change it (see the design).
+  updatedAt           DateTime  @default(now())
+
+  /// A poster the user chose: an online address, or this app's own for an upload.
+  posterUrl String?     @db.VarChar(500)
+  poster    ItemPoster?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // NoAction is checked after cascades, so deleting an account still works.
+  catalogTitle CatalogTitle? @relation(fields: [catalogTitleId], references: [id], onDelete: NoAction)
+  customType   CustomType?   @relation(fields: [customTypeId], references: [id], onDelete: NoAction)
+  group        Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  entries      UserEntry[]
+
+  @@unique([userId, catalogTitleId])
+  @@index([userId, updatedAt])
+  @@index([groupId])
+}
+
+/// Exists only where the user did something.
+model UserEntry {
+  id             String  @id @default(cuid())
+  itemId         String
+  /// Empty for entries the user added.
+  catalogEntryId String?
+
+  watched      Boolean   @default(false)
+  /// Empty for bulk marking.
+  watchedAt    DateTime?
+  /// The user deleted a catalog entry.
+  hidden       Boolean   @default(false)
+  /// Chose not to merge with a source entry.
+  keepSeparate Boolean   @default(false)
+
+  // Empty means "use the catalog value".
+  title   String? @db.VarChar(160)
+  sortKey Float?
+  isShort Boolean?
+  /// A film added by search, so its details can be asked for later.
+  tmdbId  Int?
+  runtime Int?
+  /// Minutes into a film; empty once it is marked watched.
+  positionMinutes Int?
+  /// When the stopping time was set.
+  positionAt      DateTime?
+  note            String? @db.VarChar(1000)
+
+  // Always kept, so progress survives if catalog data is cleared.
+  season      Int?
+  number      Decimal? @db.Decimal(7, 2)
+  releaseYear Int?
+
+  item         LibraryItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  catalogEntry CatalogEntry? @relation(fields: [catalogEntryId], references: [id], onDelete: SetNull)
+
+  @@unique([itemId, catalogEntryId])
+  @@index([catalogEntryId])
+}
+
+model Group {
+  id     String @id @default(cuid())
+  userId String
+  name   String @db.VarChar(120)
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items LibraryItem[]
+
+  @@index([userId])
+}
+
+model CustomType {
+  id     String     @id @default(cuid())
+  userId String
+  name   String     @db.VarChar(30)
+  action TypeAction
+  unit   String     @db.VarChar(20)
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items LibraryItem[]
+
+  @@unique([userId, name])
+}
+
+/// An uploaded profile picture, already shrunk by the browser. Private.
+model UserAvatar {
+  userId    String   @id
+  data      Bytes
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// An uploaded poster, already shrunk by the browser. Private to its owner.
+model ItemPoster {
+  itemId    String   @id
+  data      Bytes
+  updatedAt DateTime @default(now()) @updatedAt
+
+  item LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}

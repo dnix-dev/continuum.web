@@ -2,30 +2,34 @@
 
 import { useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useAuth } from "@/context/AuthProvider";
-import { fakeGoogleSignIn } from "@/lib/fakeAuth";
+import { signInWithGoogle } from "@/lib/authActions";
+import { DemoButton } from "./DemoButton";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
 import type { AuthFormProps, Busy } from "./types";
+import { useReturnError } from "./useReturnError";
 
 const TABS = [
   { value: "sign-in", label: "Sign in" },
   { value: "sign-up", label: "Sign up" },
 ] as const;
 
-export function AuthCard() {
-  const { signIn } = useAuth();
+export function AuthCard({ google }: { google: boolean }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("sign-in");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState("");
+  // `null` until the form reports something of its own.
+  const [formError, setError] = useState<string | null>(null);
+  const returnError = useReturnError();
+  const error = formError ?? returnError;
 
   const run: AuthFormProps["run"] = async (source, action) => {
     setBusy(source);
     setError("");
     try {
-      signIn(await action()); // The landing page then moves on to /app.
+      // Stays busy on success: the page is about to move on to /app.
+      await action();
     } catch (reason) {
       setError((reason as Error).message);
       setBusy(null);
@@ -36,8 +40,9 @@ export function AuthCard() {
 
   return (
     <section
+      id="sign-in"
       aria-label="Sign in or sign up"
-      className="flex flex-col gap-4 rounded-lg bg-surface p-5 shadow-md sm:p-6"
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-md sm:p-6"
     >
       <SegmentedControl
         name="auth-tab"
@@ -49,16 +54,20 @@ export function AuthCard() {
           setError("");
         }}
       />
-      <GoogleButton
-        loading={busy === "google"}
-        disabled={busy !== null}
-        onClick={() => run("google", fakeGoogleSignIn)}
-      />
-      <div className="flex items-center gap-3 text-caption text-muted">
-        <span className="h-px flex-1 bg-border" />
-        or
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {google && (
+        <>
+          <GoogleButton
+            loading={busy === "google"}
+            disabled={busy !== null}
+            onClick={() => run("google", signInWithGoogle)}
+          />
+          <div className="flex items-center gap-3 text-caption text-muted">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      )}
       {error && (
         <p
           role="alert"
@@ -68,6 +77,7 @@ export function AuthCard() {
         </p>
       )}
       <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
+      <DemoButton disabled={busy !== null} />
     </section>
   );
 }

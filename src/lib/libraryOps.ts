@@ -1,0 +1,86 @@
+import type { CustomMediaInput } from "@/lib/customMedia";
+import type { Groups } from "@/lib/group";
+import type { Entry, MediaItem } from "@/types/media";
+
+/** Everything the library screen needs, as loaded from the server. */
+export interface LibraryData {
+  items: MediaItem[];
+  groups: Groups;
+  /** Titles whose grouped list shows newest first. */
+  newestFirst: string[];
+  /** Titles whose group suggestion was turned down. */
+  dismissed: string[];
+}
+
+export type WatchedState = Pick<
+  Entry,
+  "id" | "watched" | "watchedAt" | "position" | "positionAt"
+>;
+
+/** One change to a library. The browser sends it; the server checks it. */
+export type LibraryOp =
+  | {
+      type: "addFromSearch";
+      itemId: string;
+      resultId: string;
+      /** Comics and novels: the chapter total the user confirmed. */
+      chapters?: number;
+    }
+  | { type: "addCustom"; itemId: string; input: CustomMediaInput }
+  | {
+      type: "setWatched";
+      itemId: string;
+      entries: WatchedState[];
+      progressAt: number | null;
+    }
+  | {
+      type: "addEntry";
+      itemId: string;
+      entryId: string;
+      season?: number;
+      number: number;
+      title: string;
+    }
+  | {
+      type: "addMovie";
+      itemId: string;
+      entryId: string;
+      title: string;
+      year?: string;
+      isShort?: boolean;
+      tmdbId?: number;
+      runtime?: number;
+    }
+  | { type: "moveEntry"; itemId: string; entryId: string; targetId: string }
+  | { type: "renameEntry"; itemId: string; entryId: string; title: string }
+  | { type: "setShort"; itemId: string; entryId: string; isShort: boolean }
+  /** `null` clears it. */
+  | {
+      type: "setPosition";
+      itemId: string;
+      entryId: string;
+      position: number | null;
+    }
+  | { type: "setEntryNote"; itemId: string; entryId: string; note: string }
+  | { type: "removeEntry"; itemId: string; entryId: string }
+  | { type: "restoreEntry"; itemId: string; entry: Entry; index: number }
+  | {
+      type: "updateItem";
+      itemId: string;
+      /** `null` clears a value; a missing field is left alone. */
+      notes?: string | null;
+      tag?: string | null;
+      title?: string;
+      year?: number | null;
+      newestFirst?: boolean;
+      suggestionDismissed?: boolean;
+    }
+  | { type: "removeItems"; itemIds: string[] }
+  | { type: "createGroup"; groupId: string; name: string; itemIds: string[] }
+  | { type: "setGroup"; itemIds: string[]; groupId: string | null }
+  | { type: "renameGroup"; groupId: string; name: string };
+
+export type SaveResult =
+  /** `item` is returned when the server built it (adding from search). */
+  | { ok: true; item?: MediaItem }
+  | { ok: false; reason: "signed-out" | "failed" };

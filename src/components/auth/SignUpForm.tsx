@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
-import { fakeSignUp } from "@/lib/fakeAuth";
+import { signUpWithEmail } from "@/lib/authActions";
 import type { AuthFormProps } from "./types";
 import { Field } from "@/components/ui/Field";
+import { focusFirstError } from "./focusFirstError";
 import { PasswordInput } from "./PasswordInput";
 import {
   hasErrors,
@@ -19,7 +21,7 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next: Errors = {
       name: name.trim() ? undefined : "Enter your name.",
@@ -27,8 +29,12 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
       password: validatePassword(password),
       confirm: confirm === password ? undefined : "Passwords don't match.",
     };
-    setErrors(next);
-    if (!hasErrors(next)) run("form", () => fakeSignUp(name.trim(), email));
+    // Rendered first, so the focused field already points at its message.
+    flushSync(() => setErrors(next));
+    if (hasErrors(next)) focusFirstError(event.currentTarget, next);
+    else {
+      run("form", () => signUpWithEmail(name.trim(), email, password));
+    }
   };
 
   return (
@@ -42,6 +48,7 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         label="Name"
         name="name"
         autoComplete="name"
+        maxLength={120}
         value={name}
         onChange={(event) => setName(event.target.value)}
         error={errors.name}

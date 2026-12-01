@@ -1,28 +1,35 @@
 import { Poster } from "@/components/media/Poster";
+import type { TrendingTitle } from "@/lib/landingData";
 import { typeLabel } from "@/lib/mediaTypes";
-import type { ShowcaseSample } from "./showcaseSamples";
+import { ShowcaseStatus } from "./ShowcaseStatus";
 
-export function ShowcaseSlide({ sample }: { sample: ShowcaseSample }) {
+export function ShowcaseSlide({
+  item,
+  index,
+}: {
+  item: TrendingTitle;
+  index: number;
+}) {
   return (
     <div className="flex h-full items-center gap-4 rounded-lg bg-surface p-4 shadow-md lg:gap-6 lg:p-6">
       <Poster
-        id={sample.id}
-        title={sample.title}
-        className="w-24 rounded-md text-large-title lg:w-48"
+        id={item.id}
+        title={item.title}
+        src={item.posterUrl}
+        // As tall as the card, whatever its text needs.
+        className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md lg:min-h-72 lg:w-48"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div>
-          <p className="text-title font-semibold text-balance">
-            {sample.title}
+          <p className="line-clamp-3 text-title font-semibold text-balance">
+            {item.title}
           </p>
           <p className="text-caption text-secondary">
-            {typeLabel(sample.type)} · {sample.year}
+            {typeLabel(item.type)}
+            {item.year && ` · ${item.year}`}
           </p>
         </div>
-        <div className="rounded-md bg-accent-soft p-3">
-          <p className="text-caption text-secondary">{sample.progressLabel}</p>
-          <p className="font-medium">{sample.progress}</p>
-        </div>
+        <ShowcaseStatus item={item} index={index} />
       </div>
     </div>
   );

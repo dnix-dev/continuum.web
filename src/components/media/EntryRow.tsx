@@ -5,10 +5,21 @@ import { Badge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { cn } from "@/lib/cn";
-import { formatDate, progressWords, rowTitle } from "@/lib/entries";
+import { duration } from "@/lib/titleInfo";
+import {
+  finishedInfo,
+  formatDate,
+  progressWords,
+  rowTitle,
+  isMovieType,
+  canStop,
+} from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
+import { EntryInfoDialog } from "./EntryInfoDialog";
+import { EntryNoteEditor } from "./EntryNoteEditor";
+import { PositionEditor } from "./PositionEditor";
 import { useDragSort } from "./useDragSort";
 
 /** An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move. */
@@ -29,21 +40,69 @@ export function EntryRow({
 }) {
   const editing = useEntryEditing();
   // "closed" means the editor was just used, so focus returns to the ⋮ button.
-  const [editor, setEditor] = useState<"idle" | "open" | "closed">("idle");
+  const [editor, setEditor] = useState<
+    "idle" | "rename" | "position" | "note" | "closed"
+  >("idle");
   // The editor takes focus itself, so the menu must not pull it back.
   const renaming = useRef(false);
+  const [showInfo, setShowInfo] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
+  const film = isMovieType(type);
+  const stoppable = canStop(type) && !entry.watched;
+  const position = stoppable ? entry.position : undefined;
+  const open = (panel: "rename" | "position" | "note") => {
+    renaming.current = true;
+    setEditor(panel);
+  };
+  const close = () => setEditor("closed");
+  // Its own line, so the time never breaks apart on a phone.
+  const stoppedAt = [duration(position), duration(entry.runtime)]
+    .filter(Boolean)
+    .join(" of ");
+  const details = [
+    entry.releaseDate && formatDate(entry.releaseDate),
+    // Nothing is said when the running time isn't known.
+    entry.isShort === true && "Short film",
+    entry.isShort === false && "Movie",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const drag = useDragSort((targetId) => editing?.move(entry.id, targetId));
 
   const actions: MenuAction[] = editing
     ? [
+        ...(entry.tmdbId
+          ? [
+              {
+                label: "More info",
+                onSelect: () => {
+                  renaming.current = true;
+                  setShowInfo(true);
+                },
+              },
+            ]
+          : []),
         {
           label: "Rename",
-          onSelect: () => {
-            renaming.current = true;
-            setEditor("open");
-          },
+          onSelect: () => open("rename"),
         },
+        ...(stoppable
+          ? [
+              {
+                label: "Set where I stopped",
+                onSelect: () => open("position"),
+              },
+            ]
+          : []),
+        ...(film
+          ? [
+              {
+                label: entry.note ? "Edit note" : "Add note",
+                onSelect: () => open("note"),
+              },
+            ]
+          : []),
         ...(previousId
           ? [
               {
@@ -60,6 +119,23 @@ export function EntryRow({
               },
             ]
           : []),
+        // Both are offered while it isn't known which this is.
+        ...(isMovieType(type) && entry.isShort !== true
+          ? [
+              {
+                label: "Mark as short film",
+                onSelect: () => editing.setShort(entry, true),
+              },
+            ]
+          : []),
+        ...(isMovieType(type) && entry.isShort !== false
+          ? [
+              {
+                label: "Mark as movie",
+                onSelect: () => editing.setShort(entry, false),
+              },
+            ]
+          : []),
         // One entry always stays.
         ...(editing.all.length > 1
           ? [
@@ -73,7 +149,29 @@ export function EntryRow({
       ]
     : [];
 
-  if (editing && editor === "open") {
+  if (editing && editor === "position") {
+    return (
+      <PositionEditor
+        entry={entry}
+        title={title}
+        onSave={(next) => editing.setPosition(entry, next)}
+        onClose={close}
+      />
+    );
+  }
+
+  if (editing && editor === "note") {
+    return (
+      <EntryNoteEditor
+        note={entry.note ?? ""}
+        title={title}
+        onSave={(next) => editing.setNote(entry, next)}
+        onClose={close}
+      />
+    );
+  }
+
+  if (editing && editor === "rename") {
     return (
       <EntryEditor
         type={type}
@@ -95,14 +193,35 @@ export function EntryRow({
       <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md p-2 transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover">
         <Checkbox
           checked={entry.watched}
+          next={isNext}
           onChange={onToggle}
           aria-label={`${progressWords(type).Done}: ${title}`}
         />
         <span className="min-w-0 flex-1">
           <span className="block font-medium break-words">{title}</span>
-          {entry.releaseDate && (
-            <span className="block text-caption text-secondary">
-              {formatDate(entry.releaseDate)}
+          {details && (
+            <span className="block text-caption text-secondary">{details}</span>
+          )}
+          {position && (
+            <span className="mt-1 block text-caption font-medium">
+              {stoppedAt}
+            </span>
+          )}
+          {position && entry.runtime && (
+            // The words above already say this to a screen reader.
+            <span
+              aria-hidden="true"
+              className="mt-1 block h-1 max-w-48 overflow-hidden rounded-full bg-selected"
+            >
+              <span
+                className="block h-full rounded-full bg-accent"
+                style={{ width: `${(position / entry.runtime) * 100}%` }}
+              />
+            </span>
+          )}
+          {entry.note && (
+            <span className="mt-1 line-clamp-2 text-caption break-words whitespace-pre-line text-secondary italic">
+              {entry.note}
             </span>
           )}
         </span>
@@ -111,7 +230,9 @@ export function EntryRow({
       {editing && (
         <ActionMenu
           label={`Options: ${title}`}
+          info={finishedInfo(type, entry)}
           actions={actions}
+          triggerRef={menuButton}
           autoFocus={editor === "closed"}
           className="touch-none select-none [-webkit-touch-callout:none]"
           keepFocus={() => {
@@ -120,6 +241,18 @@ export function EntryRow({
             return keep;
           }}
           hold={{ ...drag, description: "Hold and drag to move" }}
+        />
+      )}
+      {showInfo && editing && entry.tmdbId && (
+        <EntryInfoDialog
+          itemId={editing.itemId}
+          entryId={entry.id}
+          tmdbId={entry.tmdbId}
+          title={title}
+          onClose={() => {
+            menuButton.current?.focus();
+            setShowInfo(false);
+          }}
         />
       )}
     </div>

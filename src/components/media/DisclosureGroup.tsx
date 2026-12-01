@@ -2,13 +2,16 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
+import { StatusMark } from "@/components/ui/StatusMark";
 import { cn } from "@/lib/cn";
+import { STATUS_LABEL, type Status } from "@/lib/status";
 
 /** A collapsible group. Closed groups don't render their contents. */
 export function DisclosureGroup({
   title,
   headingLevel: Heading,
   summary,
+  status,
   defaultOpen,
   action,
   stacked,
@@ -18,10 +21,11 @@ export function DisclosureGroup({
   title: string;
   headingLevel: "h2" | "h3";
   summary: string;
+  status: Status;
   defaultOpen: boolean;
   /** A button on the header line, shown while open. */
   action?: ReactNode;
-  /** Puts the count under the title, for long titles beside a short button. */
+  /** On phones, puts the count under the title to leave the title room. */
   stacked?: boolean;
   className?: string;
   children: ReactNode;
@@ -59,11 +63,18 @@ export function DisclosureGroup({
         <span
           className={cn(
             "min-w-0 flex-1",
-            stacked ? "flex flex-col" : "flex items-center gap-2",
+            "flex",
+            stacked
+              ? "flex-col sm:flex-row sm:items-center sm:gap-2"
+              : "items-center gap-2",
           )}
         >
           <Heading className="min-w-0 flex-1 font-semibold">{title}</Heading>
-          <span className="text-caption text-secondary">{summary}</span>
+          <span className="flex items-center gap-1.5 text-caption text-secondary">
+            <StatusMark status={status} size="sm" />
+            <span className="sr-only">{STATUS_LABEL[status]}</span>
+            {summary}
+          </span>
         </span>
       </summary>
       {showAction && (

@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { TagField } from "@/components/ui/TagField";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { countNoun } from "@/lib/customMedia";
+import { countNoun, entryNoun } from "@/lib/customMedia";
 import { progressWords } from "@/lib/entries";
 import { BUILT_IN, isCustomType, typeLabel } from "@/lib/mediaTypes";
 import { CustomTypeFields } from "./CustomTypeFields";
@@ -48,6 +48,7 @@ export function CustomMediaForm({
     year: "",
     count: "",
     done: "",
+    fromZero: false,
     finished: false,
     notes: "",
   });
@@ -87,6 +88,7 @@ export function CustomMediaForm({
       type,
       year: fields.year ? Number(fields.year) : undefined,
       count: isMovie ? 1 : Number(fields.count),
+      fromZero: !isMovie && fields.fromZero,
       done: isMovie ? Number(fields.finished) : Number(fields.done),
       notes: fields.notes.trim() || undefined,
       tag: tag?.trim() || undefined,
@@ -148,6 +150,15 @@ export function CustomMediaForm({
           </>
         )}
       </div>
+      {!isMovie && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <Checkbox
+            checked={fields.fromZero}
+            onChange={(event) => set({ fromZero: event.target.checked })}
+          />
+          Start at {entryNoun(type)} 0
+        </label>
+      )}
       {isMovie && (
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <Checkbox

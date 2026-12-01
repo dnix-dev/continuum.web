@@ -1,12 +1,14 @@
 "use client";
 
 import { useQuickMark } from "@/components/group/useQuickMark";
+import { ContinueItem } from "@/components/home/ContinueItem";
 import { TitleLink } from "@/components/home/TitleLink";
-import { ContinueFrom } from "@/components/media/ContinueFrom";
 import { Button } from "@/components/ui/Button";
+import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { NoticeBar } from "@/components/ui/NoticeBar";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { cn } from "@/lib/cn";
 import { progressWords, unitName } from "@/lib/entries";
 import { finishedTitles, unfinishedTitles } from "@/lib/home";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -18,7 +20,16 @@ export function HomeView() {
   const { library, groups } = useLibrary();
   const { showView } = useView();
   const quick = useQuickMark();
-  if (!library.length) return <EmptyView />;
+  // Read by screen readers only: the sections below carry the visible headings.
+  const heading = <h1 className="sr-only">Dashboard</h1>;
+  if (!library.length) {
+    return (
+      <>
+        {heading}
+        <EmptyView />
+      </>
+    );
+  }
 
   const unfinished = unfinishedTitles(library);
   const finished = finishedTitles(library);
@@ -28,21 +39,20 @@ export function HomeView() {
 
   return (
     <div className="flex flex-col gap-8">
+      {heading}
       <section aria-labelledby="continue" className="flex flex-col gap-3">
         <h2 id="continue" className="text-title font-semibold">
-          Continue
+          Pick up where you left off
         </h2>
         {unfinished.length ? (
-          <ul className="flex flex-col gap-3">
+          <ul className={cn(CARD_COLUMNS, "gap-3")}>
             {unfinished.map((item) => {
               const { groupId } = item;
               return (
-                <li
-                  key={groupId ?? item.id}
-                  className="flex flex-col gap-2 rounded-lg bg-surface p-2 shadow-sm"
-                >
+                <li key={groupId ?? item.id} className="@container">
                   {/* A group goes by its name, labelled with the part in progress. */}
-                  <TitleLink
+                  <ContinueItem
+                    item={item}
                     posterId={groupId ?? item.id}
                     title={groupId ? groups[groupId] : item.title}
                     detail={
@@ -51,14 +61,8 @@ export function HomeView() {
                         ? `${typeOf(item)} · ${item.title}`
                         : typeOf(item)
                     }
-                    onOpen={() =>
-                      groupId
-                        ? showView({ name: "group", id: groupId })
-                        : open(item.id)
-                    }
-                  />
-                  <ContinueFrom
-                    item={item}
+                    // Straight to the title; its page links back to the group.
+                    onOpen={() => open(item.id)}
                     onMarkNext={(entry) => quick.mark(item, entry)}
                   />
                 </li>
@@ -75,7 +79,12 @@ export function HomeView() {
           <h2 id="finished" className="text-title font-semibold">
             Done and caught up
           </h2>
-          <ul className="rounded-lg bg-surface p-2 shadow-sm">
+          <ul
+            className={cn(
+              CARD_COLUMNS,
+              "gap-x-3 rounded-lg bg-surface p-2 shadow-sm",
+            )}
+          >
             {finished.map((item) => {
               const count = item.entries.length;
               return (
@@ -83,6 +92,8 @@ export function HomeView() {
                   {/* The type stays here, to say which part is finished. */}
                   <TitleLink
                     posterId={item.id}
+                    posterUrl={item.posterUrl}
+                    status="done"
                     title={item.groupId ? groups[item.groupId] : item.title}
                     detail={`${typeOf(item)} · ${count} ${unitName(item.type, count)} ${progressWords(item.type).done}`}
                     onOpen={() => open(item.id)}

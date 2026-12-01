@@ -1,23 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchResults } from "@/components/search/SearchResults";
-import { useDummySearch } from "@/components/search/useDummySearch";
+import { SourceCredits } from "@/components/search/SourceCredits";
+import { useSearchScope } from "@/components/search/useSearchScope";
+import { useTitleSearch } from "@/components/search/useTitleSearch";
 import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useLibrary } from "@/context/LibraryProvider";
+import { useView } from "@/context/ViewProvider";
+import { SCOPE_HINTS, SEARCH_SCOPES } from "@/lib/searchScope";
 
-export function SearchView({ groupId }: { groupId?: string }) {
+export function SearchView({
+  groupId,
+  initialQuery = "",
+}: {
+  groupId?: string;
+  initialQuery?: string;
+}) {
   const { groups } = useLibrary();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
-  const state = useDummySearch(query, attempt);
+  // Words carried here from the library search count as entered.
+  const [entered, setEntered] = useState(initialQuery);
+  const [scope, setScope] = useSearchScope();
+  const state = useTitleSearch(query, attempt, entered, scope);
+  const { view } = useView();
+  const searchBox = useRef<HTMLInputElement>(null);
+
+  // Ready to type on arrival, and again each time ＋ is chosen.
+  useEffect(() => searchBox.current?.focus(), [view]);
 
   if (adding) {
+    // A form reads better narrow, unlike the results.
     return (
-      <div className="flex flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <h1 className="text-large-title font-semibold">Add your own</h1>
         <CustomMediaForm
           initialTitle={query.trim()}
@@ -30,15 +50,38 @@ export function SearchView({ groupId }: { groupId?: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-large-title font-semibold">Search / Add</h1>
+      <h1 className="text-large-title font-semibold">Add</h1>
       {groupId && (
         <p className="text-secondary">
           What you add joins the “{groups[groupId]}” group.
         </p>
       )}
-      <SearchBox value={query} onChange={setQuery} />
+      {/* Chosen before typing; beside the box from 640px. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <SearchBox
+            ref={searchBox}
+            value={query}
+            onChange={setQuery}
+            onEnter={() => setEntered(query)}
+            placeholder={SCOPE_HINTS[scope].box}
+          />
+        </div>
+        <fieldset className="sm:w-64">
+          <legend className="sr-only">Search in</legend>
+          <SegmentedControl
+            name="search-scope"
+            options={SEARCH_SCOPES}
+            value={scope}
+            onChange={setScope}
+            // As tall as the box beside it.
+            className="bg-surface shadow-sm [&_label]:min-h-9"
+          />
+        </fieldset>
+      </div>
       <SearchResults
         state={state}
+        scope={scope}
         groupId={groupId}
         onRetry={() => setAttempt((value) => value + 1)}
       />
@@ -48,6 +91,7 @@ export function SearchView({ groupId }: { groupId?: string }) {
           Add your own
         </Button>
       </div>
+      <SourceCredits />
     </div>
   );
 }

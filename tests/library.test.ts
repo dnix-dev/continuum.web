@@ -1,0 +1,437 @@
+// Saving rules against the local database. Skipped when none is configured.
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { after, before, describe, test } from "node:test";
+import type { LibraryOp } from "@/lib/libraryOps";
+
+if (existsSync(".env")) process.loadEnvFile(".env");
+const url = process.env.DATABASE_URL;
+const local = url && ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
+
+describe("saving a library", { skip: !local && "no local database" }, () => {
+  let db: typeof import("@/server/db").db;
+  let applyOp: typeof import("@/server/library/apply").applyOp;
+  let load: typeof import("@/server/library/load").loadLibrary;
+  let parse: typeof import("@/server/library/validate").parseOp;
+  // A made-up show stored as if just fetched, so no source is called.
+  const externalId = `tv:9${String(Date.now()).slice(-9)}`;
+  const resultId = `tmdb:${externalId}`;
+  const users: string[] = [];
+  const run = Date.now().toString(36);
+
+  const newUser = async (name: string) => {
+    const user = await db.user.create({
+      data: {
+        id: `test-${name}-${run}`,
+        email: `${name}-${run}@test.local`,
+        name,
+      },
+    });
+    users.push(user.id);
+    return user.id;
+  };
+  /** As the server action does it: check the data, then apply. */
+  const save = (userId: string, op: LibraryOp) => applyOp(userId, parse(op));
+  const item = async (userId: string, itemId: string) =>
+    (await load(userId)).items.find((entry) => entry.id === itemId)!;
+  const titles = async (userId: string, itemId: string) =>
+    (await item(userId, itemId)).entries.map((entry) => entry.title);
+
+  let alice: string;
+  let bob: string;
+  const show = `show-${run}`;
+
+  before(async () => {
+    ({ db } = await import("@/server/db"));
+    ({ applyOp } = await import("@/server/library/apply"));
+    ({ loadLibrary: load } = await import("@/server/library/load"));
+    ({ parseOp: parse } = await import("@/server/library/validate"));
+    const { storeCatalog } = await import("@/server/search/catalog");
+    await storeCatalog({
+      source: "TMDB",
+      externalId,
+      type: "series",
+      title: "Shared Show",
+      entries: [1, 2, 3].map((number) => ({
+        externalId: `e${number}`,
+        title: `Part ${number}`,
+        season: 1,
+        number,
+      })),
+    });
+    alice = await newUser("alice");
+    bob = await newUser("bob");
+    await save(alice, {
+      type: "addCustom",
+      itemId: show,
+      input: { title: " My Show ", type: "series", count: 4, done: 2 },
+    });
+  });
+
+  after(async () => {
+    await db.user.deleteMany({ where: { id: { in: users } } });
+    await db.catalogTitle.deleteMany({ where: { externalId } });
+    await db.$disconnect();
+  });
+
+  test("a release can be marked as a short film, by its owner only", async () => {
+    const films = `films-${run}`;
+    const short = `short-${run}`;
+    const entryOf = async () =>
+      (await item(alice, films)).entries.find((e) => e.id === short)!;
+    await save(alice, {
+      type: "addCustom",
+      itemId: films,
+      input: { title: "Films", type: "movie", count: 1, done: 0 },
+    });
+    await save(alice, {
+      type: "addMovie",
+      itemId: films,
+      entryId: short,
+      title: "A Short",
+      isShort: true,
+      tmdbId: 123,
+    });
+    assert.equal((await entryOf()).tmdbId, 123, "kept for More info");
+    assert.equal((await entryOf()).isShort, true);
+
+    const unmark = {
+      type: "setShort",
+      itemId: films,
+      entryId: short,
+      isShort: false,
+    } as const;
+    await assert.rejects(save(bob, unmark), "not theirs");
+    assert.equal((await entryOf()).isShort, true);
+    await save(alice, unmark);
+    assert.equal((await entryOf()).isShort, false);
+    const stop = {
+      type: "setPosition",
+      itemId: films,
+      entryId: short,
+      position: 5,
+    } as const;
+    await assert.rejects(save(bob, stop), "not theirs");
+    await save(alice, stop);
+    await save(alice, {
+      type: "setEntryNote",
+      itemId: films,
+      entryId: short,
+      note: "the snowmen",
+    });
+    assert.equal((await entryOf()).position, 5);
+    assert.ok((await entryOf()).positionAt, "says when");
+    assert.equal((await entryOf()).note, "the snowmen");
+
+    await save(alice, {
+      type: "setWatched",
+      itemId: films,
+      entries: [{ id: short, watched: true }],
+      progressAt: Date.now(),
+    });
+    assert.equal((await entryOf()).position, undefined, "finished");
+    assert.equal((await entryOf()).note, "the snowmen");
+    await assert.rejects(save(alice, stop), "no time once finished");
+    // Undo sends the stopping point back.
+    await save(alice, {
+      type: "setWatched",
+      itemId: films,
+      entries: [{ id: short, watched: false, position: 5 }],
+      progressAt: null,
+    });
+    assert.equal((await entryOf()).position, 5);
+    await save(alice, { type: "removeItems", itemIds: [films] });
+  });
+
+  test("chapters can start at 0", async () => {
+    const zero = `zero-${run}`;
+    const input = {
+      title: "Prologue",
+      type: "manga",
+      count: 2,
+      fromZero: true,
+      done: 1,
+    } as const;
+    await save(alice, { type: "addCustom", itemId: zero, input });
+    assert.deepEqual(
+      (await item(alice, zero)).entries.map((e) => [e.title, e.watched]),
+      [
+        ["Chapter 0", true],
+        ["Chapter 1", false],
+        ["Chapter 2", false],
+      ],
+    );
+    assert.throws(() =>
+      parse({
+        type: "addCustom",
+        itemId: "x",
+        input: { ...input, fromZero: false, count: 0, done: 0 },
+      }),
+    );
+    await save(alice, { type: "removeItems", itemIds: [zero] });
+  });
+
+  test("an added title comes back as it was entered", async () => {
+    const saved = await item(alice, show);
+    assert.equal(saved.title, "My Show");
+    assert.equal(saved.custom, true);
+    assert.deepEqual(
+      saved.entries.map((e) => [e.title, e.watched]),
+      [
+        ["Episode 1", true],
+        ["Episode 2", true],
+        ["Episode 3", false],
+        ["Episode 4", false],
+      ],
+    );
+  });
+
+  test("ticks, dates and last progress are kept", async () => {
+    const at = new Date().toISOString();
+    await save(alice, {
+      type: "setWatched",
+      itemId: show,
+      entries: [{ id: `${show}-3`, watched: true, watchedAt: at }],
+      progressAt: Date.parse(at),
+    });
+    const saved = await item(alice, show);
+    assert.equal(saved.entries[2].watchedAt, at);
+    assert.equal(saved.progressAt, Date.parse(at));
+  });
+
+  test("renaming, moving, adding and deleting keep the order", async () => {
+    await save(alice, {
+      type: "renameEntry",
+      itemId: show,
+      entryId: `${show}-1`,
+      title: "Pilot",
+    });
+    await save(alice, {
+      type: "moveEntry",
+      itemId: show,
+      entryId: `${show}-4`,
+      targetId: `${show}-1`,
+    });
+    await save(alice, {
+      type: "addEntry",
+      itemId: show,
+      entryId: `new-${run}`,
+      number: 5,
+      title: "",
+    });
+    await save(alice, {
+      type: "removeEntry",
+      itemId: show,
+      entryId: `${show}-2`,
+    });
+    assert.deepEqual(await titles(alice, show), [
+      "Episode 4",
+      "Pilot",
+      "Episode 3",
+      "Episode 5",
+    ]);
+  });
+
+  test("a deleted entry can be put back", async () => {
+    const before_ = await item(alice, show);
+    const entry = before_.entries[1];
+    await save(alice, { type: "removeEntry", itemId: show, entryId: entry.id });
+    await save(alice, { type: "restoreEntry", itemId: show, entry, index: 1 });
+    assert.deepEqual(
+      await titles(alice, show),
+      before_.entries.map((e) => e.title),
+    );
+  });
+
+  test("many moves into one gap still keep the right order", async () => {
+    const id = `gap-${run}`;
+    await save(alice, {
+      type: "addCustom",
+      itemId: id,
+      input: { title: "Gap", type: "series", count: 3, done: 0 },
+    });
+    // Swapping the last two again and again halves the gap each time.
+    let expected = ["Episode 1", "Episode 2", "Episode 3"];
+    for (let i = 0; i < 45; i++) {
+      const entries = (await item(alice, id)).entries;
+      await save(alice, {
+        type: "moveEntry",
+        itemId: id,
+        entryId: entries[2].id,
+        targetId: entries[1].id,
+      });
+      expected = [expected[0], expected[2], expected[1]];
+      assert.deepEqual(await titles(alice, id), expected, `move ${i + 1}`);
+    }
+  });
+
+  test("a title from search is shared, but each user's changes are not", async () => {
+    const [a, b] = [`dune-a-${run}`, `dune-b-${run}`];
+    const first = await save(alice, {
+      type: "addFromSearch",
+      itemId: a,
+      resultId: resultId,
+    });
+    await save(bob, {
+      type: "addFromSearch",
+      itemId: b,
+      resultId: resultId,
+    });
+    const [one] = first!.entries;
+    await save(alice, {
+      type: "renameEntry",
+      itemId: a,
+      entryId: one.id,
+      title: "Mine",
+    });
+    await save(alice, {
+      type: "removeEntry",
+      itemId: a,
+      entryId: first!.entries[1].id,
+    });
+    assert.equal((await item(bob, b)).entries[0].id, one.id);
+    assert.deepEqual(
+      await titles(bob, b),
+      first!.entries.map((e) => e.title),
+    );
+    assert.equal((await titles(alice, a))[0], "Mine");
+  });
+
+  test("a second movie makes a collection", async () => {
+    const id = `film-${run}`;
+    await save(alice, {
+      type: "addCustom",
+      itemId: id,
+      input: { title: "Film", type: "movie", count: 1, done: 1 },
+    });
+    await save(alice, {
+      type: "addMovie",
+      itemId: id,
+      entryId: `seq-${run}`,
+      title: "Film 2",
+      year: "2012",
+    });
+    const saved = await item(alice, id);
+    assert.equal(saved.type, "collection");
+    assert.equal(saved.entries[1].releaseDate, "2012");
+  });
+
+  test("groups and custom types last only while used", async () => {
+    const pod = `pod-${run}`;
+    await save(alice, {
+      type: "addCustom",
+      itemId: pod,
+      input: {
+        title: "Pod",
+        type: "custom:listen:episode:Podcast",
+        count: 2,
+        done: 0,
+      },
+    });
+    await save(alice, {
+      type: "createGroup",
+      groupId: `g-${run}`,
+      name: "Mix",
+      itemIds: [pod, show],
+    });
+    let data = await load(alice);
+    assert.equal(data.groups[`g-${run}`], "Mix");
+    assert.equal(
+      (await item(alice, pod)).type,
+      "custom:listen:episode:Podcast",
+    );
+    await save(alice, {
+      type: "setGroup",
+      itemIds: [pod, show],
+      groupId: null,
+    });
+    await save(alice, { type: "removeItems", itemIds: [pod] });
+    data = await load(alice);
+    assert.deepEqual(data.groups, {});
+    assert.equal(await db.customType.count({ where: { userId: alice } }), 0);
+  });
+
+  test("view choices don't count as edits", async () => {
+    const before_ = (await item(alice, show)).updatedAt;
+    await save(alice, {
+      type: "updateItem",
+      itemId: show,
+      newestFirst: true,
+      suggestionDismissed: true,
+    });
+    const data = await load(alice);
+    assert.equal((await item(alice, show)).updatedAt, before_);
+    assert.ok(data.newestFirst.includes(show) && data.dismissed.includes(show));
+  });
+
+  test("one user can't read or change another's library", async () => {
+    await save(bob, {
+      type: "createGroup",
+      groupId: `bg-${run}`,
+      name: "Bob's",
+      itemIds: [],
+    });
+    const mine = await item(alice, show);
+    const attempts: LibraryOp[] = [
+      {
+        type: "setWatched",
+        itemId: show,
+        entries: [{ id: `${show}-1`, watched: false }],
+        progressAt: null,
+      },
+      {
+        type: "renameEntry",
+        itemId: show,
+        entryId: `${show}-1`,
+        title: "Hacked",
+      },
+      { type: "removeEntry", itemId: show, entryId: `${show}-1` },
+      { type: "updateItem", itemId: show, notes: "Hacked" },
+      { type: "removeItems", itemIds: [show] },
+      { type: "setGroup", itemIds: [show], groupId: null },
+      { type: "createGroup", groupId: `x-${run}`, name: "x", itemIds: [show] },
+      {
+        type: "addCustom",
+        itemId: show,
+        input: { title: "Over", type: "series", count: 1, done: 0 },
+      },
+    ];
+    for (const op of attempts) await assert.rejects(save(bob, op), op.type);
+    // Nor put their own title into Bob's group, or an entry from elsewhere.
+    await assert.rejects(
+      save(alice, { type: "setGroup", itemIds: [show], groupId: `bg-${run}` }),
+    );
+    await assert.rejects(
+      save(alice, {
+        type: "renameGroup",
+        groupId: `bg-${run}`,
+        name: "Hacked",
+      }),
+    );
+    assert.ok(!(await load(bob)).items.some((entry) => entry.id === show));
+    assert.deepEqual(await item(alice, show), mine);
+  });
+
+  test("bad data is refused before it reaches the database", () => {
+    const bad: unknown[] = [
+      null,
+      { type: "dropTables" },
+      { type: "updateItem", itemId: show, notes: "a".repeat(1001) },
+      { type: "renameEntry", itemId: show, entryId: "x", title: " " },
+      {
+        type: "addCustom",
+        itemId: "x",
+        input: { title: "x", type: "podcast", count: 1, done: 0 },
+      },
+      {
+        type: "addCustom",
+        itemId: "x",
+        input: { title: "x", type: "series", count: 2001, done: 0 },
+      },
+      { type: "removeItems", itemIds: [{ not: "" }] },
+      { type: "removeItems", itemIds: "all" },
+    ];
+    for (const value of bad)
+      assert.throws(() => parse(value), JSON.stringify(value)?.slice(0, 60));
+  });
+});

@@ -1,18 +1,40 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
-import { CheckIcon } from "./icons";
+import { StatusMark } from "./StatusMark";
 
-/** Round "watched" toggle. Wrap it in a label to make a whole row tappable. */
+/**
+ * Round "watched" toggle, drawn as a status icon. Wrap it in a label to make a
+ * whole row tappable.
+ */
 export function Checkbox({
+  next,
   className,
+  checked,
   ...props
-}: Omit<ComponentProps<"input">, "type">) {
+}: Omit<ComponentProps<"input">, "type"> & {
+  checked: boolean;
+  /** Where you're up to: shows a bookmark until it is ticked. */
+  next?: boolean;
+}) {
+  const status = checked ? "done" : next ? "progress" : "new";
+
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
-      <input type="checkbox" className="peer sr-only" {...props} />
-      <span className="flex size-7 items-center justify-center rounded-full border-2 border-(--text-muted) text-on-accent transition-colors duration-(--dur-fast) ease-(--ease) peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
-        <CheckIcon />
-      </span>
+      <input
+        type="checkbox"
+        className="peer sr-only"
+        checked={checked}
+        {...props}
+      />
+      <StatusMark
+        status={status}
+        // Unticked ones keep a ring, so they still read as buttons.
+        className={cn(
+          "transition-colors duration-(--dur-fast) ease-(--ease) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
+          status === "progress" && "border border-accent",
+          status === "new" && "border border-(--text-muted)",
+        )}
+      />
     </span>
   );
 }

@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field } from "@/components/ui/Field";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { groupLastInfo } from "@/lib/group";
 import type { MediaItem } from "@/types/media";
 
 type Panel = "rename" | "delete";
@@ -27,6 +28,7 @@ export function GroupHeader({
   const [draft, setDraft] = useState(name);
   const menuButton = useRef<HTMLButtonElement>(null);
   const opening = useRef(false);
+  const last = groupLastInfo(members, name);
 
   const show = (panel: Panel) => {
     opening.current = true;
@@ -65,6 +67,7 @@ export function GroupHeader({
           <p className="text-secondary">
             Group · {members.length} {members.length === 1 ? "title" : "titles"}
           </p>
+          {last && <p className="mt-3 text-caption text-secondary">{last}</p>}
         </div>
         <ActionMenu
           label={`Options for ${name} group`}

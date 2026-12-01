@@ -2,7 +2,10 @@ import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarLibrary } from "./SidebarLibrary";
 
-/** Shared by the desktop sidebar (collapsible) and the mobile drawer. */
+/**
+ * Shared by the desktop sidebar (collapsible) and the mobile drawer. In the
+ * drawer, search and ＋ are left to the top bar.
+ */
 export function Sidebar({
   collapsed = false,
   onToggleCollapsed,
@@ -19,7 +22,12 @@ export function Sidebar({
         onToggleCollapsed={onToggleCollapsed}
         onClose={onClose}
       />
-      <SidebarLibrary collapsed={collapsed} onNavigate={onClose} />
+      <SidebarLibrary
+        collapsed={collapsed}
+        showSearch={!onClose}
+        onNavigate={onClose}
+        onExpand={onToggleCollapsed}
+      />
       <SidebarFooter collapsed={collapsed} onNavigate={onClose} />
     </div>
   );

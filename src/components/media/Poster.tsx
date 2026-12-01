@@ -6,14 +6,34 @@ const POSTER_COUNT = 5;
 export function Poster({
   id,
   title,
+  src,
   className,
 }: {
   id: string;
   title: string;
+  /** Artwork from the source, when there is any. */
+  src?: string;
   className?: string;
 }) {
   const sum = [...id].reduce((total, char) => total + char.charCodeAt(0), 0);
   const initial = title.replace(/^The /, "").charAt(0);
+
+  if (src) {
+    return (
+      // Sources serve small sizes already; no resizing of our own is wanted.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className={cn(
+          "aspect-2/3 w-8 shrink-0 rounded-sm bg-selected object-cover",
+          className,
+        )}
+      />
+    );
+  }
 
   return (
     <span
