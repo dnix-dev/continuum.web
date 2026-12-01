@@ -38,7 +38,7 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 | Empty | Dashboard, when the library has no items | Invitation to add first media, "Add media" button |
 | Add | The sidebar's ＋ button | Box (focused on arrival) that searches online as you type, results list (poster, title, year, type), "Add" action, "Add your own" |
 | Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
-| Group | A group clicked | Its titles under Watch and Read, each as the same card as on the dashboard, and "Add to group" |
+| Group | A group clicked | Under its name, the title you last made progress on and what its page says about that (last changed, or where you stopped). Its titles under Watch and Read, each as the same card as on the dashboard, and "Add to group" |
 | Settings | Settings clicked | Theme (light / dark / system), accent presets, account placeholder, log out |
 
 The landing page and its auth form are not part of the main pane. See "Landing page" above.
@@ -128,9 +128,9 @@ src/
 - Sign in is by email and password, or Google. There are no usernames
 - A TV drama added from search starts with the tag K-Drama, C-Drama, J-Drama or Thai Drama, by its first country on TMDB. The type stays TV Series; the tag can be changed or removed and is never put back. TVmaze results and titles added earlier get none
 - The ⋮ menu of an episode, chapter or release starts with when it was finished ("Watched Dec 1, 2026, 9:14 PM"), "date not recorded" after bulk marking, or "Not watched yet"
-- Once nothing is left, a title's page says under its labels when that happened ("Last changed to watched on Dec 1, 2026, 12:10 PM", or "… to read on …"): the time of the last mark, bulk marking included, or "date not recorded" if it never had one
+- Once anything is finished, a title's page says under its labels when it last changed ("Last changed to watched on Dec 1, 2026, 12:10 PM", or "… to read on …"): the time of the last mark, bulk marking included, or "date not recorded" if it never had one
 - While the film to continue with is partly watched, the same place says "Stopped at 50m of 2h 28m · Dec 1, 2026, 12:43 PM", with the film's name first in a list of several
-- Series and anime episodes (and other watched types) also have "Set where I stopped". A series or anime page shows the stopped line, or else "Last changed to watched on …" as soon as anything is watched, not only when all is
+- Series and anime episodes (and other watched types) also have "Set where I stopped". The stopped line, while there is one, takes the place of the last changed line
 - The resume label follows the type: "Continue watching from", "Continue reading from", "Continue listening from" (own types marked "complete": "Continue from")
 - Progress uses one set of icons everywhere (`StatusMark`): double check = done, bookmark = where you are, clock = not started. Rows, season and range headers, title badge, strip, group rows, dashboard, sidebar and landing page. Unticked row toggles keep a ring
 - The landing slider mixes current movies, TV series and anime from TMDB's trending list (two of each, posters required), each with an example status styled like the app (Watched; "Continue from" a real episode with the unwatched count; or Not yet watched, always for unreleased ones), marked by a double-check, bookmark or clock icon; the episode preview is Game of Thrones season 2, the chapter preview Solo Leveling (with its anime's poster), and the movie preview current top released films. Cached an hour; the slider is hidden if TMDB can't be reached

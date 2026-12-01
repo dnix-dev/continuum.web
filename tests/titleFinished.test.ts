@@ -15,13 +15,14 @@ const item = (watched: boolean[], progressAt?: number): MediaItem => ({
   })),
 });
 
-test("a title says when it was finished only once nothing is left", () => {
+test("a title says when it last changed once anything is finished", () => {
   const when = Date.UTC(2026, 11, 1, 12);
-  assert.equal(titleFinishedInfo(item([true, false], when)), null);
+  assert.equal(titleFinishedInfo(item([false, false], when)), null);
   assert.match(
-    titleFinishedInfo(item([true, true], when))!,
+    titleFinishedInfo(item([true, false], when))!,
     /^Last changed to read on Dec /,
   );
+  assert.equal(titleFinishedInfo(item([true, false])), null);
   assert.equal(titleFinishedInfo(item([true])), "Read, date not recorded");
 });
 

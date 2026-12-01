@@ -16,7 +16,6 @@ export const isMovieType = (type: MediaType) =>
 
 /** Anything watched can be left partway through. */
 export const canStop = (type: MediaType) => typeInfo(type).action === "watch";
-const isShow = (type: MediaType) => type === "series" || type === "anime";
 
 const WORDS = {
   watch: {
@@ -109,12 +108,12 @@ const formatWhen = (time: number | string) =>
   }).format(new Date(time));
 
 /**
- * When the last mark was made, a bulk one included. For a series or anime it
- * shows once anything is watched; for others once nothing is left.
+ * When the last mark was made, a bulk one included, or `null` while nothing is
+ * finished.
  */
 export function titleFinishedInfo({ type, entries, progressAt }: MediaItem) {
   const all = entries.length > 0 && entries.every((entry) => entry.watched);
-  const some = isShow(type) && entries.some((entry) => entry.watched);
+  const some = entries.some((entry) => entry.watched);
   if (!all && !some) return null;
   const { done, Done } = progressWords(type);
   if (progressAt) return `Last changed to ${done} on ${formatWhen(progressAt)}`;
