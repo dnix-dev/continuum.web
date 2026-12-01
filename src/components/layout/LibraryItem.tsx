@@ -33,12 +33,20 @@ export function LibraryItem({
       aria-current={active ? "page" : undefined}
       title={`${title} (${detail})`}
       className={cn(
-        "flex min-h-14 w-full items-center gap-3 rounded-md p-1.5 text-left transition-colors duration-(--dur-fast) ease-(--ease)",
+        "flex items-center text-left transition-colors duration-(--dur-fast) ease-(--ease)",
+        // The icon strip shows only a round thumbnail.
+        collapsed
+          ? "mx-auto size-11 justify-center rounded-full"
+          : "min-h-14 w-full gap-3 rounded-md p-1.5",
         active ? "bg-accent-soft" : "hover:bg-hover",
-        collapsed && "justify-center",
       )}
     >
-      <Poster id={posterId} title={title} src={posterUrl} />
+      <Poster
+        id={posterId}
+        title={title}
+        src={posterUrl}
+        className={collapsed ? "aspect-square size-9 rounded-full" : undefined}
+      />
       {!collapsed && (
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body font-medium">{title}</span>

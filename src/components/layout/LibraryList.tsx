@@ -1,5 +1,6 @@
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { cn } from "@/lib/cn";
 import { libraryRows } from "@/lib/group";
 import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -33,9 +34,13 @@ export function LibraryList({
   return (
     <nav
       aria-label="Library"
-      className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3"
+      className={cn(
+        "relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3",
+        // Still scrolls; a bar would crowd the narrow strip.
+        collapsed && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+      )}
     >
-      <ul className="flex flex-col gap-1 py-1">
+      <ul className={cn("flex flex-col py-1", collapsed ? "gap-0.5" : "gap-1")}>
         {rows.map((row) => {
           const id = row.kind === "item" ? row.item.id : row.id;
           const { title, detail } =

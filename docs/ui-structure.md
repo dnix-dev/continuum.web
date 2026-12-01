@@ -53,6 +53,7 @@ The landing page and its auth form are not part of the main pane. See "Landing p
 
 ### Desktop (1024px and up)
 - Sidebar fixed on the left, collapsible to an icon strip
+- In the icon strip the library list is compact, with round thumbnails and no visible scrollbar (it still scrolls)
 - Main pane takes the rest, content centered with a max width
 - A title's or group's page is wider: 85% of the main pane from 1024px, and never narrower than the other screens
 
