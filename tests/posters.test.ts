@@ -53,7 +53,7 @@ describe("saving a poster", { skip: !local && "no local database" }, () => {
         choosePoster(owner, itemId, "https://evil.test/a.jpg"),
       );
       await assert.rejects(choosePoster(other, itemId, null));
-      const cover = "https://covers.openlibrary.org/b/id/1-L.jpg";
+      const cover = "https://covers.openlibrary.org/b/id/1-M.jpg";
       assert.equal(await choosePoster(owner, itemId, cover), cover);
       assert.equal(await stored(), 0, "the upload is removed");
       assert.equal(await choosePoster(owner, itemId, null), null);

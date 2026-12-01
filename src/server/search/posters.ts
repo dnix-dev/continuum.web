@@ -16,7 +16,7 @@ interface Book {
 export const bookCovers = (books: Book[]): PosterOption[] =>
   books.flatMap(({ title, cover_i, first_publish_year }) => {
     if (!Number.isInteger(cover_i)) return [];
-    const url = `https://covers.openlibrary.org/b/id/${cover_i}-L.jpg`;
+    const url = `https://covers.openlibrary.org/b/id/${cover_i}-M.jpg`;
     const name = clean(title, "Untitled");
     return [
       {
