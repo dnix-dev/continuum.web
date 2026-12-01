@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { signInWithGoogle } from "@/lib/authActions";
-import { DemoButton } from "./DemoButton";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
 import type { AuthFormProps, Busy } from "./types";
+import type { AuthTab } from "./openAuth";
+import { useOpenAuth } from "./useOpenAuth";
 import { useReturnError } from "./useReturnError";
 
 const TABS = [
@@ -16,13 +17,19 @@ const TABS = [
 ] as const;
 
 export function AuthCard({ google }: { google: boolean }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("sign-in");
+  const [tab, setTab] = useState<AuthTab>("sign-in");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
   // `null` until the form reports something of its own.
   const [formError, setError] = useState<string | null>(null);
   const returnError = useReturnError();
   const error = formError ?? returnError;
+  const card = useRef<HTMLElement>(null);
+  const show = useCallback((next: AuthTab) => {
+    setTab(next);
+    setError("");
+  }, []);
+  useOpenAuth(card, show);
 
   const run: AuthFormProps["run"] = async (source, action) => {
     setBusy(source);
@@ -40,9 +47,12 @@ export function AuthCard({ google }: { google: boolean }) {
 
   return (
     <section
+      ref={card}
       id="sign-in"
+      // So "Skip the examples" moves the keyboard here too.
+      tabIndex={-1}
       aria-label="Sign in or sign up"
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-md sm:p-6"
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-md outline-hidden sm:p-6"
     >
       <SegmentedControl
         name="auth-tab"
@@ -77,7 +87,6 @@ export function AuthCard({ google }: { google: boolean }) {
         </p>
       )}
       <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
-      <DemoButton disabled={busy !== null} />
     </section>
   );
 }

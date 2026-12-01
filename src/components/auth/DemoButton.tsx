@@ -11,7 +11,7 @@ const PROBLEMS = {
 };
 
 /** A filled library to look around in, without signing up. */
-export function DemoButton({ disabled }: { disabled: boolean }) {
+export function DemoButton() {
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -29,19 +29,16 @@ export function DemoButton({ disabled }: { disabled: boolean }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-4">
+    <div className="flex flex-col gap-1">
       <Button
-        variant="secondary"
-        disabled={disabled || starting}
+        className="sm:px-8"
+        disabled={starting}
         onClick={() => void start()}
       >
         {starting ? "Preparing your demo…" : "Try the demo"}
       </Button>
-      <p className="text-center text-caption text-secondary">
-        No sign-up. A sample library that is removed after a day.
-      </p>
       {problem && (
-        <p role="alert" className="text-center text-caption text-danger">
+        <p role="alert" className="text-caption text-danger">
           {problem}
         </p>
       )}

@@ -89,9 +89,15 @@ export function ChapterPreview({
               status={range.read === range.size ? "done" : "progress"}
               size="sm"
             />
-            <span className="flex-1 font-medium">{range.title}</span>
-            <span className="text-caption text-secondary">
-              {range.read}/{range.size}
+            {/* On phones the count goes under, so the range stays whole. */}
+            <span className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:justify-between lg:gap-3">
+              <span className="text-caption font-medium whitespace-nowrap lg:text-body">
+                {range.title}
+              </span>
+              <span className="text-caption text-secondary">
+                {range.read}/{range.size}
+                <span className="sr-only"> read</span>
+              </span>
             </span>
           </li>
         ))}

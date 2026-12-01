@@ -53,7 +53,12 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         onChange={(event) => setPassword(event.target.value)}
         error={errors.password}
       />
-      <Button type="submit" disabled={busy !== null}>
+      <Button
+        // Quiet until used, so it doesn't compete with the demo.
+        variant={email || password ? "primary" : "secondary"}
+        type="submit"
+        disabled={busy !== null}
+      >
         {busy === "form" ? "Signing in…" : "Sign in"}
       </Button>
     </form>

@@ -80,14 +80,18 @@ export async function trendingTitles(): Promise<TrendingTitle[]> {
   return Promise.all(mix.map(withPlace));
 }
 
-/** Top films that are already out, so "watched" makes sense. */
-export async function trendingReleasedMovies(count: number) {
-  const today = new Date().toISOString().slice(0, 10);
-  return (await list("movie"))
-    .filter((item) => (isoDate(item.release_date) ?? "9999") <= today)
+// Long out and widely known: films someone could well have finished long ago
+// and lost the name of. Inception, Arrival, The Hunger Games.
+const CLASSICS = [27205, 329865, 70160];
+
+/** Those films, with their posters, for the "What was that movie?" preview. */
+export async function classicMovies() {
+  const found = await Promise.all(
+    CLASSICS.map((id) => tmdbGet<Found>(`/movie/${id}`)),
+  );
+  return found
     .map((item) => toResult(item, "movie"))
-    .filter((result) => result.posterUrl)
-    .slice(0, count);
+    .filter((result) => result.posterUrl);
 }
 
 // Shows tried for the episode preview; a new one may have no episode names.

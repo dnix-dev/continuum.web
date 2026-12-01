@@ -17,7 +17,7 @@ export function Select({
       </label>
       <select
         id={id}
-        className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-body text-primary shadow-sm"
+        className="min-h-11 w-full rounded-md border border-field bg-surface px-3 text-body text-primary shadow-sm"
         {...props}
       >
         {options.map((option) => (

@@ -43,13 +43,15 @@ export function PainPoints({ data }: { data: LandingData }) {
             className="grid items-center gap-5 lg:grid-cols-2 lg:gap-20"
           >
             <div className={cn(index % 2 === 1 && "lg:order-last")}>
-              <h3 className="text-title font-semibold text-balance lg:text-large-title">
+              <h3 className="text-title font-semibold text-balance">
                 {question}
               </h3>
               <p className="mt-3 max-w-md text-secondary">{text}</p>
             </div>
             <div
-              aria-hidden="true"
+              // Read out too: the examples are what make the point.
+              role="group"
+              aria-label={`Example for ${question}`}
               className="min-w-0 rounded-lg bg-surface px-5 py-4 shadow-md"
             >
               {previews[preview as keyof typeof previews]}

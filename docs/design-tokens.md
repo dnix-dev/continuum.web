@@ -22,6 +22,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 | `--text-secondary` | Supporting text |
 | `--text-muted` | Placeholders, captions |
 | `--border` | Hairline borders |
+| `--field-border` | Edges of boxes to type in (3:1 or better); at part strength on secondary buttons |
 | `--hover` | Hover and pressed backgrounds |
 | `--selected` | Selected row background |
 | `--backdrop` | Dimmed layer behind the drawer |
@@ -49,6 +50,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 | `--ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | `--sidebar-w` / `--sidebar-w-collapsed` | 280px / 72px |
 | `--text-caption` / `-body` / `-title` / `-large-title` | Type size steps |
+| `--text-display` / `-display-lg` | The landing page headline, on phones and from 1024px |
 | `--poster-1` to `--poster-5`, `--on-poster` | Placeholder poster artwork |
 
 ## Accent presets (starting list, easy to change)

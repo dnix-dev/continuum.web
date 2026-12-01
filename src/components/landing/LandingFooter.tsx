@@ -9,7 +9,7 @@ const LINKS = [
 export function LandingFooter() {
   return (
     <footer className="flex flex-col gap-2 border-t border-border pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-caption text-muted lg:flex-row lg:items-center lg:justify-between">
-      <div>
+      <div className="flex flex-col gap-3">
         <p className="text-body font-semibold text-primary">Continuum</p>
         <p className="max-w-md">
           Continuum is a progress tracker, not a streaming or reading service.

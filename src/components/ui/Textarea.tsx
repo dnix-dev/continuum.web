@@ -18,7 +18,7 @@ export function Textarea({
         rows={2}
         maxLength={1000}
         className={cn(
-          "w-full resize-y rounded-md border border-border bg-surface px-4 py-2.5 text-body text-primary shadow-sm placeholder:text-muted",
+          "w-full resize-y rounded-md border border-field bg-surface px-4 py-2.5 text-body text-primary shadow-sm placeholder:text-muted",
           className,
         )}
         {...props}

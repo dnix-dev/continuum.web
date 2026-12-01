@@ -134,7 +134,7 @@ src/
 - Series and anime episodes (and other watched types) also have "Set where I stopped"
 - The resume label follows the type: "Continue watching from", "Continue reading from", "Continue listening from" (own types marked "complete": "Continue from")
 - Progress uses one set of icons everywhere (`StatusMark`): double check = done, bookmark = where you are, clock = not started. Rows, season and range headers, title badge, strip, group rows, dashboard, sidebar and landing page. Unticked row toggles keep a ring
-- The landing slider takes turns between something to watch and something to read: a movie, series and anime from TMDB's trending list, and this week's popular manga, manhwa and novel from MangaUpdates (covers required; nothing tagged adult, mature or ecchi). Without MangaUpdates it shows six from TMDB, each with an example status styled like the app (Watched; "Continue from" a real episode with the unwatched count; or Not yet watched, always for unreleased ones), marked by a double-check, bookmark or clock icon; the episode preview shows three episodes from a popular series' latest season, the chapter preview an example place in a popular manhwa or manga from its real chapter count (Solo Leveling stands in until MangaUpdates answers), and the movie preview current top released films. Cached an hour; the slider is hidden if TMDB can't be reached
+- The landing slider takes turns between something to watch and something to read: a movie, series and anime from TMDB's trending list, and this week's popular manga, manhwa and novel from MangaUpdates (covers required; nothing tagged adult, mature or ecchi). Without MangaUpdates it shows six from TMDB, each with an example status styled like the app (Watched; "Continue from" a real episode with the unwatched count; or Not yet watched, always for unreleased ones), marked by a double-check, bookmark or clock icon; the episode preview shows three episodes from a popular series' latest season, the chapter preview an example place in a popular manhwa or manga from its real chapter count (Solo Leveling stands in until MangaUpdates answers), and the movie preview three long-known films (Inception, Arrival, The Hunger Games). Cached an hour; the slider is hidden if TMDB can't be reached
 - "Custom type…" in Add your own: a name, what you do with it (watch, read, listen, complete) and what one part is called. It sets all the wording, and stays in the list while a title uses it
 - Deleting a title or a group asks in a centred modal; Cancel is focused, Escape cancels, a backdrop tap does nothing
 - The "series" type is labelled "TV Series" on screen
@@ -184,3 +184,10 @@ An unknown address shows "Page not found" with a link to the front page. A page 
 ## The demo
 
 "Try the demo" under the sign-in form opens a filled sample library without signing up. In it, Settings shows "Demo account" with only Log out, and pictures can't be uploaded.
+
+## Getting started from the landing page
+
+Under the headline and again at the end: "Try the demo" (the main button) and "Create account", which switches the card to Sign up and starts in the Name box. The phone's top-bar "Sign in" switches it back. The slider opens on part-way titles, with where to continue as the largest line, and doesn't advance by itself on touch screens.
+
+On phones the form sits after "Sound familiar?" rather than under the headline. A screenshot of the app (`public/screens`, light and dark, desktop and phone) is under "One library for what you watch and read"; retake it when the dashboard changes. Sign up states the password rule, that there is no reset, and links Terms and Privacy.
+The headline, buttons, slider and (from 1024px) the form fill the first screen under the top bar; the poster shrinks on shorter screens.

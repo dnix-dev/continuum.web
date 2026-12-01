@@ -12,7 +12,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
     paused,
     setPaused,
     setEngaged,
-    reducedMotion,
+    still,
     goTo,
     onScroll,
   } = useSlider(titles.length);
@@ -35,8 +35,13 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
         className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-lg"
       >
         {titles.map((item, position) => (
-          // The padding leaves room for each card's shadow.
-          <li key={item.id} className="w-full shrink-0 snap-center p-1 pb-4">
+          // The padding holds each card's small shadow; a larger one is cut off
+          // by the slider's edges.
+          <li
+            key={item.id}
+            // On phones the next one shows at the edge, to say there's more.
+            className="w-[86%] shrink-0 snap-start p-1 pb-3 sm:w-full sm:snap-center"
+          >
             <ShowcaseSlide item={item} index={position} />
           </li>
         ))}
@@ -48,7 +53,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
         labels={titles.map((item) => item.title)}
         index={index}
         paused={paused}
-        canPlay={!reducedMotion}
+        canPlay={!still}
         onSelect={goTo}
         onTogglePaused={() => setPaused((value) => !value)}
       />

@@ -6,6 +6,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { useAuth } from "@/context/AuthProvider";
 import type { LandingData } from "@/lib/landingData";
+import { AppPicture } from "./AppPicture";
 import { ClosingCta } from "./ClosingCta";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
@@ -36,16 +37,27 @@ export function LandingPage({
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 py-8 outline-hidden lg:gap-32 lg:px-8 lg:py-16"
+        // A column on phones, where the form follows the examples; from 1024px
+        // it sits beside the headline.
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 pb-8 outline-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:content-start lg:items-center lg:gap-x-16 lg:gap-y-32 lg:px-8 lg:pb-16"
       >
-        <div className="mx-auto grid w-full max-w-md gap-8 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-16">
+        {/* The first screen: everything under the top bar, and no more. It
+            grows only if a very short screen can't hold it. */}
+        <div className="mx-auto flex min-h-[calc(100svh-var(--landing-bar))] w-full max-w-md flex-col justify-center py-4 lg:max-w-none">
           <Hero trending={data.trending} />
+        </div>
+        <div className="order-2 mx-auto w-full max-w-md lg:order-none lg:col-start-2 lg:row-start-1">
           <AuthCard google={google} />
         </div>
-        <PainPoints data={data} />
-        <KeepYourPlace />
-        <HowItWorks />
-        <ClosingCta />
+        <div className="order-1 lg:order-none lg:col-span-2">
+          <PainPoints data={data} />
+        </div>
+        <div className="order-3 flex flex-col gap-20 lg:order-none lg:col-span-2 lg:gap-32">
+          <AppPicture />
+          <KeepYourPlace />
+          <HowItWorks />
+          <ClosingCta />
+        </div>
       </main>
       <div className="mx-auto w-full max-w-6xl px-4 lg:px-8">
         <LandingFooter />

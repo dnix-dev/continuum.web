@@ -26,6 +26,8 @@ export function PreviewRow({
       <StatusMark status={done ? "done" : trailing ? "progress" : "new"} />
       {leading}
       <span className="min-w-0 flex-1">
+        {/* The mark beside it is only a picture. */}
+        {done && <span className="sr-only">Done: </span>}
         <span className="block text-caption font-medium lg:text-body">
           {title}
         </span>

@@ -7,8 +7,8 @@ import { mixSlides } from "@/lib/landingMix";
 import { tmdbConfigured } from "@/server/search/tmdb";
 import {
   adaptationPoster,
+  classicMovies,
   previewEpisodes,
-  trendingReleasedMovies,
   trendingTitles,
 } from "@/server/search/trending";
 import {
@@ -56,7 +56,7 @@ function source<T>(name: string, ask: () => Promise<T>) {
 const watching = source("watching", trendingTitles);
 const reading = source("reading", trendingReading);
 const episodes = source("episodes", previewEpisodes);
-const movies = source("movies", () => trendingReleasedMovies(3));
+const movies = source("classics", classicMovies);
 const comic = source("comic", previewChapters);
 // The chapter preview's stand-in poster.
 const standIn = source("stand-in", () => adaptationPoster("Solo Leveling"));

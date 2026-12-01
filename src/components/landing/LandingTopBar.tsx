@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { openAuth } from "@/components/auth/openAuth";
 import { MoonIcon, SunIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { useAuth } from "@/context/AuthProvider";
@@ -26,6 +27,10 @@ export function LandingTopBar() {
             // eslint-disable-next-line @next/next/no-html-link-for-pages
             <a
               href="/#sign-in"
+              // Also back to the Sign in tab, if Sign up was chosen.
+              onClick={() => {
+                if (document.getElementById("sign-in")) openAuth("sign-in");
+              }}
               className="flex min-h-11 items-center rounded-md px-3 font-medium text-accent transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover lg:hidden"
             >
               Sign in

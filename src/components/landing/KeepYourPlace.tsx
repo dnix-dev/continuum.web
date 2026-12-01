@@ -28,7 +28,7 @@ export function KeepYourPlace() {
             <h3 className="text-title font-semibold text-balance">
               {reason.title}
             </h3>
-            <p className="mt-3 text-secondary">{reason.text}</p>
+            <p className="mt-3 text-pretty text-secondary">{reason.text}</p>
           </li>
         ))}
       </ul>
