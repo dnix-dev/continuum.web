@@ -68,9 +68,15 @@ export default function Privacy() {
       <Section heading="Keeping and deleting">
         <p>
           Your information is kept while your account exists. You can delete
-          titles, notes and entries yourself. Deleting your whole account from
-          the app isn&apos;t possible yet, and there is no contact address for
-          requests yet.
+          titles, notes and entries yourself, or your whole account in Settings.
+          Deleting the account removes your profile, sign-in details, library
+          and uploaded pictures at once, and can&apos;t be undone. Titles and
+          episode lists from the sources stay, as they hold nothing about you.
+        </p>
+        <p>
+          If you used Google, it may keep listing Continuum among your connected
+          apps until you remove it in your Google account. There is no contact
+          address for requests yet.
         </p>
       </Section>
       <Section heading="Changes">

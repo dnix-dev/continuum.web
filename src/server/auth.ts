@@ -1,7 +1,11 @@
 // Server only: never import this from a client component.
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { lanAddresses } from "@/lib/lanAddresses";
 import { cleanName } from "@/lib/names";
@@ -21,6 +25,25 @@ export const auth = betterAuth({
   // The app has no use for it, and it would let any address be set as a
   // profile picture.
   disabledPaths: ["/update-user"],
+  user: { deleteUser: { enabled: true } },
+  hooks: {
+    // The library lets a recent sign-in delete without a password. An account
+    // that has one must always give it; the library then checks it.
+    before: createAuthMiddleware(async (context) => {
+      if (context.path !== "/delete-user" || context.body?.password) return;
+      const session = await getSessionFromCtx(context);
+      if (!session) return; // Refused further on.
+      const accounts = await context.context.internalAdapter.findAccounts(
+        session.user.id,
+      );
+      if (accounts.some((account) => account.password)) {
+        throw new APIError("BAD_REQUEST", {
+          code: "PASSWORD_REQUIRED",
+          message: "Enter your password.",
+        });
+      }
+    }),
+  },
   databaseHooks: {
     user: {
       create: {

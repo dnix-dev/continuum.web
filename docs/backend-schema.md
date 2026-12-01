@@ -227,6 +227,7 @@ The server must enforce these; today they exist only in the browser.
 | Password | at least 8, stored only as a hash |
 
 - Every read and write is filtered by the signed-in user. An ID from the browser is never trusted on its own.
+- Deleting an account is Better Auth's `/delete-user`, with a hook that always requires the password where there is one. A Google-only account needs a sign-in less than a day old. Every table of the user's cascades from `User`.
 - Better Auth keeps sessions in the database. Password hashes live on the Account table, not on User.
 - Linking Google to an existing account by email alone is turned off.
 - A Google sign-in must not silently take over a password account with the same email.

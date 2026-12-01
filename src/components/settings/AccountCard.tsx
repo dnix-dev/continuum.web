@@ -8,6 +8,7 @@ import { ChevronIcon, PencilIcon } from "@/components/ui/icons";
 import { useAuth } from "@/context/AuthProvider";
 import { useState } from "react";
 import { AvatarDialog } from "./AvatarDialog";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { NameForm } from "./NameForm";
 import { PasswordForm } from "./PasswordForm";
 import { useHasPassword } from "./useHasPassword";
@@ -18,6 +19,7 @@ export function AccountCard() {
   // Which form has taken the buttons' place.
   const [form, setForm] = useState<"name" | "password">();
   const [saved, setSaved] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const hasPassword = useHasPassword();
   const close = () => setForm(undefined);
   const open = (next: "name" | "password") => {
@@ -94,6 +96,22 @@ export function AccountCard() {
       <Button variant="danger" className="mt-2 w-full" onClick={signOut}>
         Log out
       </Button>
+      {/* Quieter than Log out, and last, so it isn't pressed by habit. */}
+      {hasPassword !== undefined && (
+        <button
+          type="button"
+          onClick={() => setDeleting(true)}
+          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-md text-caption font-medium text-danger transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover"
+        >
+          Delete account
+        </button>
+      )}
+      {deleting && hasPassword !== undefined && (
+        <DeleteAccountDialog
+          hasPassword={hasPassword}
+          onClose={() => setDeleting(false)}
+        />
+      )}
       {changing && (
         <AvatarDialog image={user.image} onClose={() => setChanging(false)} />
       )}

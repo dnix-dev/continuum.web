@@ -9,6 +9,7 @@ interface AuthFailure {
 function messageFor({ code, status }: AuthFailure) {
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
   if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
+  if (code === "PASSWORD_REQUIRED") return "Enter your password.";
   if (code === "INVALID_EMAIL_OR_PASSWORD") {
     return "Those sign-in details don't match.";
   }
@@ -20,6 +21,9 @@ function messageFor({ code, status }: AuthFailure) {
 
 type Result = Promise<{ error: AuthFailure | null }>;
 
+/** The sign-in is too old for something this serious. */
+export class SignInAgain extends Error {}
+
 async function run(request: () => Result, fallback?: string) {
   let error: AuthFailure | null;
   try {
@@ -27,6 +31,7 @@ async function run(request: () => Result, fallback?: string) {
   } catch {
     throw new Error("Couldn't reach the server. Check your connection.");
   }
+  if (error?.code === "SESSION_EXPIRED") throw new SignInAgain();
   if (error) throw new Error(fallback ?? messageFor(error));
 }
 
@@ -48,6 +53,10 @@ export const changePassword = (currentPassword: string, newPassword: string) =>
       revokeOtherSessions: true,
     }),
   );
+
+/** For good. Without a password only for an account that has none. */
+export const deleteAccount = (password?: string) =>
+  run(() => authClient.deleteUser(password ? { password } : {}));
 
 /** Leaves the page for Google; comes back to /app, or to / with `?error=`. */
 export const signInWithGoogle = () =>

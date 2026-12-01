@@ -172,3 +172,7 @@ src/
 - Auth form: validation, show / hide password, loading and error states
 - Loading skeletons for search results and media view
 - Empty and no-results states
+
+## Deleting an account
+
+"Delete account" sits last on the Account card, quieter than Log out. Its window asks for the password (a Google account types DELETE, and signs in again first if the sign-in is over a day old). Afterwards the front page says "Your account was deleted."
