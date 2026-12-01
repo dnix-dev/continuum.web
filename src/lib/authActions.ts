@@ -8,6 +8,7 @@ interface AuthFailure {
 /** Plain-language text for what the server reported. */
 function messageFor({ code, status }: AuthFailure) {
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
+  if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
   if (code === "INVALID_EMAIL_OR_PASSWORD") {
     return "Those sign-in details don't match.";
   }
@@ -37,6 +38,16 @@ export const signUpWithEmail = (
   email: string,
   password: string,
 ) => run(() => authClient.signUp.email({ name, email, password }));
+
+/** Also signs out every other device. */
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  run(() =>
+    authClient.changePassword({
+      currentPassword,
+      newPassword,
+      revokeOtherSessions: true,
+    }),
+  );
 
 /** Leaves the page for Google; comes back to /app, or to / with `?error=`. */
 export const signInWithGoogle = () =>

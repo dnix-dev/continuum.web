@@ -1,7 +1,7 @@
 export const MIN_PASSWORD = 8;
 
 export type Errors = Partial<
-  Record<"name" | "email" | "password" | "confirm", string>
+  Record<"name" | "email" | "current" | "password" | "confirm", string>
 >;
 
 export const validateEmail = (email: string) =>

@@ -6,11 +6,17 @@ import { useAuth } from "@/context/AuthProvider";
 import { useState } from "react";
 import { AvatarDialog } from "./AvatarDialog";
 import { NameForm } from "./NameForm";
+import { PasswordForm } from "./PasswordForm";
+import { useHasPassword } from "./useHasPassword";
 
 export function AccountCard() {
   const { user, signOut } = useAuth();
   const [changing, setChanging] = useState(false);
-  const [renaming, setRenaming] = useState(false);
+  // Which form has taken the buttons' place.
+  const [form, setForm] = useState<"name" | "password">();
+  const [saved, setSaved] = useState("");
+  const hasPassword = useHasPassword();
+  const close = () => setForm(undefined);
   if (!user) return null;
 
   return (
@@ -24,15 +30,23 @@ export function AccountCard() {
         </div>
       </div>
       <div className="mt-3">
-        {renaming ? (
-          <NameForm name={user.name} onClose={() => setRenaming(false)} />
+        {form === "name" ? (
+          <NameForm name={user.name} onClose={close} />
+        ) : form === "password" ? (
+          <PasswordForm
+            onClose={close}
+            onChanged={() => {
+              setSaved("Password changed.");
+              close();
+            }}
+          />
         ) : (
           // One line where it fits, with Log out at the far end.
           <div className="flex flex-wrap gap-1.5">
             <Button
               variant="secondary"
               className="px-2.5 text-caption"
-              onClick={() => setRenaming(true)}
+              onClick={() => setForm("name")}
             >
               Change name
             </Button>
@@ -43,6 +57,18 @@ export function AccountCard() {
             >
               Change picture
             </Button>
+            {hasPassword && (
+              <Button
+                variant="secondary"
+                className="px-2.5 text-caption"
+                onClick={() => {
+                  setSaved("");
+                  setForm("password");
+                }}
+              >
+                Change password
+              </Button>
+            )}
             <Button
               variant="danger"
               className="ml-auto px-2.5 text-caption"
@@ -53,6 +79,15 @@ export function AccountCard() {
           </div>
         )}
       </div>
+      <p role="status" className="text-caption text-secondary">
+        {saved}
+      </p>
+      {hasPassword === false && (
+        <p className="mt-2 text-caption text-secondary">
+          You sign in with Google, so your password is managed in your Google
+          account.
+        </p>
+      )}
       {changing && (
         <AvatarDialog image={user.image} onClose={() => setChanging(false)} />
       )}
