@@ -26,7 +26,10 @@ interface LibraryContextValue {
   dismissSaveError: () => void;
   findInLibrary: (result: SearchResult) => MediaItem | undefined;
   /** Waits for the server, which builds the episode list. */
-  addItem: (result: SearchResult) => Promise<string | undefined>;
+  addItem: (
+    result: SearchResult,
+    chapters?: number,
+  ) => Promise<string | undefined>;
   addCustom: (input: CustomMediaInput) => string;
   addEntry: (
     itemId: string,
@@ -137,13 +140,14 @@ export function LibraryProvider({
           item.year === result.year),
     );
 
-  const addItem = async (result: SearchResult) => {
+  const addItem = async (result: SearchResult, chapters?: number) => {
     const existing = findInLibrary(result);
     if (existing) return existing.id;
     const outcome = await save({
       type: "addFromSearch",
       itemId: newId(),
       resultId: result.id,
+      chapters,
     });
     if (!outcome.ok || !outcome.item) return undefined;
     const item = outcome.item;

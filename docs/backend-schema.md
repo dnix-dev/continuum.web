@@ -31,7 +31,7 @@ User ──< Group, CustomType
 ```prisma
 enum MediaType  { SERIES MOVIE COLLECTION ANIME MANGA MANHWA MANHUA NOVEL CUSTOM }
 enum TypeAction { WATCH READ LISTEN COMPLETE }
-enum Source     { TMDB TVMAZE OMDB JIKAN }
+enum Source     { TMDB TVMAZE OMDB JIKAN MANGAUPDATES }
 
 model User {
   id           String   @id @default(cuid())
@@ -103,6 +103,8 @@ model LibraryItem {
   rating              Int?
   newestFirst         Boolean   @default(false)
   suggestionDismissed Boolean   @default(false)
+  chapterLimit        Int?      // a chapter total set below the source's
+  chapterLimitOf      Int?      // the source's total at that time
   progressAt          DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @default(now()) // set by the app, see "Rules"
@@ -197,7 +199,7 @@ model CustomType {
 
 **Short films.** 40 minutes or less. A collection asks TMDB for each film's running time; an unknown one leaves what is stored.
 
-**Manga chapters** from search are plain numbers generated from the source's chapter count.
+**Manga chapters** from search are plain numbers generated from the source's chapter count (see "How search works").
 
 **Groups.** A group with no titles left is deleted.
 
@@ -250,7 +252,7 @@ Catalog rows grow with the number of titles, not users. UserEntry grows with wha
 | Free use is non-commercial only | Charging users or earning from the app needs a written agreement with TMDB |
 | Attribution with the TMDB logo and a set notice | Replace the footer placeholder: "This [product] uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." |
 
-The terms also bar making "derivatives" of TMDB content. How that applies to a cached catalog with user edits is not clear from the text; ask TMDB if the app is ever opened to the public. TVMaze, OMDb and Jikan terms have **not** been checked yet; check each before connecting it.
+The terms also bar making "derivatives" of TMDB content. How that applies to a cached catalog with user edits is not clear from the text; ask TMDB if the app is ever opened to the public. MangaUpdates' acceptable use policy is in its API description. TVMaze, Open Library and OMDb terms have **not** been checked yet. Jikan was shut down in 2026.
 
 **Design change from this:** UserEntry rows for catalog entries also record `season` and `number`, not only rows the user added.
 
@@ -266,11 +268,15 @@ The terms also bar making "derivatives" of TMDB content. How that applies to a c
 ## How search works (step 5)
 
 - The browser asks the server; keys never leave it.
+- All / Watch / Read decides which sources are asked. Each source's answer is remembered on its own, so switching asks only what hasn't been asked.
+- Searches, movie running times and MangaUpdates titles are remembered for 10 minutes in the server's memory (`src/server/search/cache.ts`), and each browser keeps its own search answers as long. This is per server process: on a host with several, revisit it.
 - TMDB first (TV, movies, collections). TVmaze if TMDB fails or lists no show of that name. TMDB's Japanese animation is labelled Anime.
 - Adding fetches the entry list before saving: seasons without specials, and only episodes and films already out.
 - A stored title is reused for a day. After each visit, up to 3 of the user's titles older than 3 days are refreshed. Removed entries are kept (`removedAt`).
 - Unused TMDB and TVmaze copies are deleted after 150 days. **Before going live**, add a scheduled job: titles of users who never return would otherwise pass TMDB's 6-month limit.
-- Not done: Jikan (its API could not be reached), OMDb, the duplicate "merge or keep both" question, and the TMDB logo.
+- Comics and novels come from MangaUpdates (manga, manhwa, manhua, Asian web and light novels), asked alongside TMDB. Its policy asks for credit, caching and spaced requests: one request a second, titles stored like the others. Adult and fan-made works are filtered out.
+- Chapters are plain numbers up to the source's best count (for novels, only the count written in its status). The user confirms the total when adding: higher adds their own rows, which stand once the source lists the same numbers; lower hides the rest until the source goes past its earlier count. Refreshing never removes chapters.
+- Not done: Western comics and novels (Comic Vine, Open Library), OMDb, the duplicate "merge or keep both" question, and the TMDB logo.
 
 ## After approval
 

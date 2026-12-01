@@ -1,6 +1,8 @@
 import { isShortRuntime } from "@/lib/shortFilm";
 import type { MediaType, SearchResult } from "@/types/media";
+import { cached } from "./cache";
 import { clean, getJson, isoDate, safeImage, yearOf } from "./http";
+import { rated, summary } from "./text";
 import { released, type CatalogData, type CatalogEntryData } from "./types";
 
 const API = "https://api.themoviedb.org/3";
@@ -28,6 +30,9 @@ export interface Found {
   release_date?: string;
   poster_path?: string | null;
   genre_ids?: number[];
+  overview?: string;
+  vote_average?: number;
+  vote_count?: number;
   original_language?: string;
   adult?: boolean;
 }
@@ -47,7 +52,49 @@ export function toResult(found: Found, kind: "tv" | "movie" | "collection") {
   } satisfies SearchResult;
 }
 
-export async function searchTmdb(query: string): Promise<SearchResult[]> {
+// TMDB's search results carry genres as numbers only.
+const GENRES: Record<number, string> = {
+  12: "Adventure",
+  14: "Fantasy",
+  16: "Animation",
+  18: "Drama",
+  27: "Horror",
+  28: "Action",
+  35: "Comedy",
+  36: "History",
+  37: "Western",
+  53: "Thriller",
+  80: "Crime",
+  99: "Documentary",
+  878: "Science Fiction",
+  9648: "Mystery",
+  10402: "Music",
+  10749: "Romance",
+  10751: "Family",
+  10752: "War",
+  10759: "Action & Adventure",
+  10762: "Kids",
+  10763: "News",
+  10764: "Reality",
+  10765: "Sci-Fi & Fantasy",
+  10766: "Soap",
+  10767: "Talk",
+  10768: "War & Politics",
+  10770: "TV Movie",
+};
+
+/** A result with what helps tell it from others of the same name. */
+const described = (found: Found, kind: "tv" | "movie" | "collection") => ({
+  ...toResult(found, kind),
+  overview: summary(found.overview),
+  genres: found.genre_ids?.flatMap((id) => GENRES[id] ?? []),
+  rating: rated(found.vote_average, found.vote_count ?? 0),
+});
+
+export const searchTmdb = (query: string) =>
+  cached(`tmdb:search:${query.toLowerCase()}`, () => askTmdb(query));
+
+async function askTmdb(query: string): Promise<SearchResult[]> {
   const q = `?include_adult=false&query=${encodeURIComponent(query)}`;
   const [multi, collections] = await Promise.all([
     tmdbGet<{ results: Found[] }>(`/search/multi${q}`),
@@ -55,19 +102,22 @@ export async function searchTmdb(query: string): Promise<SearchResult[]> {
   ]);
   const titles = multi.results.flatMap((found) =>
     !found.adult && (found.media_type === "tv" || found.media_type === "movie")
-      ? [toResult(found, found.media_type)]
+      ? [described(found, found.media_type)]
       : [],
   );
   const sets = collections.results
     .filter((found) => !found.adult)
     .slice(0, 3)
-    .map((found) => toResult(found, "collection"));
+    .map((found) => described(found, "collection"));
   // The best match first, then franchises, then the rest.
   return [...titles.slice(0, 1), ...sets, ...titles.slice(1, 15)];
 }
 
 /** Films only, short ones included, for adding to a list. */
-export async function searchTmdbMovies(query: string): Promise<SearchResult[]> {
+export const searchTmdbMovies = (query: string) =>
+  cached(`tmdb:movies:${query.toLowerCase()}`, () => askTmdbMovies(query));
+
+async function askTmdbMovies(query: string): Promise<SearchResult[]> {
   const { results } = await tmdbGet<{ results: Found[] }>(
     `/search/movie?include_adult=false&query=${encodeURIComponent(query)}`,
   );
@@ -155,9 +205,9 @@ const movieEntry = (movie: Movie, number: number): CatalogEntryData => ({
 
 /** A film's length in minutes; `undefined` if TMDB can't say. */
 export const tmdbRuntime = (id: string | number) =>
-  tmdbGet<Movie>(`/movie/${id}`)
-    .then((movie) => movie.runtime || undefined)
-    .catch(() => undefined);
+  cached(`tmdb:runtime:${id}`, () =>
+    tmdbGet<Movie>(`/movie/${id}`).then((movie) => movie.runtime || undefined),
+  ).catch(() => undefined);
 
 async function movieDetails(id: string): Promise<CatalogData> {
   const movie = await tmdbGet<Movie>(`/movie/${id}`);

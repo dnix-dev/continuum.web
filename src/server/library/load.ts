@@ -26,7 +26,14 @@ export function typeOf(record: ItemRecord): MediaType {
 }
 
 export const rowsOf = (record: ItemRecord) =>
-  mergeRows(typeOf(record), record.catalogTitle?.entries ?? [], record.entries);
+  mergeRows(
+    typeOf(record),
+    record.catalogTitle?.entries ?? [],
+    record.entries,
+    record.chapterLimit === null || record.chapterLimitOf === null
+      ? undefined
+      : { limit: record.chapterLimit, of: record.chapterLimitOf },
+  );
 
 export function toMediaItem(record: ItemRecord): MediaItem {
   const catalog = record.catalogTitle;

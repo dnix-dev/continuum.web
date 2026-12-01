@@ -56,6 +56,10 @@ export interface SearchResult {
   title: string;
   year?: number;
   posterUrl?: string;
+  /** To tell results apart; not stored. */
+  overview?: string;
+  genres?: string[];
+  rating?: number; // out of 10
 }
 
 export interface User {

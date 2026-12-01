@@ -1,6 +1,6 @@
 // Turns database rows into the entries the app shows (docs/backend-schema.md).
 import type { CatalogEntry, UserEntry } from "@/generated/prisma/client";
-import { defaultEntryTitle } from "@/lib/customMedia";
+import { defaultEntryTitle, entryNoun } from "@/lib/customMedia";
 import { isMovieType } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 
@@ -63,15 +63,33 @@ export function mergeRows(
   type: MediaType,
   catalog: CatalogEntry[],
   own: UserEntry[],
+  /** A chapter total the user set below the source's. */
+  trim?: { limit: number; of: number },
 ): EntryRow[] {
   const overlay = new Map(
     own
       .filter((row) => row.catalogEntryId)
       .map((row) => [row.catalogEntryId, row]),
   );
+  // A chapter the user added that the source now lists too: theirs stands,
+  // with its ticks.
+  const chapters = entryNoun(type) === "chapter";
+  const mine = new Set(
+    chapters
+      ? own
+          .filter((row) => !row.catalogEntryId && !row.hidden)
+          .map((row) => toNumber(row.number))
+      : [],
+  );
+  // The trim holds until the source goes past what it said at the time.
+  const trimmed =
+    trim && catalog.every((c) => (toNumber(c.number) ?? 0) <= trim.of);
   const listed = catalog.flatMap((source) => {
     const user = overlay.get(source.id);
+    const number = toNumber(source.number);
     if (user?.hidden || (source.removedAt && !user)) return [];
+    if (!user && mine.has(number)) return [];
+    if (!user && trimmed && (number ?? 0) > trim.limit) return [];
     return [
       {
         id: source.id,

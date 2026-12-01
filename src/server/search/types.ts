@@ -1,6 +1,6 @@
 import type { MediaType } from "@/types/media";
 
-export type SourceName = "TMDB" | "TVMAZE";
+export type SourceName = "TMDB" | "TVMAZE" | "MANGAUPDATES";
 
 export interface CatalogEntryData {
   externalId: string;

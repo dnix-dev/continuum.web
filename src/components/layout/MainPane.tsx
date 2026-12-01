@@ -55,8 +55,9 @@ export function MainPane() {
       <div
         className={cn(
           "mx-auto w-full px-4 py-6 lg:px-8 lg:py-10",
-          // The dashboard fills the screen with columns; others read as one.
-          view.name !== "home" && "max-w-3xl",
+          // The dashboard and Add fill the screen with columns of cards; others
+          // read as one.
+          view.name !== "home" && view.name !== "search" && "max-w-3xl",
           // A title's or group's page takes 85% of the space on desktop, and
           // never less than the others get.
           (view.name === "media" || view.name === "group") &&

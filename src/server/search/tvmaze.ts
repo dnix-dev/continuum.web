@@ -1,5 +1,7 @@
 import type { MediaType, SearchResult } from "@/types/media";
+import { cached } from "./cache";
 import { clean, getJson, isoDate, safeImage, yearOf } from "./http";
+import { rated, summary } from "./text";
 import { released, type CatalogData } from "./types";
 
 const API = "https://api.tvmaze.com";
@@ -11,6 +13,9 @@ interface Show {
   language?: string;
   premiered?: string | null;
   image?: { medium?: string } | null;
+  summary?: string | null;
+  genres?: string[];
+  rating?: { average?: number | null };
 }
 
 interface Episode {
@@ -34,13 +39,19 @@ const common = (show: Show) => ({
   posterUrl: safeImage(show.image?.medium),
 });
 
-export async function searchTvmaze(query: string): Promise<SearchResult[]> {
+export const searchTvmaze = (query: string) =>
+  cached(`tvmaze:search:${query.toLowerCase()}`, () => askTvmaze(query));
+
+async function askTvmaze(query: string): Promise<SearchResult[]> {
   const found = await getJson<{ show: Show }[]>(
     `${API}/search/shows?q=${encodeURIComponent(query)}`,
   );
   return found.map(({ show }) => ({
     id: `tvmaze:tv:${show.id}`,
     ...common(show),
+    overview: summary(show.summary),
+    genres: show.genres,
+    rating: rated(show.rating?.average),
   }));
 }
 

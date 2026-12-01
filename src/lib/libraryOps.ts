@@ -19,7 +19,13 @@ export type WatchedState = Pick<
 
 /** One change to a library. The browser sends it; the server checks it. */
 export type LibraryOp =
-  | { type: "addFromSearch"; itemId: string; resultId: string }
+  | {
+      type: "addFromSearch";
+      itemId: string;
+      resultId: string;
+      /** Comics and novels: the chapter total the user confirmed. */
+      chapters?: number;
+    }
   | { type: "addCustom"; itemId: string; input: CustomMediaInput }
   | {
       type: "setWatched";

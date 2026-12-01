@@ -17,7 +17,13 @@ import {
   type Tx,
 } from "./context";
 import type { EntryOp } from "./entryOps";
-import { ITEM_INCLUDE, rowsOf, toMediaItem, typeOf } from "./load";
+import {
+  ITEM_INCLUDE,
+  rowsOf,
+  toMediaItem,
+  typeOf,
+  type ItemRecord,
+} from "./load";
 import { SPACING } from "./rows";
 
 type TitleOp = Exclude<LibraryOp, EntryOp>;
@@ -48,6 +54,37 @@ async function tidy(tx: Tx, userId: string) {
   await tx.customType.deleteMany({ where: { userId, items: { none: {} } } });
 }
 
+/** Applies the chapter total chosen while adding a comic or novel. */
+async function setChapters(tx: Tx, item: ItemRecord, total?: number) {
+  if (item.catalogTitle?.source !== "MANGAUPDATES") return item;
+  const listed = Math.max(
+    0,
+    ...item.catalogTitle.entries.map((entry) => Number(entry.number)),
+  );
+  const chosen = total ?? listed;
+  if (!chosen) throw new NotAllowed("no chapter total");
+  if (chosen === listed) return item;
+  if (chosen < listed) {
+    await tx.libraryItem.update({
+      where: { id: item.id },
+      data: { chapterLimit: chosen, chapterLimitOf: listed },
+    });
+  } else {
+    // The ones the source doesn't know of are the user's own.
+    await tx.userEntry.createMany({
+      data: Array.from({ length: chosen - listed }, (_, i) => ({
+        itemId: item.id,
+        number: listed + i + 1,
+        sortKey: (listed + i + 1) * SPACING,
+      })),
+    });
+  }
+  return tx.libraryItem.findUniqueOrThrow({
+    where: { id: item.id },
+    include: ITEM_INCLUDE,
+  });
+}
+
 export async function applyTitleOp(
   tx: Tx,
   userId: string,
@@ -62,7 +99,7 @@ export async function applyTitleOp(
         data: { id: op.itemId, userId, ...found },
         include: ITEM_INCLUDE,
       });
-      return toMediaItem(item);
+      return toMediaItem(await setChapters(tx, item, op.chapters));
     }
 
     case "addCustom": {

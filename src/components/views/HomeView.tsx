@@ -4,6 +4,7 @@ import { useQuickMark } from "@/components/group/useQuickMark";
 import { ContinueItem } from "@/components/home/ContinueItem";
 import { TitleLink } from "@/components/home/TitleLink";
 import { Button } from "@/components/ui/Button";
+import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { NoticeBar } from "@/components/ui/NoticeBar";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
@@ -13,10 +14,6 @@ import { finishedTitles, unfinishedTitles } from "@/lib/home";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 import { EmptyView } from "./EmptyView";
-
-// As many columns as fit. Empty ones are kept, so a lone card isn't stretched.
-const COLUMNS =
-  "grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))]";
 
 /** The dashboard: where you left off, and what you've finished. */
 export function HomeView() {
@@ -48,7 +45,7 @@ export function HomeView() {
           Continue tracking progress...
         </h2>
         {unfinished.length ? (
-          <ul className={cn(COLUMNS, "gap-3")}>
+          <ul className={cn(CARD_COLUMNS, "gap-3")}>
             {unfinished.map((item) => {
               const { groupId } = item;
               return (
@@ -84,7 +81,7 @@ export function HomeView() {
           </h2>
           <ul
             className={cn(
-              COLUMNS,
+              CARD_COLUMNS,
               "gap-x-3 rounded-lg bg-surface p-2 shadow-sm",
             )}
           >

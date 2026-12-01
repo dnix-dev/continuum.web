@@ -29,9 +29,10 @@ export default function Privacy() {
       </Section>
       <Section heading="Cookies and browser storage">
         <p>
-          A cookie keeps you signed in. Your browser also remembers your theme
-          and accent colour, and a short-lived note used to recover from an
-          out-of-date page. None of these are used to track you.
+          A cookie keeps you signed in. Your browser also remembers your theme,
+          accent colour and what you last searched in (All, Watch or Read), and
+          a short-lived note used to recover from an out-of-date page. None of
+          these are used to track you.
         </p>
       </Section>
       <Section heading="Other services">
@@ -44,13 +45,17 @@ export default function Privacy() {
               and{" "}
               <External href="https://www.tvmaze.com/site/privacy">
                 TVmaze
+              </External>{" "}
+              and{" "}
+              <External href="https://www.mangaupdates.com/">
+                MangaUpdates
               </External>
               : when you search to add a title, our server sends them the words
               you typed, not who you are.
             </>,
             "If you search for a poster, our server sends the words you typed to TMDB or Open Library.",
-            "If you open More info, or a movie's page on a wide screen, our server asks TMDB or TVmaze about that title.",
-            "Posters load straight from TMDB, TVmaze or Open Library (with the Internet Archive, which hosts its covers), so they can see your IP address and browser, as with any image on the web.",
+            "If you open More info, or a movie's page on a wide screen, our server asks TMDB, TVmaze or MangaUpdates about that title.",
+            "Posters load straight from TMDB, TVmaze, MangaUpdates or Open Library (with the Internet Archive, which hosts its covers), so they can see your IP address and browser, as with any image on the web.",
             <>
               <External href="https://policies.google.com/privacy">
                 Google

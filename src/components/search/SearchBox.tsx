@@ -4,11 +4,16 @@ import { Input } from "@/components/ui/Input";
 export function SearchBox({
   value,
   onChange,
+  onEnter,
+  placeholder,
   ref,
 }: {
   ref?: Ref<HTMLInputElement>;
   value: string;
   onChange: (value: string) => void;
+  /** Enter, or the phone keyboard's search key. */
+  onEnter: () => void;
+  placeholder: string;
 }) {
   return (
     <Input
@@ -17,10 +22,15 @@ export function SearchBox({
       data-search-input
       type="search"
       aria-label="Find a title to add"
-      placeholder="Find TV series, movies, anime"
+      placeholder={placeholder}
       autoComplete="off"
       value={value}
       onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => {
+        // Not while an input method is still composing characters.
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) onEnter();
+      }}
+      enterKeyHint="search"
     />
   );
 }

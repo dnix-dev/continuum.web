@@ -6,7 +6,13 @@ export function SourceLink({ sourceId }: { sourceId?: string }) {
       ? { name: "TMDB", href: `https://www.themoviedb.org/${kind}/${id}` }
       : source === "tvmaze"
         ? { name: "TVmaze", href: `https://www.tvmaze.com/shows/${id}` }
-        : null;
+        : source === "mangaupdates"
+          ? {
+              name: "MangaUpdates",
+              // Their page addresses are the id in base 36.
+              href: `https://www.mangaupdates.com/series/${Number(id).toString(36)}`,
+            }
+          : null;
   if (!target) return null;
 
   return (

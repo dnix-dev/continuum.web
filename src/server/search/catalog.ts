@@ -10,6 +10,7 @@ const FRESH_DAYS = 1; // reuse without asking the source again
 const REFRESH_DAYS = 3; // look for new episodes after this
 const DROP_DAYS = 150; // unused copies go well within TMDB's 6 months
 const PER_VISIT = 3;
+const REFRESHED: SourceName[] = ["TMDB", "TVMAZE", "MANGAUPDATES"];
 
 const entryFields = (entry: CatalogEntryData, index: number) => ({
   title: entry.title,
@@ -83,7 +84,12 @@ export async function storeCatalog(data: CatalogData) {
         });
       }
       // Kept, not deleted, so users who ticked them keep their history.
-      const gone = [...stored.values()].filter((row) => !row.removedAt);
+      // Chapter lists only grow: the source's count is an estimate, and a
+      // lower one shouldn't take chapters away.
+      const gone =
+        data.source === "MANGAUPDATES"
+          ? []
+          : [...stored.values()].filter((row) => !row.removedAt);
       if (gone.length) {
         await tx.catalogEntry.updateMany({
           where: { id: { in: gone.map((row) => row.id) } },
@@ -112,7 +118,7 @@ export async function catalogForResult(resultId: string) {
 export async function refreshStale(userId: string) {
   const stale = await db.catalogTitle.findMany({
     where: {
-      source: { in: ["TMDB", "TVMAZE"] },
+      source: { in: REFRESHED },
       fetchedAt: { lt: new Date(Date.now() - REFRESH_DAYS * DAY_MS) },
       items: { some: { userId } },
     },
@@ -130,7 +136,7 @@ export async function refreshStale(userId: string) {
   }
   await db.catalogTitle.deleteMany({
     where: {
-      source: { in: ["TMDB", "TVMAZE"] },
+      source: { in: REFRESHED },
       fetchedAt: { lt: new Date(Date.now() - DROP_DAYS * DAY_MS) },
       items: { none: {} },
     },

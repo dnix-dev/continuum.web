@@ -1,12 +1,17 @@
-// Search order and fallback (see the brief): TMDB, then TVmaze for TV.
+// Search order and fallback: TMDB, then TVmaze for TV. Comics and novels come
+// from MangaUpdates, asked at the same time unless the search is narrowed.
 import { MAX_ENTRIES } from "@/lib/customMedia";
+import type { SearchScope } from "@/lib/searchScope";
 import type { SearchResult } from "@/types/media";
 import { SourceError } from "./http";
+import { mangaUpdatesDetails, searchMangaUpdates } from "./mangaupdates";
+import { rankResults } from "./rank";
 import { searchTmdb, tmdbConfigured, tmdbDetails } from "./tmdb";
 import { searchTvmaze, tvmazeDetails } from "./tvmaze";
 import type { CatalogData, SourceName } from "./types";
 
-export async function searchSources(query: string): Promise<SearchResult[]> {
+/** TV and films; `null` if no source for them answered. */
+async function searchScreen(query: string): Promise<SearchResult[] | null> {
   let results: SearchResult[] = [];
   let failed = !tmdbConfigured();
   if (!failed) {
@@ -23,21 +28,45 @@ export async function searchSources(query: string): Promise<SearchResult[]> {
       results = [...results, ...(await searchTvmaze(query))];
     } catch (error) {
       console.error("TVmaze search failed:", (error as Error).message);
-      if (failed) throw new SourceError("no source answered");
+      if (failed) return null;
     }
   }
   return results;
 }
 
-const RESULT_ID = /^(?:tmdb:(tv|movie|collection)|tvmaze:(tv)):(\d{1,10})$/;
+const searchReading = (query: string) =>
+  searchMangaUpdates(query).catch((error: Error) => {
+    console.error("MangaUpdates search failed:", error.message);
+    return null;
+  });
+
+export async function searchSources(
+  query: string,
+  scope: SearchScope = "all",
+): Promise<SearchResult[]> {
+  // Only the sources the scope needs are asked. `undefined` means not asked.
+  const [screen, reading] = await Promise.all([
+    scope === "read" ? undefined : searchScreen(query),
+    scope === "watch" ? undefined : searchReading(query),
+  ]);
+  // One side failing is no reason to show nothing.
+  if (!screen && !reading?.length && (screen === null || reading === null)) {
+    throw new SourceError("no source answered");
+  }
+  return rankResults(query, screen ?? [], reading ?? []);
+}
+
+const RESULT_ID =
+  /^(?:tmdb:(tv|movie|collection):\d{1,10}|tvmaze:tv:\d{1,10}|mangaupdates:series:\d{1,15})$/;
 
 /** Which stored catalog title a result id means. */
 export function parseResultId(resultId: string) {
-  const match = RESULT_ID.exec(resultId);
-  if (!match) throw new SourceError("unknown result");
-  const [, tmdbKind, , number] = match;
-  const source = tmdbKind ? ("TMDB" as const) : ("TVMAZE" as const);
-  return { source, externalId: `${tmdbKind ?? "tv"}:${number}` };
+  if (!RESULT_ID.test(resultId)) throw new SourceError("unknown result");
+  const [source, kind, number] = resultId.split(":");
+  return {
+    source: source.toUpperCase() as SourceName,
+    externalId: `${kind}:${number}`,
+  };
 }
 
 /** The title and its full entry list, straight from the source. */
@@ -46,6 +75,8 @@ export async function fetchCatalog(
   externalId: string,
 ): Promise<CatalogData> {
   const [kind, id] = externalId.split(":");
+  // A series with no known chapter count is still listed; you give the count.
+  if (source === "MANGAUPDATES") return mangaUpdatesDetails(id);
   const data =
     source === "TMDB" ? await tmdbDetails(kind, id) : await tvmazeDetails(id);
   if (!data.entries.length) throw new SourceError("nothing listed yet");

@@ -2,6 +2,7 @@
 import { formatDate } from "@/lib/entries";
 import { duration, facts, type TitleInfo } from "@/lib/titleInfo";
 import { clean, getJson, isoDate, safeImage } from "./http";
+import { mangaUpdatesInfo } from "./mangaupdates";
 import { IMAGE, tmdbGet } from "./tmdb";
 import type { SourceName } from "./types";
 
@@ -96,6 +97,12 @@ export function fromTvmaze(data: TvmazeInfo): TitleInfo {
 /** `externalId` is as stored, such as "movie:27205". */
 export async function sourceInfo(source: SourceName, externalId: string) {
   const [kind, id] = externalId.split(":");
+  if (source === "MANGAUPDATES") {
+    if (kind !== "series" || !/^\d{1,15}$/.test(id)) {
+      throw new Error("unknown title");
+    }
+    return mangaUpdatesInfo(id);
+  }
   if (!/^(tv|movie|collection)$/.test(kind) || !/^\d{1,10}$/.test(id)) {
     throw new Error("unknown title");
   }

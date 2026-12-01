@@ -21,7 +21,7 @@ export default function About() {
           items={[
             "Track TV series, movies, anime, manga, manhwa, manhua, novels and types you name yourself.",
             "Tick off episodes and chapters, one at a time or in bulk, and see what comes next.",
-            "Search for TV series, movies and anime, or add anything else yourself.",
+            "Search for TV series, movies, anime, manga, manhwa, manhua and Asian novels, or add anything else yourself.",
             "Group related titles, keep notes and add tags.",
           ]}
         />
@@ -37,6 +37,8 @@ export default function About() {
           <External href="https://creativecommons.org/licenses/by-sa/4.0/">
             CC BY-SA
           </External>
+          . Manga, manhwa, manhua and novel information comes from{" "}
+          <External href="https://www.mangaupdates.com/">MangaUpdates</External>
           . Book covers you search for come from{" "}
           <External href="https://openlibrary.org/">Open Library</External>.
         </p>

@@ -33,6 +33,7 @@ enum Source {
   TVMAZE
   OMDB
   JIKAN
+  MANGAUPDATES
   /// Not used any more; kept so the database needs no migration.
   SAMPLE
 }
@@ -175,6 +176,10 @@ model LibraryItem {
   rating              Int?
   newestFirst         Boolean   @default(false)
   suggestionDismissed Boolean   @default(false)
+  /// A chapter total you set below the source's, and the source's total then.
+  /// Dropped from view only until the source goes past that.
+  chapterLimit        Int?
+  chapterLimitOf      Int?
   progressAt          DateTime?
   createdAt           DateTime  @default(now())
   /// Set by the app: only real edits change it (see the design).

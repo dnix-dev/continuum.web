@@ -2,12 +2,14 @@
 
 import { headers } from "next/headers";
 import type { LibraryData, SaveResult } from "@/lib/libraryOps";
+import { parseScope } from "@/lib/searchScope";
 import { auth } from "@/server/auth";
 import { applyOp } from "@/server/library/apply";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { db } from "@/server/db";
 import { searchSources } from "@/server/search";
+import { catalogForResult } from "@/server/search/catalog";
 import { sourceInfo } from "@/server/search/info";
 import {
   searchTmdbMovies,
@@ -45,13 +47,14 @@ export async function fetchLibrary(): Promise<LibraryData | null> {
 /** `null` means the search failed (or the session has ended). */
 export async function searchTitles(
   query: unknown,
+  scope?: unknown,
 ): Promise<SearchResult[] | null> {
   if (!(await currentUserId())) return null;
   if (typeof query !== "string") return null;
   const term = query.trim().slice(0, 100);
   if (!term) return [];
   try {
-    return await searchSources(term);
+    return await searchSources(term, parseScope(scope));
   } catch (error) {
     console.error("Search failed:", (error as Error).message);
     return null;
@@ -97,6 +100,45 @@ export async function fetchEntryInfo(
     console.error("Film details failed:", (error as Error).message);
     return null;
   }
+}
+
+/**
+ * The source's chapter count for a comic or novel about to be added: 0 if it
+ * doesn't know, `null` if it can't be asked.
+ */
+export async function fetchChapterCount(
+  resultId: unknown,
+): Promise<number | null> {
+  if (!(await currentUserId()) || typeof resultId !== "string") return null;
+  if (!/^mangaupdates:series:\d{1,15}$/.test(resultId)) return null;
+  try {
+    // Stored now, so adding it doesn't ask the source again.
+    const title = await catalogForResult(resultId);
+    const last = await db.catalogEntry.aggregate({
+      where: { titleId: title.id },
+      _max: { number: true },
+    });
+    return Number(last._max.number ?? 0);
+  } catch (error) {
+    console.error("Chapter count failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/** Lengths in minutes for the movies in a search; unknown ones are left out. */
+export async function fetchRuntimes(
+  resultIds: unknown,
+): Promise<Record<string, number>> {
+  if (!(await currentUserId()) || !Array.isArray(resultIds)) return {};
+  const found = await Promise.all(
+    // No more than a search shows.
+    resultIds.slice(0, 25).map(async (resultId) => {
+      const id = /^tmdb:movie:(\d{1,10})$/.exec(String(resultId))?.[1];
+      const minutes = id && (await tmdbRuntime(id));
+      return minutes ? [[String(resultId), minutes] as const] : [];
+    }),
+  );
+  return Object.fromEntries(found.flat());
 }
 
 /** A searched film's length in minutes; `undefined` if that isn't known. */

@@ -140,7 +140,14 @@ export function parseOp(value: unknown): LibraryOp {
 
   switch (data.type) {
     case "addFromSearch":
-      return { type: data.type, itemId: itemId(), resultId: id(data.resultId) };
+      return {
+        type: data.type,
+        itemId: itemId(),
+        resultId: id(data.resultId),
+        chapters: optional(data.chapters, (v) =>
+          whole(v, 1, MAX_ENTRIES, "chapters"),
+        ),
+      };
     case "addCustom":
       return {
         type: data.type,

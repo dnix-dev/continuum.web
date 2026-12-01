@@ -7,14 +7,24 @@ export async function getJson<T>(
   url: string,
   headers: Record<string, string> = {},
   timeout = TIMEOUT_MS,
+  /** Sent as JSON, which makes it a POST. */
+  body?: unknown,
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(url, {
-      headers: { "user-agent": "Continuum/0.1", ...headers },
+      headers: {
+        "user-agent": "Continuum/0.1",
+        ...(body !== undefined && { "content-type": "application/json" }),
+        ...headers,
+      },
+      ...(body !== undefined && {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
       signal: AbortSignal.timeout(timeout),
       cache: "no-store",
     });
-    // Both sources ask callers to pause and retry when limited.
+    // Sources ask callers to pause and retry when limited.
     if (response.status === 429 && attempt < 2) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       continue;
@@ -29,6 +39,7 @@ const IMAGE_HOSTS = [
   "image.tmdb.org",
   "static.tvmaze.com",
   "covers.openlibrary.org",
+  "cdn.mangaupdates.com",
 ];
 
 /** Only https pictures from the sources themselves are ever shown. */

@@ -8,7 +8,7 @@ It is **not a streaming or reading site**. It only tracks progress.
 
 ## Status
 
-Accounts and the library are real: both are saved in the local database. New accounts start empty. **Search is real** for TV series, movies and movie franchises, using TMDB with TVmaze as the fallback. Anime comes through the same sources. Comics and novels are added by hand.
+Accounts and the library are real: both are saved in the local database. New accounts start empty. **Search is real** for TV series, movies and movie franchises, using TMDB with TVmaze as the fallback. Anime comes through the same sources. Manga, manhwa, manhua and Asian web and light novels come from MangaUpdates. Western comics and novels are added by hand.
 
 - Theme and accent colour are saved in the browser
 - There is no "forgot password" or email verification yet
@@ -50,7 +50,7 @@ Sign up with any email and a password of at least 8 characters. A new account st
 
 For a quick local login, run `npm run db:admin`, then sign in as `admin` (or `admin@admin.local`) with the password `admin`. It is an ordinary account with a deliberately weak password, and the script refuses to run against a database that isn't local.
 
-Search needs `TMDB_ACCESS_TOKEN` in `.env` (without it, only TVmaze is used). Comics and novels are added with **Add your own**.
+Search needs `TMDB_ACCESS_TOKEN` in `.env` (without it, TV comes from TVmaze only). MangaUpdates needs no key. Anything not found can be added with **Add your own**.
 
 ## What works
 
@@ -102,7 +102,7 @@ Colours, radii and shadows are CSS variables in `src/app/globals.css`. Component
 ## Not done yet
 
 - Password reset and email verification
-- A search source for manga, manhwa, manhua and novels (Jikan could not be reached; undecided)
+- Search for Western comics and novels
 - The TMDB logo next to its credit
 - Asking before merging an entry you added with one the source later publishes
 - Wider test coverage: only a few helper functions are tested
