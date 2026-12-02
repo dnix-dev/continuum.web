@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { openAuth } from "@/components/auth/openAuth";
 import { MoonIcon, SunIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
@@ -16,21 +16,7 @@ export function LandingTopBar() {
   return (
     <header className="relative z-20 pt-[calc(env(safe-area-inset-top)+1rem)]">
       <div className="flex min-h-14 items-center justify-between px-4 lg:px-8 xl:px-16 2xl:px-24">
-        <Link
-          href="/"
-          className="flex min-h-11 items-center gap-2.5 rounded-sm text-title font-semibold"
-        >
-          {/* The app's own icon, from /favicon.ico. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/favicon.ico"
-            alt=""
-            width={32}
-            height={32}
-            className="size-8 rounded-sm"
-          />
-          Continuum
-        </Link>
+        <Logo />
         <div className="flex items-center gap-1">
           {/* On phones the form is below the fold; wider screens show it.
               A plain link, so a second tap scrolls there again. */}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { InlineScript } from "@/components/ui/InlineScript";
 import { AuthProvider } from "@/context/AuthProvider";
@@ -12,6 +12,14 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+// For the name "Continuum" and the h1 and h2 headings only.
+const brand = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-brand-face",
   display: "swap",
 });
 
@@ -29,7 +37,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${brand.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <InlineScript html={themeScript} />
       </head>

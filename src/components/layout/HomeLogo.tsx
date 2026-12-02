@@ -1,9 +1,11 @@
 "use client";
 
+import { Wordmark } from "@/components/brand/logo";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
 
-/** The app name, which goes to the Dashboard. Shortened to "C" in the icon strip. */
+/** The app name, which goes to the Dashboard. Only the mark in the icon strip. */
 export function HomeLogo({
   collapsed,
   onNavigate,
@@ -24,11 +26,12 @@ export function HomeLogo({
         onNavigate?.();
       }}
       className={cn(
-        "flex min-h-11 items-center rounded-md text-title font-semibold transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover",
-        collapsed ? "w-11 justify-center" : "px-2",
+        "flex min-h-11 items-center gap-2.5 rounded-md transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover",
+        collapsed ? "w-11 justify-center" : "px-1.5",
       )}
     >
-      {collapsed ? "C" : "Continuum"}
+      <LogoMark size={32} />
+      {!collapsed && <Wordmark size="md" />}
     </button>
   );
 }

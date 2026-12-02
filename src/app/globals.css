@@ -14,6 +14,8 @@
   --font-sans:
     var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text",
     "Segoe UI", Roboto, sans-serif;
+  /* Plus Jakarta Sans: the name "Continuum" and the h1 and h2 headings. */
+  --font-brand: var(--font-brand-face), var(--font-sans);
 
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;
@@ -254,6 +256,10 @@
     color: var(--text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-brand);
   }
   :focus-visible {
     outline: 2px solid var(--accent);
