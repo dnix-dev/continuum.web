@@ -1,4 +1,4 @@
-import { typeLabel } from "@/lib/mediaTypes";
+import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import type { MediaItem, MediaType } from "@/types/media";
 
@@ -74,4 +74,43 @@ export function yearsIn(library: MediaItem[]) {
   const years = new Set<number>();
   for (const item of library) if (item.year) years.add(item.year);
   return [...years].sort((a, b) => b - a).map(String);
+}
+
+export interface Category {
+  type: MediaType;
+  label: string;
+  total: number;
+  done: number;
+  ongoing: number;
+  notStarted: number;
+}
+
+const BUILT_IN_ORDER = Object.keys(BUILT_IN);
+
+/** One entry per type in the library: built-in types in their usual order, then your own. */
+export function categoriesIn(library: MediaItem[]): Category[] {
+  const found = new Map<MediaType, Category>();
+  for (const item of library) {
+    const category = found.get(item.type) ?? {
+      type: item.type,
+      label: typeLabel(item.type),
+      total: 0,
+      done: 0,
+      ongoing: 0,
+      notStarted: 0,
+    };
+    const status = statusOf(item.entries);
+    category.total += 1;
+    if (status === "done") category.done += 1;
+    else if (status === "progress") category.ongoing += 1;
+    else category.notStarted += 1;
+    found.set(item.type, category);
+  }
+  const rank = (type: MediaType) => {
+    const at = BUILT_IN_ORDER.indexOf(type);
+    return at === -1 ? BUILT_IN_ORDER.length : at;
+  };
+  return [...found.values()].sort(
+    (a, b) => rank(a.type) - rank(b.type) || a.label.localeCompare(b.label),
+  );
 }

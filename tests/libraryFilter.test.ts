@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  categoriesIn,
   filterLibrary,
   NO_FILTER,
   typesIn,
@@ -84,4 +85,16 @@ test("sorts by title and by year, years missing last", () => {
   assert.deepEqual(ids("za"), ["d", "c", "b", "a"]);
   assert.deepEqual(ids("year-new"), ["a", "b", "c", "d"]);
   assert.deepEqual(ids("year-old"), ["c", "a", "b", "d"]);
+});
+
+test("counts each type by how far along its titles are", () => {
+  const found = categoriesIn(library);
+  assert.deepEqual(
+    found.map((c) => [c.type, c.total, c.done, c.ongoing, c.notStarted]),
+    [
+      ["series", 2, 0, 1, 1],
+      ["movie", 1, 1, 0, 0],
+      ["manga", 1, 0, 0, 1],
+    ],
+  );
 });

@@ -1,10 +1,13 @@
 "use client";
 
+import type { MediaType } from "@/types/media";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type View =
   | { name: "home" }
-  | { name: "library" }
+  /** Every title; `type` starts it filtered to one type. */
+  | { name: "library"; type?: MediaType }
+  | { name: "categories" }
   /**
    * The Add screen. `groupId`: titles added from here join that group.
    * `query`: words to start searching for.

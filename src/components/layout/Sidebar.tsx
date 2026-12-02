@@ -1,4 +1,4 @@
-import { LibraryIcon } from "@/components/ui/icons";
+import { CategoryIcon, LibraryIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { LibraryList } from "./LibraryList";
@@ -23,14 +23,27 @@ export function Sidebar({
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <SidebarHeader collapsed={collapsed} onClose={onClose} />
-      <div className="px-3 pb-3">
+      <div className="flex flex-col gap-0.5 px-3 pb-3">
         <SidebarLink
           icon={<LibraryIcon />}
           label="All library"
-          active={view.name === "library"}
+          active={view.name === "library" && !view.type}
           collapsed={collapsed}
           onSelect={() => {
             showView({ name: "library" });
+            onClose?.();
+          }}
+        />
+        <SidebarLink
+          icon={<CategoryIcon />}
+          label="Categories"
+          active={
+            view.name === "categories" ||
+            (view.name === "library" && !!view.type)
+          }
+          collapsed={collapsed}
+          onSelect={() => {
+            showView({ name: "categories" });
             onClose?.();
           }}
         />

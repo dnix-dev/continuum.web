@@ -22,6 +22,7 @@ import {
   type StatusFilter,
 } from "@/lib/libraryFilter";
 import { typeLabel } from "@/lib/mediaTypes";
+import type { MediaType } from "@/types/media";
 import { statusOf } from "@/lib/status";
 
 const STATUSES: { value: StatusFilter; label: string }[] = [
@@ -40,10 +41,13 @@ const SORTS: { value: SortOrder; label: string }[] = [
 ];
 
 /** Every title you have, narrowed by how far along it is, its type and its year. */
-export function LibraryView() {
+export function LibraryView({ type }: { type?: MediaType }) {
   const { library } = useLibrary();
   const { showView } = useView();
-  const [filter, setFilter] = useState<LibraryFilter>(NO_FILTER);
+  const [filter, setFilter] = useState<LibraryFilter>({
+    ...NO_FILTER,
+    type: type ?? "all",
+  });
   const [layout, setLayout] = useLibraryLayout();
   const shown = filterLibrary(library, filter);
   // Sorting alone isn't a filter, so it doesn't offer "Clear filters".

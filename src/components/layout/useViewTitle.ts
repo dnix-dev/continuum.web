@@ -4,6 +4,7 @@ import { useView } from "@/context/ViewProvider";
 const TITLES = {
   home: "Dashboard",
   library: "All library",
+  categories: "Categories",
   search: "Add",
   settings: "Settings",
 };

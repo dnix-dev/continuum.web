@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { GroupView } from "@/components/views/GroupView";
 import { LibraryView } from "@/components/views/LibraryView";
+import { CategoriesView } from "@/components/views/CategoriesView";
 import { HomeView } from "@/components/views/HomeView";
 import { MediaView } from "@/components/views/MediaView";
 import { SearchView } from "@/components/views/SearchView";
@@ -15,7 +16,10 @@ function renderView(view: View) {
     case "home":
       return <HomeView />;
     case "library":
-      return <LibraryView />;
+      // A new type starts the filters afresh.
+      return <LibraryView key={view.type ?? "all"} type={view.type} />;
+    case "categories":
+      return <CategoriesView />;
     case "search":
       return (
         <SearchView
@@ -65,7 +69,8 @@ export function MainPane() {
           // never less than the others get.
           (view.name === "media" ||
             view.name === "group" ||
-            view.name === "library") &&
+            view.name === "library" ||
+            view.name === "categories") &&
             "lg:max-w-[max(48rem,85%)]",
         )}
       >
