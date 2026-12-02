@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { InlineScript } from "@/components/ui/InlineScript";
 import { AuthProvider } from "@/context/AuthProvider";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { ThemeSync } from "@/components/ThemeSync";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ThemeSync />
+            {children}
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

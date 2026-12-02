@@ -2,9 +2,10 @@
 
 import { headers } from "next/headers";
 import { MAX_AVATAR_BYTES } from "@/lib/avatars";
+import { ACCENTS, MODES } from "@/lib/theme";
 import { isDemoEmail } from "@/lib/demo";
 import { auth } from "@/server/auth";
-import { renameUser } from "@/server/account";
+import { readLook, renameUser, saveLook } from "@/server/account";
 import { choosePreset, uploadAvatar } from "@/server/avatars";
 
 // These can be called by anyone with any data, so each checks both.
@@ -38,4 +39,22 @@ export async function saveAvatarUpload(form: FormData) {
 export async function saveDisplayName(name: unknown) {
   if (typeof name !== "string") return false;
   return attempt((userId) => renameUser(userId, name));
+}
+
+/** The signed-in user's saved theme, so it follows them to any browser. */
+export async function loadLook() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const { mode, accent } = await readLook(session.user.id);
+  return {
+    mode: MODES.find((one) => one === mode) ?? null,
+    accent: ACCENTS.find((one) => one === accent) ?? null,
+  };
+}
+
+export async function saveLookChoice(mode: unknown, accent: unknown) {
+  const validMode = MODES.find((one) => one === mode);
+  const validAccent = ACCENTS.find((one) => one === accent);
+  if (!validMode || !validAccent) return false;
+  return attempt((userId) => saveLook(userId, validMode, validAccent));
 }

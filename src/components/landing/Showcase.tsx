@@ -49,7 +49,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
     >
       {/* The size container: the cards and the controls under them all follow
           --deck-w, so a small deck gets a small, compact bottom part too. */}
-      <div className="[container-type:inline-size] flex flex-col gap-1 [--deck-w:max(12rem,min(calc(54cqw-20px),28rem,calc((100svh-22rem)*0.8)))]">
+      <div className="[container-type:inline-size] flex flex-col gap-1 [--deck-w:max(12rem,min(calc(60cqw-20px),30rem,calc((100svh-20rem)*0.8)))]">
         <ul
           aria-label="Slides"
           aria-live={paused || still ? "polite" : "off"}
@@ -78,8 +78,9 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
                 aria-label={`${position + 1} of ${titles.length}`}
                 className={cn(
                   "relative col-start-1 row-start-1 aspect-4/5 w-(--deck-w) rounded-lg transition-[translate,rotate,scale,opacity,filter,box-shadow,visibility] duration-(--dur-deck) ease-(--ease-deck) will-change-[translate,rotate,scale,opacity,filter] [backface-visibility:hidden]",
+                  // The cards are only to look at: no clicking or dragging them.
+                  "pointer-events-none [-webkit-user-drag:none]",
                   PLACES[where],
-                  where === "away" && "pointer-events-none",
                 )}
               >
                 {/* A frosted rim round the card, as if it were glass. */}
@@ -92,15 +93,6 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
                   index={position}
                   front={where === "front"}
                 />
-                {where !== "front" && where !== "away" && (
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    onClick={() => goTo(position)}
-                    className="absolute inset-0 rounded-lg"
-                  />
-                )}
               </li>
             );
           })}

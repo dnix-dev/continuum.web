@@ -14,20 +14,26 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
 ## Landing page (mobile first)
 **Purpose:** explain Continuum in one glance and get the visitor to sign in or sign up.
 
-**Sections, top to bottom on mobile:**
-1. **Top bar:** "Continuum" name, theme toggle
-2. **Hero:** headline about the problem ("Tired of forgetting where you left off?"), one supporting line, and a sliding showcase of this week's trending titles (swipe, dots, pause; auto-advance is off for reduced motion)
-3. **Auth card:** form with a Sign in / Sign up switch
+**The banner** is the first screen, one full-width section on animated waves tinted by the accent colour (separate still layers that only slide; they stop for reduced motion). Its bottom fades into the page colour. It holds, top to bottom on mobile:
+1. **Top bar:** the app icon and "Continuum", the theme toggle and, below 1024px, a "Sign in" link to the form. It has no background or line and is not fixed: it scrolls away with the banner
+2. **Words:** headline ("Tired of forgetting where you left off?", sized to the screen width), a supporting paragraph, and three short promises with icon tiles (Track your progress, Pick up right where you left off, Sign in on any device)
+3. **Slider:** a floating stack of poster cards (see "Landing slider" under Behaviors), with arrows, dots and a pause button
+4. **Auth card:** form with a Sign in / Sign up switch
    - At the top, only when the Google keys are set: "Continue with Google" button (same on both tabs), then a divider line with "or"
    - Sign in: email, password, "Sign in" button
-   - Sign up: name, email, password, confirm password, "Create account" button
+   - Sign up: name, email, password, confirm password, "Create account" button. The "no password reset" hint appears only once the password is refused
    - Inline validation messages, show / hide password, loading state on submit, error state (for example "That password doesn't match")
-4. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each beside a static preview of the screen that answers it, sides alternating on desktop
-5. **Your place stays with you:** two cards on why to keep your place here (a title removed from a streaming service; watching or reading downloads), side by side on desktop
-6. **How it works:** three connected steps (Search a title, Add it, Tick off what you've finished), then a closing "Get started" link back to the form
-7. **Footer:** TMDB, TVmaze and MangaUpdates attribution, and links to the public pages `/about`, `/privacy` and `/terms` (Privacy and Terms are marked as drafts). Those pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
+   - Under the form, below a line: "Try the demo" and a one-line note that it needs no sign-up
 
-**Desktop:** two columns. Hero and sliding showcase on the left, auth card on the right. The "How it works" row sits below.
+**Below the banner:**
+5. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each with an icon tile and, beside it, a demo card: a title with its cover, a "continue from" callout and a checklist (episodes, chapters), or a searchable "Your library" list. Rows are 5 to 7 parts, alternating sides, in a column at most 1160px wide
+6. **One library for what you watch and read:** a picture of the dashboard, drawn by the app's own sidebar, top bars and home screen with a made-up library and user (see `docs/maintenance.md`). It is inert and loaded only when it nears the screen
+7. **Your place stays with you:** two cards on why to keep your place here (a title removed from a streaming service; watching or reading downloads), side by side from 768px
+8. **How it works:** three numbered step cards (Search a title, Add it, Tick off what you've finished) joined by a dashed line behind them
+9. **Closing panel:** "Ready to keep your place?" with "Try the demo" and "Create account" (which switches the card to Sign up and scrolls to it)
+10. **Footer:** brand and one-line description; Company links (`/about`, `/privacy`, `/terms`; Privacy and Terms are marked as drafts); credits (TMDB, with TVmaze and MangaUpdates linked); a bottom bar with the year and, only when `NEXT_PUBLIC_DONATE_URL` is set, a "Support Continuum" button. Those pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
+
+**Desktop:** the banner is two columns from 1024px (words and slider on the left, auth card on the right) and three from 1280px (words, slider exactly in the middle, auth card). Side margins grow with the screen. The sections below are centred in a column at most 1160px wide.
 
 **Rules:** same tokens, themes and accent presets as the app. Large touch targets. The form is keyboard friendly (Enter submits, correct input types, autocomplete attributes).
 
@@ -65,14 +71,15 @@ The landing page and its auth form are not part of the main pane. See "Landing p
 ## Component tree
 ```
 LandingPage
-├── LandingTopBar            (name, theme toggle)
-├── Hero                     (headline, supporting line, Showcase)
-├── AuthCard                 (mode switch, GoogleButton, divider, SignInForm, SignUpForm)
-├── PainPoints               (three frustrations)
-├── KeepYourPlace            (two reasons)
-├── ClosingCta               (link back to the form)
-├── HowItWorks               (three steps)
-└── LandingFooter
+└── main
+    ├── banner section      (WaveBackground, LandingTopBar, Hero, AuthCard)
+    │   └── Hero            (headline, paragraph, FeatureRow, Showcase)
+    ├── PainPoints          (SectionHeading, three rows with a DemoCard: MediaCard or LibraryCard)
+    ├── AppPicture          (SectionHeading, LazyAppPreview > AppPreview, or saved screenshots)
+    ├── KeepYourPlace       (SectionHeading, InfoCard x2)
+    ├── HowItWorks          (SectionHeading, StepCard x3)
+    └── ClosingCta
+LandingFooter
 
 AppShell
 ├── Sidebar
@@ -100,7 +107,7 @@ src/
 │   └── app/
 │       └── page.tsx          (renders AppShell at /app)
 ├── components/
-│   ├── landing/              (LandingTopBar, Hero, Showcase, PainPoints, KeepYourPlace, HowItWorks, LandingFooter)
+│   ├── landing/              (LandingPage, LandingTopBar, WaveBackground, Hero, Showcase, PainPoints, DemoCard, MediaCard, LibraryCard, AppPicture, AppPreview, KeepYourPlace, HowItWorks, ClosingCta, LandingFooter)
 │   ├── auth/                 (AuthCard, GoogleButton, SignInForm, SignUpForm, PasswordInput)
 │   ├── layout/               (AppShell, Sidebar*, MobileTopBar, MainPane)
 │   ├── views/                (EmptyView, SearchView, MediaView, SettingsView)
@@ -134,7 +141,8 @@ src/
 - Series and anime episodes (and other watched types) also have "Set where I stopped"
 - The resume label follows the type: "Continue watching from", "Continue reading from", "Continue listening from" (own types marked "complete": "Continue from")
 - Progress uses one set of icons everywhere (`StatusMark`): double check = done, bookmark = where you are, clock = not started. Rows, season and range headers, title badge, strip, group rows, dashboard, sidebar and landing page. Unticked row toggles keep a ring
-- The landing slider takes turns between something to watch and something to read: a movie, series and anime from TMDB's trending list, and this week's popular manga, manhwa and novel from MangaUpdates (covers required; nothing tagged adult, mature or ecchi). Without MangaUpdates it shows six from TMDB, each with an example status styled like the app (Watched; "Continue from" a real episode with the unwatched count; or Not yet watched, always for unreleased ones), marked by a double-check, bookmark or clock icon; the episode preview shows three episodes from a popular series' latest season, the chapter preview an example place in a popular manhwa or manga from its real chapter count (Solo Leveling stands in until MangaUpdates answers), and the movie preview three long-known films (Inception, Arrival, The Hunger Games). Cached an hour; the slider is hidden if TMDB can't be reached
+- Landing slider: it takes turns between something to watch and something to read: a movie, series and anime from TMDB's trending list, and this week's popular manga, manhwa and novel from MangaUpdates (covers required; nothing tagged adult, mature or ecchi). Without MangaUpdates it shows six from TMDB. Titles part-way through come first. It is a floating stack of three poster cards: the front one sharp and leaning slightly, the two behind smaller, tilted and blurred, each with a frosted rim. A card shows a label at the top right (Continue, the done word, or Saved), the title, type and year and, for part-way titles, a progress bar with its real share (from the real episode or chapter count), over a darkened foot; a line says the statuses are examples. Round arrows, dots and a pause button sit below; it also moves by swiping, the arrow keys, or clicking a card behind. It does not advance by itself on touch screens or for reduced motion. The episode preview shows three episodes from a popular series' latest season, the chapter preview an example place in a popular manhwa or manga from its real chapter count (Solo Leveling stands in until MangaUpdates answers), and the movie preview three long-known films (Inception, Arrival, The Hunger Games). Cached an hour; the slider is hidden if TMDB can't be reached
+- The dashboard picture reuses the slider's titles, each with the release before its place and the one it points at, so the cards can say "Last watched" and "Continue from" as the app does. If fewer than two such titles load it shows the saved screenshots in `public/screens`
 - "Custom type…" in Add your own: a name, what you do with it (watch, read, listen, complete) and what one part is called. It sets all the wording, and stays in the list while a title uses it
 - Deleting a title or a group asks in a centred modal; Cancel is focused, Escape cancels, a backdrop tap does nothing
 - The "series" type is labelled "TV Series" on screen
@@ -187,7 +195,6 @@ An unknown address shows "Page not found" with a link to the front page. A page 
 
 ## Getting started from the landing page
 
-Under the headline and again at the end: "Try the demo" (the main button) and "Create account", which switches the card to Sign up and starts in the Name box. The phone's top-bar "Sign in" switches it back. The slider opens on part-way titles, with where to continue as the largest line, and doesn't advance by itself on touch screens.
+Two ways in for someone new: "Try the demo" under the sign-in form and in the closing panel, and "Create account" in the closing panel, which switches the card to Sign up, scrolls to it and starts in the Name box. The phone's top-bar "Sign in" switches it back. Sign up states the password rule, says once a password is refused that there is no reset, and links Terms and Privacy.
 
-On phones the form sits after "Sound familiar?" rather than under the headline. A screenshot of the app (`public/screens`, light and dark, desktop and phone) is under "One library for what you watch and read"; retake it when the dashboard changes. Sign up states the password rule, that there is no reset, and links Terms and Privacy.
-The headline, buttons, slider and (from 1024px) the form fill the first screen under the top bar; the poster shrinks on shorter screens.
+On phones the form follows the slider inside the banner. The banner fills the first screen (headline, promises, slider and, from 1024px, the form); the slider's poster shrinks on shorter screens, and its controls shrink with it.

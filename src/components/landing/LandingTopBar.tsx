@@ -6,6 +6,7 @@ import { MoonIcon, SunIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { useAuth } from "@/context/AuthProvider";
 import { useTheme } from "@/context/ThemeProvider";
+import { AccentMenu } from "./AccentMenu";
 
 export function LandingTopBar() {
   const { isDark, setMode } = useTheme();
@@ -13,7 +14,7 @@ export function LandingTopBar() {
 
   // Part of the banner: no background, and it scrolls away with it.
   return (
-    <header className="relative z-10 pt-[calc(env(safe-area-inset-top)+1rem)]">
+    <header className="relative z-20 pt-[calc(env(safe-area-inset-top)+1rem)]">
       <div className="flex min-h-14 items-center justify-between px-4 lg:px-8 xl:px-16 2xl:px-24">
         <Link
           href="/"
@@ -46,6 +47,7 @@ export function LandingTopBar() {
               Sign in
             </a>
           )}
+          <AccentMenu />
           <IconButton
             label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             onClick={() => setMode(isDark ? "light" : "dark")}
