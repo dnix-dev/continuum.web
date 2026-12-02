@@ -28,9 +28,7 @@ export function CustomTypeFields({
       <Select
         label="What do you do with it?"
         value={fields.action}
-        onChange={(event) =>
-          onChange({ action: event.target.value as TypeAction })
-        }
+        onValueChange={(next) => onChange({ action: next as TypeAction })}
         options={Object.entries(ACTIONS).map(([value, label]) => ({
           value,
           label,

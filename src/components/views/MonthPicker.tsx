@@ -2,10 +2,8 @@
 
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
+import { Select } from "@/components/ui/Select";
 import { monthLabel, nextMonth } from "@/lib/monthly";
-
-const FIELD =
-  "min-h-11 rounded-md border border-transparent bg-hover px-3 text-body font-semibold text-primary focus-visible:border-accent";
 
 const monthName = (month: number) =>
   new Date(2000, month - 1, 1).toLocaleDateString(undefined, {
@@ -56,36 +54,32 @@ export function MonthPicker({
         <span className="sr-only" aria-live="polite">
           {monthLabel(value)}
         </span>
-        <select
-          aria-label="Month"
-          value={month}
-          onChange={(e) => onChange(clamp(keyOf(year, Number(e.target.value))))}
-          className={FIELD}
-        >
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
-            const key = keyOf(year, m);
-            return (
-              <option key={m} value={m} disabled={key > now}>
-                {monthName(m)}
-                {active.has(key) ? " •" : ""}
-              </option>
-            );
-          })}
-        </select>
-        <select
-          aria-label="Year"
-          value={year}
-          onChange={(e) =>
-            onChange(clamp(keyOf(Number(e.target.value), month)))
-          }
-          className={FIELD}
-        >
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
+        <div className="w-40">
+          <Select
+            aria-label="Month"
+            value={String(month)}
+            onValueChange={(next) => onChange(clamp(keyOf(year, Number(next))))}
+            options={Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
+              const key = keyOf(year, m);
+              return {
+                value: String(m),
+                // A dot marks the months with something in them.
+                label: `${monthName(m)}${active.has(key) ? " •" : ""}`,
+                disabled: key > now,
+              };
+            })}
+          />
+        </div>
+        <div className="w-28">
+          <Select
+            aria-label="Year"
+            value={String(year)}
+            onValueChange={(next) =>
+              onChange(clamp(keyOf(Number(next), month)))
+            }
+            options={years.map((y) => ({ value: String(y), label: String(y) }))}
+          />
+        </div>
       </div>
       <IconButton
         label="Next month"

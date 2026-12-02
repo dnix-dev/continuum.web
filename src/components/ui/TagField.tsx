@@ -22,9 +22,7 @@ export function TagField({
       <Select
         label="Tag (optional)"
         value={custom ? OTHER : value}
-        onChange={(event) =>
-          onChange(event.target.value === OTHER ? null : event.target.value)
-        }
+        onValueChange={(next) => onChange(next === OTHER ? null : next)}
         options={[
           { value: "", label: "None" },
           ...TAGS.map((tag) => ({ value: tag, label: tag })),

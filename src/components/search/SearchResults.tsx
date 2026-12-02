@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
+import { SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -186,9 +187,11 @@ export function SearchResults({
       <div className="flex items-end justify-between gap-3">
         <div className="w-56 max-w-[60%]">
           <Select
-            label="Sort by"
+            prefix="Sort"
+            leadingIcon={<SortIcon />}
+            aria-label="Sort by"
             value={sort}
-            onChange={(event) => setSort(event.target.value as SearchSort)}
+            onValueChange={(next) => setSort(next as SearchSort)}
             options={SORTS}
           />
         </div>

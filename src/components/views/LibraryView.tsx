@@ -6,6 +6,7 @@ import { StatusSwitch } from "./StatusSwitch";
 import { TitleGrid } from "./TitleGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
+import { CalendarIcon, FilterIcon, SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
@@ -77,33 +78,48 @@ export function LibraryView({ type }: { type?: MediaType }) {
         />
         <div className="grid gap-3 sm:grid-cols-3">
           <Select
-            label="Type"
+            prefix="Type"
+            leadingIcon={<FilterIcon />}
+            aria-label="Type"
             value={filter.type}
-            onChange={(e) =>
+            onValueChange={(next) =>
               setFilter({
                 ...filter,
-                type: e.target.value as LibraryFilter["type"],
+                type: next as LibraryFilter["type"],
               })
             }
             options={[
-              { value: "all", label: "All types" },
-              ...typesIn(library),
+              { value: "all", label: "All", count: library.length },
+              ...typesIn(library).map((type) => ({
+                ...type,
+                count: library.filter((item) => item.type === type.value)
+                  .length,
+              })),
             ]}
           />
           <Select
-            label="Year"
+            prefix="Year"
+            leadingIcon={<CalendarIcon />}
+            aria-label="Year"
             value={filter.year}
-            onChange={(e) => setFilter({ ...filter, year: e.target.value })}
+            onValueChange={(next) => setFilter({ ...filter, year: next })}
             options={[
-              { value: "all", label: "All years" },
-              ...yearsIn(library).map((year) => ({ value: year, label: year })),
+              { value: "all", label: "All", count: library.length },
+              ...yearsIn(library).map((year) => ({
+                value: year,
+                label: year,
+                count: library.filter((item) => String(item.year) === year)
+                  .length,
+              })),
             ]}
           />
           <Select
-            label="Sort by"
+            prefix="Sort"
+            leadingIcon={<SortIcon />}
+            aria-label="Sort by"
             value={filter.sort}
-            onChange={(e) =>
-              setFilter({ ...filter, sort: e.target.value as SortOrder })
+            onValueChange={(next) =>
+              setFilter({ ...filter, sort: next as SortOrder })
             }
             options={SORTS}
           />

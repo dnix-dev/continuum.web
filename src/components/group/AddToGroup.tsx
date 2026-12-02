@@ -44,7 +44,7 @@ export function AddToGroup({ groupId }: { groupId: string }) {
               label="From your library"
               autoFocus
               value={selected.id}
-              onChange={(event) => setChoice(event.target.value)}
+              onValueChange={setChoice}
               options={available.map((item) => ({
                 value: item.id,
                 label: `${item.title} (${typeLabel(item.type)})`,

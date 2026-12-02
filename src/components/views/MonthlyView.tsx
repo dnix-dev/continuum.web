@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { useLibrary } from "@/context/LibraryProvider";
 import { typeInfo, typeLabel } from "@/lib/mediaTypes";
@@ -112,9 +113,11 @@ export function MonthlyView() {
             </div>
             <div className="sm:w-56 sm:shrink-0">
               <Select
-                label="Sort by"
+                prefix="Sort"
+                leadingIcon={<SortIcon />}
+                aria-label="Sort by"
                 value={sort}
-                onChange={(e) => setSort(e.target.value as MonthSort)}
+                onValueChange={(next) => setSort(next as MonthSort)}
                 options={SORTS}
               />
             </div>

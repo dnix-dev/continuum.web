@@ -146,6 +146,8 @@
     0 8px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);
   --shadow-add-pressed: inset 0 2px 4px rgb(0 0 0 / 0.2);
   --shadow-add-focus: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent);
+  --shadow-field-invalid: 0 0 0 4px
+    color-mix(in srgb, var(--danger) 22%, transparent);
 }
 
 :root[data-mode="dark"] {

@@ -117,9 +117,7 @@ export function CustomMediaForm({
           label="Type"
           options={options}
           value={fields.type}
-          onChange={(event) =>
-            set({ type: event.target.value as CustomFields["type"] })
-          }
+          onValueChange={(next) => set({ type: next as CustomFields["type"] })}
         />
         <Field
           label="Year (optional)"

@@ -61,7 +61,7 @@ export function GroupPicker({
         label="Add to"
         autoFocus
         value={choice}
-        onChange={(event) => setChoice(event.target.value)}
+        onValueChange={setChoice}
         options={options.map(({ value, label }) => ({ value, label }))}
       />
       <div className="flex justify-end gap-2">
