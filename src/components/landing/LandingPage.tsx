@@ -14,6 +14,7 @@ import { KeepYourPlace } from "./KeepYourPlace";
 import { LandingFooter } from "./LandingFooter";
 import { LandingTopBar } from "./LandingTopBar";
 import { PainPoints } from "./PainPoints";
+import { WaveBackground } from "./WaveBackground";
 
 export function LandingPage({
   data,
@@ -39,14 +40,20 @@ export function LandingPage({
         tabIndex={-1}
         // A column on phones, where the form follows the examples; from 1024px
         // it sits beside the headline.
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 pb-8 outline-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:content-start lg:items-center lg:gap-x-16 lg:gap-y-32 lg:px-8 lg:pb-16"
+        className="flex w-full flex-1 flex-col gap-20 overflow-x-clip px-4 pb-8 outline-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:content-start lg:items-center lg:gap-x-16 lg:gap-y-32 lg:px-[max(2rem,calc((100%-72rem)/2+2rem))] lg:pb-16"
       >
         {/* The first screen: everything under the top bar, and no more. It
             grows only if a very short screen can't hold it. */}
-        <div className="mx-auto flex min-h-[calc(100svh-var(--landing-bar))] w-full max-w-md flex-col justify-center py-4 lg:max-w-none">
+        {/* From 1024px the waves sit behind the headline and the form. */}
+        <div className="relative hidden lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:block lg:self-stretch">
+          <WaveBackground />
+        </div>
+        {/* On phones the banner is just this block, so it carries the waves. */}
+        <div className="relative isolate mx-auto flex min-h-[calc(100svh-var(--landing-bar))] w-full max-w-md flex-col justify-center py-4 lg:col-start-1 lg:row-start-1 lg:max-w-none">
+          <WaveBackground className="-z-10 lg:hidden" />
           <Hero trending={data.trending} />
         </div>
-        <div className="order-2 mx-auto w-full max-w-md lg:order-none lg:col-start-2 lg:row-start-1">
+        <div className="relative order-2 mx-auto w-full max-w-md lg:order-none lg:col-start-2 lg:row-start-1">
           <AuthCard google={google} />
         </div>
         <div className="order-1 lg:order-none lg:col-span-2">

@@ -93,6 +93,8 @@
   --on-danger: #ffffff;
   --done-bg: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  /* The landing page's first screen, tinted by the accent. */
+  --banner-bg: color-mix(in srgb, var(--accent) 8%, var(--bg));
   --backdrop: rgb(0 0 0 / 0.32);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.07);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08);
@@ -116,6 +118,7 @@
   --on-danger: #330806;
   --done-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 42%, var(--surface));
+  --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
   --backdrop: rgb(0 0 0 / 0.6);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
@@ -241,5 +244,77 @@ li[data-settling] {
   *::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+  }
+}
+
+/* The landing banner's waves (WaveBackground.tsx). Colours are tokens, so
+   every accent and both modes follow. */
+.wave-bg {
+  --wave-base: var(--banner-bg);
+  --wave-accent: color-mix(in srgb, var(--accent) 40%, var(--bg));
+  --wave-soft: color-mix(in srgb, var(--accent) 18%, var(--bg));
+}
+.wave-stop-base {
+  stop-color: var(--wave-base);
+}
+.wave-stop-soft {
+  stop-color: var(--wave-soft);
+}
+.wave-stop-accent {
+  stop-color: var(--wave-accent);
+}
+.wave-edge {
+  stroke: var(--surface);
+  /* A hairline that stays sharp however far the picture is scaled. */
+  vector-effect: non-scaling-stroke;
+}
+.wave-glows {
+  transform-origin: center;
+  animation: wave-glow-drift 13s ease-in-out infinite alternate;
+}
+.wave-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wave-layer-one {
+  animation: wave-one 11s ease-in-out infinite alternate;
+}
+.wave-layer-two {
+  animation: wave-two 14s ease-in-out infinite alternate;
+}
+.wave-layer-three {
+  animation: wave-three 12s ease-in-out infinite alternate;
+}
+.wave-layer-four {
+  animation: wave-four 16s ease-in-out infinite alternate;
+}
+
+@keyframes wave-one {
+  0% { transform: translate3d(-2.5%, -1.5%, 0) scaleY(0.96); }
+  50% { transform: translate3d(1.5%, 1.2%, 0) scaleY(1.035); }
+  100% { transform: translate3d(3%, -1%, 0) scaleY(0.98); }
+}
+@keyframes wave-two {
+  0% { transform: translate3d(2%, 1%, 0) scaleY(1.02); }
+  50% { transform: translate3d(-1.5%, -1.2%, 0) scaleY(0.96); }
+  100% { transform: translate3d(-3%, 1.5%, 0) scaleY(1.04); }
+}
+@keyframes wave-three {
+  0% { transform: translate3d(-2%, 1%, 0) scaleY(1.03); }
+  100% { transform: translate3d(2.5%, -1.2%, 0) scaleY(0.97); }
+}
+@keyframes wave-four {
+  0% { transform: translate3d(2%, -1%, 0) scaleY(0.97); }
+  100% { transform: translate3d(-2.5%, 1.2%, 0) scaleY(1.03); }
+}
+@keyframes wave-glow-drift {
+  0% { transform: translate3d(-2%, 1%, 0) scale(1); }
+  100% { transform: translate3d(2%, -1%, 0) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-glows,
+  .wave-layer {
+    animation: none;
   }
 }

@@ -46,7 +46,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
           </li>
         ))}
       </ul>
-      <p className="text-center text-caption text-muted">
+      <p className="text-center text-caption text-secondary">
         These statuses are examples.
       </p>
       <SliderControls
