@@ -6,6 +6,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { useAuth } from "@/context/AuthProvider";
 import type { LandingData } from "@/lib/landingData";
+import { showcaseOrder } from "@/lib/showcaseOrder";
 import { AppPicture } from "./AppPicture";
 import { ClosingCta } from "./ClosingCta";
 import { Hero } from "./Hero";
@@ -60,7 +61,7 @@ export function LandingPage({
         <PainPoints data={data} />
         {/* Everything after it. */}
         <div className="flex flex-col gap-20 px-4 pt-20 pb-8 lg:gap-24 lg:px-8 lg:pt-24 lg:pb-16 xl:px-16 2xl:px-24">
-          <AppPicture />
+          <AppPicture titles={showcaseOrder(data.trending)} />
           <KeepYourPlace />
           <HowItWorks />
           <ClosingCta />

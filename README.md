@@ -50,7 +50,7 @@ Some parts worth a look:
 - Western comics and novels aren't searchable
 - Chapter counts from MangaUpdates are estimates, which you can correct when adding
 - Changes aren't synced live between devices; refresh to see them
-- Not load-tested, and not thoroughly tested on Safari or real phones
+- Not load-tested, and not thoroughly tested on Safari, real phones or tablets
 - The Privacy and Terms pages are drafts without legal review
 
 ## Run it locally
@@ -96,7 +96,7 @@ prisma/             schema and migrations
 tests/
 ```
 
-More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and the original [project brief](continuum_restructure.md).
+More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md), [keeping the landing page up to date](docs/maintenance.md) and the original [project brief](continuum_restructure.md).
 
 ## Credits
 

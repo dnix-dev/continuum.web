@@ -1,5 +1,7 @@
 import type { MediaType } from "@/types/media";
 
+import type { Entry } from "@/types/media";
+
 export interface TrendingTitle {
   id: string;
   title: string;
@@ -10,7 +12,15 @@ export interface TrendingTitle {
   /** Whether it is out yet. */
   released: boolean;
   /** An example stopping point, from the real episode or chapter count. */
-  place?: { next: string; unwatched: number; total?: number };
+  place?: {
+    next: string;
+    unwatched: number;
+    total?: number;
+    /** The release before it, and the one it points at, so the dashboard
+     *  preview can show "Last watched" and "Continue from" as the app does. */
+    lastEntry?: Entry;
+    nextEntry?: Entry;
+  };
 }
 
 export interface LandingData {

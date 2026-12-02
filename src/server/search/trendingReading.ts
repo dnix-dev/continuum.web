@@ -43,12 +43,18 @@ async function withPlace(title: TrendingTitle): Promise<TrendingTitle> {
   try {
     const { entries } = await mangaUpdatesDetails(title.id.split(":")[2]);
     if (entries.length <= LEFT_UNREAD) return title;
+    const index = entries.length - LEFT_UNREAD;
     return {
       ...title,
       place: {
         next: `Chapter ${entries.length - LEFT_UNREAD + 1}`,
         unwatched: LEFT_UNREAD,
         total: entries.length,
+        lastEntry:
+          index > 0
+            ? { ...entries[index - 1], id: "last", watched: true }
+            : undefined,
+        nextEntry: { ...entries[index], id: "next", watched: false },
       },
     };
   } catch {

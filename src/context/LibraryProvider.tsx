@@ -97,9 +97,12 @@ const LibraryContext = createContext<LibraryContextValue | null>(null);
  */
 export function LibraryProvider({
   initial,
+  readOnly = false,
   children,
 }: {
   initial: LibraryData;
+  /** Changes show on screen but are never sent: for pictures of the app. */
+  readOnly?: boolean;
   children: ReactNode;
 }) {
   const [library, setLibrary] = useState(initial.items);
@@ -117,7 +120,9 @@ export function LibraryProvider({
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
   });
-  const send = (op: LibraryOp) => void save(op);
+  const send = (op: LibraryOp) => {
+    if (!readOnly) void save(op);
+  };
 
   const find = (itemId: string) => library.find((item) => item.id === itemId);
 
@@ -143,6 +148,7 @@ export function LibraryProvider({
   const addItem = async (result: SearchResult, chapters?: number) => {
     const existing = findInLibrary(result);
     if (existing) return existing.id;
+    if (readOnly) return undefined;
     const outcome = await save({
       type: "addFromSearch",
       itemId: newId(),

@@ -49,3 +49,27 @@ export function useAuth() {
   if (!context) throw new Error("useAuth must be used inside AuthProvider");
   return context;
 }
+
+/**
+ * A fixed signed-in user, for pictures of the app on public pages (the landing
+ * page's dashboard). It signs nothing in and asks no server.
+ */
+export function StaticAuthProvider({
+  user,
+  children,
+}: {
+  user: User;
+  children: ReactNode;
+}) {
+  return (
+    <AuthContext
+      value={{
+        user,
+        signOut: () => {},
+        refreshUser: async () => {},
+      }}
+    >
+      {children}
+    </AuthContext>
+  );
+}

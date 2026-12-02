@@ -53,8 +53,8 @@ function source<T>(name: string, ask: () => Promise<T>) {
   };
 }
 
-const watching = source("watching", trendingTitles);
-const reading = source("reading", trendingReading);
+const watching = source("watching-2", trendingTitles);
+const reading = source("reading-2", trendingReading);
 const episodes = source("episodes", previewEpisodes);
 const movies = source("classics", classicMovies);
 const comic = source("comic", previewChapters);

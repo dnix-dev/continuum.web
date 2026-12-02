@@ -22,6 +22,8 @@ async function withPlace(title: TrendingTitle): Promise<TrendingTitle> {
         next: entryLabel(title.type, next),
         unwatched: entries.length - index,
         total: entries.length,
+        lastEntry: { ...entries[index - 1], id: "last", watched: true },
+        nextEntry: { ...entries[index], id: "next", watched: false },
       },
     };
   } catch {
