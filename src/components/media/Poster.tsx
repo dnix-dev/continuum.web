@@ -7,12 +7,15 @@ export function Poster({
   id,
   title,
   src,
+  eager,
   className,
 }: {
   id: string;
   title: string;
   /** Artwork from the source, when there is any. */
   src?: string;
+  /** Load at once, for artwork that is always on screen (no late pop-in). */
+  eager?: boolean;
   className?: string;
 }) {
   const sum = [...id].reduce((total, char) => total + char.charCodeAt(0), 0);
@@ -25,7 +28,8 @@ export function Poster({
       <img
         src={src}
         alt=""
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
         referrerPolicy="no-referrer"
         className={cn(
           "aspect-2/3 w-8 shrink-0 rounded-sm bg-selected object-cover",

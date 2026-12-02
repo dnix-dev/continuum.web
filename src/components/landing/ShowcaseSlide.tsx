@@ -45,11 +45,12 @@ export function ShowcaseSlide({
   const { label, percent } = standing(item, index);
 
   return (
-    <div className="[container-type:inline-size] relative size-full overflow-hidden rounded-lg bg-surface text-(--on-poster)">
+    <div className="[container-type:inline-size] relative isolate size-full overflow-hidden rounded-lg bg-surface text-(--on-poster)">
       <Poster
         id={item.id}
         title={item.title}
         src={item.posterUrl}
+        eager
         className="absolute inset-0 aspect-auto size-full rounded-none object-top"
       />
       <div

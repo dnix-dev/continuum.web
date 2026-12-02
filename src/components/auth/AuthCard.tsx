@@ -53,9 +53,11 @@ export function AuthCard({ google }: { google: boolean }) {
       // So "Skip the examples" moves the keyboard here too.
       tabIndex={-1}
       aria-label="Sign in or sign up"
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-card outline-hidden sm:p-6"
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-(--auth-card-line) bg-(--auth-card-bg) p-5 shadow-card outline-hidden sm:p-6 [&_input:not([type=checkbox]):not([type=radio])]:border-(--auth-field-line) [&_input:not([type=checkbox]):not([type=radio])]:shadow-none"
     >
       <SegmentedControl
+        // A light track with a raised white pill, as in the mockup.
+        className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:bg-(--auth-tab-pill) [&_label:has(:checked)]:font-semibold"
         name="auth-tab"
         options={TABS}
         value={tab}
@@ -91,8 +93,8 @@ export function AuthCard({ google }: { google: boolean }) {
       {/* A way to look around first, without an account. */}
       <div className="flex flex-col gap-2 border-t border-border pt-4">
         <DemoButton variant="soft" className="w-full" />
-        <p className="text-center text-caption text-pretty text-secondary">
-          No sign-up needed. A sample library that is removed after a day.
+        <p className="text-center text-caption text-secondary">
+          No sign-up. A sample library, removed after a day.
         </p>
       </div>
     </section>

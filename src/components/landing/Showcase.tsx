@@ -27,7 +27,8 @@ const PLACES = {
   next: "z-20 translate-x-[53%] translate-y-[6%] rotate-[7deg] scale-[0.72] opacity-90 blur-[3px] shadow-md",
   previous:
     "z-20 -translate-x-[37%] -translate-y-[2%] -rotate-[6deg] scale-[0.66] opacity-90 blur-[3px] shadow-md",
-  away: "z-10 scale-50 opacity-0",
+  // Hidden once it has faded, so out-of-sight cards cost nothing to paint.
+  away: "invisible z-10 scale-50 opacity-0",
 };
 
 export function Showcase({ titles }: { titles: TrendingTitle[] }) {
@@ -76,7 +77,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
                 aria-roledescription="slide"
                 aria-label={`${position + 1} of ${titles.length}`}
                 className={cn(
-                  "relative col-start-1 row-start-1 aspect-4/5 w-(--deck-w) rounded-lg transition-[translate,rotate,scale,opacity,filter,box-shadow] duration-(--dur-deck) ease-(--ease-deck)",
+                  "relative col-start-1 row-start-1 aspect-4/5 w-(--deck-w) rounded-lg transition-[translate,rotate,scale,opacity,filter,box-shadow,visibility] duration-(--dur-deck) ease-(--ease-deck) will-change-[translate,rotate,scale,opacity,filter] [backface-visibility:hidden]",
                   PLACES[where],
                   where === "away" && "pointer-events-none",
                 )}

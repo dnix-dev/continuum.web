@@ -72,7 +72,12 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         label="Password"
         name="password"
         autoComplete="new-password"
-        hint="At least 8 characters. There is no password reset, so keep it somewhere safe."
+        // Only once the password is refused; the error already gives the length.
+        hint={
+          errors.password
+            ? "There is no password reset, so keep it somewhere safe."
+            : undefined
+        }
         value={password}
         onChange={(event) => setPassword(event.target.value)}
         error={errors.password}

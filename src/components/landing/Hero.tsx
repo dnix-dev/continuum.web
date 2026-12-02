@@ -12,8 +12,8 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
         <h1 className="text-display font-semibold tracking-tight text-balance lg:text-display-lg">
           Tired of forgetting where you left off?
         </h1>
-        <p className="text-body text-secondary">
-          Which episode, which chapter, or did you already finish that movie?
+        <p className="text-body text-secondary text-balance">
+          Which episode, which chapter, or did you already finish that movie? 
           Continuum keeps your place. It&apos;s a tracker, not a streaming site.
         </p>
         <div className="mt-3 lg:mt-5">

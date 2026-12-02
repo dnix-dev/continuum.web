@@ -104,8 +104,14 @@
   /* The landing page's first screen, tinted by the accent. */
   --banner-bg: color-mix(in srgb, var(--accent) 8%, var(--bg));
   /* Soft frosted tiles behind the banner's icons: white, but only a veil. */
-  --tile-glass: rgb(255 255 255 / 0.5);
+  --tile-glass: rgb(255 255 255 / 0.6);
   --tile-glass-line: rgb(255 255 255 / 0.7);
+  /* The sign-in card's fields: a thin, soft outline. */
+  --auth-field-line: #e2e5ed;
+  --auth-tab-pill: #ffffff;
+  /* The sign-in card itself: plain in light mode, lifted off the page in dark. */
+  --auth-card-bg: var(--surface);
+  --auth-card-line: transparent;
   --backdrop: rgb(0 0 0 / 0.32);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.07);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08);
@@ -134,6 +140,10 @@
   --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
   --tile-glass: rgb(255 255 255 / 0.1);
   --tile-glass-line: rgb(255 255 255 / 0.18);
+  --auth-field-line: rgb(255 255 255 / 0.12);
+  --auth-tab-pill: rgb(255 255 255 / 0.12);
+  --auth-card-bg: #26262a;
+  --auth-card-line: rgb(255 255 255 / 0.16);
   --backdrop: rgb(0 0 0 / 0.6);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
@@ -269,6 +279,8 @@ li[data-settling] {
 /* The landing banner's waves (WaveBackground.tsx). Colours are tokens, so
    every accent and both modes follow. */
 .wave-bg {
+  /* Repaints inside the waves never touch what is on top of them. */
+  contain: paint;
   --wave-base: var(--banner-bg);
   --wave-accent: color-mix(in srgb, var(--accent) 40%, var(--bg));
   --wave-soft: color-mix(in srgb, var(--accent) 18%, var(--bg));
