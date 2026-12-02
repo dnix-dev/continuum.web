@@ -25,7 +25,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Grid (the default) or list for the All library page, remembered on this device. */
+/** Grid (the default) or list for the All Library page, remembered on this device. */
 export function useLibraryLayout() {
   const layout = useSyncExternalStore(subscribe, read, () => "grid" as const);
   const setLayout = (next: LibraryLayout) => {

@@ -50,7 +50,7 @@ export function Sidebar({
       <div className="flex flex-col gap-0.5 px-3 pb-3">
         <SidebarLink
           icon={<LibraryIcon />}
-          label="All library"
+          label="All Library"
           active={view.name === "library" && !view.type}
           collapsed={collapsed}
           onSelect={() => {
@@ -96,7 +96,7 @@ export function Sidebar({
           mode="recent"
           heading="Recently updated"
           headingIcon={<ClockIcon />}
-          // Enough to pick up where you were; the rest is in All library.
+          // Enough to pick up where you were; the rest is in All Library.
           limit={recentLimit}
           collapsed={collapsed}
           onNavigate={onClose}

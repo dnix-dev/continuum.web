@@ -32,11 +32,6 @@ interface LibraryContextValue {
   /** Set when a change could not be saved. */
   saveError: string;
   dismissSaveError: () => void;
-  /** Fetches the library again and redraws it, on the screen you are on. */
-  refresh: () => Promise<void>;
-  refreshing: boolean;
-  /** The last refresh didn't work. */
-  refreshFailed: boolean;
   findInLibrary: (result: SearchResult) => MediaItem | undefined;
   /** Waits for the server, which builds the episode list. */
   addItem: (
@@ -138,14 +133,11 @@ export function LibraryProvider({
   };
   const { save, error, dismissError } = useSaveQueue(apply);
 
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshFailed, setRefreshFailed] = useState(false);
   const busy = useRef(false);
   // Waits for changes still on their way, so the fetch can't undo them.
   const refresh = async () => {
     if (readOnly || busy.current) return;
     busy.current = true;
-    setRefreshing(true);
     try {
       await savesSettled();
       const data = await fetchLibrary();
@@ -153,12 +145,10 @@ export function LibraryProvider({
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       if (!data) return window.location.assign("/");
       apply(data);
-      setRefreshFailed(false);
     } catch {
-      setRefreshFailed(true);
+      // Quietly: it tries again the next time you come back.
     } finally {
       busy.current = false;
-      setRefreshing(false);
     }
   };
 
@@ -521,9 +511,6 @@ export function LibraryProvider({
       value={{
         library,
         saveError: error,
-        refresh,
-        refreshing,
-        refreshFailed,
         dismissSaveError: dismissError,
         findInLibrary,
         addItem,

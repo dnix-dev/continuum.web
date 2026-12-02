@@ -95,7 +95,7 @@ export function MonthlyView() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="min-w-0 sm:flex-1">
               <SegmentedControl
-                // The same soft track as the status switch on All library.
+                // The same soft track as the status switch on All Library.
                 className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-primary"
                 name="monthly-kind"
                 options={[

@@ -5,7 +5,6 @@ import { IconButton } from "@/components/ui/IconButton";
 import { HomeIcon, PanelIcon, PlusIcon } from "@/components/ui/icons";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { RefreshButton } from "./RefreshButton";
 import { TopSearch } from "./TopSearch";
 import type { SidebarOpening } from "./useSidebarOpening";
 
@@ -71,7 +70,6 @@ export function DesktopTopBar({
       </span>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
         <TopSearch />
-        <RefreshButton />
         <Button
           aria-current={view.name === "search" ? "page" : undefined}
           className="shrink-0"

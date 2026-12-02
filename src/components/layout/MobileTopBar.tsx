@@ -6,7 +6,6 @@ import {
   PlusIcon,
   SearchIcon,
 } from "@/components/ui/icons";
-import { RefreshButton } from "./RefreshButton";
 import { IconButton } from "@/components/ui/IconButton";
 import { useView } from "@/context/ViewProvider";
 
@@ -39,7 +38,6 @@ export function MobileTopBar({
         <p className="min-w-0 flex-1 truncate font-semibold">
           {view.name === "home" && "Dashboard"}
         </p>
-        <RefreshButton />
         <IconButton label="Search library" onClick={onOpenSearch}>
           <SearchIcon />
         </IconButton>

@@ -3,7 +3,7 @@ import { useView } from "@/context/ViewProvider";
 
 const TITLES = {
   home: "Dashboard",
-  library: "All library",
+  library: "All Library",
   categories: "Categories",
   monthly: "Monthly",
   search: "Add",

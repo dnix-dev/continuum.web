@@ -60,7 +60,7 @@ export function LibraryView({ type }: { type?: MediaType }) {
     <div className="flex flex-col gap-6">
       <header className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-large-title font-semibold">All library</h1>
+          <h1 className="text-large-title font-semibold">All Library</h1>
           <p className="text-secondary" aria-live="polite">
             {shown.length} of {library.length}{" "}
             {library.length === 1 ? "title" : "titles"}
