@@ -1,39 +1,95 @@
 import { Poster } from "@/components/media/Poster";
+import { cn } from "@/lib/cn";
+import { progressWords } from "@/lib/entries";
 import type { TrendingTitle } from "@/lib/landingData";
 import { typeLabel } from "@/lib/mediaTypes";
-import { ShowcaseStatus } from "./ShowcaseStatus";
+import { showcaseStatus } from "@/lib/showcaseOrder";
 
+/** What the card says about where you are: a label, and how far if known. */
+function standing(item: TrendingTitle, index: number) {
+  const status = showcaseStatus(item, index);
+  const { done } = progressWords(item.type);
+  const { place } = item;
+
+  if (status === "watching" && place) {
+    return {
+      label: "Continue",
+      percent: place.total
+        ? Math.round(((place.total - place.unwatched) / place.total) * 100)
+        : undefined,
+    };
+  }
+  if (status === "done") {
+    return {
+      label: done.charAt(0).toUpperCase() + done.slice(1),
+      percent: 100,
+    };
+  }
+  return { label: "Saved", percent: undefined };
+}
+
+/**
+ * One card of the floating stack: the cover fills it, a label sits at the top
+ * right, and the title and progress are written over a darkened foot.
+ */
 export function ShowcaseSlide({
   item,
   index,
+  front,
 }: {
   item: TrendingTitle;
   index: number;
+  /** Only the front card's words are shown; the others are a backdrop. */
+  front: boolean;
 }) {
+  const { label, percent } = standing(item, index);
+
   return (
-    // On phones the status runs under the poster and title, so it has the whole
-    // width; from 640px it sits beside the poster.
-    <div className="grid h-full grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-4 gap-y-3 rounded-lg bg-surface p-4 shadow-sm sm:grid-rows-[auto_auto] lg:gap-x-6 lg:p-6">
+    <div className="[container-type:inline-size] relative size-full overflow-hidden rounded-lg bg-surface text-(--on-poster)">
       <Poster
         id={item.id}
         title={item.title}
         src={item.posterUrl}
-        // Whole, never trimmed: its lettering is part of it.
-        // From 1024px as tall as the screen leaves room for, without crowding
-        // the words beside it on a narrow one.
-        className="w-20 rounded-md sm:row-span-2 sm:w-28 lg:h-[clamp(8rem,min(calc(100svh-32rem),24vw),28rem)] lg:w-auto"
+        className="absolute inset-0 aspect-auto size-full rounded-none object-top"
       />
-      <div className="min-w-0 sm:self-end">
-        <p className="line-clamp-3 text-body font-semibold text-balance lg:text-title">
-          {item.title}
-        </p>
-        <p className="text-caption text-secondary">
-          {typeLabel(item.type)}
-          {item.year && ` · ${item.year}`}
-        </p>
-      </div>
-      <div className="col-span-2 min-w-0 sm:col-span-1 sm:self-start">
-        <ShowcaseStatus item={item} index={index} />
+      <div
+        className={cn(
+          "transition-opacity duration-(--dur-deck) ease-(--ease)",
+          !front && "opacity-0",
+        )}
+      >
+        <span className="absolute top-[4cqw] right-[4cqw] rounded-full bg-(--poster-pill) px-[4cqw] py-[1.2cqw] text-[clamp(0.6875rem,4.5cqw,0.8125rem)] font-medium">
+          {label}
+        </span>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-(image:--poster-scrim) p-[clamp(0.625rem,5cqw,1rem)] pt-[clamp(2.5rem,16cqw,4rem)]">
+          <p className="line-clamp-2 text-[clamp(0.875rem,7cqw,1.25rem)] leading-tight font-semibold text-balance">
+            {item.title}
+          </p>
+          <p className="text-[clamp(0.6875rem,4.5cqw,0.8125rem)] opacity-85">
+            {typeLabel(item.type)}
+            {item.year && ` · ${item.year}`}
+          </p>
+          {percent !== undefined && (
+            <div className="mt-2 flex items-center gap-3">
+              <div
+                role="img"
+                aria-label={`${percent}% ${progressWords(item.type).done}`}
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--on-poster)/30"
+              >
+                <div
+                  className="h-full rounded-full bg-accent"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              <span
+                aria-hidden="true"
+                className="text-[clamp(0.6875rem,4.5cqw,0.8125rem)] font-semibold"
+              >
+                {percent}%
+              </span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

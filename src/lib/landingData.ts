@@ -10,7 +10,7 @@ export interface TrendingTitle {
   /** Whether it is out yet. */
   released: boolean;
   /** An example stopping point, from the real episode or chapter count. */
-  place?: { next: string; unwatched: number };
+  place?: { next: string; unwatched: number; total?: number };
 }
 
 export interface LandingData {

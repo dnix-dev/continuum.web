@@ -46,7 +46,7 @@ export function LandingPage({
             the left, the form on the right) and three from 1280px. */}
         <section
           aria-label="Introduction"
-          className="relative isolate flex min-h-[calc(100svh-var(--landing-bar))] flex-col justify-center gap-10 px-4 py-6 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_24rem] xl:px-16 2xl:px-24"
+          className="relative isolate flex min-h-[calc(100svh-var(--landing-bar))] flex-col justify-center gap-10 px-4 py-6 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_24rem] xl:px-16 2xl:px-24"
         >
           <WaveBackground className="-z-10" />
           <Hero trending={data.trending} />

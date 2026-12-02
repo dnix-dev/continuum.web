@@ -48,6 +48,7 @@ async function withPlace(title: TrendingTitle): Promise<TrendingTitle> {
       place: {
         next: `Chapter ${entries.length - LEFT_UNREAD + 1}`,
         unwatched: LEFT_UNREAD,
+        total: entries.length,
       },
     };
   } catch {

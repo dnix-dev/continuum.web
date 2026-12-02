@@ -61,6 +61,9 @@
 :root {
   --dur-fast: 120ms;
   --dur-base: 240ms;
+  /* The floating cards of the landing banner. */
+  --dur-deck: 700ms;
+  --ease-deck: cubic-bezier(0.22, 0.8, 0.24, 1);
   /* The landing page's top bar, with its line. */
   --landing-bar: calc(3.5rem + 1px + env(safe-area-inset-top));
   --sidebar-w: 280px;
@@ -72,6 +75,13 @@
   --poster-4: linear-gradient(150deg, #5a4570, #1d1626);
   --poster-5: linear-gradient(150deg, #6a5530, #231c0f);
   --on-poster: #ffffff;
+  --poster-pill: rgb(0 0 0 / 0.45);
+  /* The frosted rim round the banner's floating cards. */
+  --poster-rim: rgb(255 255 255 / 0.5);
+  --poster-rim-line: rgb(255 255 255 / 0.75);
+  --poster-rim-glow: rgb(255 255 255 / 0.45);
+  /* Darkens the foot of a poster so words on it can be read. */
+  --poster-scrim: linear-gradient(to top, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.55) 60%, transparent);
 }
 
 /* Mode: light (default) */
