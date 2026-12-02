@@ -14,12 +14,15 @@ export function LibraryList({
   collapsed = false,
   onNavigate,
   onAdd,
+  limit,
 }: {
   term: string;
   collapsed?: boolean;
   onNavigate?: () => void;
   /** Offered when nothing matches. */
   onAdd: (words: string) => void;
+  /** Show only this many, for a short "recent" list. Searching shows every match. */
+  limit?: number;
 }) {
   const { library, groups } = useLibrary();
   const { view, showView } = useView();
@@ -29,7 +32,7 @@ export function LibraryList({
         kind: "item" as const,
         item,
       }))
-    : libraryRows(library, groups);
+    : libraryRows(library, groups).slice(0, limit);
 
   return (
     <nav
@@ -40,7 +43,7 @@ export function LibraryList({
         collapsed && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       )}
     >
-      <ul className={cn("flex flex-col py-1", collapsed ? "gap-0.5" : "gap-1")}>
+      <ul className="flex flex-col gap-1 py-1">
         {rows.map((row) => {
           const id = row.kind === "item" ? row.item.id : row.id;
           const { title, detail } =

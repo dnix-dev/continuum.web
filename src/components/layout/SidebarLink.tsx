@@ -25,15 +25,17 @@ export function SidebarLink({
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center transition-colors duration-(--dur-fast) ease-(--ease)",
-        collapsed
-          ? "mx-auto size-11 justify-center rounded-full"
-          : "min-h-11 w-full gap-3 rounded-md px-3 font-medium",
+        // The icon is fixed to the left in both states, so it doesn't move.
+        "flex min-h-11 w-full items-center gap-3 rounded-full px-3.5 font-medium transition-colors duration-(--dur-fast) ease-(--ease)",
         active ? "bg-accent-soft" : "hover:bg-hover",
       )}
     >
       {icon}
-      {!collapsed && label}
+      {/* One line always, so it can't wrap and grow taller while the sidebar is
+          partway open. */}
+      {!collapsed && (
+        <span className="truncate whitespace-nowrap">{label}</span>
+      )}
     </button>
   );
 }

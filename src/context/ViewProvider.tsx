@@ -8,6 +8,7 @@ export type View =
   /** Every title; `type` starts it filtered to one type. */
   | { name: "library"; type?: MediaType }
   | { name: "categories" }
+  | { name: "monthly" }
   /**
    * The Add screen. `groupId`: titles added from here join that group.
    * `query`: words to start searching for.

@@ -27,7 +27,8 @@ export function HomeLogo({
       }}
       className={cn(
         "flex min-h-11 items-center gap-2.5 rounded-md transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover",
-        collapsed ? "w-11 justify-center" : "px-1.5",
+        // The mark sits at the same place whether or not the name shows.
+        collapsed ? "w-11 px-2" : "px-2",
       )}
     >
       <LogoMark size={32} />

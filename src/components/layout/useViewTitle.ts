@@ -5,6 +5,7 @@ const TITLES = {
   home: "Dashboard",
   library: "All library",
   categories: "Categories",
+  monthly: "Monthly",
   search: "Add",
   settings: "Settings",
 };

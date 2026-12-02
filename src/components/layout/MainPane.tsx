@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { GroupView } from "@/components/views/GroupView";
+import { MonthlyView } from "@/components/views/MonthlyView";
 import { LibraryView } from "@/components/views/LibraryView";
 import { CategoriesView } from "@/components/views/CategoriesView";
 import { HomeView } from "@/components/views/HomeView";
@@ -20,6 +21,8 @@ function renderView(view: View) {
       return <LibraryView key={view.type ?? "all"} type={view.type} />;
     case "categories":
       return <CategoriesView />;
+    case "monthly":
+      return <MonthlyView />;
     case "search":
       return (
         <SearchView
@@ -70,7 +73,8 @@ export function MainPane() {
           (view.name === "media" ||
             view.name === "group" ||
             view.name === "library" ||
-            view.name === "categories") &&
+            view.name === "categories" ||
+            view.name === "monthly") &&
             "lg:max-w-[max(48rem,85%)]",
         )}
       >

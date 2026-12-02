@@ -33,20 +33,29 @@ export function LibraryItem({
       aria-current={active ? "page" : undefined}
       title={`${title} (${detail})`}
       className={cn(
-        "flex items-center text-left transition-colors duration-(--dur-fast) ease-(--ease)",
-        // The icon strip shows only a round thumbnail.
-        collapsed
-          ? "mx-auto size-11 justify-center rounded-full"
-          : "min-h-14 w-full gap-3 rounded-md p-1.5",
-        active ? "bg-accent-soft" : "hover:bg-hover",
+        // One row in both states, with the thumbnail fixed to the left, so it
+        // stays exactly where it is as the sidebar opens and closes. The strip
+        // is just this row with the words clipped.
+        "group/row flex min-h-14 w-full items-center gap-3 rounded-full py-1.5 pr-3.5 pl-1.5 text-left transition-colors duration-(--dur-fast) ease-(--ease)",
+        // In the strip it is the thumbnail that is marked, in a circle (below).
+        !collapsed && (active ? "bg-accent-soft" : "hover:bg-hover"),
       )}
     >
-      <Poster
-        id={posterId}
-        title={title}
-        src={posterUrl}
-        className={collapsed ? "aspect-square size-9 rounded-full" : undefined}
-      />
+      {/* A circle round the thumbnail. Its negative margin keeps the row's size,
+          so the thumbnail doesn't move. */}
+      <span
+        className={cn(
+          "-m-1 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-(--dur-fast) ease-(--ease)",
+          collapsed && (active ? "bg-selected" : "group-hover/row:bg-hover"),
+        )}
+      >
+        <Poster
+          id={posterId}
+          title={title}
+          src={posterUrl}
+          className="aspect-square size-9 rounded-full"
+        />
+      </span>
       {!collapsed && (
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body font-medium">{title}</span>

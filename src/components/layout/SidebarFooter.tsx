@@ -26,7 +26,7 @@ export function SidebarFooter({
   // The narrow strip shows the picture alone, which then opens Settings.
   if (collapsed) {
     return (
-      <div className="flex justify-center border-t border-border p-3">
+      <div className="flex border-t border-border p-3">
         <button
           type="button"
           aria-label="Settings"
@@ -34,7 +34,9 @@ export function SidebarFooter({
           aria-current={active ? "page" : undefined}
           onClick={open}
           className={cn(
-            "flex size-11 items-center justify-center rounded-full transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover",
+            // As tall as the opened footer, and the picture 6px in, where it sits
+            // when opened too.
+            "ml-0.5 flex size-11 items-center justify-center rounded-full transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover",
             active && "bg-accent-soft",
           )}
         >
@@ -50,7 +52,11 @@ export function SidebarFooter({
 
   return (
     <div className="flex items-center gap-2 border-t border-border p-3">
-      {user && <UserBadge user={user} />}
+      {user && (
+        <div className="min-w-0 flex-1 pl-1.5">
+          <UserBadge user={user} />
+        </div>
+      )}
       <IconButton
         label="Settings"
         aria-current={active ? "page" : undefined}

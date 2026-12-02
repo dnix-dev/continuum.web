@@ -14,8 +14,9 @@ export function SidebarHeader({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 p-3",
-        collapsed ? "justify-center" : "justify-between",
+        // Left-aligned in both states: centring in a strip that is still
+        // growing would slide the logo across as the sidebar opens.
+        "flex items-center justify-between gap-2 p-3",
       )}
     >
       <HomeLogo collapsed={collapsed} onNavigate={onClose} />
