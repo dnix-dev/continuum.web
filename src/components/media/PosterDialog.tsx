@@ -37,9 +37,10 @@ export function PosterDialog({
           ref={popup}
           // The window itself, so no box is selected and no keyboard opens.
           initialFocus={popup}
-          // As large as the screen allows, so the pictures can be judged. Only
+          // As large as the screen allows, so the pictures can be judged: 90% of the
+          // width and height of a phone, and up to 56rem wide beyond. Only
           // they scroll; the buttons stay in reach.
-          className="fixed top-1/2 left-1/2 z-30 flex max-h-[92dvh] w-[min(56rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg bg-raised p-4 shadow-lg outline-hidden sm:p-6"
+          className="fixed top-1/2 left-1/2 z-30 flex max-h-[90dvh] w-[90vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg bg-raised p-4 shadow-lg outline-hidden sm:w-[min(56rem,calc(100vw-1rem))] sm:p-6"
         >
           <Dialog.Title className="text-title font-semibold break-words">
             Poster for {item.title}
@@ -57,6 +58,7 @@ export function PosterDialog({
                 title={item.title}
                 source={source}
                 busy={busy}
+                current={item.posterUrl}
                 onChoose={(url) => void choose(url)}
               />
             </div>

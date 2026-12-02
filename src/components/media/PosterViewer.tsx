@@ -1,8 +1,10 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CloseIcon, PencilIcon } from "@/components/ui/icons";
+
+const CLOSE_PX = 90;
 
 const BUTTON =
   "absolute rounded-sm bg-raised p-2 text-primary shadow-sm transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover";
@@ -10,7 +12,7 @@ const BUTTON =
 /**
  * A poster shown as large as the screen allows, whole: the box takes the
  * picture's own shape, so nothing is cut off. 90% of the screen's height on a
- * phone, 80% from 640px. Escape or a tap outside closes it.
+ * phone, 80% from 640px. Escape, a tap outside or a pull down closes it.
  */
 export function PosterViewer({
   title,
@@ -26,6 +28,11 @@ export function PosterViewer({
 }) {
   // Width over height. A poster's usual 2:3 until the picture says otherwise.
   const [ratio, setRatio] = useState(2 / 3);
+  // A pull downwards on the picture moves it with the finger, and closes it if
+  // pulled far enough, as a phone's own gesture does.
+  const [pull, setPull] = useState(0);
+  const [letGo, setLetGo] = useState(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
@@ -34,10 +41,44 @@ export function PosterViewer({
         <Dialog.Popup className="fixed top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 outline-hidden">
           <Dialog.Title className="sr-only">Poster for {title}</Dialog.Title>
           <div
-            // Tall as allowed, or as tall as the width allows for this shape
-            // (1rem of margin across); the box then fits the picture exactly.
-            style={{ "--ratio": ratio } as React.CSSProperties}
-            className="relative [aspect-ratio:var(--ratio)] h-[min(var(--room),calc((100vw-1rem)/var(--ratio)))] [--room:90dvh] sm:[--room:80dvh]"
+            // Tall as allowed, or as tall as 90% of the width allows for this shape
+            // (90% of the screen across); the box then fits the picture exactly.
+            style={
+              {
+                "--ratio": ratio,
+                transform: pull ? `translateY(${pull}px)` : undefined,
+                // Eased back only when let go; while pulling it just follows.
+                transition: letGo ? "transform 200ms ease-out" : undefined,
+              } as React.CSSProperties
+            }
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              start.current =
+                e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+              setLetGo(false);
+            }}
+            onTouchMove={(e) => {
+              const from = start.current;
+              if (!from) return;
+              const t = e.touches[0];
+              const down = t.clientY - from.y;
+              const across = Math.abs(t.clientX - from.x);
+              // Upwards or mostly sideways isn't this gesture.
+              if (down <= 0 || across > down) return setPull(0);
+              setPull(down);
+            }}
+            onTouchEnd={() => {
+              start.current = null;
+              if (pull > CLOSE_PX) return onClose();
+              setLetGo(true);
+              setPull(0);
+            }}
+            onTouchCancel={() => {
+              start.current = null;
+              setLetGo(true);
+              setPull(0);
+            }}
+            className="relative [aspect-ratio:var(--ratio)] h-[min(var(--room),calc((90vw)/var(--ratio)))] touch-none [--room:90dvh] sm:[--room:80dvh]"
           >
             {/* The source's own picture; sizes are theirs, so none is chosen here. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -33,14 +33,15 @@ export function MediaHeader({
 
   return (
     <header className="flex items-start gap-3 sm:gap-4">
-      <div className="relative flex self-stretch lg:self-start">
+      <div className="relative flex shrink-0 self-start">
         <Poster
           id={item.id}
           title={item.title}
           src={item.posterUrl}
-          // On phones as tall as the text beside it, trimming its sides if it
-          // must; from 1024px a full-size poster.
-          className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md lg:aspect-2/3 lg:w-60 lg:text-large-title"
+          // Always the whole poster in its own 2:3 shape, never trimmed to
+          // match the text beside it. Wider on phones than it was, wider again
+          // from 640px, and full size from 1024px.
+          className="aspect-2/3 w-32 rounded-md sm:w-40 lg:w-60 lg:text-large-title"
         />
         {onAddPoster && (
           // The whole poster is the button: it shows the poster larger, and the
