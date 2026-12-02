@@ -5,19 +5,23 @@ import { StartButtons } from "./StartButtons";
 
 export function Hero({ trending }: { trending: TrendingTitle[] }) {
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <h1 className="text-display font-semibold tracking-tight text-balance lg:text-display-lg">
-        Tired of forgetting where you left off?
-      </h1>
-      <p className="text-body text-secondary">
-        Which episode, which chapter, or did you already finish that movie?
-        Continuum keeps your place. It&apos;s a tracker, not a streaming site.
-      </p>
-      <div className="my-1">
-        <StartButtons />
+    // From 1280px this wrapper steps aside, so the words and the slider become
+    // separate columns of the page's grid.
+    <div className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-4 lg:col-start-1 lg:max-w-none xl:contents">
+      <div className="flex min-w-0 flex-col gap-4 xl:col-start-1 xl:row-start-1">
+        <h1 className="text-display font-semibold tracking-tight text-balance lg:text-display-lg">
+          Tired of forgetting where you left off?
+        </h1>
+        <p className="text-body text-secondary">
+          Which episode, which chapter, or did you already finish that movie?
+          Continuum keeps your place. It&apos;s a tracker, not a streaming site.
+        </p>
+        <div className="my-1">
+          <StartButtons />
+        </div>
       </div>
       {trending.length > 0 && (
-        <>
+        <div className="flex min-w-0 flex-col gap-4 xl:col-start-2 xl:row-start-1">
           {/* For keyboards: past the slider's many stops, to the form. */}
           <a
             href="#sign-in"
@@ -26,7 +30,7 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
             Skip the examples
           </a>
           <Showcase titles={showcaseOrder(trending)} />
-        </>
+        </div>
       )}
     </div>
   );

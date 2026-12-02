@@ -38,35 +38,32 @@ export function LandingPage({
       <main
         id="content"
         tabIndex={-1}
-        // A column on phones, where the form follows the examples; from 1024px
-        // it sits beside the headline.
-        className="flex w-full flex-1 flex-col gap-20 overflow-x-clip px-4 pb-8 outline-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:content-start lg:items-center lg:gap-x-16 lg:gap-y-32 lg:px-[max(2rem,calc((100%-72rem)/2+2rem))] lg:pb-16"
+        // The waves are wider than the page, so the edges are trimmed here.
+        className="flex w-full flex-1 flex-col overflow-x-clip outline-hidden"
       >
-        {/* The first screen: everything under the top bar, and no more. It
-            grows only if a very short screen can't hold it. */}
-        {/* From 1024px the waves sit behind the headline and the form. */}
-        <div className="relative hidden lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:block lg:self-stretch">
-          <WaveBackground />
-        </div>
-        {/* On phones the banner is just this block, so it carries the waves. */}
-        <div className="relative isolate mx-auto flex min-h-[calc(100svh-var(--landing-bar))] w-full max-w-md flex-col justify-center py-4 lg:col-start-1 lg:row-start-1 lg:max-w-none">
-          <WaveBackground className="-z-10 lg:hidden" />
+        {/* The banner: the first screen, under the top bar and no more. It is
+            a column on phones, two columns from 1024px (words and slider on
+            the left, the form on the right) and three from 1280px. */}
+        <section
+          aria-label="Introduction"
+          className="relative isolate flex min-h-[calc(100svh-var(--landing-bar))] flex-col justify-center gap-10 px-4 py-6 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_24rem] xl:px-16 2xl:px-24"
+        >
+          <WaveBackground className="-z-10" />
           <Hero trending={data.trending} />
-        </div>
-        <div className="relative order-2 mx-auto w-full max-w-md lg:order-none lg:col-start-2 lg:row-start-1">
-          <AuthCard google={google} />
-        </div>
-        <div className="order-1 lg:order-none lg:col-span-2">
+          <div className="mx-auto w-full max-w-md lg:col-start-2 lg:row-start-1 lg:max-w-none xl:col-start-3">
+            <AuthCard google={google} />
+          </div>
+        </section>
+        {/* Everything after the banner. */}
+        <div className="flex flex-col gap-20 px-4 pt-20 pb-8 lg:gap-32 lg:px-8 lg:pb-16 xl:px-16 2xl:px-24">
           <PainPoints data={data} />
-        </div>
-        <div className="order-3 flex flex-col gap-20 lg:order-none lg:col-span-2 lg:gap-32">
           <AppPicture />
           <KeepYourPlace />
           <HowItWorks />
           <ClosingCta />
         </div>
       </main>
-      <div className="mx-auto w-full max-w-6xl px-4 lg:px-8">
+      <div className="w-full px-4 lg:px-8 xl:px-16 2xl:px-24">
         <LandingFooter />
       </div>
     </div>

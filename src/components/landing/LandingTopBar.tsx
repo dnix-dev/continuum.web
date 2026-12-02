@@ -13,7 +13,7 @@ export function LandingTopBar() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-glass pt-[env(safe-area-inset-top)] backdrop-blur-glass">
-      <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between px-4 lg:px-8">
+      <div className="flex min-h-14 items-center justify-between px-4 lg:px-8 xl:px-16 2xl:px-24">
         <Link
           href="/"
           className="flex min-h-11 items-center rounded-sm text-title font-semibold"
