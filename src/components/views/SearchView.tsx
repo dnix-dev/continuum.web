@@ -8,10 +8,17 @@ import { SourceCredits } from "@/components/search/SourceCredits";
 import { useSearchScope } from "@/components/search/useSearchScope";
 import { useTitleSearch } from "@/components/search/useTitleSearch";
 import { Button } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { BookIcon, GridIcon, TvIcon } from "@/components/ui/icons";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { SCOPE_HINTS, SEARCH_SCOPES } from "@/lib/searchScope";
+
+const SCOPE_ICONS = {
+  all: <GridIcon />,
+  watch: <TvIcon />,
+  read: <BookIcon />,
+};
 
 export function SearchView({
   groupId,
@@ -67,17 +74,17 @@ export function SearchView({
             placeholder={SCOPE_HINTS[scope].box}
           />
         </div>
-        <fieldset className="sm:w-64">
-          <legend className="sr-only">Search in</legend>
-          <SegmentedControl
-            name="search-scope"
-            options={SEARCH_SCOPES}
+        <div className="sm:w-80 sm:shrink-0">
+          <SegmentedTabs
+            aria-label="Search in"
+            items={SEARCH_SCOPES.map((one) => ({
+              ...one,
+              icon: SCOPE_ICONS[one.value],
+            }))}
             value={scope}
-            onChange={setScope}
-            // As tall as the box beside it.
-            className="bg-surface shadow-sm [&_label]:min-h-9"
+            onValueChange={setScope}
           />
-        </fieldset>
+        </div>
       </div>
       <SearchResults
         state={state}

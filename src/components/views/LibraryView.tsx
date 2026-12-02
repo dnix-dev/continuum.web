@@ -72,7 +72,6 @@ export function LibraryView({ type }: { type?: MediaType }) {
 
       <div className="flex flex-col gap-4">
         <StatusSwitch
-          name="library-status"
           value={filter.status}
           onChange={(status) => setFilter({ ...filter, status })}
         />

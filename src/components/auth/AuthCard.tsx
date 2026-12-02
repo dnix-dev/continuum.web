@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { signInWithGoogle } from "@/lib/authActions";
 import { DemoButton } from "./DemoButton";
 import { GoogleButton } from "./GoogleButton";
@@ -58,14 +58,11 @@ export function AuthCard({ google }: { google: boolean }) {
       // library card's search box.
       className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card outline-hidden sm:p-6"
     >
-      <SegmentedControl
-        // A soft track; the chosen tab is a raised surface pill with an accent label.
-        className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-accent"
-        name="auth-tab"
-        options={TABS}
+      <SegmentedTabs
+        aria-label="Choose a form"
+        items={TABS.map((one) => ({ ...one, disabled: busy !== null }))}
         value={tab}
-        disabled={busy !== null}
-        onChange={(value) => {
+        onValueChange={(value) => {
           setTab(value);
           setError("");
         }}

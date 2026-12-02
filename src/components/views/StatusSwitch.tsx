@@ -1,33 +1,36 @@
 "use client";
 
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import {
+  BookmarkIcon,
+  ClockIcon,
+  DoneIcon,
+  GridIcon,
+} from "@/components/ui/icons";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { StatusFilter } from "@/lib/libraryFilter";
 
-const STATUSES: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "ongoing", label: "Ongoing" },
-  { value: "done", label: "Done" },
-  { value: "new", label: "Not started" },
-];
+// The same marks the app uses for progress everywhere.
+const STATUSES = [
+  { value: "all", label: "All", icon: <GridIcon /> },
+  { value: "ongoing", label: "Ongoing", icon: <BookmarkIcon /> },
+  { value: "done", label: "Done", icon: <DoneIcon /> },
+  { value: "new", label: "Not started", icon: <ClockIcon /> },
+] as const;
 
-/** All, Ongoing, Done or Not started, in the style of the Sign in / Sign up switch. */
+/** All, Ongoing, Done or Not started, as tabs. */
 export function StatusSwitch({
-  name,
   value,
   onChange,
 }: {
-  /** Tells this switch from another on the same page. */
-  name: string;
   value: StatusFilter;
   onChange: (value: StatusFilter) => void;
 }) {
   return (
-    <SegmentedControl
-      className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-accent"
-      name={name}
-      options={STATUSES}
+    <SegmentedTabs
+      aria-label="Show titles by progress"
+      items={STATUSES}
       value={value}
-      onChange={onChange}
+      onValueChange={onChange}
     />
   );
 }

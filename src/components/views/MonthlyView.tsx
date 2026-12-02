@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { SortIcon } from "@/components/ui/icons";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import {
+  BookIcon,
+  CategoryIcon,
+  GridIcon,
+  SortIcon,
+  TvIcon,
+} from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { useLibrary } from "@/context/LibraryProvider";
 import { typeInfo, typeLabel } from "@/lib/mediaTypes";
@@ -31,19 +37,6 @@ const SORTS: { value: MonthSort; label: string }[] = [
 ];
 
 type Kind = "all" | "watch" | "read" | "other";
-
-/** A switch option: the name, with how many entries it holds. */
-const option = (value: Kind, name: string, count?: number) => ({
-  value,
-  label: (
-    <span className="flex items-center gap-1.5">
-      {name}
-      {count !== undefined && (
-        <span className="text-caption font-semibold text-accent">{count}</span>
-      )}
-    </span>
-  ),
-});
 
 /** What you watched and read in a month, picked with the arrows. */
 export function MonthlyView() {
@@ -95,20 +88,42 @@ export function MonthlyView() {
           {/* The switch and the sort side by side, stacked on a narrow screen. */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="min-w-0 sm:flex-1">
-              <SegmentedControl
-                // The same soft track as the status switch on All Library.
-                className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-primary"
-                name="monthly-kind"
-                options={[
-                  option("all", "All"),
-                  option("watch", "Watched", month.watched),
-                  option("read", "Read", month.read),
+              <SegmentedTabs
+                aria-label="Show what you watched or read"
+                items={[
+                  {
+                    value: "all",
+                    label: "All",
+                    // Everything marked that month: watched, read and the rest.
+                    count: month.watched + month.read + month.other,
+                    icon: <GridIcon />,
+                  },
+                  {
+                    value: "watch",
+                    label: "Watched",
+                    count: month.watched,
+                    icon: <TvIcon />,
+                  },
+                  {
+                    value: "read",
+                    label: "Read",
+                    count: month.read,
+                    icon: <BookIcon />,
+                  },
+                  // Only in months that have some.
                   ...(month.other > 0
-                    ? [option("other", "Other", month.other)]
+                    ? [
+                        {
+                          value: "other" as const,
+                          label: "Other",
+                          count: month.other,
+                          icon: <CategoryIcon />,
+                        },
+                      ]
                     : []),
                 ]}
                 value={kind}
-                onChange={setKind}
+                onValueChange={setKind}
               />
             </div>
             <div className="sm:w-56 sm:shrink-0">
