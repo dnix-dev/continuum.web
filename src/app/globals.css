@@ -23,10 +23,10 @@
   --text-large-title: 1.75rem;
   --text-large-title--line-height: 2.125rem;
   /* The landing page's headline only: phones, then from 1024px. */
-  --text-display: 2.125rem;
-  --text-display--line-height: 2.5rem;
-  --text-display-lg: 3rem;
-  --text-display-lg--line-height: 3.375rem;
+  /* The landing headline grows with the screen: 28px on a phone, about 38px
+     at 1440px wide and 42px at 1920px. */
+  --text-display-fluid: clamp(1.75rem, 1.45rem + 1vw, 3rem);
+  --text-display-fluid--line-height: 1.12;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --blur-glass: 20px;

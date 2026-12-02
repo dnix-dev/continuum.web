@@ -50,7 +50,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 | `--ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | `--sidebar-w` / `--sidebar-w-collapsed` | 280px / 72px |
 | `--text-caption` / `-body` / `-title` / `-large-title` | Type size steps |
-| `--text-display` / `-display-lg` | The landing page headline, on phones and from 1024px |
+| `--text-display-fluid` | The landing page headline; grows with the screen width (28px on a phone, about 38px at 1440px, 42px at 1920px) |
 | `--poster-1` to `--poster-5`, `--on-poster` | Placeholder poster artwork |
 
 ## Accent presets (starting list, easy to change)
