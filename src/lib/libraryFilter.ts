@@ -28,6 +28,10 @@ const STATUS_OF: Record<
   ReturnType<typeof statusOf>
 > = { ongoing: "progress", done: "done", new: "new" };
 
+/** Whether a title is at the chosen stage; "all" lets everything through. */
+export const matchesStatus = (item: MediaItem, status: StatusFilter) =>
+  status === "all" || statusOf(item.entries) === STATUS_OF[status];
+
 const byTitle = (a: MediaItem, b: MediaItem) =>
   a.title.localeCompare(b.title, undefined, {
     sensitivity: "base",
@@ -53,8 +57,7 @@ export function filterLibrary(library: MediaItem[], filter: LibraryFilter) {
   return library
     .filter(
       (item) =>
-        (filter.status === "all" ||
-          statusOf(item.entries) === STATUS_OF[filter.status]) &&
+        matchesStatus(item, filter.status) &&
         (filter.type === "all" || item.type === filter.type) &&
         (filter.year === "all" || String(item.year ?? "") === filter.year),
     )

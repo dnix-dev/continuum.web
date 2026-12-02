@@ -35,11 +35,10 @@ export function LibraryPosterCard({
           src={posterUrl}
           className="w-full rounded-md text-title"
         />
-        <StatusMark
-          status={status}
-          size="sm"
-          className="absolute top-2 right-2 shadow-sm"
-        />
+        {/* On a solid disc, so it can be told from any artwork behind it. */}
+        <span className="absolute top-1.5 right-1.5 rounded-full bg-surface p-0.5 shadow-sm">
+          <StatusMark status={status} size="md" />
+        </span>
         <span className="sr-only">{STATUS_LABEL[status]}</span>
       </span>
       <span className="min-w-0">

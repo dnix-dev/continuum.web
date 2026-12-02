@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { LibraryItem } from "@/components/layout/LibraryItem";
-import { LibraryPosterCard } from "./LibraryPosterCard";
-import { useLibraryLayout } from "./useLibraryLayout";
+import { LayoutToggle } from "./LayoutToggle";
+import { StatusSwitch } from "./StatusSwitch";
+import { TitleGrid } from "./TitleGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
-import { GridIcon, ListIcon } from "@/components/ui/icons";
-import { IconButton } from "@/components/ui/IconButton";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
@@ -19,18 +16,9 @@ import {
   yearsIn,
   type LibraryFilter,
   type SortOrder,
-  type StatusFilter,
 } from "@/lib/libraryFilter";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaType } from "@/types/media";
-import { statusOf } from "@/lib/status";
-
-const STATUSES: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "ongoing", label: "Ongoing" },
-  { value: "done", label: "Done" },
-  { value: "new", label: "Not started" },
-];
 
 const SORTS: { value: SortOrder; label: string }[] = [
   { value: "updated", label: "Recently updated" },
@@ -48,7 +36,6 @@ export function LibraryView({ type }: { type?: MediaType }) {
     ...NO_FILTER,
     type: type ?? "all",
   });
-  const [layout, setLayout] = useLibraryLayout();
   const shown = filterLibrary(library, filter);
   // Sorting alone isn't a filter, so it doesn't offer "Clear filters".
   const filtered =
@@ -78,32 +65,12 @@ export function LibraryView({ type }: { type?: MediaType }) {
             {library.length === 1 ? "title" : "titles"}
           </p>
         </div>
-        <div role="group" aria-label="Layout" className="flex gap-1">
-          {(
-            [
-              { value: "list", label: "List view", icon: <ListIcon /> },
-              { value: "grid", label: "Grid view", icon: <GridIcon /> },
-            ] as const
-          ).map(({ value, label, icon }) => (
-            <IconButton
-              key={value}
-              label={label}
-              aria-pressed={layout === value}
-              className="aria-pressed:bg-accent-soft aria-pressed:text-accent"
-              onClick={() => setLayout(value)}
-            >
-              {icon}
-            </IconButton>
-          ))}
-        </div>
+        <LayoutToggle />
       </header>
 
       <div className="flex flex-col gap-4">
-        <SegmentedControl
-          // The same soft track as the Sign in / Sign up switch.
-          className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-accent"
+        <StatusSwitch
           name="library-status"
-          options={STATUSES}
           value={filter.status}
           onChange={(status) => setFilter({ ...filter, status })}
         />
@@ -152,35 +119,14 @@ export function LibraryView({ type }: { type?: MediaType }) {
       </div>
 
       {shown.length ? (
-        <ul
-          className={
-            layout === "grid"
-              ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3"
-              : "flex flex-col gap-1"
-          }
-        >
-          {shown.map((item) => {
-            const props = {
-              posterId: item.id,
-              posterUrl: item.posterUrl,
-              title: item.title,
-              detail: [typeLabel(item.type), item.year]
-                .filter(Boolean)
-                .join(" · "),
-              status: statusOf(item.entries),
-              onSelect: () => showView({ name: "media", id: item.id }),
-            };
-            return (
-              <li key={item.id}>
-                {layout === "grid" ? (
-                  <LibraryPosterCard {...props} />
-                ) : (
-                  <LibraryItem {...props} active={false} collapsed={false} />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <TitleGrid
+          titles={shown.map((item) => ({
+            item,
+            detail: [typeLabel(item.type), item.year]
+              .filter(Boolean)
+              .join(" · "),
+          }))}
+        />
       ) : (
         <p className="py-8 text-center text-secondary">
           No titles match these filters.

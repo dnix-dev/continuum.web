@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /** A row of radio buttons styled as one control; arrow keys work natively. */
@@ -10,7 +11,7 @@ export function SegmentedControl<T extends string>({
   className,
 }: {
   name: string;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: ReactNode }[];
   value: T;
   onChange: (value: T) => void;
   disabled?: boolean;
