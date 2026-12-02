@@ -2,6 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { useRef, useState } from "react";
+import { cn } from "@/lib/cn";
 import { CloseIcon, PencilIcon } from "@/components/ui/icons";
 import { usePosterGestures } from "./usePosterGestures";
 
@@ -11,7 +12,8 @@ const BUTTON =
 /**
  * A poster shown as large as the screen allows, whole: the box takes the
  * picture's own shape, so nothing is cut off. 90% of the screen's height on a
- * phone, 80% from 640px. Pinch or double-tap to zoom and drag to look around;
+ * phone, 80% from 640px. Pinch or double-tap to zoom and drag to look around (the wheel, a
+ * double click and a drag with a mouse);
  * a pull down (when not zoomed), a tap outside or Escape closes it.
  */
 export function PosterViewer({
@@ -29,7 +31,10 @@ export function PosterViewer({
   // Width over height. A poster's usual 2:3 until the picture says otherwise.
   const [ratio, setRatio] = useState(2 / 3);
   const box = useRef<HTMLDivElement>(null);
-  const { handlers, boxStyle, pictureStyle } = usePosterGestures(box, onClose);
+  const { handlers, boxStyle, pictureStyle, zoomed } = usePosterGestures(
+    box,
+    onClose,
+  );
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
@@ -43,7 +48,11 @@ export function PosterViewer({
             // (90% of the screen across); the box then fits the picture exactly.
             style={{ "--ratio": ratio, ...boxStyle } as React.CSSProperties}
             {...handlers}
-            className="relative [aspect-ratio:var(--ratio)] h-[min(var(--room),calc((90vw)/var(--ratio)))] touch-none [--room:90dvh] sm:[--room:80dvh]"
+            className={cn(
+              "relative [aspect-ratio:var(--ratio)] h-[min(var(--room),calc((90vw)/var(--ratio)))] touch-none [--room:90dvh] sm:[--room:80dvh]",
+              // A zoomed picture can be dragged with a mouse.
+              zoomed && "cursor-grab active:cursor-grabbing",
+            )}
           >
             {/* Clips the picture when it is zoomed, so it stays within the box. */}
             <div className="absolute inset-0 overflow-hidden rounded-lg shadow-lg">

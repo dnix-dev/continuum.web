@@ -1,4 +1,10 @@
-import { useRef, useState, type TouchEvent } from "react";
+import {
+  useRef,
+  useState,
+  type MouseEvent,
+  type TouchEvent,
+  type WheelEvent,
+} from "react";
 
 const CLOSE_PX = 90;
 const MAX_SCALE = 4;
@@ -18,9 +24,10 @@ const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value));
 
 /**
- * Touch gestures on the enlarged poster: pinch to zoom, drag to move a zoomed
- * picture, a double tap to zoom in or out, and, when not zoomed, a pull down
- * that closes it.
+ * Gestures on the enlarged poster. On a touch screen: pinch to zoom, drag to
+ * move a zoomed picture, a double tap to zoom in or out, and, when not zoomed,
+ * a pull down that closes it. With a mouse: the wheel zooms where the pointer
+ * is, a drag moves a zoomed picture, and a double click zooms in or out.
  */
 export function usePosterGestures(
   box: React.RefObject<HTMLElement | null>,
@@ -33,6 +40,7 @@ export function usePosterGestures(
   const [easing, setEasing] = useState(false);
   const gesture = useRef<Gesture>(null);
   const lastTap = useRef(0);
+  const dragging = useRef<{ at: Touch1; pan: Touch1 } | null>(null);
 
   // How far a picture zoomed to `s` can be moved before its edge shows.
   const limit = (s: number) => {
@@ -125,8 +133,61 @@ export function usePosterGestures(
     setEasing(true);
   };
 
+  // Zooms to `next`, keeping the spot under the pointer where it is.
+  const zoomAt = (next: number, clientX: number, clientY: number) => {
+    const rect = box.current?.getBoundingClientRect();
+    const ratio = next / scale;
+    const px = rect ? clientX - (rect.left + rect.width / 2) : 0;
+    const py = rect ? clientY - (rect.top + rect.height / 2) : 0;
+    setScale(next);
+    if (next === 1) return setPan({ x: 0, y: 0 });
+    place(
+      next,
+      pan.x * ratio + px * (1 - ratio),
+      pan.y * ratio + py * (1 - ratio),
+    );
+  };
+
+  const onWheel = (e: WheelEvent) => {
+    setEasing(false);
+    zoomAt(
+      clamp(scale * Math.exp(-e.deltaY * 0.0015), 1, MAX_SCALE),
+      e.clientX,
+      e.clientY,
+    );
+  };
+  const onDoubleClick = (e: MouseEvent) => {
+    setEasing(true);
+    zoomAt(scale > 1 ? 1 : DOUBLE_TAP_SCALE, e.clientX, e.clientY);
+  };
+  const onMouseDown = (e: MouseEvent) => {
+    if (e.button !== 0 || scale === 1) return;
+    setEasing(false);
+    dragging.current = { at: { x: e.clientX, y: e.clientY }, pan };
+  };
+  const onMouseMove = (e: MouseEvent) => {
+    const d = dragging.current;
+    if (d)
+      place(scale, d.pan.x + e.clientX - d.at.x, d.pan.y + e.clientY - d.at.y);
+  };
+  const endDrag = () => {
+    dragging.current = null;
+  };
+
   return {
-    handlers: { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel: reset },
+    zoomed: scale > 1,
+    handlers: {
+      onTouchStart,
+      onTouchMove,
+      onTouchEnd,
+      onTouchCancel: reset,
+      onWheel,
+      onDoubleClick,
+      onMouseDown,
+      onMouseMove,
+      onMouseUp: endDrag,
+      onMouseLeave: endDrag,
+    },
     /** Moves the whole box while pulling down. */
     boxStyle: {
       transform: pull ? `translateY(${pull}px)` : undefined,
