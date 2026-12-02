@@ -17,7 +17,7 @@ export function LibraryCard({ movies }: { movies: LandingData["movies"] }) {
     <DemoCard label="Your library">
       <p className="text-title font-semibold tracking-tight">Your library</p>
       <p className="text-caption text-muted">{movies.length} movies watched</p>
-      <label className="mt-3 flex min-h-11 items-center gap-2 rounded-md bg-hover px-3 text-muted focus-within:outline-2 focus-within:outline-accent">
+      <label className="mt-3 flex h-10 items-center gap-2 rounded-md border border-transparent bg-hover px-3 text-muted transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-accent focus-within:bg-surface focus-within:text-accent focus-within:shadow-(--shadow-field-focus) hover:bg-selected">
         <SearchIcon />
         <input
           type="search"

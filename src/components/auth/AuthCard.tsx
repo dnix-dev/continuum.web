@@ -56,7 +56,7 @@ export function AuthCard({ google }: { google: boolean }) {
       // The same shell as the demo cards below it: surface, hairline border, wide
       // soft shadow. The fields are quiet fills with no outline, like the
       // library card's search box.
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card outline-hidden sm:p-6 [&_input:not([type=checkbox]):not([type=radio])]:border-transparent [&_input:not([type=checkbox]):not([type=radio])]:bg-hover [&_input:not([type=checkbox]):not([type=radio])]:shadow-none [&_input:not([type=checkbox]):not([type=radio])]:focus-visible:border-accent"
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card outline-hidden sm:p-6"
     >
       <SegmentedControl
         // A soft track; the chosen tab is a raised surface pill with an accent label.

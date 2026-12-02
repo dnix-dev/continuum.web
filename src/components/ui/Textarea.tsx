@@ -1,5 +1,6 @@
 import { useId, type ComponentProps } from "react";
 import { cn } from "@/lib/cn";
+import { FIELD } from "./Input";
 
 export function Textarea({
   label,
@@ -17,10 +18,7 @@ export function Textarea({
         id={id}
         rows={2}
         maxLength={1000}
-        className={cn(
-          "w-full resize-y rounded-md border border-field bg-surface px-4 py-2.5 text-body text-primary shadow-sm placeholder:text-muted",
-          className,
-        )}
+        className={cn(FIELD, "resize-y px-3 py-2.5", className)}
         {...props}
       />
     </div>
