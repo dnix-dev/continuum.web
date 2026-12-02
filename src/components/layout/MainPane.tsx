@@ -71,7 +71,10 @@ export function MainPane() {
       id="content"
       tabIndex={-1}
       // `isolate`: nothing layered inside the page can rise above the menu.
-      className="isolate min-h-0 flex-1 overflow-y-auto outline-hidden"
+      // `relative`: the page's hidden screen-reader text (one in every list row) is
+      // placed against this box and scrolls with it. Without it, that text is
+      // placed against the whole window and gives the document its own scrollbar.
+      className="relative isolate min-h-0 flex-1 overflow-y-auto outline-hidden"
     >
       <div
         className={cn(
@@ -79,14 +82,15 @@ export function MainPane() {
           // Only the dashboard fills the screen with columns of cards; the rest
           // read as one.
           view.name !== "home" && "max-w-3xl",
-          // On desktop every other page but Settings takes 85% of the space,
+          // On desktop every other page takes 85% of the space,
           // and never less than the narrow ones get.
           (view.name === "search" ||
             view.name === "media" ||
             view.name === "group" ||
             view.name === "library" ||
             view.name === "categories" ||
-            view.name === "monthly") &&
+            view.name === "monthly" ||
+            view.name === "settings") &&
             "lg:max-w-[max(48rem,85%)]",
         )}
       >

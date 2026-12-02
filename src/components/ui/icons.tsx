@@ -249,3 +249,25 @@ export const SearchMinusIcon = () => (
     <path d="M20 20l-4.2-4.2M8.5 11h5" />
   </Icon>
 );
+export const LayersIcon = () => (
+  <Icon>
+    <path d="M12 4l8 4.2-8 4.2-8-4.2z" />
+    <path d="M4 12.2l8 4.2 8-4.2M4 16.2l8 4.2 8-4.2" />
+  </Icon>
+);
+export const BoltIcon = () => (
+  <Icon>
+    <path d="M13 3L5 13.5h6L10.5 21 19 10h-6z" />
+  </Icon>
+);
+export const ScrollIcon = () => (
+  <Icon>
+    <rect x="6" y="3.5" width="12" height="17" rx="2.5" />
+    <path d="M9.5 8h5M9.5 12h5M9.5 16h3" />
+  </Icon>
+);
+export const FolderIcon = () => (
+  <Icon>
+    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2.2h5.5A2.5 2.5 0 0 1 20 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z" />
+  </Icon>
+);

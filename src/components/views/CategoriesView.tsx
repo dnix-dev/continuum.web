@@ -1,11 +1,12 @@
 "use client";
 
+import { CategoryCard } from "@/components/library/category-card";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { categoriesIn } from "@/lib/libraryFilter";
-import { cn } from "@/lib/cn";
+import { viewToHash } from "@/lib/viewUrl";
 
 /** Your titles by type, with how many are done, ongoing and not started. */
 export function CategoriesView() {
@@ -28,61 +29,33 @@ export function CategoriesView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-large-title font-semibold">Categories</h1>
-        <p className="text-secondary">
-          {categories.length} {categories.length === 1 ? "type" : "types"} in
-          your library
+        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
+          Categories
+        </h1>
+        <p className="text-[0.9375rem] text-secondary">
+          <span className="font-semibold text-primary">
+            {categories.length} {categories.length === 1 ? "type" : "types"}
+          </span>{" "}
+          · {library.length} {library.length === 1 ? "title" : "titles"} in your
+          library
         </p>
       </header>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3">
-        {categories.map((category) => (
-          <li key={category.type}>
-            <button
-              type="button"
-              onClick={() => showView({ name: "library", type: category.type })}
-              className={cn(
-                "flex w-full flex-col gap-3 rounded-lg bg-surface p-4 text-left shadow-sm transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover",
-              )}
-            >
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="text-title font-semibold">
-                  {category.label}
-                </span>
-                <span className="text-title font-semibold text-accent">
-                  {category.total}
-                </span>
-              </span>
-              <span className="text-caption text-secondary">
-                {[
-                  category.ongoing && `${category.ongoing} ongoing`,
-                  category.done && `${category.done} done`,
-                  category.notStarted && `${category.notStarted} not started`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
-              <span
-                aria-hidden="true"
-                className="flex h-1.5 overflow-hidden rounded-full bg-hover"
-              >
-                <span
-                  className="bg-accent"
-                  style={{
-                    width: `${(category.done / category.total) * 100}%`,
-                  }}
-                />
-                <span
-                  className="bg-accent-soft"
-                  style={{
-                    width: `${(category.ongoing / category.total) * 100}%`,
-                  }}
-                />
-              </span>
-            </button>
-          </li>
-        ))}
+      {/* As many equal columns as fit: three on a desktop, two, then one. */}
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17.5rem),1fr))] gap-4">
+        {categories.map((category) => {
+          const view = { name: "library", type: category.type } as const;
+          return (
+            <li key={category.type}>
+              <CategoryCard
+                category={category}
+                href={viewToHash(view)}
+                onOpen={() => showView(view)}
+              />
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

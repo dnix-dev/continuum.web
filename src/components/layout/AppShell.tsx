@@ -66,7 +66,7 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="relative flex h-dvh overflow-hidden">
       <SkipLink />
       <SaveError />
       <DesktopSidebar pinned={pinned} opening={opening} />
