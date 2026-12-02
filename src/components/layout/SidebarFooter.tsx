@@ -2,7 +2,6 @@
 
 import { Avatar } from "@/components/ui/Avatar";
 import { SettingsIcon } from "@/components/ui/icons";
-import { IconButton } from "@/components/ui/IconButton";
 import { useAuth } from "@/context/AuthProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
@@ -50,21 +49,28 @@ export function SidebarFooter({
     );
   }
 
+  // The picture, the name and the cog are one button, so Settings is anywhere
+  // along the bar and the mouse needn't travel to a small icon at the end.
   return (
-    <div className="flex items-center gap-2 border-t border-border p-3">
-      {user && (
-        <div className="min-w-0 flex-1 pl-1.5">
-          <UserBadge user={user} />
-        </div>
-      )}
-      <IconButton
-        label="Settings"
+    <div className="border-t border-border p-3">
+      <button
+        type="button"
+        aria-label={user ? `${user.name}, settings` : "Settings"}
+        title="Settings"
         aria-current={active ? "page" : undefined}
-        className={cn(active && "bg-accent-soft text-primary")}
         onClick={open}
+        className={cn(
+          // 6px in, so the picture sits where it does in the narrow strip.
+          "flex min-h-11 w-full items-center gap-3 rounded-full pr-3 pl-1.5 text-left transition-colors duration-(--dur-fast) ease-(--ease)",
+          active ? "bg-accent-soft" : "hover:bg-hover",
+        )}
       >
-        <SettingsIcon />
-      </IconButton>
+        {user && <UserBadge user={user} />}
+        {!user && <span className="min-w-0 flex-1 font-medium">Settings</span>}
+        <span aria-hidden="true" className="text-secondary">
+          <SettingsIcon />
+        </span>
+      </button>
     </div>
   );
 }

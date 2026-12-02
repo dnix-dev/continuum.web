@@ -31,8 +31,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const account = data?.user;
   const user = useMemo<User | null | undefined>(() => {
     if (account) {
-      const { id, name, email, image } = account;
-      return { id, name, email, image: image ?? undefined };
+      const { id, name, email, image, createdAt } = account;
+      return {
+        id,
+        name,
+        email,
+        image: image ?? undefined,
+        // A date, or text once it has crossed the wire.
+        joinedAt: createdAt ? new Date(createdAt).getTime() : undefined,
+      };
     }
     return isPending ? undefined : null;
   }, [account, isPending]);

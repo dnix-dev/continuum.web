@@ -40,6 +40,7 @@ export interface MediaItem {
   custom?: boolean; // added by hand, not from search
   groupId?: string; // titles that belong together
   tag?: string; // "Live action", "Fan-made" and so on
+  addedAt?: number; // when it was added to the library, in ms
   updatedAt?: number; // last change, in ms; the sidebar sorts by it
   progressAt?: number; // last time something was marked watched or read
   posterUrl?: string; // chosen, uploaded or from the source; else a placeholder
@@ -68,4 +69,5 @@ export interface User {
   email: string;
   image?: string; // avatar, for example from Google
   provider?: "credentials" | "google";
+  joinedAt?: number; // when the account was made, in ms
 }

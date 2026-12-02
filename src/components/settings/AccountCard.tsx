@@ -60,6 +60,18 @@ export function AccountCard() {
           <p className="truncate text-caption text-secondary">
             {demo ? "Demo account" : user.email}
           </p>
+          {!demo && user.joinedAt && (
+            <p className="text-caption text-secondary">
+              Member since{" "}
+              <time dateTime={new Date(user.joinedAt).toISOString()}>
+                {new Date(user.joinedAt).toLocaleDateString(undefined, {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </time>
+            </p>
+          )}
         </div>
       </div>
       {form === "name" && (
