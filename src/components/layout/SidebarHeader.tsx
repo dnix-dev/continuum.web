@@ -19,7 +19,7 @@ export function SidebarHeader({
         "flex items-center justify-between gap-2 p-3",
       )}
     >
-      <SidebarLogo collapsed={collapsed} />
+      <SidebarLogo collapsed={collapsed} onNavigate={onClose} />
       {onClose && (
         <IconButton label="Close menu" onClick={onClose}>
           <CloseIcon />
