@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { DayHeader, MonthRow } from "@/components/monthly/day-group";
+import { MonthSwitcher } from "@/components/monthly/month-switcher";
 import {
   BookIcon,
   CategoryIcon,
@@ -10,9 +11,10 @@ import {
   TvIcon,
 } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useLibrary } from "@/context/LibraryProvider";
+import { useView } from "@/context/ViewProvider";
 import { typeInfo, typeLabel } from "@/lib/mediaTypes";
-import type { MediaType } from "@/types/media";
 import {
   monthKeyOf,
   monthLabel,
@@ -20,16 +22,17 @@ import {
   sortMonthTitles,
   type MonthSort,
 } from "@/lib/monthly";
+import type { MediaType } from "@/types/media";
 import { LayoutToggle } from "./LayoutToggle";
-import { MonthPicker } from "./MonthPicker";
 import { TitleGrid } from "./TitleGrid";
+import { useLayoutChoice } from "./useLibraryLayout";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
 const SORTS: { value: MonthSort; label: string }[] = [
+  { value: "latest", label: "Recently marked" },
   { value: "most", label: "Most marked" },
-  { value: "latest", label: "Last marked" },
   { value: "az", label: "A to Z" },
   { value: "za", label: "Z to A" },
   { value: "year-new", label: "Year, newest first" },
@@ -38,16 +41,22 @@ const SORTS: { value: MonthSort; label: string }[] = [
 
 type Kind = "all" | "watch" | "read" | "other";
 
-/** What you watched and read in a month, picked with the arrows. */
+/**
+ * What you watched and read in a month, day by day: when (the month), what (all,
+ * watched or read) and how (sorted, as rows or a grid), then each day's titles
+ * under its own heading.
+ */
 export function MonthlyView() {
   const { library } = useLibrary();
+  const { showView } = useView();
+  const [layout] = useLayoutChoice("library");
   const { months, undated } = monthlyActivity(library);
   const now = monthKeyOf(new Date());
   // Opens on the newest month with something in it, so the page is never
   // empty at first just because this month has nothing yet.
   const [key, setKey] = useState(months[0]?.key ?? now);
   const month = months.find((m) => m.key === key);
-  const [sort, setSort] = useState<MonthSort>("most");
+  const [sort, setSort] = useState<MonthSort>("latest");
   const [chosen, setKind] = useState<Kind>("all");
   // "Other" only exists in months that have some; elsewhere it falls back to All.
   const kind = chosen === "other" && !month?.other ? "all" : chosen;
@@ -55,99 +64,153 @@ export function MonthlyView() {
     const action = typeInfo(type).action;
     return action === "watch" || action === "read" ? action : "other";
   };
-  // Of the titles marked that month, by what is done with them.
-  const titles = sortMonthTitles(
-    month?.titles.filter(
-      ({ item }) => kind === "all" || groupOf(item.type) === kind,
-    ) ?? [],
-    sort,
-  );
+  // Each day's titles, of the chosen kind and in the chosen order; a day with
+  // none left is dropped.
+  const days = (month?.days ?? [])
+    .map((day) => ({
+      key: day.key,
+      titles: sortMonthTitles(
+        day.titles.filter(
+          ({ item }) => kind === "all" || groupOf(item.type) === kind,
+        ),
+        sort,
+      ),
+    }))
+    .filter((day) => day.titles.length);
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-large-title font-semibold">Monthly</h1>
-        <p className="text-secondary">
+    // The width the page gives it: 85% of the screen on a desktop.
+    <div className="flex w-full flex-col gap-5">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
+          Monthly
+        </h1>
+        <p className="text-[0.9375rem] text-secondary">
           What you watched and read, month by month.
         </p>
       </header>
 
-      <MonthPicker
-        value={key}
-        now={now}
-        active={new Set(months.map((m) => m.key))}
-        firstYear={Number(months.at(-1)?.key.slice(0, 4) ?? now.slice(0, 4))}
-        onChange={setKey}
-      />
+      {/* When */}
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <MonthSwitcher
+          value={key}
+          now={now}
+          active={new Set(months.map((m) => m.key))}
+          firstYear={Number(months.at(-1)?.key.slice(0, 4) ?? now.slice(0, 4))}
+          onChange={setKey}
+        />
+        {month && (
+          <p className="text-[0.9375rem] text-secondary">
+            <span className="font-bold text-primary">
+              {month.titles.length}
+            </span>{" "}
+            {month.titles.length === 1 ? "title" : "titles"}
+            <span className="mx-2.5 text-border">|</span>
+            <span className="font-bold text-primary">{month.watched}</span>{" "}
+            watched
+            <span className="mx-2.5 text-border">|</span>
+            <span className="font-bold text-primary">{month.read}</span> read
+          </p>
+        )}
+      </div>
 
       {month ? (
         <>
-          {/* The switch and the sort side by side, stacked on a narrow screen. */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="min-w-0 sm:flex-1">
-              <SegmentedTabs
-                aria-label="Show what you watched or read"
-                items={[
-                  {
-                    value: "all",
-                    label: "All",
-                    // Everything marked that month: watched, read and the rest.
-                    count: month.watched + month.read + month.other,
-                    icon: <GridIcon />,
-                  },
-                  {
-                    value: "watch",
-                    label: "Watched",
-                    count: month.watched,
-                    icon: <TvIcon />,
-                  },
-                  {
-                    value: "read",
-                    label: "Read",
-                    count: month.read,
-                    icon: <BookIcon />,
-                  },
-                  // Only in months that have some.
-                  ...(month.other > 0
-                    ? [
-                        {
-                          value: "other" as const,
-                          label: "Other",
-                          count: month.other,
-                          icon: <CategoryIcon />,
-                        },
-                      ]
-                    : []),
-                ]}
-                value={kind}
-                onValueChange={setKind}
-              />
-            </div>
-            <div className="sm:w-56 sm:shrink-0">
-              <Select
-                prefix="Sort"
-                leadingIcon={<SortIcon />}
-                aria-label="Sort by"
-                value={sort}
-                onValueChange={(next) => setSort(next as MonthSort)}
-                options={SORTS}
-              />
-            </div>
-            <LayoutToggle />
-          </div>
-          {titles.length ? (
-            <TitleGrid
-              titles={titles.map(({ item, count }) => {
-                const unit = typeInfo(item.type).unit;
-                return {
-                  item,
-                  detail: [
-                    typeLabel(item.type),
-                    unit ? plural(count, unit, `${unit}s`) : "watched",
-                  ].join(" · "),
-                };
-              })}
+          {/* What, then how */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <SegmentedTabs
+              fullWidth={false}
+              className="max-w-full"
+              aria-label="Show what you watched or read"
+              items={[
+                {
+                  value: "all",
+                  label: "All",
+                  // Everything marked that month: watched, read and the rest.
+                  count: month.watched + month.read + month.other,
+                  icon: <GridIcon />,
+                },
+                {
+                  value: "watch",
+                  label: "Watched",
+                  count: month.watched,
+                  icon: <TvIcon />,
+                },
+                {
+                  value: "read",
+                  label: "Read",
+                  count: month.read,
+                  icon: <BookIcon />,
+                },
+                // Only in months that have some.
+                ...(month.other > 0
+                  ? [
+                      {
+                        value: "other" as const,
+                        label: "Other",
+                        count: month.other,
+                        icon: <CategoryIcon />,
+                      },
+                    ]
+                  : []),
+              ]}
+              value={kind}
+              onValueChange={setKind}
             />
+            <div className="ml-auto flex items-center gap-3">
+              <div className="w-64 max-sm:w-44">
+                <Select
+                  prefix="Sort"
+                  leadingIcon={<SortIcon />}
+                  aria-label="Sort by"
+                  value={sort}
+                  onValueChange={(next) => setSort(next as MonthSort)}
+                  options={SORTS}
+                />
+              </div>
+              <LayoutToggle />
+            </div>
+          </div>
+
+          {days.length ? (
+            <div className="flex flex-col gap-7">
+              {days.map((day) => (
+                <section
+                  key={day.key}
+                  aria-label={day.key}
+                  className="flex flex-col gap-3"
+                >
+                  <DayHeader day={day.key} count={day.titles.length} />
+                  {layout === "grid" ? (
+                    <TitleGrid
+                      titles={day.titles.map(({ item, count }) => {
+                        const unit = typeInfo(item.type).unit;
+                        return {
+                          item,
+                          detail: [
+                            typeLabel(item.type),
+                            unit ? plural(count, unit, `${unit}s`) : "watched",
+                          ].join(" · "),
+                        };
+                      })}
+                    />
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {day.titles.map((entry) => (
+                        <li key={entry.item.id}>
+                          <MonthRow
+                            entry={entry}
+                            onOpen={() =>
+                              showView({ name: "media", id: entry.item.id })
+                            }
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
           ) : (
             <p className="py-8 text-center text-secondary">
               Nothing in this group for {monthLabel(key)}.

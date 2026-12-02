@@ -81,7 +81,10 @@ export function SegmentedTabs<T extends string>({
       aria-label={rest["aria-label"]}
       onKeyDown={onKeyDown}
       className={cn(
-        "@container/tabs relative flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-md bg-hover p-1 [&::-webkit-scrollbar]:hidden",
+        "relative flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-md bg-hover p-1 [&::-webkit-scrollbar]:hidden",
+        // A container query needs a width of its own to measure, which a track
+        // that fits its tabs hasn't; that one goes by the screen instead.
+        fullWidth && "@container/tabs",
         fullWidth ? "w-full max-w-[820px]" : "w-fit",
         className,
       )}
@@ -120,7 +123,9 @@ export function SegmentedTabs<T extends string>({
             disabled={item.disabled}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "relative z-10 flex min-w-0 flex-1 items-center justify-center gap-2 rounded-sm px-3 font-medium whitespace-nowrap text-secondary outline-none",
+              "relative z-10 flex items-center justify-center gap-2 rounded-sm px-3 font-medium whitespace-nowrap text-secondary outline-none",
+              // Equal shares of the width, or each as wide as its words.
+              fullWidth ? "min-w-0 flex-1" : "shrink-0",
               "transition-[color,background-color,font-weight] duration-150 ease-out motion-reduce:transition-none",
               size === "sm"
                 ? "h-8 rounded-[calc(var(--radius-sm)-1px)] text-[0.84375rem]"
@@ -147,7 +152,9 @@ export function SegmentedTabs<T extends string>({
               className={cn(
                 "truncate",
                 // Narrow: only the chosen tab keeps its words, beside its icon.
-                withIcons && !selected && "@max-[32rem]/tabs:sr-only",
+                withIcons &&
+                  !selected &&
+                  (fullWidth ? "@max-[32rem]/tabs:sr-only" : "max-sm:sr-only"),
               )}
             >
               {item.label}

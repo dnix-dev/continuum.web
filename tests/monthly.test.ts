@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { monthlyActivity, nextMonth, sortMonthTitles } from "@/lib/monthly";
+import {
+  dayHeading,
+  monthlyActivity,
+  nextMonth,
+  sortMonthTitles,
+} from "@/lib/monthly";
 import type { Entry, MediaItem } from "@/types/media";
 
 let n = 0;
@@ -84,5 +89,29 @@ test("sorts a month's titles by marks, last mark, name or year", () => {
   assert.deepEqual(
     titles.map((t) => t.item.id),
     ["b", "a", "c"],
+  );
+});
+
+test("a month's marks are also grouped by day, newest day first", () => {
+  const { months } = monthlyActivity(library);
+  const march = months[0];
+  assert.deepEqual(
+    march.days.map((d) => [d.key, d.titles.map((t) => [t.item.id, t.count])]),
+    [
+      ["2026-03-11", [["show", 1]]],
+      ["2026-03-10", [["show", 1]]],
+      ["2026-03-05", [["book", 1]]],
+    ],
+  );
+});
+
+test("a day is named Today, Yesterday or by its weekday", () => {
+  const now = new Date(2026, 11, 2, 15, 0);
+  assert.equal(dayHeading("2026-12-02", now).name, "Today");
+  assert.equal(dayHeading("2026-12-01", now).name, "Yesterday");
+  assert.equal(dayHeading("2026-11-27", now).name, "Friday");
+  assert.equal(
+    dayHeading("2026-12-02", now).detail.startsWith("Wednesday"),
+    true,
   );
 });

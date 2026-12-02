@@ -1,31 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
-import {
-  BoltIcon,
-  ChevronIcon,
-  ClapperIcon,
-  FolderIcon,
-  LayersIcon,
-  ScrollIcon,
-  BookIcon,
-  TvIcon,
-} from "@/components/ui/icons";
+import { ChevronIcon } from "@/components/ui/icons";
+import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import type { Category } from "@/lib/libraryFilter";
-import type { MediaType } from "@/types/media";
-
-/** One icon for each built-in type; others (novels, your own) get a folder. */
-const ICONS: Partial<Record<MediaType, ReactNode>> = {
-  series: <TvIcon />,
-  movie: <ClapperIcon />,
-  collection: <LayersIcon />,
-  anime: <BoltIcon />,
-  manga: <BookIcon />,
-  manhwa: <ScrollIcon />,
-  // The same vertical-page family as manhwa.
-  manhua: <ScrollIcon />,
-};
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
@@ -100,7 +78,7 @@ export function CategoryCard({
     >
       <div aria-hidden="true" className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-hover [&_svg]:size-[19px]">
-          {ICONS[category.type] ?? <FolderIcon />}
+          <TypeIcon type={category.type} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[1.0625rem] leading-snug font-semibold tracking-tight">
