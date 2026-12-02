@@ -2,7 +2,6 @@
 
 import { Avatar } from "@/components/ui/Avatar";
 import { PosterButton } from "@/components/media/PosterButton";
-import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { ChevronIcon, PencilIcon } from "@/components/ui/icons";
 import { useAuth } from "@/context/AuthProvider";
@@ -15,7 +14,7 @@ import { PasswordForm } from "./PasswordForm";
 import { useHasPassword } from "./useHasPassword";
 
 export function AccountCard() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const [changing, setChanging] = useState(false);
   // Which form has taken the buttons' place.
   const [form, setForm] = useState<"name" | "password">();
@@ -116,10 +115,7 @@ export function AccountCard() {
           {saved}
         </p>
       </div>
-      <Button variant="danger" className="mt-2 w-full" onClick={signOut}>
-        Log out
-      </Button>
-      {/* Quieter than Log out, and last, so it isn't pressed by habit. */}
+      {/* Quiet, and last, so it isn't pressed by habit. */}
       {!demo && hasPassword !== undefined && (
         <button
           type="button"

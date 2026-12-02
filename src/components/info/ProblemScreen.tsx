@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Wordmark } from "@/components/brand/logo";
+import { LogoMark } from "@/components/brand/logo-mark";
 
 /** A whole page for when there's nothing else to show: missing or broken. */
 export function ProblemScreen({
@@ -13,8 +15,12 @@ export function ProblemScreen({
 }) {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-8">
-      <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-lg bg-surface px-6 py-12 text-center shadow-sm">
-        <p className="text-caption font-medium text-secondary">Continuum</p>
+      <div className="flex w-full max-w-xl flex-col items-center gap-3 rounded-lg bg-surface px-6 py-14 text-center shadow-sm sm:px-10">
+        {/* The logo, not a link: the button below goes home with a full load. */}
+        <div className="mb-2 flex items-center gap-2.5">
+          <LogoMark size={40} />
+          <Wordmark size="lg" />
+        </div>
         <h1 className="text-title font-semibold">{title}</h1>
         <p className="text-secondary">{description}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">

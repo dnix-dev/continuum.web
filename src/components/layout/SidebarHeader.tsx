@@ -1,7 +1,7 @@
 import { CloseIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
-import { HomeLogo } from "./HomeLogo";
+import { SidebarLogo } from "./SidebarLogo";
 
 export function SidebarHeader({
   collapsed,
@@ -19,7 +19,7 @@ export function SidebarHeader({
         "flex items-center justify-between gap-2 p-3",
       )}
     >
-      <HomeLogo collapsed={collapsed} onNavigate={onClose} />
+      <SidebarLogo collapsed={collapsed} />
       {onClose && (
         <IconButton label="Close menu" onClick={onClose}>
           <CloseIcon />
