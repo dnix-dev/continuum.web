@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  filterLibrary,
+  NO_FILTER,
+  typesIn,
+  yearsIn,
+} from "@/lib/libraryFilter";
+import type { MediaItem } from "@/types/media";
+
+const entry = (watched: boolean) => ({
+  id: Math.random().toString(),
+  title: "e",
+  watched,
+});
+const item = (
+  id: string,
+  type: MediaItem["type"],
+  year: number | undefined,
+  marks: boolean[],
+  updatedAt: number,
+): MediaItem => ({
+  id,
+  type,
+  title: id,
+  year,
+  updatedAt,
+  entries: marks.map(entry),
+});
+
+const library = [
+  item("a", "series", 2020, [true, false], 3),
+  item("b", "movie", 2020, [true], 2),
+  item("c", "manga", 2018, [false], 1),
+  item("d", "series", undefined, [false, false], 4),
+];
+
+test("filters by status", () => {
+  assert.deepEqual(
+    filterLibrary(library, { ...NO_FILTER, status: "ongoing" }).map(
+      (i) => i.id,
+    ),
+    ["a"],
+  );
+  assert.deepEqual(
+    filterLibrary(library, { ...NO_FILTER, status: "done" }).map((i) => i.id),
+    ["b"],
+  );
+  assert.deepEqual(
+    filterLibrary(library, { ...NO_FILTER, status: "new" }).map((i) => i.id),
+    ["d", "c"],
+  );
+});
+
+test("filters by type and year together, newest update first", () => {
+  assert.deepEqual(
+    filterLibrary(library, { ...NO_FILTER, type: "series" }).map((i) => i.id),
+    ["d", "a"],
+  );
+  assert.deepEqual(
+    filterLibrary(library, {
+      status: "all",
+      type: "series",
+      year: "2020",
+      sort: "updated",
+    }).map((i) => i.id),
+    ["a"],
+  );
+  assert.equal(filterLibrary(library, NO_FILTER).length, 4);
+});
+
+test("lists the types and years that exist", () => {
+  assert.deepEqual(
+    typesIn(library).map((t) => t.value),
+    ["series", "movie", "manga"],
+  );
+  assert.deepEqual(yearsIn(library), ["2020", "2018"]);
+});
+
+test("sorts by title and by year, years missing last", () => {
+  const ids = (sort: "az" | "za" | "year-new" | "year-old") =>
+    filterLibrary(library, { ...NO_FILTER, sort }).map((i) => i.id);
+  assert.deepEqual(ids("az"), ["a", "b", "c", "d"]);
+  assert.deepEqual(ids("za"), ["d", "c", "b", "a"]);
+  assert.deepEqual(ids("year-new"), ["a", "b", "c", "d"]);
+  assert.deepEqual(ids("year-old"), ["c", "a", "b", "d"]);
+});

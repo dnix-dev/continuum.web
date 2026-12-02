@@ -1,0 +1,77 @@
+import { typeLabel } from "@/lib/mediaTypes";
+import { statusOf } from "@/lib/status";
+import type { MediaItem, MediaType } from "@/types/media";
+
+/** "ongoing" is a title with some, but not all, of its entries done. */
+export type StatusFilter = "all" | "ongoing" | "done" | "new";
+
+export type SortOrder = "updated" | "az" | "za" | "year-new" | "year-old";
+
+export interface LibraryFilter {
+  status: StatusFilter;
+  /** "all", or one type. */
+  type: "all" | MediaType;
+  /** "all", or a release year as text. */
+  year: string;
+  sort: SortOrder;
+}
+
+export const NO_FILTER: LibraryFilter = {
+  status: "all",
+  type: "all",
+  year: "all",
+  sort: "updated",
+};
+
+const STATUS_OF: Record<
+  Exclude<StatusFilter, "all">,
+  ReturnType<typeof statusOf>
+> = { ongoing: "progress", done: "done", new: "new" };
+
+const byTitle = (a: MediaItem, b: MediaItem) =>
+  a.title.localeCompare(b.title, undefined, {
+    sensitivity: "base",
+    numeric: true,
+  });
+
+/** Titles without a year go last, whichever way the years run. */
+const byYear = (direction: 1 | -1) => (a: MediaItem, b: MediaItem) => {
+  if (!a.year || !b.year) return Number(!a.year) - Number(!b.year);
+  return (a.year - b.year) * direction || byTitle(a, b);
+};
+
+const SORTS: Record<SortOrder, (a: MediaItem, b: MediaItem) => number> = {
+  updated: (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0),
+  az: byTitle,
+  za: (a, b) => byTitle(b, a),
+  "year-new": byYear(-1),
+  "year-old": byYear(1),
+};
+
+/** Every title that passes all three filters, in the chosen order. */
+export function filterLibrary(library: MediaItem[], filter: LibraryFilter) {
+  return library
+    .filter(
+      (item) =>
+        (filter.status === "all" ||
+          statusOf(item.entries) === STATUS_OF[filter.status]) &&
+        (filter.type === "all" || item.type === filter.type) &&
+        (filter.year === "all" || String(item.year ?? "") === filter.year),
+    )
+    .sort(SORTS[filter.sort]);
+}
+
+/** The types in the library, in the order first met, with their names. */
+export function typesIn(library: MediaItem[]) {
+  const seen = new Map<MediaType, string>();
+  for (const item of library)
+    if (!seen.has(item.type)) seen.set(item.type, typeLabel(item.type));
+  return [...seen].map(([value, label]) => ({ value, label }));
+}
+
+/** The release years in the library, newest first. */
+export function yearsIn(library: MediaItem[]) {
+  const years = new Set<number>();
+  for (const item of library) if (item.year) years.add(item.year);
+  return [...years].sort((a, b) => b - a).map(String);
+}

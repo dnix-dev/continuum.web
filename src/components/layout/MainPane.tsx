@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { GroupView } from "@/components/views/GroupView";
+import { LibraryView } from "@/components/views/LibraryView";
 import { HomeView } from "@/components/views/HomeView";
 import { MediaView } from "@/components/views/MediaView";
 import { SearchView } from "@/components/views/SearchView";
@@ -13,6 +14,8 @@ function renderView(view: View) {
   switch (view.name) {
     case "home":
       return <HomeView />;
+    case "library":
+      return <LibraryView />;
     case "search":
       return (
         <SearchView
@@ -58,9 +61,11 @@ export function MainPane() {
           // The dashboard and Add fill the screen with columns of cards; others
           // read as one.
           view.name !== "home" && view.name !== "search" && "max-w-3xl",
-          // A title's or group's page takes 85% of the space on desktop, and
+          // A title's, group's or the library's page takes 85% of the space on desktop, and
           // never less than the others get.
-          (view.name === "media" || view.name === "group") &&
+          (view.name === "media" ||
+            view.name === "group" ||
+            view.name === "library") &&
             "lg:max-w-[max(48rem,85%)]",
         )}
       >

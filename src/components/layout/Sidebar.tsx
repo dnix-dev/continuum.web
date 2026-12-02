@@ -1,8 +1,10 @@
+import { LibraryIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { LibraryList } from "./LibraryList";
 import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
+import { SidebarLink } from "./SidebarLink";
 
 /**
  * Your list, shared by the desktop sidebar (an icon strip until opened) and the
@@ -15,16 +17,28 @@ export function Sidebar({
   collapsed?: boolean;
   onClose?: () => void;
 }) {
-  const { showView } = useView();
+  const { view, showView } = useView();
   const hasTitles = useLibrary().library.length > 0;
 
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <SidebarHeader collapsed={collapsed} onClose={onClose} />
+      <div className="px-3 pb-3">
+        <SidebarLink
+          icon={<LibraryIcon />}
+          label="All library"
+          active={view.name === "library"}
+          collapsed={collapsed}
+          onSelect={() => {
+            showView({ name: "library" });
+            onClose?.();
+          }}
+        />
+      </div>
       <div className="flex min-h-0 flex-1 flex-col">
         {/* The strip has no room for it. Named for the order of the list. */}
         {!collapsed && hasTitles && (
-          <h2 className="px-4.5 pt-1 pb-1 text-caption font-medium text-secondary">
+          <h2 className="px-4.5 pt-2 pb-1.5 text-caption font-medium text-secondary">
             Recently updated
           </h2>
         )}

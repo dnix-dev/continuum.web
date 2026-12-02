@@ -4,6 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type View =
   | { name: "home" }
+  | { name: "library" }
   /**
    * The Add screen. `groupId`: titles added from here join that group.
    * `query`: words to start searching for.

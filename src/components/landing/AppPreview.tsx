@@ -11,7 +11,13 @@ import type { User } from "@/types/media";
 
 const noop = () => {};
 // What the desktop top bar asks of the sidebar: here it never moves.
-const STILL = { opened: false, enter: noop, keep: noop, leave: noop };
+const STILL = {
+  opened: false,
+  enter: noop,
+  keep: noop,
+  close: noop,
+  leave: noop,
+};
 const VISITOR: User = {
   id: "example",
   name: "Demo visitor",
