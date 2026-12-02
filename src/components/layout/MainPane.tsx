@@ -9,6 +9,7 @@ import { HomeView } from "@/components/views/HomeView";
 import { MediaView } from "@/components/views/MediaView";
 import { SearchView } from "@/components/views/SearchView";
 import { SettingsView } from "@/components/views/SettingsView";
+import { useLibrary } from "@/context/LibraryProvider";
 import { useView, type View } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
 
@@ -42,9 +43,19 @@ function renderView(view: View) {
 }
 
 export function MainPane() {
-  const { view } = useView();
+  const { view, replaceView } = useView();
+  const { library, groups } = useLibrary();
   const mainRef = useRef<HTMLElement>(null);
   const previousView = useRef(view);
+
+  // An address for a title or group that is gone (deleted, or someone else's)
+  // goes to the Dashboard instead of showing a blank page.
+  const missing =
+    (view.name === "media" && !library.some((item) => item.id === view.id)) ||
+    (view.name === "group" && !(view.id in groups));
+  useEffect(() => {
+    if (missing) replaceView({ name: "home" });
+  }, [missing, replaceView]);
 
   // A view change can remove the control that was used (a dashboard card, say).
   // Focus then moves to the new content instead of being lost.

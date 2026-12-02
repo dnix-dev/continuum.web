@@ -1,0 +1,74 @@
+import type { View } from "@/context/ViewProvider";
+import type { MediaType } from "@/types/media";
+
+/**
+ * Which screen is showing, written into the address after `#`, so a reload
+ * comes back to the same screen and the browser's Back button steps between
+ * screens. Nothing here reaches the server.
+ */
+export function viewToHash(view: View): string {
+  switch (view.name) {
+    case "home":
+      return "";
+    case "library":
+      return view.type
+        ? `#/library/${encodeURIComponent(view.type)}`
+        : "#/library";
+    case "categories":
+    case "monthly":
+    case "settings":
+      return `#/${view.name}`;
+    case "search": {
+      const params = new URLSearchParams();
+      if (view.groupId) params.set("group", view.groupId);
+      if (view.query) params.set("q", view.query);
+      const text = params.toString();
+      return text ? `#/add?${text}` : "#/add";
+    }
+    case "group":
+      return `#/group/${encodeURIComponent(view.id)}`;
+    case "media":
+      return `#/title/${encodeURIComponent(view.id)}`;
+  }
+}
+
+/** The screen an address names; anything not recognised is the Dashboard. */
+export function hashToView(hash: string): View {
+  const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
+  const slash = path.indexOf("/");
+  const first = slash === -1 ? path : path.slice(0, slash);
+  const rest = slash === -1 ? "" : path.slice(slash + 1);
+  const decode = (text: string) => {
+    try {
+      return decodeURIComponent(text);
+    } catch {
+      return "";
+    }
+  };
+  switch (first) {
+    case "library":
+      return rest
+        ? { name: "library", type: decode(rest) as MediaType }
+        : { name: "library" };
+    case "categories":
+    case "monthly":
+    case "settings":
+      return { name: first };
+    case "add": {
+      const params = new URLSearchParams(query);
+      return {
+        name: "search",
+        groupId: params.get("group") ?? undefined,
+        query: params.get("q") ?? undefined,
+      };
+    }
+    case "group":
+    case "title": {
+      const id = decode(rest);
+      if (!id) return { name: "home" };
+      return first === "group" ? { name: "group", id } : { name: "media", id };
+    }
+    default:
+      return { name: "home" };
+  }
+}

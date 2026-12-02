@@ -71,7 +71,7 @@ export function AppGate({
 
   return (
     <LibraryProvider key={userId} initial={library}>
-      <ViewProvider>
+      <ViewProvider syncUrl>
         <AppShell />
       </ViewProvider>
     </LibraryProvider>

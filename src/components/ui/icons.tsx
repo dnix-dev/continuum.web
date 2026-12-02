@@ -233,3 +233,9 @@ export const LogoutIcon = () => (
     <path d="M15 8l4 4-4 4M19 12H9.5" />
   </Icon>
 );
+export const RefreshIcon = () => (
+  <Icon>
+    <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+    <path d="M20 4v4.5h-4.5" />
+  </Icon>
+);

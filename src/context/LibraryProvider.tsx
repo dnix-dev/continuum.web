@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { fetchLibrary } from "@/app/app/actions";
 import {
   buildCustomItem,
   defaultEntryTitle,
@@ -17,13 +25,18 @@ import type {
   SearchResult,
   FilmDetails,
 } from "@/types/media";
-import { useSaveQueue } from "./saveQueue";
+import { savesSettled, useSaveQueue } from "./saveQueue";
 
 interface LibraryContextValue {
   library: MediaItem[];
   /** Set when a change could not be saved. */
   saveError: string;
   dismissSaveError: () => void;
+  /** Fetches the library again and redraws it, on the screen you are on. */
+  refresh: () => Promise<void>;
+  refreshing: boolean;
+  /** The last refresh didn't work. */
+  refreshFailed: boolean;
   findInLibrary: (result: SearchResult) => MediaItem | undefined;
   /** Waits for the server, which builds the episode list. */
   addItem: (
@@ -89,6 +102,9 @@ const touch = (item: MediaItem): MediaItem => ({
   updatedAt: Date.now(),
 });
 
+/** Away from the app for longer than this, and it fetches again on return. */
+const AWAY_MS = 5 * 60 * 1000;
+
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
 /**
@@ -114,12 +130,57 @@ export function LibraryProvider({
     () => new Set(initial.newestFirst),
   );
 
-  const { save, error, dismissError } = useSaveQueue((data) => {
+  const apply = (data: LibraryData) => {
     setLibrary(data.items);
     setGroups(data.groups);
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
+  };
+  const { save, error, dismissError } = useSaveQueue(apply);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const busy = useRef(false);
+  // Waits for changes still on their way, so the fetch can't undo them.
+  const refresh = async () => {
+    if (readOnly || busy.current) return;
+    busy.current = true;
+    setRefreshing(true);
+    try {
+      await savesSettled();
+      const data = await fetchLibrary();
+      // Signed out meanwhile: a full load, which drops the data from memory.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      if (!data) return window.location.assign("/");
+      apply(data);
+      setRefreshFailed(false);
+    } catch {
+      setRefreshFailed(true);
+    } finally {
+      busy.current = false;
+      setRefreshing(false);
+    }
+  };
+
+  // Back to the app after a while away, perhaps from another device's changes:
+  // fetch again by itself.
+  const hiddenAt = useRef(0);
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
   });
+  useEffect(() => {
+    if (readOnly) return;
+    const onChange = () => {
+      if (document.visibilityState === "hidden") hiddenAt.current = Date.now();
+      else if (hiddenAt.current && Date.now() - hiddenAt.current > AWAY_MS) {
+        hiddenAt.current = 0;
+        void refreshRef.current();
+      }
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, [readOnly]);
   const send = (op: LibraryOp) => {
     if (!readOnly) void save(op);
   };
@@ -460,6 +521,9 @@ export function LibraryProvider({
       value={{
         library,
         saveError: error,
+        refresh,
+        refreshing,
+        refreshFailed,
         dismissSaveError: dismissError,
         findInLibrary,
         addItem,
