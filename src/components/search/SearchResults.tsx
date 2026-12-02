@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { LayoutToggle } from "@/components/views/LayoutToggle";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -9,15 +12,25 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
 import { typeInfo } from "@/lib/mediaTypes";
+import { sortResults, type SearchSort } from "@/lib/searchSort";
 import { SCOPE_HINTS, type SearchScope } from "@/lib/searchScope";
 import { ChapterPrompt } from "./ChapterPrompt";
-import { ResultCard } from "./ResultCard";
+import { ResultCard, ResultRow } from "./ResultCard";
 import { TypeChoices, typesIn } from "./TypeFilter";
 import { useRuntimes } from "./useRuntimes";
 import { useSeen } from "./useSeen";
 import { EVERYTHING, isTicked } from "@/lib/typeFilter";
 import type { SearchResult } from "@/types/media";
 import type { SearchState } from "./useTitleSearch";
+
+const SORTS: { value: SearchSort; label: string }[] = [
+  { value: "best", label: "Best match" },
+  { value: "az", label: "A to Z" },
+  { value: "za", label: "Z to A" },
+  { value: "year-new", label: "Year, newest first" },
+  { value: "year-old", label: "Year, oldest first" },
+  { value: "rating", label: "Rating, highest first" },
+];
 
 export function SearchResults({
   state,
@@ -45,6 +58,8 @@ export function SearchResults({
   );
   // The kinds ticked. Kept while you retype.
   const [filter, setFilter] = useState(EVERYTHING);
+  const [sort, setSort] = useState<SearchSort>("best");
+  const [layout] = useLayoutChoice("search");
 
   const add = async (result: SearchResult, chapters?: number) => {
     setAdding(result.id);
@@ -131,10 +146,14 @@ export function SearchResults({
     );
   }
   // With one kind there are no boxes, so nothing is filtered out.
-  const shown =
+  const shown = sortResults(
     typesIn(state.results).length < 2
       ? state.results
-      : state.results.filter((result) => isTicked(filter, result.type));
+      : state.results.filter((result) => isTicked(filter, result.type)),
+    sort,
+  );
+
+  const Result = layout === "grid" ? ResultCard : ResultRow;
 
   return (
     <div className="flex flex-col gap-5">
@@ -163,6 +182,18 @@ export function SearchResults({
         filter={filter}
         onChange={setFilter}
       />
+      {/* How the results are ordered and laid out. */}
+      <div className="flex items-end justify-between gap-3">
+        <div className="w-56 max-w-[60%]">
+          <Select
+            label="Sort by"
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SearchSort)}
+            options={SORTS}
+          />
+        </div>
+        <LayoutToggle name="search" />
+      </div>
       {!shown.length && (
         <p role="status" className="text-center text-secondary">
           Nothing ticked here. Tick a type, or All, to see results.
@@ -170,7 +201,11 @@ export function SearchResults({
       )}
       <ul
         aria-label="Search results"
-        className={cn(CARD_COLUMNS, "gap-4 lg:gap-5")}
+        className={
+          layout === "grid"
+            ? cn(CARD_COLUMNS, "gap-4 lg:gap-5")
+            : "flex flex-col gap-2"
+        }
       >
         {shown.map((result) => (
           <li
@@ -179,12 +214,16 @@ export function SearchResults({
             data-id={result.id}
             className="@container"
           >
-            <ResultCard
+            <Result
               result={result}
               runtime={runtimes[result.id]}
               added={Boolean(findInLibrary(result))}
               adding={adding === result.id}
               busy={Boolean(adding)}
+              onOpen={() => {
+                const item = findInLibrary(result);
+                if (item) showView({ name: "media", id: item.id });
+              }}
               onAdd={() =>
                 typeInfo(result.type).unit === "chapter"
                   ? setAsking(result.id)
@@ -200,7 +239,7 @@ export function SearchResults({
                   onCancel={() => setAsking(undefined)}
                 />
               ) : undefined}
-            </ResultCard>
+            </Result>
           </li>
         ))}
       </ul>

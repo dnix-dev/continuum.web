@@ -10,7 +10,7 @@ export const plain = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, "");
 
 /** Edits needed, counting two swapped letters as one. */
-function distance(a: string, b: string) {
+export function distance(a: string, b: string) {
   const rows = Array.from({ length: a.length + 1 }, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) rows[0][j] = j;
   for (let i = 1; i <= a.length; i++) {
@@ -34,6 +34,46 @@ export function similarity(query: string, title: string) {
   const [a, b] = [plain(query), plain(title)];
   const longest = Math.max(a.length, b.length);
   return longest ? 1 - distance(a, b) / longest : 0;
+}
+
+const wordsOf = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+/**
+ * How many slips a typed word of this length may have. Short words are exact
+ * on their own ("solo" is not "soul"), but among other words the rest of the
+ * title vouches for them ("god dinsaur" is "good dinosaur").
+ */
+const slips = (length: number, among: number) =>
+  length < 3 ? 0 : length < 5 ? (among > 1 ? 1 : 0) : length < 9 ? 1 : 2;
+
+/**
+ * Whether each typed word is in the title, or nearly: a letter missing, added,
+ * wrong or swapped ("dinsaur" for "dinosaur", "the good dinsaur"). Short words
+ * must match exactly, and a word may be only the start of a longer one while
+ * it is still being typed.
+ */
+export function closeWords(query: string, title: string) {
+  const typed = wordsOf(query);
+  const named = wordsOf(title);
+  if (!typed.length) return false;
+  return typed.every((word) =>
+    named.some((one) => {
+      if (one.includes(word)) return true;
+      const allowed = slips(word.length, typed.length);
+      if (!allowed) return false;
+      // Against the whole word, or its start of about the same length.
+      return [
+        one,
+        ...[-1, 0, 1].map((n) => one.slice(0, word.length + n)),
+      ].some((part) => distance(word, part) <= allowed);
+    }),
+  );
 }
 
 /** Near enough to be what was meant, typos and all. */
@@ -61,6 +101,32 @@ export function joinedWords(query: string) {
 const MAX_TRIES = 5;
 
 /**
+ * A vowel dropped between two consonants is a common slip ("dinsaur" for
+ * "dinosaur"): the query with each vowel put back at the first such place.
+ */
+function missingVowel(query: string) {
+  const lower = query.toLowerCase();
+  const consonant = (letter: string) =>
+    /[a-z]/.test(letter) && !"aeiouy".includes(letter);
+  for (let i = 2; i < lower.length; i++) {
+    if (
+      consonant(lower[i - 1]) &&
+      consonant(lower[i]) &&
+      /[a-z]/.test(lower[i - 2]) &&
+      // Followed by a vowel, like the "ns|a" of "dinsaur": consonant, vowel,
+      // consonant, vowel is how most words run.
+      "aeiouy".includes(lower[i + 1] ?? " ")
+    ) {
+      // The likeliest three; the rest of the tries keep their places.
+      return [..."oae"].map(
+        (vowel) => lower.slice(0, i) + vowel + lower.slice(i),
+      );
+    }
+  }
+  return [];
+}
+
+/**
  * Shorter or tidied searches likely to find a misspelled title: a doubled
  * letter undone, the words that may be right on their own, and the start of
  * long ones.
@@ -81,7 +147,12 @@ export function spellingTries(query: string) {
   for (const word of words) {
     if (word.length >= 6) tries.push(word.slice(0, Math.ceil(word.length / 2)));
   }
-  return [...new Set(tries)]
+  // The word with its vowel put back, alone (sources find "dinosaur" even
+  // when the rest of the words don't help), then the whole query so.
+  const repaired = words.flatMap((word) =>
+    word.length >= 5 ? missingVowel(word) : [],
+  );
+  return [...new Set([...repaired, ...missingVowel(query), ...tries])]
     .filter((one) => one !== query.trim().toLowerCase())
     .slice(0, MAX_TRIES);
 }

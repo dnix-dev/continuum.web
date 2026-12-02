@@ -136,6 +136,16 @@
   /* A wide, soft, faintly blue lift for the landing page's main cards. */
   --shadow-card:
     0 24px 64px rgb(40 60 140 / 0.14), 0 2px 8px rgb(40 60 140 / 0.06);
+  /* The top bar's search and Add, all from the accent. */
+  --ring: color-mix(in srgb, var(--accent) 22%, transparent);
+  --shadow-field-focus: 0 0 0 4px var(--ring);
+  --shadow-pop: 0 18px 40px -12px
+    color-mix(in srgb, var(--accent) 30%, transparent);
+  --shadow-add:
+    inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.2),
+    0 8px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+  --shadow-add-pressed: inset 0 2px 4px rgb(0 0 0 / 0.2);
+  --shadow-add-focus: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent);
 }
 
 :root[data-mode="dark"] {

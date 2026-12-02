@@ -1,5 +1,5 @@
 // Second looks for a search that didn't find what was typed.
-import { CLOSE, similarity, spellingTries } from "@/lib/titleMatch";
+import { CLOSE, closeWords, similarity, spellingTries } from "@/lib/titleMatch";
 import type { SearchResult } from "@/types/media";
 import { searchTmdb, tmdbConfigured } from "./tmdb";
 import { searchTvmaze } from "./tvmaze";
@@ -18,7 +18,15 @@ export function unique(results: SearchResult[]) {
 /** Those near enough to the typed words, nearest first. */
 export const nearest = (query: string, results: SearchResult[]) =>
   results
-    .map((result) => ({ result, score: similarity(query, result.title) }))
+    .map((result) => ({
+      result,
+      // Whole-title likeness, or every typed word found in it nearly spelt
+      // ("dinsaur" finds "The Good Dinosaur").
+      score: Math.max(
+        similarity(query, result.title),
+        closeWords(query, result.title) ? CLOSE + 0.05 : 0,
+      ),
+    }))
     .filter(({ score }) => score >= CLOSE)
     .sort((a, b) => b.score - a.score)
     .map(({ result }) => result);

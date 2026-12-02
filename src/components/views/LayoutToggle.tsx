@@ -2,11 +2,11 @@
 
 import { GridIcon, ListIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
-import { useLibraryLayout } from "./useLibraryLayout";
+import { useLayoutChoice, type LayoutKey } from "./useLibraryLayout";
 
 /** The grid and list buttons, shared by every page that lists titles. */
-export function LayoutToggle() {
-  const [layout, setLayout] = useLibraryLayout();
+export function LayoutToggle({ name = "library" }: { name?: LayoutKey }) {
+  const [layout, setLayout] = useLayoutChoice(name);
   return (
     <div role="group" aria-label="Layout" className="flex gap-1">
       {(

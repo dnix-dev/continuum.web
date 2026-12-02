@@ -2,38 +2,49 @@ import { useSyncExternalStore } from "react";
 
 export type LibraryLayout = "list" | "grid";
 
-const KEY = "continuum-library-layout";
-const CHANGED = "continuum-library-layout-change";
+/** Which page's choice: each remembers its own list or grid. */
+export type LayoutKey = "library" | "search";
+
+const keyOf = (name: LayoutKey) => `continuum-${name}-layout`;
+const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
 
 // Used where storage is blocked, so the choice still holds for this visit.
-let fallback: LibraryLayout = "grid";
+const fallback: Record<LayoutKey, LibraryLayout> = {
+  library: "grid",
+  search: "grid",
+};
 
-function read(): LibraryLayout {
-  try {
-    return localStorage.getItem(KEY) === "list" ? "list" : "grid";
-  } catch {
-    return fallback;
-  }
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener(CHANGED, onChange);
+function subscribe(name: LayoutKey, onChange: () => void) {
+  window.addEventListener(changedOf(name), onChange);
   window.addEventListener("storage", onChange);
   return () => {
-    window.removeEventListener(CHANGED, onChange);
+    window.removeEventListener(changedOf(name), onChange);
     window.removeEventListener("storage", onChange);
   };
 }
 
-/** Grid (the default) or list for the All Library page, remembered on this device. */
-export function useLibraryLayout() {
-  const layout = useSyncExternalStore(subscribe, read, () => "grid" as const);
+/** Grid (the default) or list, remembered on this device for each page. */
+export function useLayoutChoice(name: LayoutKey = "library") {
+  const layout = useSyncExternalStore(
+    (onChange) => subscribe(name, onChange),
+    () => {
+      try {
+        return localStorage.getItem(keyOf(name)) === "list" ? "list" : "grid";
+      } catch {
+        return fallback[name];
+      }
+    },
+    () => "grid" as const,
+  );
   const setLayout = (next: LibraryLayout) => {
-    fallback = next;
+    fallback[name] = next;
     try {
-      localStorage.setItem(KEY, next);
+      localStorage.setItem(keyOf(name), next);
     } catch {}
-    window.dispatchEvent(new Event(CHANGED));
+    window.dispatchEvent(new Event(changedOf(name)));
   };
   return [layout, setLayout] as const;
 }
+
+/** The All Library and Monthly pages share one choice. */
+export const useLibraryLayout = () => useLayoutChoice("library");
