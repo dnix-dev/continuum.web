@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import { CARD } from "./InfoCard";
 
-/** One numbered step: a ringed badge, a bold title and a short line, centred. */
+/** One numbered step: a round badge, a bold title and a short line, centred. */
 export function StepCard({
   number,
   title,
@@ -15,7 +15,7 @@ export function StepCard({
     <div className={cn(CARD, "h-full px-[22px] py-6 text-center")}>
       <span
         aria-hidden="true"
-        className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full bg-accent font-bold text-on-accent shadow-[0_0_0_6px_var(--surface),0_0_0_7px_var(--accent-soft)]"
+        className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full bg-accent font-bold text-on-accent"
       >
         {number}
       </span>

@@ -1,11 +1,5 @@
-import Link from "next/link";
 import { HeartIcon } from "@/components/ui/icons";
-
-const LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-];
+import { FooterLinks } from "./FooterLinks";
 
 const LINK_STYLE =
   "rounded-sm underline-offset-4 hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -43,18 +37,7 @@ export function LandingFooter() {
 
         <nav aria-label="Footer">
           <h2 className={HEADING}>Company</h2>
-          <ul className="mt-3 flex flex-col gap-2.5">
-            {LINKS.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className={`inline-flex min-h-6 items-center text-[0.90625rem] text-primary ${LINK_STYLE}`}
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <FooterLinks />
         </nav>
 
         <div>
@@ -93,7 +76,7 @@ export function LandingFooter() {
               href={DONATE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-surface py-2 pr-4 pl-3 text-[0.84375rem] font-semibold text-accent shadow-[0_6px_16px_-8px_color-mix(in_srgb,var(--accent)_45%,transparent)] transition-[background-color,box-shadow] duration-(--dur-fast) ease-(--ease) hover:bg-accent-soft hover:shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-hover px-4 text-body font-medium text-primary transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span aria-hidden="true" className="text-(--heart)">
                 <HeartIcon />
