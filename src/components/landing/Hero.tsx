@@ -1,7 +1,7 @@
 import type { TrendingTitle } from "@/lib/landingData";
 import { showcaseOrder } from "@/lib/showcaseOrder";
 import { Showcase } from "./Showcase";
-import { StartButtons } from "./StartButtons";
+import { FeatureRow } from "./FeatureRow";
 
 export function Hero({ trending }: { trending: TrendingTitle[] }) {
   return (
@@ -16,8 +16,8 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
           Which episode, which chapter, or did you already finish that movie?
           Continuum keeps your place. It&apos;s a tracker, not a streaming site.
         </p>
-        <div className="my-1">
-          <StartButtons />
+        <div className="mt-2">
+          <FeatureRow />
         </div>
       </div>
       {trending.length > 0 && (

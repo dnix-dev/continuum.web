@@ -4,6 +4,8 @@ import { cn } from "@/lib/cn";
 const variants = {
   primary: "bg-accent text-on-accent hover:bg-accent-hover",
   secondary: "border border-field/60 bg-hover text-primary hover:bg-selected",
+  // A quiet filled button, no outline: for the choices beside a primary one.
+  soft: "bg-hover text-primary hover:bg-selected",
   danger: "bg-danger text-on-danger hover:brightness-90",
 };
 

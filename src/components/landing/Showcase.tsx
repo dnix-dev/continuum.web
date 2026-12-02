@@ -23,7 +23,7 @@ function place(position: number, index: number, count: number) {
 // other way; the right one is smaller still and leans clockwise. Only the front
 // card is sharp; both the others are softened.
 const PLACES = {
-  front: "z-30 rotate-[3deg] scale-100 shadow-lg",
+  front: "z-30 rotate-[3deg] scale-100 shadow-card",
   next: "z-20 translate-x-[53%] translate-y-[6%] rotate-[7deg] scale-[0.72] opacity-90 blur-[3px] shadow-md",
   previous:
     "z-20 -translate-x-[37%] -translate-y-[2%] -rotate-[6deg] scale-[0.66] opacity-90 blur-[3px] shadow-md",

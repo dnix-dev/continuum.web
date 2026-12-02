@@ -129,3 +129,19 @@ export const PlayIcon = () => (
     <path d="M8 5.5l11 6.5-11 6.5z" />
   </Icon>
 );
+export const HistoryIcon = () => (
+  <Icon>
+    <path d="M3.5 12a8.5 8.5 0 108.5-8.5A8.5 8.5 0 005.6 6.4L3.5 8.5" />
+    <path d="M3.5 4v4.5H8M12 8v4.5l3 1.8" />
+  </Icon>
+);
+export const BarsIcon = () => (
+  <Icon>
+    <path d="M6 20v-7M12 20V5M18 20v-10" />
+  </Icon>
+);
+export const CloudIcon = () => (
+  <Icon>
+    <path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 10.5a3.75 3.75 0 01-.5 7.5z" />
+  </Icon>
+);

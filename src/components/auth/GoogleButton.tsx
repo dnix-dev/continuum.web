@@ -12,7 +12,7 @@ export function GoogleButton({
 }) {
   return (
     <Button
-      variant="secondary"
+      variant="soft"
       className="w-full"
       disabled={disabled}
       onClick={onClick}

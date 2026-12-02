@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { signInWithGoogle } from "@/lib/authActions";
+import { DemoButton } from "./DemoButton";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
@@ -52,7 +53,7 @@ export function AuthCard({ google }: { google: boolean }) {
       // So "Skip the examples" moves the keyboard here too.
       tabIndex={-1}
       aria-label="Sign in or sign up"
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-md outline-hidden sm:p-6"
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-card outline-hidden sm:p-6"
     >
       <SegmentedControl
         name="auth-tab"
@@ -87,6 +88,13 @@ export function AuthCard({ google }: { google: boolean }) {
         </p>
       )}
       <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
+      {/* A way to look around first, without an account. */}
+      <div className="flex flex-col gap-2 border-t border-border pt-4">
+        <DemoButton variant="soft" className="w-full" />
+        <p className="text-center text-caption text-pretty text-secondary">
+          No sign-up needed. A sample library that is removed after a day.
+        </p>
+      </div>
     </section>
   );
 }

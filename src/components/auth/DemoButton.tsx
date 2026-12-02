@@ -11,7 +11,13 @@ const PROBLEMS = {
 };
 
 /** A filled library to look around in, without signing up. */
-export function DemoButton() {
+export function DemoButton({
+  variant,
+  className,
+}: {
+  variant?: "primary" | "soft";
+  className?: string;
+}) {
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -31,7 +37,8 @@ export function DemoButton() {
   return (
     <div className="flex flex-col gap-1">
       <Button
-        className="sm:px-8"
+        variant={variant}
+        className={className ?? "sm:px-8"}
         disabled={starting}
         onClick={() => void start()}
       >
