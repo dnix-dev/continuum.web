@@ -11,13 +11,23 @@ export function LandingTopBar() {
   const { isDark, setMode } = useTheme();
   const { user } = useAuth();
 
+  // Part of the banner: no background, and it scrolls away with it.
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-glass pt-[env(safe-area-inset-top)] backdrop-blur-glass">
+    <header className="relative z-10 pt-[calc(env(safe-area-inset-top)+1rem)]">
       <div className="flex min-h-14 items-center justify-between px-4 lg:px-8 xl:px-16 2xl:px-24">
         <Link
           href="/"
-          className="flex min-h-11 items-center rounded-sm text-title font-semibold"
+          className="flex min-h-11 items-center gap-2.5 rounded-sm text-title font-semibold"
         >
+          {/* The app's own icon, from /favicon.ico. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/favicon.ico"
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 rounded-sm"
+          />
           Continuum
         </Link>
         <div className="flex items-center gap-1">

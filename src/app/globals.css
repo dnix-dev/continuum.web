@@ -64,8 +64,6 @@
   /* The floating cards of the landing banner. */
   --dur-deck: 700ms;
   --ease-deck: cubic-bezier(0.22, 0.8, 0.24, 1);
-  /* The landing page's top bar, with its line. */
-  --landing-bar: calc(3.5rem + 1px + env(safe-area-inset-top));
   --sidebar-w: 280px;
   --sidebar-w-collapsed: 72px;
 
@@ -105,6 +103,9 @@
   --done-border: color-mix(in srgb, var(--accent) 35%, var(--surface));
   /* The landing page's first screen, tinted by the accent. */
   --banner-bg: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  /* Soft frosted tiles behind the banner's icons: white, but only a veil. */
+  --tile-glass: rgb(255 255 255 / 0.5);
+  --tile-glass-line: rgb(255 255 255 / 0.7);
   --backdrop: rgb(0 0 0 / 0.32);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.07);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08);
@@ -131,6 +132,8 @@
   --done-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 42%, var(--surface));
   --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  --tile-glass: rgb(255 255 255 / 0.1);
+  --tile-glass-line: rgb(255 255 255 / 0.18);
   --backdrop: rgb(0 0 0 / 0.6);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);

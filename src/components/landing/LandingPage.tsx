@@ -34,25 +34,27 @@ export function LandingPage({
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <LandingTopBar />
       <main
         id="content"
         tabIndex={-1}
         // The waves are wider than the page, so the edges are trimmed here.
         className="flex w-full flex-1 flex-col overflow-x-clip outline-hidden"
       >
-        {/* The banner: the first screen, under the top bar and no more. It is
-            a column on phones, two columns from 1024px (words and slider on
-            the left, the form on the right) and three from 1280px, with the
-            slider in the exact middle of the page. */}
+        {/* The banner: the top bar and the first screen, on the waves. The bar
+            scrolls away with it. Below it, a column on phones, two columns
+            from 1024px (words and slider on the left, the form on the right)
+            and three from 1280px, with the slider in the exact middle. */}
         <section
           aria-label="Introduction"
-          className="relative isolate flex min-h-[calc(100svh-var(--landing-bar))] flex-col justify-center gap-10 px-4 py-6 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)] xl:px-16 2xl:px-24"
+          className="relative isolate flex min-h-svh flex-col"
         >
           <WaveBackground className="-z-10" />
-          <Hero trending={data.trending} />
-          <div className="mx-auto w-full max-w-md lg:col-start-2 lg:row-start-1 lg:max-w-none xl:col-start-3 xl:max-w-sm xl:justify-self-end">
-            <AuthCard google={google} />
+          <LandingTopBar />
+          <div className="flex flex-1 flex-col justify-center gap-10 px-4 py-6 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)] xl:px-16 2xl:px-24">
+            <Hero trending={data.trending} />
+            <div className="mx-auto w-full max-w-md lg:col-start-2 lg:row-start-1 lg:max-w-none xl:col-start-3 xl:max-w-sm xl:justify-self-end">
+              <AuthCard google={google} />
+            </div>
           </div>
         </section>
         {/* Everything after the banner. */}

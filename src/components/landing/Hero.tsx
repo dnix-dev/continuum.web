@@ -8,7 +8,7 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
     // From 1280px this wrapper steps aside, so the words and the slider become
     // separate columns of the page's grid.
     <div className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-4 lg:col-start-1 lg:max-w-none xl:contents">
-      <div className="flex min-w-0 flex-col gap-4 xl:col-start-1 xl:row-start-1">
+      <div className="flex min-w-0 flex-col gap-5 xl:col-start-1 xl:row-start-1">
         <h1 className="text-display font-semibold tracking-tight text-balance lg:text-display-lg">
           Tired of forgetting where you left off?
         </h1>
@@ -16,7 +16,7 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
           Which episode, which chapter, or did you already finish that movie?
           Continuum keeps your place. It&apos;s a tracker, not a streaming site.
         </p>
-        <div className="mt-2">
+        <div className="mt-3 lg:mt-5">
           <FeatureRow />
         </div>
       </div>
