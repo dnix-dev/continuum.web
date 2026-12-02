@@ -9,14 +9,16 @@ export default function InfoLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <LandingTopBar />
-      <main
-        id="content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 outline-hidden lg:py-16"
-      >
-        {children}
-      </main>
-      <div className="mx-auto w-full max-w-6xl px-4 lg:px-8">
+      <div className="flex w-full flex-1 flex-col px-4 lg:px-8 xl:px-16 2xl:px-24">
+        <main
+          id="content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1160px] flex-1 py-8 outline-hidden lg:py-16"
+        >
+          {children}
+        </main>
+      </div>
+      <div className="w-full px-4 lg:px-8 xl:px-16 2xl:px-24">
         <LandingFooter />
       </div>
     </div>
