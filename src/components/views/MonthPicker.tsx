@@ -56,6 +56,7 @@ export function MonthPicker({
         </span>
         <div className="w-40">
           <Select
+            showAll
             aria-label="Month"
             value={String(month)}
             onValueChange={(next) => onChange(clamp(keyOf(year, Number(next))))}

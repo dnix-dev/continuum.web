@@ -29,7 +29,13 @@ const TRIGGER =
   "group inline-flex w-full items-center gap-2 rounded-md border border-transparent bg-hover px-3 text-left text-body text-primary transition-[background-color,border-color,box-shadow] duration-150 outline-none select-none hover:bg-selected data-popup-open:border-accent data-popup-open:bg-surface data-popup-open:shadow-(--shadow-field-focus) focus-visible:shadow-(--shadow-add-focus) data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-danger aria-invalid:data-popup-open:shadow-(--shadow-field-invalid) motion-reduce:transition-none";
 
 const POPUP =
-  "z-50 max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1.5 shadow-(--shadow-pop) outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none [@media(pointer:coarse)]:max-h-[min(60dvh,var(--available-height))]";
+  "z-50 min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1.5 shadow-(--shadow-pop) outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none";
+
+// How tall a menu may grow: a scrolling 20rem, or 60% of a touch screen's
+// height; or, for a short list, as tall as the room allows.
+const POPUP_HEIGHT =
+  "max-h-[min(20rem,var(--available-height))] [@media(pointer:coarse)]:max-h-[min(60dvh,var(--available-height))]";
+const POPUP_FULL = "max-h-(--available-height)";
 
 const ITEM =
   "flex min-h-9 cursor-default items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-body outline-none select-none data-disabled:cursor-not-allowed data-disabled:text-muted data-highlighted:bg-hover data-selected:bg-accent-soft data-selected:font-semibold [@media(pointer:coarse)]:min-h-11";
@@ -87,6 +93,8 @@ interface Props {
   size?: "md" | "sm";
   fullWidth?: boolean;
   invalid?: boolean;
+  /** Show every option without a scrollbar, when there is room (a short list). */
+  showAll?: boolean;
   autoFocus?: boolean;
   /** Names the control when no `label` is shown. */
   "aria-label"?: string;
@@ -121,6 +129,7 @@ export function Select({
   size = "md",
   fullWidth = true,
   invalid,
+  showAll,
   autoFocus,
   className,
   ...rest
@@ -215,7 +224,11 @@ export function Select({
           <Combobox.Portal>
             <Combobox.Positioner sideOffset={6} align="start" className="z-50">
               <Combobox.Popup
-                className={cn(POPUP, "flex flex-col overflow-hidden")}
+                className={cn(
+                  POPUP,
+                  POPUP_HEIGHT,
+                  "flex flex-col overflow-hidden",
+                )}
                 aria-label={label ?? rest["aria-label"] ?? "Options"}
               >
                 <Combobox.Input
@@ -277,7 +290,10 @@ export function Select({
               alignItemWithTrigger={false}
               className="z-50 outline-none"
             >
-              <Base.Popup className={POPUP}>
+              <Base.Popup
+                // Tall enough for all of them; only a short screen scrolls.
+                className={cn(POPUP, showAll ? POPUP_FULL : POPUP_HEIGHT)}
+              >
                 <Base.List>
                   {empty && (
                     <p className="px-2.5 py-2 text-caption text-muted">
