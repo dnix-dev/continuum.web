@@ -145,3 +145,43 @@ export const CloudIcon = () => (
     <path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 10.5a3.75 3.75 0 01-.5 7.5z" />
   </Icon>
 );
+export const TvIcon = () => (
+  <Icon>
+    <rect x="3" y="6.5" width="18" height="12" rx="2.5" />
+    <path d="M8 3.5l4 3 4-3M8 21h8" />
+  </Icon>
+);
+export const BookIcon = () => (
+  <Icon>
+    <path d="M12 6.5C10.5 5.2 8.2 4.5 5 4.5v13c3.2 0 5.5.7 7 2 1.5-1.3 3.8-2 7-2v-13c-3.2 0-5.5.7-7 2zM12 6.5v13" />
+  </Icon>
+);
+export const ClapperIcon = () => (
+  <Icon>
+    <rect x="3.5" y="9.5" width="17" height="10" rx="2" />
+    <path d="M3.5 9.5l1.6-4.2 14 1.2-.5 3M8 5.7l2 3.6M13 6.1l2 3.5" />
+  </Icon>
+);
+export const TvOffIcon = () => (
+  <Icon>
+    <rect x="3" y="6.5" width="18" height="12" rx="2.5" />
+    <path d="M8 3.5l4 3 4-3M8 21h8M3 3l18 18" />
+  </Icon>
+);
+export const DownloadIcon = () => (
+  <Icon>
+    <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" />
+  </Icon>
+);
+export const HeartIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    className="shrink-0"
+  >
+    <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.2 5c2 0 3.6 1.1 4.4 2.6h2.8C14.2 6.1 15.8 5 17.8 5c3.3 0 5.3 3.4 3.8 6.8C19.5 16.4 12 21 12 21z" />
+  </svg>
+);

@@ -45,7 +45,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 | `--radius-md` | 12px |
 | `--radius-lg` | 20px |
 | `--space-*` | 4px scale (4, 8, 12, 16, 24, 32) |
-| `--font-sans` | System stack: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif` |
+| `--font-sans` | Inter (self-hosted through `next/font`, set in `layout.tsx`), then the system stack: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif` |
 | `--dur-fast` / `--dur-base` | 120ms / 240ms |
 | `--ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | `--sidebar-w` / `--sidebar-w-collapsed` | 280px / 72px |
@@ -62,7 +62,7 @@ Blue, purple, green, orange, pink. Each defines `--accent`, `--accent-hover`, `-
 - Shadows are soft and low-contrast
 - Large touch targets (44px minimum)
 - Transitions are short and ease out; respect `prefers-reduced-motion`
-- Type: system font, clear size steps (caption, body, title, large title), weights 400 / 500 / 600 only
+- Type: Inter, clear size steps (caption, body, title, large title), weights 400 / 500 / 600 only
 
 ## Tailwind v4 wiring
 Tokens are declared in `globals.css` and exposed to Tailwind with `@theme` so utilities like `bg-surface`, `text-secondary` and `rounded-md` map to the variables. Remove TailAdmin's hard-coded palette from the theme.

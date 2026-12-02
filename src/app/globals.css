@@ -10,9 +10,10 @@
   --radius-md: 12px;
   --radius-lg: 20px;
 
+  /* Inter (loaded in layout.tsx), then the device's own font while it loads. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
-    sans-serif;
+    var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", Roboto, sans-serif;
 
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;
@@ -103,15 +104,16 @@
   --done-border: color-mix(in srgb, var(--accent) 35%, var(--surface));
   /* The landing page's first screen, tinted by the accent. */
   --banner-bg: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  /* The donate heart: pink in every theme, because a heart means that. */
+  --heart: #e0457b;
+  /* The closing panel: a soft wash of the accent, lighter at the top. */
+  --cta-bg:
+    radial-gradient(600px 240px at 50% 0%, color-mix(in srgb, var(--accent) 6%, var(--surface)), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--bg)), color-mix(in srgb, var(--accent) 20%, var(--bg)));
+  --cta-line: color-mix(in srgb, var(--accent) 14%, transparent);
   /* Soft frosted tiles behind the banner's icons: white, but only a veil. */
   --tile-glass: rgb(255 255 255 / 0.6);
   --tile-glass-line: rgb(255 255 255 / 0.7);
-  /* The sign-in card's fields: a thin, soft outline. */
-  --auth-field-line: #e2e5ed;
-  --auth-tab-pill: #ffffff;
-  /* The sign-in card itself: plain in light mode, lifted off the page in dark. */
-  --auth-card-bg: var(--surface);
-  --auth-card-line: transparent;
   --backdrop: rgb(0 0 0 / 0.32);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.07);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08);
@@ -140,10 +142,6 @@
   --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
   --tile-glass: rgb(255 255 255 / 0.1);
   --tile-glass-line: rgb(255 255 255 / 0.18);
-  --auth-field-line: rgb(255 255 255 / 0.12);
-  --auth-tab-pill: rgb(255 255 255 / 0.12);
-  --auth-card-bg: #26262a;
-  --auth-card-line: rgb(255 255 255 / 0.16);
   --backdrop: rgb(0 0 0 / 0.6);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
@@ -299,7 +297,8 @@ li[data-settling] {
   /* A hairline that stays sharp however far the picture is scaled. */
   vector-effect: non-scaling-stroke;
 }
-/* Fades the waves into the page colour along the banner's lower edge. */
+/* Fades the banner's waves into the page colour, which is what the section
+   below sits on, so the two meet without a seam. */
 .wave-fade {
   background: linear-gradient(to bottom, transparent, var(--bg));
 }

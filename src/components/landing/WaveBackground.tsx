@@ -170,7 +170,7 @@ export function WaveBackground({ className }: { className?: string }) {
           />
         </svg>
       ))}
-      {/* The bottom melts into the page, so the banner has no hard lower edge. */}
+      {/* The bottom melts into the next section's colour, so the two run on as one. */}
       <div className="wave-fade absolute inset-x-0 bottom-0 h-2/5" />
     </div>
   );

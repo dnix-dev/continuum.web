@@ -53,11 +53,14 @@ export function AuthCard({ google }: { google: boolean }) {
       // So "Skip the examples" moves the keyboard here too.
       tabIndex={-1}
       aria-label="Sign in or sign up"
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-(--auth-card-line) bg-(--auth-card-bg) p-5 shadow-card outline-hidden sm:p-6 [&_input:not([type=checkbox]):not([type=radio])]:border-(--auth-field-line) [&_input:not([type=checkbox]):not([type=radio])]:shadow-none"
+      // The same shell as the demo cards below it: surface, hairline border, wide
+      // soft shadow. The fields are quiet fills with no outline, like the
+      // library card's search box.
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card outline-hidden sm:p-6 [&_input:not([type=checkbox]):not([type=radio])]:border-transparent [&_input:not([type=checkbox]):not([type=radio])]:bg-hover [&_input:not([type=checkbox]):not([type=radio])]:shadow-none [&_input:not([type=checkbox]):not([type=radio])]:focus-visible:border-accent"
     >
       <SegmentedControl
-        // A light track with a raised white pill, as in the mockup.
-        className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:bg-(--auth-tab-pill) [&_label:has(:checked)]:font-semibold"
+        // A soft track; the chosen tab is a raised surface pill with an accent label.
+        className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-accent"
         name="auth-tab"
         options={TABS}
         value={tab}

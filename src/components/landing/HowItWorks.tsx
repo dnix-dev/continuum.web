@@ -1,3 +1,6 @@
+import { SectionHeading } from "./SectionHeading";
+import { StepCard } from "./StepCard";
+
 const STEPS = [
   {
     title: "Search a title",
@@ -13,34 +16,24 @@ const STEPS = [
   },
 ];
 
-/** A connected sequence: down the page on mobile, across it on desktop. */
+/** Three steps in a row, joined by a dashed line that runs behind the cards. */
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-it-works">
-      <h2
-        id="how-it-works"
-        className="text-large-title font-semibold lg:text-center"
-      >
-        How it works
-      </h2>
-      <ol className="mt-8 flex flex-col lg:mt-12 lg:grid lg:grid-cols-3">
+    <section
+      aria-labelledby="how-it-works"
+      className="mx-auto w-full max-w-[1160px]"
+    >
+      <SectionHeading id="how-it-works">How it works</SectionHeading>
+      <ol className="relative mt-10 grid gap-6 md:grid-cols-3">
+        {/* From the middle of the first badge to the middle of the third; the
+            cards sit over it, so it shows only in the gaps. Hidden when stacked. */}
+        <span
+          aria-hidden="true"
+          className="absolute top-11 right-[calc((100%-3rem)/6)] left-[calc((100%-3rem)/6)] hidden border-t-2 border-dashed border-accent/40 md:block"
+        />
         {STEPS.map((step, index) => (
-          <li
-            key={step.title}
-            className="group relative flex gap-4 pb-8 last:pb-0 lg:flex-col lg:items-center lg:px-6 lg:pb-0 lg:text-center"
-          >
-            {/* Line to the next step. */}
-            <span
-              aria-hidden="true"
-              className="absolute top-11 bottom-0 left-[1.3125rem] w-0.5 bg-selected group-last:hidden lg:top-[1.3125rem] lg:bottom-auto lg:left-[calc(50%+1.375rem)] lg:h-0.5 lg:w-[calc(100%-2.75rem)]"
-            />
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent font-semibold text-on-accent">
-              {index + 1}
-            </span>
-            <div className="pt-2.5 lg:pt-0">
-              <h3 className="font-semibold">{step.title}</h3>
-              <p className="mt-1 max-w-xs text-secondary">{step.text}</p>
-            </div>
+          <li key={step.title} className="relative">
+            <StepCard number={index + 1} title={step.title} text={step.text} />
           </li>
         ))}
       </ol>
