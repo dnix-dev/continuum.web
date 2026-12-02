@@ -11,6 +11,7 @@ import { MobileSearch } from "./MobileSearch";
 import { MobileTopBar } from "./MobileTopBar";
 import { SaveError } from "./SaveError";
 import { Sidebar } from "./Sidebar";
+import { useEdgeSwipe } from "./useEdgeSwipe";
 import { useSidebarOpening } from "./useSidebarOpening";
 import { useSidebarPin } from "./useSidebarPin";
 import { useViewTitle } from "./useViewTitle";
@@ -32,6 +33,21 @@ export function AppShell() {
       .querySelector<HTMLElement>("[data-library-search]")
       ?.focus({ preventScroll: true });
   };
+
+  // A swipe in from the left edge opens the menu, on phones.
+  useEdgeSwipe(!drawerOpen && !searchOpen, () => {
+    if (!window.matchMedia(DESKTOP_QUERY).matches) setDrawerOpen(true);
+  });
+
+  // Stops the browser's own sideways swipe from going back a page while using
+  // the app. The device's edge gesture itself can't be switched off by a page.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.overscrollBehaviorX = "none";
+    return () => {
+      root.style.overscrollBehaviorX = "";
+    };
+  }, []);
 
   useEffect(() => {
     if (title) document.title = `${title} · Continuum`;
