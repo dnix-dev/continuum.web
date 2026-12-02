@@ -3,6 +3,7 @@
 Goal: every screen works from fake data and in-memory state. No backend, no new dependencies.
 
 ## Tasks
+
 1. **Fake login**
    - [x] `AuthProvider`; login remembered until the browser tab closes
    - [x] `/app` redirects to `/` when logged out; `/` redirects to `/app` when logged in
@@ -21,14 +22,16 @@ Goal: every screen works from fake data and in-memory state. No backend, no new 
    - [x] Results with Add / Added, skeletons, no-results and error states
 
 ## Test triggers (UI stage only)
-| To see | Do this |
-|---|---|
-| Sign-in error | Sign in with password `wrongpass` |
-| Google error | Open `/?google=fail` and use the Google button |
-| Search error | Search `error` |
-| Empty library | Create a new account (Sign up) |
+
+| To see        | Do this                                        |
+| ------------- | ---------------------------------------------- |
+| Sign-in error | Sign in with password `wrongpass`              |
+| Google error  | Open `/?google=fail` and use the Google button |
+| Search error  | Search `error`                                 |
+| Empty library | Create a new account (Sign up)                 |
 
 ## Definition of done
+
 - [x] Works at 375px and 1280px
 - [x] Every theme and accent works
 - [x] No console errors or warnings
@@ -36,4 +39,5 @@ Goal: every screen works from fake data and in-memory state. No backend, no new 
 - [ ] I have reviewed it in the browser and approved
 
 ## Not in this stage
+
 Ratings, notes, watch dates, mark a whole season, filtering, removing a title, and anything backend.

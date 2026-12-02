@@ -1,20 +1,24 @@
 # UI structure
 
 ## Approach
+
 A public landing page comes first. It has the sign-in and sign-up form, so a visitor must log in or sign up before reaching the app. After login, the app is a single page with dynamic content. The sidebar is always present, and the main pane swaps between views without full page navigation.
 
 ## Routes
-| Route | Who sees it | What it shows |
-|---|---|---|
-| `/` | Logged-out visitor | Landing page with the sign-in / sign-up form |
-| `/app` | Logged-in user | The app shell (sidebar and main pane) |
+
+| Route  | Who sees it        | What it shows                                |
+| ------ | ------------------ | -------------------------------------------- |
+| `/`    | Logged-out visitor | Landing page with the sign-in / sign-up form |
+| `/app` | Logged-in user     | The app shell (sidebar and main pane)        |
 
 Login is real (Better Auth). `/app` is checked on the server, and a logged-out visitor is sent to `/`.
 
 ## Landing page (mobile first)
+
 **Purpose:** explain Continuum in one glance and get the visitor to sign in or sign up.
 
 **The banner** is the first screen, one full-width section on animated waves tinted by the accent colour (separate still layers that only slide; they stop for reduced motion). Its bottom fades into the page colour. It holds, top to bottom on mobile:
+
 1. **Top bar:** the app icon and "Continuum", the theme toggle and, below 1024px, a "Sign in" link to the form. It has no background or line and is not fixed: it scrolls away with the banner
 2. **Words:** headline ("Tired of forgetting where you left off?", sized to the screen width), a supporting paragraph, and three short promises with icon tiles (Track your progress, Pick up right where you left off, Sign in on any device)
 3. **Slider:** a floating stack of poster cards (see "Landing slider" under Behaviors), with arrows, dots and a pause button
@@ -25,50 +29,49 @@ Login is real (Better Auth). `/app` is checked on the server, and a logged-out v
    - Inline validation messages, show / hide password, loading state on submit, error state (for example "That password doesn't match")
    - Under the form, below a line: "Try the demo" and a one-line note that it needs no sign-up
 
-**Below the banner:**
-5. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each with an icon tile and, beside it, a demo card: a title with its cover, a "continue from" callout and a checklist (episodes, chapters), or a searchable "Your library" list. Rows are 5 to 7 parts, alternating sides, in a column at most 1160px wide
-6. **One library for what you watch and read:** a picture of the dashboard, drawn by the app's own sidebar, top bars and home screen with a made-up library and user (see `docs/maintenance.md`). It is inert and loaded only when it nears the screen
-7. **Your place stays with you:** two cards on why to keep your place here (a title removed from a streaming service; watching or reading downloads), side by side from 768px
-8. **How it works:** three numbered step cards (Search a title, Add it, Tick off what you've finished) joined by a dashed line behind them
-9. **Closing panel:** "Ready to keep your place?" with "Try the demo" and "Create account" (which switches the card to Sign up and scrolls to it)
-10. **Footer:** brand and one-line description; Company links (`/about`, `/privacy`, `/terms`; Privacy and Terms are marked as drafts); credits (TMDB, with TVmaze and MangaUpdates linked); a bottom bar with the year and, only when `NEXT_PUBLIC_DONATE_URL` is set, a "Support Continuum" button. Those pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
+**Below the banner:** 5. **Sound familiar?:** three frustrations (last episode of a series, chapter in an anime or manga, a movie finished long ago whose title is forgotten), each with an icon tile and, beside it, a demo card: a title with its cover, a "continue from" callout and a checklist (episodes, chapters), or a searchable "Your library" list. Rows are 5 to 7 parts, alternating sides, in a column at most 1160px wide 6. **One library for what you watch and read:** a picture of the dashboard, drawn by the app's own sidebar, top bars and home screen with a made-up library and user (see `docs/maintenance.md`). It is inert and loaded only when it nears the screen 7. **Your place stays with you:** two cards on why to keep your place here (a title removed from a streaming service; watching or reading downloads), side by side from 768px 8. **How it works:** three numbered step cards (Search a title, Add it, Tick off what you've finished) joined by a dashed line behind them 9. **Closing panel:** "Ready to keep your place?" with "Try the demo" and "Create account" (which switches the card to Sign up and scrolls to it) 10. **Footer:** brand and one-line description; Company links (`/about`, `/privacy`, `/terms`; Privacy and Terms are marked as drafts); credits (TMDB, with TVmaze and MangaUpdates linked); a bottom bar with the year and, only when `NEXT_PUBLIC_DONATE_URL` is set, a "Support Continuum" button. Those pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
 
 **Desktop:** the banner is two columns from 1024px (words and slider on the left, auth card on the right) and three from 1280px (words, slider exactly in the middle, auth card). Side margins grow with the screen. The sections below are centred in a column at most 1160px wide.
 
 **Rules:** same tokens, themes and accent presets as the app. Large touch targets. The form is keyboard friendly (Enter submits, correct input types, autocomplete attributes).
 
 ## Views (main pane)
-| View | When shown | Content |
-|---|---|---|
-| Dashboard | After login, and from the "Continuum" logo | "Pick up where you left off" (every unfinished title, most recently used first, each a card with the poster on the left and the name, last and next progress and Mark button on the right (only the poster is on the left, stretched to the card's height, with the button below the text on the right, full width of that column on phones; long text is truncated). The whole card opens the title it shows, also for a grouped one (its page links back to the group), except the Mark button; the cards have no right arrow, and the arrows in the finished list show only from 1024px. Only the dashboard uses the full width: both lists fit as many columns of at least 416px as there is room for; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up" |
-| Empty | Dashboard, when the library has no items | Invitation to add first media, "Add media" button |
-| Add | The top bar's Add button | An All / Watch / Read switch (remembered on the device; Watch asks only TMDB and TVmaze, Read only MangaUpdates) beside a box (focused on arrival) that searches online after a one-second pause in typing, from three characters, or at once on Enter; answers are remembered; "Too many searches" appears after 30 in a minute, and a notice with "Try again" when comics are busy, result cards of one height, the poster filling the left side; nothing scrolls, and the description ends with "…" where the card runs out of room ("Add" floats over the bottom right, appearing on hover or keyboard focus; always shown on touch), in as many columns as fit (like the dashboard; Add uses the full width), with a large poster, title, type, year, rating out of 10 (when ten or more voted, or the source gives no count), running time for movies (filled in just after), genres and as much description as fits, "Add" action, "Add your own" |
-| Media | A saved item clicked | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles |
-| Group | A group clicked | Under its name, the title you last made progress on and what its page says about that (last changed, or where you stopped). Its titles under Watch and Read, each as the same card as on the dashboard, and "Add to group" |
-| Settings | Settings clicked | One card with theme (light / dark / system) and accent presets, then account: the picture with a pencil on hover (touch: first tap shows it) that opens 12 preset avatars, upload or remove; the name with a pencil beside it; a "Change password" row (current, new and re-entered new, which signs out other devices; a Google-only account sees that Google manages its password instead); and a red "Log out" |
+
+| View      | When shown                                 | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard | After login, and from the "Continuum" logo | "Pick up where you left off" (every unfinished title, most recently used first, each a card with the poster on the left and the name, last and next progress and Mark button on the right (only the poster is on the left, stretched to the card's height, with the button below the text on the right, full width of that column on phones; long text is truncated). The whole card opens the title it shows, also for a grouped one (its page links back to the group), except the Mark button; the cards have no right arrow, and the arrows in the finished list show only from 1024px. Only the dashboard uses the full width: both lists fit as many columns of at least 416px as there is room for; a group shows once, under its name, labelled with the type, tag and (if different) title in progress) and "Done and caught up"                                                                                                                |
+| Empty     | Dashboard, when the library has no items   | Invitation to add first media, "Add media" button                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Add       | The top bar's Add button                   | An All / Watch / Read switch (remembered on the device; Watch asks only TMDB and TVmaze, Read only MangaUpdates) beside a box (focused on arrival) that searches online after a one-second pause in typing, from three characters, or at once on Enter; answers are remembered; "Too many searches" appears after 30 in a minute, and a notice with "Try again" when comics are busy, result cards of one height, the poster filling the left side; nothing scrolls, and the description ends with "…" where the card runs out of room ("Add" floats over the bottom right, appearing on hover or keyboard focus; always shown on touch), in as many columns as fit (like the dashboard; Add uses the full width), with a large poster, title, type, year, rating out of 10 (when ten or more voted, or the source gives no count), running time for movies (filled in just after), genres and as much description as fits, "Add" action, "Add your own" |
+| Media     | A saved item clicked                       | Header (poster, title, year), "Continue from" strip, seasons and episodes (TV, anime), chapters (manga) or releases (movies), watched or read toggles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Group     | A group clicked                            | Under its name, the title you last made progress on and what its page says about that (last changed, or where you stopped). Its titles under Watch and Read, each as the same card as on the dashboard, and "Add to group"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Settings  | Settings clicked                           | One card with theme (light / dark / system) and accent presets, then account: the picture with a pencil on hover (touch: first tap shows it) that opens 12 preset avatars, upload or remove; the name with a pencil beside it; a "Change password" row (current, new and re-entered new, which signs out other devices; a Google-only account sees that Google manages its password instead); and a red "Log out"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 The landing page and its auth form are not part of the main pane. See "Landing page" above.
 
 ## Layout
 
 ### Mobile (375px and up)
+
 - Top bar: menu button, current view title
 - Sidebar is a slide-over drawer from the left, with a dimmed backdrop
 - Main pane fills the screen
 - Touch targets at least 44px
 
 ### Desktop (1024px and up)
+
 - Sidebar on the left, resting as an icon strip. The mouse over it opens it above the page, and it closes shortly after leaving A button at the left of a slim top bar, which stays beside the sidebar and slides along when it opens, keeps it open (a home button for the Dashboard sits next to it and moves with it), taking its own room; the choice is remembered on the device. Touch screens use the button
 - In the icon strip the library list is compact, with round thumbnails and no visible scrollbar (it still scrolls)
 - Main pane takes the rest, content centered with a max width
 - A title's or group's page is wider: 85% of the main pane from 1024px, and never narrower than the other screens
 
 ### Sidebar sections
+
 1. **Top:** app name "Continuum" (goes to the Dashboard; "C" in the icon strip)
 2. **Middle:** under the heading "Recently updated" (not in the icon strip), the saved media list (scrolls on its own); the active item is highlighted. Searching and adding are in the top bar at every width. From 1024px its right side has a "Search library" box that lists matches from your own library underneath as you type (titles, group names, notes and the names of films in movie lists and collections, which the result then shows; no requests; with no match it offers to add those words; Escape closes) and an "Add" button that opens Add. Below 1024px (tapping the search icon focuses the box within the tap, so the keyboard opens at once) the top bar has a home button (Dashboard) beside the menu button, hidden on the Dashboard itself, which is the only screen with a title in the bar ("Dashboard"), and on its right the search icon, which opens a panel from the top that filters the library (it ends above the keyboard; the first swipe puts the keyboard away and only the list scrolls), and ＋ for Add.
 3. **Bottom:** user avatar and name, settings button. The icon strip shows only the picture, which opens Settings.
 
 ## Component tree
+
 ```
 LandingPage
 └── main
@@ -95,9 +98,11 @@ AppShell
 ```
 
 ## Shared UI components (`components/ui`)
+
 Button, IconButton, Checkbox (watched toggle), Input, Badge, EmptyState, Skeleton, Avatar, Drawer. Each uses tokens only and accepts a `className`.
 
 ## Folder structure (target, after stripping TailAdmin)
+
 ```
 src/
 ├── app/
@@ -121,12 +126,14 @@ src/
 ```
 
 ## State
+
 - `AuthProvider`: the signed-in user from Better Auth; log out waits for unsent changes
 - `ViewProvider`: which view is active and which item is selected
 - `LibraryProvider`: the library loaded from the account; changes apply at once and are saved in order (see `docs/backend-schema.md`)
 - `ThemeProvider`: mode and accent, saved to localStorage
 
 ## Behaviors to design
+
 - Poster: tapping the poster on a title opens the choices ("Add poster" on the placeholder, a pencil on an existing poster); the ⋮ menu has the same. The dialog is large (up to 56rem wide and nearly the screen's height; two to four posters a row), only the pictures scroll, and it first finds one online on pressing Search, and last uploads from the device (trimmed to 2:3, shrunk in the browser, private). Online: TMDB for watchable types, Open Library for novels and own "read" types, volume covers from Open Library plus TMDB artwork for manga, manhwa and manhua; upload only for other types. "Reset to original" when you chose one
 - The pencil on a poster is hidden until hover or keyboard focus; on touch screens the first tap shows it and the next opens the choices
 - From 1024px, every title's page, reading ones and your own included, shows a larger poster (240px wide) on their page, with the details aligned to its top and what "More info" would say written out in place of the button (asked for when the page opens), small enough to match the poster's height: the description stops at three lines, with "Read more"

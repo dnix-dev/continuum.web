@@ -3,12 +3,14 @@
 Goal: a mobile-first app shell at `/app` with the sidebar, theme and accent switching, and placeholder views. No backend.
 
 ## Before coding
+
 - [x] Claude summarizes understanding, lists open questions, proposes the plan
 - [x] I approve the plan
 - [x] I approve the project folder location
 - [x] I confirm the final dependency list
 
 ## Tasks
+
 1. **Project base**
    - [x] Bring the TailAdmin free Next.js template into the project folder
    - [x] List what TailAdmin includes (pages, components, dependencies) and propose keep / remove
@@ -35,6 +37,7 @@ Goal: a mobile-first app shell at `/app` with the sidebar, theme and accent swit
    - [x] Sidebar lists dummy media; clicking one shows its title in the Media view
 
 ## Definition of done
+
 - [x] Works at 375px and 1280px
 - [x] Every theme and accent works across the shell
 - [x] No console errors or warnings
@@ -42,9 +45,11 @@ Goal: a mobile-first app shell at `/app` with the sidebar, theme and accent swit
 - [x] I have reviewed it in the browser and approved
 
 ## Not in this stage
+
 - Landing page, sign-in / sign-up form, Google button, fake login and the logged-out redirect (stage 2)
 - Full media view, search behavior, loading and error states (stage 2)
 - API calls, database or real auth (after the UI is approved)
 
 ## After this stage
+
 Claude stops and waits for my review. Next: stage 2, the full UI with dummy data.

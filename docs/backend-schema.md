@@ -4,12 +4,12 @@
 
 ## Confirmed choices
 
-| # | Choice | Replaces in the brief |
-|---|---|---|
-| A1 | PostgreSQL: local for development, hosted (Supabase or Neon) when live | SQLite |
-| A2 | Shared catalog: episode lists are stored once; each user stores only their ticks and changes | Episodes copied per user |
-| A3 | Better Auth with email and password, plus Google | Auth.js (its maintainers now recommend Better Auth for new projects) |
-| A4 | Prisma for schema, migrations and queries | No change |
+| #   | Choice                                                                                       | Replaces in the brief                                                |
+| --- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| A1  | PostgreSQL: local for development, hosted (Supabase or Neon) when live                       | SQLite                                                               |
+| A2  | Shared catalog: episode lists are stored once; each user stores only their ticks and changes | Episodes copied per user                                             |
+| A3  | Better Auth with email and password, plus Google                                             | Auth.js (its maintainers now recommend Better Auth for new projects) |
+| A4  | Prisma for schema, migrations and queries                                                    | No change                                                            |
 
 ## The idea
 
@@ -177,6 +177,7 @@ model CustomType {
 ## Rules
 
 **Building a user's list**
+
 1. Take the catalog entries for the title and lay the user's rows over them.
 2. Drop hidden ones, then add the user's own entries.
 3. Order by the user's `sortKey` if set, otherwise the catalog's.
@@ -193,7 +194,7 @@ model CustomType {
 
 **Catalog refresh.** New episodes appear for everyone, unwatched. A user's renames, order and deletions stay as they were.
 
-**Duplicates.** When a source publishes an entry matching one the user added (same season and number), the app asks. *Merge* links the user's row to the catalog entry and keeps their ticks; *keep both* sets `keepSeparate` so it isn't asked again.
+**Duplicates.** When a source publishes an entry matching one the user added (same season and number), the app asks. _Merge_ links the user's row to the catalog entry and keeps their ticks; _keep both_ sets `keepSeparate` so it isn't asked again.
 
 **Movies.** Adding a second movie to a movie turns it into a collection, for that user only.
 
@@ -217,14 +218,14 @@ model CustomType {
 
 The server must enforce these; today they exist only in the browser.
 
-| Field | Limit |
-|---|---|
-| Title, group name | 120 characters |
-| Entry title | 160 |
-| Notes | 1,000 (stored as plain text) |
-| Tag / custom type name / unit | 40 / 30 / 20 |
-| Entries per title | 2,000 |
-| Password | at least 8, stored only as a hash |
+| Field                         | Limit                             |
+| ----------------------------- | --------------------------------- |
+| Title, group name             | 120 characters                    |
+| Entry title                   | 160                               |
+| Notes                         | 1,000 (stored as plain text)      |
+| Tag / custom type name / unit | 40 / 30 / 20                      |
+| Entries per title             | 2,000                             |
+| Password                      | at least 8, stored only as a hash |
 
 - Every read and write is filtered by the signed-in user. An ID from the browser is never trusted on its own.
 - Security headers are set in `next.config.ts` from `src/lib/securityHeaders.ts`: a content policy (inline scripts allowed, as Next.js and the theme script need them), no framing, no type guessing, a referrer and permissions policy, and HTTPS only outside development. A new picture host goes in `src/lib/imageHosts.ts`, or the browser blocks it.
@@ -249,11 +250,11 @@ Catalog rows grow with the number of titles, not users. UserEntry grows with wha
 
 ## TMDB terms (checked from the terms page, dated October 20, 2023)
 
-| Rule | Effect on the design |
-|---|---|
-| Data may not be cached for longer than 6 months | `fetchedAt` drives a refresh well before then; TMDB data that can't be refreshed is cleared |
-| Data must be purged if the licence ends | A user's ticks and notes must survive without catalog content, so each ticked row also needs its season and number |
-| Free use is non-commercial only | Charging users or earning from the app needs a written agreement with TMDB |
+| Rule                                            | Effect on the design                                                                                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data may not be cached for longer than 6 months | `fetchedAt` drives a refresh well before then; TMDB data that can't be refreshed is cleared                                                 |
+| Data must be purged if the licence ends         | A user's ticks and notes must survive without catalog content, so each ticked row also needs its season and number                          |
+| Free use is non-commercial only                 | Charging users or earning from the app needs a written agreement with TMDB                                                                  |
 | Attribution with the TMDB logo and a set notice | Replace the footer placeholder: "This [product] uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." |
 
 The terms also bar making "derivatives" of TMDB content. How that applies to a cached catalog with user edits is not clear from the text; ask TMDB if the app is ever opened to the public. MangaUpdates' acceptable use policy is in its API description. TVMaze, Open Library and OMDb terms have **not** been checked yet. Jikan was shut down in 2026.
