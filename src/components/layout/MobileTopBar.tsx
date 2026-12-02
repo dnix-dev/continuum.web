@@ -27,6 +27,7 @@ export function MobileTopBar({
         {view.name !== "home" && (
           <IconButton
             label="Dashboard"
+            className="bg-accent/15 text-accent hover:bg-accent/25 hover:text-accent"
             onClick={() => showView({ name: "home" })}
           >
             <HomeIcon />

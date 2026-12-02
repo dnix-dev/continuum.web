@@ -59,9 +59,10 @@ export function DesktopTopBar({
           label="Dashboard"
           title="Dashboard"
           aria-current={view.name === "home" ? "page" : undefined}
-          // Already on the Dashboard: greyed out and not clickable.
+          // A tint of the accent behind an accent icon, no border.
+          // Already on the Dashboard: grey and fainter, and not clickable.
           disabled={view.name === "home"}
-          className="border border-border bg-surface disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-secondary"
+          className="bg-accent/15 text-accent hover:bg-accent/25 hover:text-accent disabled:cursor-default disabled:bg-hover disabled:text-secondary disabled:opacity-50 disabled:hover:bg-hover disabled:hover:text-secondary"
           onClick={() => showView({ name: "home" })}
         >
           <HomeIcon />
