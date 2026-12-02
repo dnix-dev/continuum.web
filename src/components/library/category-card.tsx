@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
@@ -17,8 +18,11 @@ export function CategoryCard({
   category,
   href,
   onOpen,
+  icon,
 }: {
   category: Category;
+  /** Instead of the type's own icon, for a card that isn't a type. */
+  icon?: ReactNode;
   /** The address it goes to, so it can also open in a new tab. */
   href: string;
   onOpen: () => void;
@@ -78,7 +82,7 @@ export function CategoryCard({
     >
       <div aria-hidden="true" className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-hover [&_svg]:size-[19px]">
-          <TypeIcon type={category.type} />
+          {icon ?? <TypeIcon type={category.type} />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[1.0625rem] leading-snug font-semibold tracking-tight">

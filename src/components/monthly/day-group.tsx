@@ -48,10 +48,13 @@ function StatusPill({ done, text }: { done: boolean; text: string }) {
 /** One title marked on a day, as a card row: cover, name, type and where it stands. */
 export function MonthRow({
   entry,
+  group,
   onOpen,
   actions,
 }: {
   entry: MonthTitle;
+  /** The name of the group it is in, if any. */
+  group?: string;
   onOpen: () => void;
   actions?: ReactNode;
 }) {
@@ -83,7 +86,7 @@ export function MonthRow({
             <TypeIcon type={item.type} />
           </span>
           <span className="truncate">
-            {typeLabel(item.type)} · {marked}
+            {[typeLabel(item.type), marked, group].filter(Boolean).join(" · ")}
           </span>
         </span>
       </span>

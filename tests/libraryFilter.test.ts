@@ -3,6 +3,8 @@ import { test } from "node:test";
 import {
   categoriesIn,
   filterLibrary,
+  groupedSummary,
+  groupsIn,
   NO_FILTER,
   typesIn,
   yearsIn,
@@ -64,6 +66,7 @@ test("filters by type and year together, newest update first", () => {
       status: "all",
       type: "series",
       year: "2020",
+      group: "all",
       sort: "updated",
     }).map((i) => i.id),
     ["a"],
@@ -135,4 +138,35 @@ test("recently updated puts marked titles first; adding alone is no update", () 
     "marked-lately",
     "marked-long-ago",
   ]);
+});
+
+test("filters by group: one, any, or all", () => {
+  const withGroup = (id: string, groupId?: string): MediaItem => ({
+    ...item(id, "series", 2020, [false], 1),
+    groupId,
+  });
+  const lib = [withGroup("a", "g1"), withGroup("b", "g2"), withGroup("c")];
+  const ids = (group: string) =>
+    filterLibrary(lib, { ...NO_FILTER, group })
+      .map((i) => i.id)
+      .sort();
+  assert.deepEqual(ids("all"), ["a", "b", "c"]);
+  assert.deepEqual(ids("any"), ["a", "b"]);
+  assert.deepEqual(ids("g2"), ["b"]);
+  assert.deepEqual(
+    groupsIn(lib, { g1: "Star Wars", g2: "Alien" }).map((g) => [
+      g.name,
+      g.count,
+    ]),
+    [
+      ["Alien", 1],
+      ["Star Wars", 1],
+    ],
+  );
+  assert.deepEqual(groupedSummary(lib), {
+    total: 2,
+    done: 0,
+    ongoing: 0,
+    notStarted: 2,
+  });
 });

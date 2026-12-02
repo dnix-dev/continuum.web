@@ -10,10 +10,14 @@ export function viewToHash(view: View): string {
   switch (view.name) {
     case "home":
       return "";
-    case "library":
-      return view.type
+    case "library": {
+      const path = view.type
         ? `#/library/${encodeURIComponent(view.type)}`
         : "#/library";
+      return view.group
+        ? `${path}?${new URLSearchParams({ group: view.group })}`
+        : path;
+    }
     case "categories":
     case "monthly":
     case "settings":
@@ -46,10 +50,14 @@ export function hashToView(hash: string): View {
     }
   };
   switch (first) {
-    case "library":
-      return rest
-        ? { name: "library", type: decode(rest) as MediaType }
-        : { name: "library" };
+    case "library": {
+      const group = new URLSearchParams(query).get("group") ?? undefined;
+      return {
+        name: "library",
+        ...(rest ? { type: decode(rest) as MediaType } : {}),
+        ...(group ? { group } : {}),
+      };
+    }
     case "categories":
     case "monthly":
     case "settings":

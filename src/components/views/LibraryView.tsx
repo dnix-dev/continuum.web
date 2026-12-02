@@ -10,12 +10,18 @@ import { StatusSwitch } from "./StatusSwitch";
 import { TitleGrid } from "./TitleGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
-import { CalendarIcon, FilterIcon, SortIcon } from "@/components/ui/icons";
+import {
+  CalendarIcon,
+  FilterIcon,
+  FolderIcon,
+  SortIcon,
+} from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import {
   filterLibrary,
+  groupsIn,
   NO_FILTER,
   typesIn,
   yearsIn,
@@ -35,12 +41,20 @@ const SORTS: { value: SortOrder; label: string }[] = [
 ];
 
 /** Every title you have, narrowed by how far along it is, its type and its year. */
-export function LibraryView({ type }: { type?: MediaType }) {
-  const { library } = useLibrary();
+export function LibraryView({
+  type,
+  group,
+}: {
+  type?: MediaType;
+  /** Starts filtered to one group's id, or "any" for titles in a group. */
+  group?: string;
+}) {
+  const { library, groups } = useLibrary();
   const { showView } = useView();
   const [filter, setFilter] = useState<LibraryFilter>({
     ...NO_FILTER,
     type: type ?? "all",
+    group: group ?? "all",
   });
   const shown = filterLibrary(library, filter);
   // What is filtered, worked out from the filter itself. Sorting is not a
@@ -48,7 +62,10 @@ export function LibraryView({ type }: { type?: MediaType }) {
   const { active, count, clear, clearAll } = useActiveFilters(
     filter,
     setFilter,
+    groups,
   );
+  const groupList = groupsIn(library, groups);
+  const grouped = library.filter((item) => item.groupId).length;
   const toolbar = useRef<HTMLDivElement>(null);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
@@ -112,7 +129,7 @@ export function LibraryView({ type }: { type?: MediaType }) {
         />
         {/* The filters, then the list / grid switch at the end of the row. */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-3">
+          <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Select
               prefix="Type"
               active={filter.type !== "all"}
@@ -151,6 +168,25 @@ export function LibraryView({ type }: { type?: MediaType }) {
                 })),
               ]}
             />
+            {groupList.length > 0 && (
+              <Select
+                prefix="Group"
+                active={filter.group !== "all"}
+                leadingIcon={<FolderIcon />}
+                aria-label="Group"
+                value={filter.group}
+                onValueChange={(next) => setFilter({ ...filter, group: next })}
+                options={[
+                  { value: "all", label: "All", count: library.length },
+                  { value: "any", label: "Any group", count: grouped },
+                  ...groupList.map((one) => ({
+                    value: one.id,
+                    label: one.name,
+                    count: one.count,
+                  })),
+                ]}
+              />
+            )}
             <Select
               prefix="Sort"
               leadingIcon={<SortIcon />}
@@ -174,12 +210,26 @@ export function LibraryView({ type }: { type?: MediaType }) {
         onRemove={clear}
         focusFallback={focusToolbar}
       />
+      {/* One group chosen: a way to its own page. */}
+      {groups[filter.group] && (
+        <Button
+          variant="soft"
+          className="self-start"
+          onClick={() => showView({ name: "group", id: filter.group })}
+        >
+          Open the group “{groups[filter.group]}”
+        </Button>
+      )}
 
       {shown.length ? (
         <TitleGrid
           titles={shown.map((item) => ({
             item,
-            detail: [typeLabel(item.type), item.year]
+            detail: [
+              typeLabel(item.type),
+              item.year,
+              item.groupId && groups[item.groupId],
+            ]
               .filter(Boolean)
               .join(" · "),
           }))}

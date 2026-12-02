@@ -19,7 +19,13 @@ function renderView(view: View) {
       return <HomeView />;
     case "library":
       // A new type starts the filters afresh.
-      return <LibraryView key={view.type ?? "all"} type={view.type} />;
+      return (
+        <LibraryView
+          key={`${view.type ?? "all"}|${view.group ?? "all"}`}
+          type={view.type}
+          group={view.group}
+        />
+      );
     case "categories":
       return <CategoriesView />;
     case "monthly":

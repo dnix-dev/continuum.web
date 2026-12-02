@@ -14,6 +14,8 @@ export interface LibraryFilter {
   type: "all" | MediaType;
   /** "all", or a release year as text. */
   year: string;
+  /** "all"; "any" for titles that are in some group; or one group's id. */
+  group: string;
   sort: SortOrder;
 }
 
@@ -21,6 +23,7 @@ export const NO_FILTER: LibraryFilter = {
   status: "all",
   type: "all",
   year: "all",
+  group: "all",
   sort: "updated",
 };
 
@@ -65,7 +68,11 @@ export function filterLibrary(library: MediaItem[], filter: LibraryFilter) {
       (item) =>
         matchesStatus(item, filter.status) &&
         (filter.type === "all" || item.type === filter.type) &&
-        (filter.year === "all" || String(item.year ?? "") === filter.year),
+        (filter.year === "all" || String(item.year ?? "") === filter.year) &&
+        (filter.group === "all" ||
+          (filter.group === "any"
+            ? Boolean(item.groupId)
+            : item.groupId === filter.group)),
     )
     .sort(SORTS[filter.sort]);
 }
@@ -122,4 +129,29 @@ export function categoriesIn(library: MediaItem[]): Category[] {
   return [...found.values()].sort(
     (a, b) => rank(a.type) - rank(b.type) || a.label.localeCompare(b.label),
   );
+}
+
+/** The groups that have titles in them, with how many, in name order. */
+export function groupsIn(library: MediaItem[], groups: Record<string, string>) {
+  const counts = new Map<string, number>();
+  for (const item of library)
+    if (item.groupId && groups[item.groupId])
+      counts.set(item.groupId, (counts.get(item.groupId) ?? 0) + 1);
+  return [...counts]
+    .map(([id, count]) => ({ id, name: groups[id], count }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+
+/** How the titles that are in a group stand overall, for the Categories card. */
+export function groupedSummary(library: MediaItem[]) {
+  const grouped = library.filter((item) => item.groupId);
+  if (!grouped.length) return undefined;
+  const summary = { total: grouped.length, done: 0, ongoing: 0, notStarted: 0 };
+  for (const item of grouped) {
+    const status = statusOf(item.entries);
+    if (status === "done") summary.done += 1;
+    else if (status === "progress") summary.ongoing += 1;
+    else summary.notStarted += 1;
+  }
+  return summary;
 }

@@ -8,6 +8,8 @@ const views: View[] = [
   { name: "library" },
   { name: "library", type: "series" },
   { name: "library", type: "custom:watch:episode:My: Show" },
+  { name: "library", group: "any" },
+  { name: "library", type: "series", group: "g 1" },
   { name: "categories" },
   { name: "monthly" },
   { name: "settings" },

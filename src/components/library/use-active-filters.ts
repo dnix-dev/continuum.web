@@ -3,7 +3,7 @@ import { typeLabel } from "@/lib/mediaTypes";
 import { NO_FILTER, type LibraryFilter } from "@/lib/libraryFilter";
 import type { MediaType } from "@/types/media";
 
-export type FilterKey = "status" | "type" | "year";
+export type FilterKey = "status" | "type" | "year" | "group";
 
 export interface ActiveFilter {
   key: FilterKey;
@@ -23,7 +23,10 @@ const STATUS_WORDS = {
  * The filters that differ from "All", in toolbar order. Sort and the view are
  * not filters, so they never count.
  */
-export function activeFilters(filter: LibraryFilter): ActiveFilter[] {
+export function activeFilters(
+  filter: LibraryFilter,
+  groups: Record<string, string> = {},
+): ActiveFilter[] {
   const found: ActiveFilter[] = [];
   if (filter.status !== "all")
     found.push({
@@ -39,6 +42,15 @@ export function activeFilters(filter: LibraryFilter): ActiveFilter[] {
     });
   if (filter.year !== "all")
     found.push({ key: "year", label: "Year", valueLabel: filter.year });
+  if (filter.group !== "all")
+    found.push({
+      key: "group",
+      label: "Group",
+      valueLabel:
+        filter.group === "any"
+          ? "Any group"
+          : (groups[filter.group] ?? "Group"),
+    });
   return found;
 }
 
@@ -61,8 +73,9 @@ export const withoutFilters = (filter: LibraryFilter): LibraryFilter => ({
 export function useActiveFilters(
   filter: LibraryFilter,
   update: (change: (now: LibraryFilter) => LibraryFilter) => void,
+  groups: Record<string, string> = {},
 ) {
-  const active = activeFilters(filter);
+  const active = activeFilters(filter, groups);
   const clear = useCallback(
     (key: FilterKey) => update((now) => withoutFilter(now, key)),
     [update],

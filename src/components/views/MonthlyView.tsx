@@ -47,7 +47,7 @@ type Kind = "all" | "watch" | "read" | "other";
  * under its own heading.
  */
 export function MonthlyView() {
-  const { library } = useLibrary();
+  const { library, groups } = useLibrary();
   const { showView } = useView();
   const [layout] = useLayoutChoice("library");
   const { months, undated } = monthlyActivity(library);
@@ -190,7 +190,10 @@ export function MonthlyView() {
                           detail: [
                             typeLabel(item.type),
                             unit ? plural(count, unit, `${unit}s`) : "watched",
-                          ].join(" · "),
+                            item.groupId && groups[item.groupId],
+                          ]
+                            .filter(Boolean)
+                            .join(" · "),
                         };
                       })}
                     />
@@ -200,6 +203,11 @@ export function MonthlyView() {
                         <li key={entry.item.id}>
                           <MonthRow
                             entry={entry}
+                            group={
+                              entry.item.groupId
+                                ? groups[entry.item.groupId]
+                                : undefined
+                            }
                             onOpen={() =>
                               showView({ name: "media", id: entry.item.id })
                             }

@@ -13,8 +13,11 @@ import type { MediaType } from "@/types/media";
 
 export type View =
   | { name: "home" }
-  /** Every title; `type` starts it filtered to one type. */
-  | { name: "library"; type?: MediaType }
+  /**
+   * Every title; `type` starts it filtered to one type, `group` to one group
+   * (or "any" for titles in a group).
+   */
+  | { name: "library"; type?: MediaType; group?: string }
   | { name: "categories" }
   | { name: "monthly" }
   /**
