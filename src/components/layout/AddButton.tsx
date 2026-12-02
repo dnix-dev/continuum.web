@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { PlusIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
@@ -9,11 +9,14 @@ import { cn } from "@/lib/cn";
  */
 export function AddButton({
   label = "Add",
+  icon = <PlusIcon />,
   className,
   ...props
 }: ComponentProps<"button"> & {
-  /** The words beside the plus; "Add" in the top bar. */
+  /** The words beside the icon; "Add" in the top bar. */
   label?: string;
+  /** The icon before them: a plus unless something else is asked for. */
+  icon?: ReactNode;
 }) {
   return (
     <button
@@ -30,9 +33,7 @@ export function AddButton({
       )}
       {...props}
     >
-      <span className="[&_svg]:size-4.5 [&_svg]:stroke-[2.2]">
-        <PlusIcon />
-      </span>
+      <span className="[&_svg]:size-4.5 [&_svg]:stroke-[2.2]">{icon}</span>
       {label}
     </button>
   );

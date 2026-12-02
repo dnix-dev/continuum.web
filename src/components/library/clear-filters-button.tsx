@@ -1,0 +1,59 @@
+"use client";
+
+import { CloseIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+
+/**
+ * "Clear filters", with how many are on. A quiet accent text button, so it
+ * never competes with the one solid button on the bar. Its room opens and
+ * closes with it (150ms), so the toolbar doesn't jump; with nothing filtered
+ * it is shut and unreachable.
+ */
+export function ClearFiltersButton({
+  count,
+  onClear,
+  className,
+}: {
+  count: number;
+  onClear: () => void;
+  className?: string;
+}) {
+  const shown = count > 0;
+  return (
+    <div
+      className={cn(
+        "grid transition-[grid-template-columns,opacity] duration-150 ease-out motion-reduce:transition-none",
+        shown ? "grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0",
+        className,
+      )}
+      // Shut: nothing in it can be tabbed to or read out.
+      inert={!shown}
+      aria-hidden={!shown}
+    >
+      <div className="min-w-0 overflow-hidden">
+        <button
+          type="button"
+          onClick={onClear}
+          title="Clear all filters (Shift+X)"
+          aria-label={`Clear all filters, ${count} active`}
+          aria-keyshortcuts="Shift+X"
+          className="inline-flex h-10 items-center gap-2 rounded-md bg-transparent pr-3 pl-2.5 text-body font-semibold whitespace-nowrap text-accent-hover transition-colors duration-150 outline-none hover:bg-accent-soft focus-visible:shadow-(--shadow-add-focus) active:bg-accent/20 motion-reduce:transition-none"
+        >
+          <span
+            aria-hidden="true"
+            className="[&_svg]:size-4 [&_svg]:stroke-[2.2]"
+          >
+            <CloseIcon />
+          </span>
+          <span className="max-sm:sr-only">Clear filters</span>
+          <span
+            aria-hidden="true"
+            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[0.75rem] leading-none font-bold text-on-accent"
+          >
+            {count}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}

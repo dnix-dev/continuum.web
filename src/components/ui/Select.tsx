@@ -26,7 +26,7 @@ const SEARCH_FROM = 30;
 // The closed control: a soft fill like the top bar's search; open or focused it
 // takes the accent ring.
 const TRIGGER =
-  "group inline-flex w-full items-center gap-2 rounded-md border border-transparent bg-hover px-3 text-left text-body text-primary transition-[background-color,border-color,box-shadow] duration-150 outline-none select-none hover:bg-selected data-popup-open:border-accent data-popup-open:bg-surface data-popup-open:shadow-(--shadow-field-focus) focus-visible:shadow-(--shadow-add-focus) data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-danger aria-invalid:data-popup-open:shadow-(--shadow-field-invalid) motion-reduce:transition-none";
+  "group inline-flex w-full items-center gap-2 rounded-md border border-transparent bg-hover px-3 text-left text-body text-primary transition-[background-color,border-color,box-shadow] duration-150 outline-none select-none hover:bg-selected data-popup-open:border-accent data-popup-open:bg-surface data-popup-open:shadow-(--shadow-field-focus) focus-visible:shadow-(--shadow-add-focus) data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-danger aria-invalid:data-popup-open:shadow-(--shadow-field-invalid) data-active:border-accent/25 data-active:bg-accent-soft data-active:text-accent-hover data-active:hover:bg-accent-soft data-active:data-popup-open:border-accent data-active:data-popup-open:bg-surface motion-reduce:transition-none";
 
 const POPUP =
   "z-50 min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1.5 shadow-(--shadow-pop) outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none";
@@ -93,6 +93,8 @@ interface Props {
   size?: "md" | "sm";
   fullWidth?: boolean;
   invalid?: boolean;
+  /** Not at its default: tinted with the accent, so you can see what is filtering. */
+  active?: boolean;
   /** Show every option without a scrollbar, when there is room (a short list). */
   showAll?: boolean;
   autoFocus?: boolean;
@@ -129,6 +131,7 @@ export function Select({
   size = "md",
   fullWidth = true,
   invalid,
+  active,
   showAll,
   autoFocus,
   className,
@@ -151,12 +154,16 @@ export function Select({
       {leadingIcon && (
         <span
           aria-hidden="true"
-          className="shrink-0 text-secondary [&_svg]:size-4"
+          className="shrink-0 text-secondary group-data-active:text-accent-hover [&_svg]:size-4"
         >
           {leadingIcon}
         </span>
       )}
-      {prefix && <span className="shrink-0 text-secondary">{prefix}</span>}
+      {prefix && (
+        <span className="shrink-0 text-secondary group-data-active:text-accent-hover/80">
+          {prefix}
+        </span>
+      )}
       <span
         className={cn("min-w-0 flex-1 truncate", prefix && "font-semibold")}
       >
@@ -174,7 +181,7 @@ export function Select({
   const chevron = (
     <span
       aria-hidden="true"
-      className="shrink-0 text-secondary transition-transform duration-150 group-data-popup-open:rotate-180 group-data-popup-open:text-accent motion-reduce:transition-none [&_svg]:size-4"
+      className="shrink-0 text-secondary transition-transform duration-150 group-data-active:text-accent-hover group-data-popup-open:rotate-180 group-data-popup-open:text-accent motion-reduce:transition-none [&_svg]:size-4"
     >
       <ChevronDownIcon />
     </span>
@@ -214,6 +221,7 @@ export function Select({
           <Combobox.Label render={<div />}>{labelText}</Combobox.Label>
           <Combobox.Trigger
             aria-invalid={invalid || undefined}
+            data-active={active || undefined}
             aria-label={label ? undefined : rest["aria-label"]}
             autoFocus={autoFocus}
             className={triggerClass}
@@ -276,6 +284,7 @@ export function Select({
           {label && <Base.Label render={<div />}>{labelText}</Base.Label>}
           <Base.Trigger
             aria-invalid={invalid || undefined}
+            data-active={active || undefined}
             aria-label={label ? undefined : rest["aria-label"]}
             autoFocus={autoFocus}
             className={triggerClass}

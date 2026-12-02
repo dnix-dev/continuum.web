@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useSlidingPill } from "./useSlidingPill";
 
 export interface TabItem<T extends string> {
   value: T;
@@ -47,41 +40,10 @@ export function SegmentedTabs<T extends string>({
   className?: string;
   "aria-label": string;
 }) {
-  const track = useRef<HTMLDivElement>(null);
-  const tabs = useRef(new Map<string, HTMLButtonElement>());
-  const [box, setBox] = useState<{ x: number; w: number }>();
-  // The pill is placed without sliding the first time.
-  const [animate, setAnimate] = useState(false);
   const withIcons = items.every((item) => item.icon);
   // Counts changing width (9 to 10) moves the tabs, so they are watched too.
-  const shape = items
-    .map((item) => `${item.label}${item.count ?? ""}`)
-    .join("|");
-
-  const measure = useCallback(() => {
-    const tab = tabs.current.get(value);
-    if (tab) setBox({ x: tab.offsetLeft, w: tab.offsetWidth });
-  }, [value]);
-
-  useLayoutEffect(() => {
-    measure();
-  }, [measure, shape, size]);
-
-  useEffect(() => {
-    // After the first placement, so it doesn't slide in from nowhere.
-    const frame = requestAnimationFrame(() => setAnimate(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    const element = track.current;
-    if (!element) return;
-    const watch = new ResizeObserver(measure);
-    watch.observe(element);
-    // Late fonts change the words' widths.
-    void document.fonts?.ready.then(measure);
-    return () => watch.disconnect();
-  }, [measure]);
+  const shape = `${size}|${items.map((item) => `${item.label}${item.count ?? ""}`).join("|")}`;
+  const { track, tabs, box, animate } = useSlidingPill(value, shape);
 
   // If the track scrolls (a very narrow screen), keep the chosen tab in view.
   useEffect(() => {
@@ -92,7 +54,7 @@ export function SegmentedTabs<T extends string>({
         block: "nearest",
       });
     }
-  }, [value, box]);
+  }, [value, box, track, tabs]);
 
   const move = (to: number) => {
     const enabled = items.filter((item) => !item.disabled);

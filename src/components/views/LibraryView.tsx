@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ClearFiltersButton } from "@/components/library/clear-filters-button";
+import { FilteredEmpty } from "@/components/library/filtered-empty";
+import { FilterChips } from "@/components/library/filter-chips";
+import { useActiveFilters } from "@/components/library/use-active-filters";
 import { LayoutToggle } from "./LayoutToggle";
 import { StatusSwitch } from "./StatusSwitch";
 import { TitleGrid } from "./TitleGrid";
@@ -39,9 +43,43 @@ export function LibraryView({ type }: { type?: MediaType }) {
     type: type ?? "all",
   });
   const shown = filterLibrary(library, filter);
-  // Sorting alone isn't a filter, so it doesn't offer "Clear filters".
-  const filtered =
-    filter.status !== "all" || filter.type !== "all" || filter.year !== "all";
+  // What is filtered, worked out from the filter itself. Sorting is not a
+  // filter, so it never counts.
+  const { active, count, clear, clearAll } = useActiveFilters(
+    filter,
+    setFilter,
+  );
+  const toolbar = useRef<HTMLDivElement>(null);
+  // Where focus goes when the last chip is removed: the first control.
+  const focusToolbar = useCallback(
+    () =>
+      toolbar.current
+        ?.querySelector<HTMLElement>("[role=tab][aria-selected=true]")
+        ?.focus(),
+    [],
+  );
+
+  // Shift+X clears every filter, unless typing or picking.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.shiftKey || event.key.toLowerCase() !== "x") return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+          target.closest("[role=listbox],[role=menu],[role=combobox]"))
+      )
+        return;
+      if (document.querySelector("[aria-modal='true']")) return;
+      if (!count) return;
+      event.preventDefault();
+      clearAll();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [count, clearAll]);
 
   if (!library.length) {
     return (
@@ -59,80 +97,83 @@ export function LibraryView({ type }: { type?: MediaType }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-large-title font-semibold">All Library</h1>
-          <p className="text-secondary" aria-live="polite">
-            {shown.length} of {library.length}{" "}
-            {library.length === 1 ? "title" : "titles"}
-          </p>
-        </div>
-        <LayoutToggle />
+      <header className="flex flex-col gap-1">
+        <h1 className="text-large-title font-semibold">All Library</h1>
+        <p className="text-secondary" aria-live="polite">
+          {shown.length} of {library.length}{" "}
+          {library.length === 1 ? "title" : "titles"}
+        </p>
       </header>
 
-      <div className="flex flex-col gap-4">
+      <div ref={toolbar} className="flex flex-col gap-4">
         <StatusSwitch
           value={filter.status}
           onChange={(status) => setFilter({ ...filter, status })}
         />
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Select
-            prefix="Type"
-            leadingIcon={<FilterIcon />}
-            aria-label="Type"
-            value={filter.type}
-            onValueChange={(next) =>
-              setFilter({
-                ...filter,
-                type: next as LibraryFilter["type"],
-              })
-            }
-            options={[
-              { value: "all", label: "All", count: library.length },
-              ...typesIn(library).map((type) => ({
-                ...type,
-                count: library.filter((item) => item.type === type.value)
-                  .length,
-              })),
-            ]}
-          />
-          <Select
-            prefix="Year"
-            leadingIcon={<CalendarIcon />}
-            aria-label="Year"
-            value={filter.year}
-            onValueChange={(next) => setFilter({ ...filter, year: next })}
-            options={[
-              { value: "all", label: "All", count: library.length },
-              ...yearsIn(library).map((year) => ({
-                value: year,
-                label: year,
-                count: library.filter((item) => String(item.year) === year)
-                  .length,
-              })),
-            ]}
-          />
-          <Select
-            prefix="Sort"
-            leadingIcon={<SortIcon />}
-            aria-label="Sort by"
-            value={filter.sort}
-            onValueChange={(next) =>
-              setFilter({ ...filter, sort: next as SortOrder })
-            }
-            options={SORTS}
-          />
+        {/* The filters, then the list / grid switch at the end of the row. */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-3">
+            <Select
+              prefix="Type"
+              active={filter.type !== "all"}
+              leadingIcon={<FilterIcon />}
+              aria-label="Type"
+              value={filter.type}
+              onValueChange={(next) =>
+                setFilter({
+                  ...filter,
+                  type: next as LibraryFilter["type"],
+                })
+              }
+              options={[
+                { value: "all", label: "All", count: library.length },
+                ...typesIn(library).map((type) => ({
+                  ...type,
+                  count: library.filter((item) => item.type === type.value)
+                    .length,
+                })),
+              ]}
+            />
+            <Select
+              prefix="Year"
+              active={filter.year !== "all"}
+              leadingIcon={<CalendarIcon />}
+              aria-label="Year"
+              value={filter.year}
+              onValueChange={(next) => setFilter({ ...filter, year: next })}
+              options={[
+                { value: "all", label: "All", count: library.length },
+                ...yearsIn(library).map((year) => ({
+                  value: year,
+                  label: year,
+                  count: library.filter((item) => String(item.year) === year)
+                    .length,
+                })),
+              ]}
+            />
+            <Select
+              prefix="Sort"
+              leadingIcon={<SortIcon />}
+              aria-label="Sort by"
+              value={filter.sort}
+              onValueChange={(next) =>
+                setFilter({ ...filter, sort: next as SortOrder })
+              }
+              options={SORTS}
+            />
+          </div>
+          <ClearFiltersButton count={count} onClear={clearAll} />
+          <LayoutToggle />
         </div>
-        {filtered && (
-          <Button
-            variant="soft"
-            className="self-start"
-            onClick={() => setFilter({ ...NO_FILTER, sort: filter.sort })}
-          >
-            Clear filters
-          </Button>
-        )}
       </div>
+
+      <FilterChips
+        filters={active}
+        visible={shown.length}
+        total={library.length}
+        onRemove={clear}
+        focusFallback={focusToolbar}
+      />
 
       {shown.length ? (
         <TitleGrid
@@ -144,9 +185,7 @@ export function LibraryView({ type }: { type?: MediaType }) {
           }))}
         />
       ) : (
-        <p className="py-8 text-center text-secondary">
-          No titles match these filters.
-        </p>
+        <FilteredEmpty onClear={clearAll} />
       )}
     </div>
   );

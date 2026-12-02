@@ -65,14 +65,11 @@ export function MonthlyView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-large-title font-semibold">Monthly</h1>
-          <p className="text-secondary">
-            What you watched and read, month by month.
-          </p>
-        </div>
-        <LayoutToggle />
+      <header className="flex flex-col gap-1">
+        <h1 className="text-large-title font-semibold">Monthly</h1>
+        <p className="text-secondary">
+          What you watched and read, month by month.
+        </p>
       </header>
 
       <MonthPicker
@@ -86,7 +83,7 @@ export function MonthlyView() {
       {month ? (
         <>
           {/* The switch and the sort side by side, stacked on a narrow screen. */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0 sm:flex-1">
               <SegmentedTabs
                 aria-label="Show what you watched or read"
@@ -136,6 +133,7 @@ export function MonthlyView() {
                 options={SORTS}
               />
             </div>
+            <LayoutToggle />
           </div>
           {titles.length ? (
             <TitleGrid

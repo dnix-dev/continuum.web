@@ -243,3 +243,9 @@ export const FilterIcon = () => (
     <path d="M4 7h16M7 12h10M10 17h4" />
   </Icon>
 );
+export const SearchMinusIcon = () => (
+  <Icon>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M20 20l-4.2-4.2M8.5 11h5" />
+  </Icon>
+);
