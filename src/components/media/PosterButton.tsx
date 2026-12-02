@@ -10,12 +10,18 @@ export function PosterButton({
   hasPoster,
   onOpen,
   label = hasPoster ? "Change poster" : "Add poster",
+  onEnlarge,
   className,
 }: {
   hasPoster: boolean;
   onOpen: () => void;
   /** For other pictures that are changed the same way. */
   label?: string;
+  /**
+   * With a poster, tapping the picture itself shows it larger, and only the
+   * pencil opens the choices; the pencil is then always on show on touch screens.
+   */
+  onEnlarge?: () => void;
   /** Shape and where the pencil sits, if not a poster's. */
   className?: string;
 }) {
@@ -41,6 +47,28 @@ export function PosterButton({
     setRevealed(false);
     onOpen();
   };
+
+  if (onEnlarge && hasPoster) {
+    return (
+      <div className={cn("group absolute inset-0", className)}>
+        <button
+          type="button"
+          aria-label="View poster larger"
+          onClick={onEnlarge}
+          className="absolute inset-0 cursor-zoom-in rounded-md"
+        />
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          onClick={onOpen}
+          className="absolute right-1.5 bottom-1.5 rounded-sm bg-raised p-2 text-primary opacity-0 shadow-sm transition-opacity duration-(--dur-fast) ease-(--ease) group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        >
+          <PencilIcon />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <button

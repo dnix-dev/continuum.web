@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { libraryRows } from "@/lib/group";
+import { libraryRows, newlyAddedRows, recentRows } from "@/lib/group";
 import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
@@ -15,6 +16,10 @@ export function LibraryList({
   onNavigate,
   onAdd,
   limit,
+  mode = "all",
+  now = 0,
+  heading,
+  headingIcon,
 }: {
   term: string;
   collapsed?: boolean;
@@ -23,6 +28,20 @@ export function LibraryList({
   onAdd: (words: string) => void;
   /** Show only this many, for a short "recent" list. Searching shows every match. */
   limit?: number;
+  /**
+   * Which titles: every one; "recent", the ones you have marked something in,
+   * latest first; or "added", the ones you haven't marked yet, newest first.
+   */
+  mode?: "all" | "recent" | "added";
+  /** The time, for "added" to tell what is recent. */
+  now?: number;
+  /**
+   * A name for the list, which then sits in the sidebar's one scrolling area
+   * instead of scrolling by itself. Not shown while the list is empty.
+   */
+  heading?: string;
+  /** Marks the list in the narrow strip, where its name has no room. */
+  headingIcon?: ReactNode;
 }) {
   const { library, groups } = useLibrary();
   const { view, showView } = useView();
@@ -32,15 +51,26 @@ export function LibraryList({
         kind: "item" as const,
         item,
       }))
-    : libraryRows(library, groups).slice(0, limit);
+    : {
+        all: () => libraryRows(library, groups),
+        recent: () => recentRows(library, groups),
+        added: () => newlyAddedRows(library, groups, now),
+      }
+        [mode]()
+        .slice(0, limit);
 
-  return (
+  if (heading && !rows.length) return null;
+
+  const list = (
     <nav
-      aria-label="Library"
+      aria-label={heading ?? "Library"}
       className={cn(
-        "relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3",
+        "relative px-3",
+        !heading && "min-h-0 flex-1 overflow-y-auto overscroll-contain",
         // Still scrolls; a bar would crowd the narrow strip.
-        collapsed && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        !heading &&
+          collapsed &&
+          "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       )}
     >
       <ul className="flex flex-col gap-1 py-1">
@@ -107,5 +137,23 @@ export function LibraryList({
         <NoMatch query={term} onAdd={() => onAdd(term)} />
       )}
     </nav>
+  );
+
+  if (!heading) return list;
+  return (
+    <section>
+      {/* The same height open or closed, so the list doesn't move. In the strip
+          the icon stands in for the name, and sits over the thumbnails. */}
+      <h2
+        aria-hidden={collapsed}
+        className="flex h-8 items-center gap-2 overflow-hidden px-7 text-caption font-medium whitespace-nowrap text-secondary"
+      >
+        <span aria-hidden="true" className="shrink-0 [&_svg]:size-4">
+          {headingIcon}
+        </span>
+        {!collapsed && heading}
+      </h2>
+      {list}
+    </section>
   );
 }

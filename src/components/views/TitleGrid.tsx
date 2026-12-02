@@ -38,7 +38,12 @@ export function TitleGrid({
             {layout === "grid" ? (
               <LibraryPosterCard {...props} />
             ) : (
-              <LibraryItem {...props} active={false} collapsed={false} />
+              <LibraryItem
+                {...props}
+                active={false}
+                collapsed={false}
+                round={false}
+              />
             )}
           </li>
         );

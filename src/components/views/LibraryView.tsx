@@ -22,6 +22,7 @@ import type { MediaType } from "@/types/media";
 
 const SORTS: { value: SortOrder; label: string }[] = [
   { value: "updated", label: "Recently updated" },
+  { value: "added", label: "Recently added" },
   { value: "az", label: "A to Z" },
   { value: "za", label: "Z to A" },
   { value: "year-new", label: "Year, newest first" },

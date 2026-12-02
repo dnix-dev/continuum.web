@@ -26,6 +26,7 @@ const item = (
   title: id,
   year,
   updatedAt,
+  progressAt: updatedAt,
   entries: marks.map(entry),
 });
 
@@ -97,4 +98,41 @@ test("counts each type by how far along its titles are", () => {
       ["manga", 1, 0, 0, 1],
     ],
   );
+});
+
+test("recently updated puts marked titles first; adding alone is no update", () => {
+  const added = (
+    id: string,
+    addedAt: number,
+    progressAt?: number,
+  ): MediaItem => ({
+    id,
+    type: "series",
+    title: id,
+    addedAt,
+    progressAt,
+    // Adding stamps an edit time too, which must not count.
+    updatedAt: addedAt,
+    entries: [],
+  });
+  const lib = [
+    added("just-added", 900),
+    added("marked-long-ago", 100, 150),
+    added("marked-lately", 200, 500),
+    added("added-earlier", 300),
+  ];
+  const ids = (sort: "updated" | "added") =>
+    filterLibrary(lib, { ...NO_FILTER, sort }).map((i) => i.id);
+  assert.deepEqual(ids("updated"), [
+    "marked-lately",
+    "marked-long-ago",
+    "just-added",
+    "added-earlier",
+  ]);
+  assert.deepEqual(ids("added"), [
+    "just-added",
+    "added-earlier",
+    "marked-lately",
+    "marked-long-ago",
+  ]);
 });

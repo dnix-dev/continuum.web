@@ -53,6 +53,7 @@ export function toMediaItem(record: ItemRecord): MediaItem {
     tag: record.tag ?? undefined,
     notes: record.notes ?? undefined,
     rating: record.rating ?? undefined,
+    addedAt: record.createdAt.getTime(),
     updatedAt: record.updatedAt.getTime(),
     progressAt: record.progressAt?.getTime(),
     entries: rowsOf(record).map((row) => row.entry),

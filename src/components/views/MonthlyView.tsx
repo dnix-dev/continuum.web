@@ -2,16 +2,32 @@
 
 import { useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Select } from "@/components/ui/Select";
 import { useLibrary } from "@/context/LibraryProvider";
 import { typeInfo, typeLabel } from "@/lib/mediaTypes";
 import type { MediaType } from "@/types/media";
-import { monthKeyOf, monthLabel, monthlyActivity } from "@/lib/monthly";
+import {
+  monthKeyOf,
+  monthLabel,
+  monthlyActivity,
+  sortMonthTitles,
+  type MonthSort,
+} from "@/lib/monthly";
 import { LayoutToggle } from "./LayoutToggle";
 import { MonthPicker } from "./MonthPicker";
 import { TitleGrid } from "./TitleGrid";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
+
+const SORTS: { value: MonthSort; label: string }[] = [
+  { value: "most", label: "Most marked" },
+  { value: "latest", label: "Last marked" },
+  { value: "az", label: "A to Z" },
+  { value: "za", label: "Z to A" },
+  { value: "year-new", label: "Year, newest first" },
+  { value: "year-old", label: "Year, oldest first" },
+];
 
 type Kind = "all" | "watch" | "read" | "other";
 
@@ -37,6 +53,7 @@ export function MonthlyView() {
   // empty at first just because this month has nothing yet.
   const [key, setKey] = useState(months[0]?.key ?? now);
   const month = months.find((m) => m.key === key);
+  const [sort, setSort] = useState<MonthSort>("most");
   const [chosen, setKind] = useState<Kind>("all");
   // "Other" only exists in months that have some; elsewhere it falls back to All.
   const kind = chosen === "other" && !month?.other ? "all" : chosen;
@@ -45,10 +62,12 @@ export function MonthlyView() {
     return action === "watch" || action === "read" ? action : "other";
   };
   // Of the titles marked that month, by what is done with them.
-  const titles =
+  const titles = sortMonthTitles(
     month?.titles.filter(
       ({ item }) => kind === "all" || groupOf(item.type) === kind,
-    ) ?? [];
+    ) ?? [],
+    sort,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,21 +91,34 @@ export function MonthlyView() {
 
       {month ? (
         <>
-          <SegmentedControl
-            // The same soft track as the status switch on All library.
-            className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-primary"
-            name="monthly-kind"
-            options={[
-              option("all", "All"),
-              option("watch", "Watched", month.watched),
-              option("read", "Read", month.read),
-              ...(month.other > 0
-                ? [option("other", "Other", month.other)]
-                : []),
-            ]}
-            value={kind}
-            onChange={setKind}
-          />
+          {/* The switch and the sort side by side, stacked on a narrow screen. */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 sm:flex-1">
+              <SegmentedControl
+                // The same soft track as the status switch on All library.
+                className="bg-hover [&_label]:font-semibold [&_label:has(:checked)]:text-primary"
+                name="monthly-kind"
+                options={[
+                  option("all", "All"),
+                  option("watch", "Watched", month.watched),
+                  option("read", "Read", month.read),
+                  ...(month.other > 0
+                    ? [option("other", "Other", month.other)]
+                    : []),
+                ]}
+                value={kind}
+                onChange={setKind}
+              />
+            </div>
+            <div className="sm:w-56 sm:shrink-0">
+              <Select
+                label="Sort by"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as MonthSort)}
+                options={SORTS}
+              />
+            </div>
+          </div>
           {titles.length ? (
             <TitleGrid
               titles={titles.map(({ item, count }) => {

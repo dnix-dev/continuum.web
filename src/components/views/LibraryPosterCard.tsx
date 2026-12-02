@@ -37,7 +37,7 @@ export function LibraryPosterCard({
         />
         {/* On a solid disc, so it can be told from any artwork behind it. */}
         <span className="absolute top-1.5 right-1.5 rounded-full bg-surface p-0.5 shadow-sm">
-          <StatusMark status={status} size="md" />
+          <StatusMark status={status} size="md" expand />
         </span>
         <span className="sr-only">{STATUS_LABEL[status]}</span>
       </span>

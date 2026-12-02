@@ -5,7 +5,7 @@ export type Status = "done" | "progress" | "new";
 
 export const STATUS_LABEL: Record<Status, string> = {
   done: "Done",
-  progress: "In progress",
+  progress: "Ongoing",
   new: "Not started",
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusMark } from "@/components/ui/StatusMark";
 import { progressWords, titleLastInfo } from "@/lib/entries";
@@ -9,6 +9,7 @@ import { statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 import { Poster } from "./Poster";
 import { PosterButton } from "./PosterButton";
+import { PosterViewer } from "./PosterViewer";
 import { TitleDetails } from "./TitleDetails";
 import { TitleInfoButton } from "./TitleInfoButton";
 import { useWideScreen } from "./useWideScreen";
@@ -25,6 +26,7 @@ export function MediaHeader({
 }) {
   const watched = item.entries.filter((entry) => entry.watched).length;
   const note = titleLastInfo(item);
+  const [enlarged, setEnlarged] = useState(false);
 
   // Beside that poster the details are written out, so none are asked for twice.
   const wide = useWideScreen();
@@ -41,11 +43,27 @@ export function MediaHeader({
           className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md lg:aspect-2/3 lg:w-60 lg:text-large-title"
         />
         {onAddPoster && (
-          // The whole poster is the button.
+          // The whole poster is the button: it shows the poster larger, and the
+          // pencil on it opens the choices.
           <PosterButton
             key={item.id}
             hasPoster={Boolean(item.posterUrl)}
             onOpen={onAddPoster}
+            onEnlarge={() => setEnlarged(true)}
+          />
+        )}
+        {enlarged && item.posterUrl && (
+          <PosterViewer
+            title={item.title}
+            src={item.posterUrl}
+            onClose={() => setEnlarged(false)}
+            onChange={
+              onAddPoster &&
+              (() => {
+                setEnlarged(false);
+                onAddPoster();
+              })
+            }
           />
         )}
       </div>
@@ -66,7 +84,25 @@ export function MediaHeader({
           {item.tag && <Badge>{item.tag}</Badge>}
           {item.custom && <Badge>Added by you</Badge>}
         </div>
-        {note && <p className="mt-3 text-caption text-secondary">{note}</p>}
+        {/* Small print under the badges: one block, so the lines keep an even
+            gap between them and from the badges above. */}
+        {(note || item.addedAt) && (
+          <div className="mt-3 flex flex-col gap-1.5 text-caption text-secondary">
+            {note && <p>{note}</p>}
+            {item.addedAt && (
+              <p>
+                Added on{" "}
+                <time dateTime={new Date(item.addedAt).toISOString()}>
+                  {new Date(item.addedAt).toLocaleDateString(undefined, {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </time>
+              </p>
+            )}
+          </div>
+        )}
         {item.sourceId &&
           (wide ? (
             <TitleDetails

@@ -5,7 +5,8 @@ import type { MediaItem, MediaType } from "@/types/media";
 /** "ongoing" is a title with some, but not all, of its entries done. */
 export type StatusFilter = "all" | "ongoing" | "done" | "new";
 
-export type SortOrder = "updated" | "az" | "za" | "year-new" | "year-old";
+export type SortOrder =
+  "updated" | "added" | "az" | "za" | "year-new" | "year-old";
 
 export interface LibraryFilter {
   status: StatusFilter;
@@ -45,7 +46,12 @@ const byYear = (direction: 1 | -1) => (a: MediaItem, b: MediaItem) => {
 };
 
 const SORTS: Record<SortOrder, (a: MediaItem, b: MediaItem) => number> = {
-  updated: (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0),
+  // Marked titles first, by when you last marked something. Ones only added
+  // follow, newest first: adding a title isn't an update.
+  updated: (a, b) =>
+    (b.progressAt ?? 0) - (a.progressAt ?? 0) ||
+    (b.addedAt ?? 0) - (a.addedAt ?? 0),
+  added: (a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0),
   az: byTitle,
   za: (a, b) => byTitle(b, a),
   "year-new": byYear(-1),

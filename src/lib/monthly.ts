@@ -5,6 +5,8 @@ export interface MonthTitle {
   item: MediaItem;
   /** Entries marked watched or read in the month. */
   count: number;
+  /** When the last of them was marked, in ms. */
+  lastAt: number;
 }
 
 export interface Month {
@@ -64,8 +66,10 @@ export function monthlyActivity(library: MediaItem[]) {
       else if (action === "read") month.read += 1;
       else month.other += 1;
       const title = month.titles.find((t) => t.item.id === item.id);
-      if (title) title.count += 1;
-      else month.titles.push({ item, count: 1 });
+      if (title) {
+        title.count += 1;
+        title.lastAt = Math.max(title.lastAt, when.getTime());
+      } else month.titles.push({ item, count: 1, lastAt: when.getTime() });
       months.set(key, month);
     }
   }
@@ -79,3 +83,32 @@ export function monthlyActivity(library: MediaItem[]) {
     undated,
   };
 }
+
+export type MonthSort =
+  "most" | "latest" | "az" | "za" | "year-new" | "year-old";
+
+const byName = (a: MonthTitle, b: MonthTitle) =>
+  a.item.title.localeCompare(b.item.title, undefined, {
+    sensitivity: "base",
+    numeric: true,
+  });
+
+/** Titles without a year go last, whichever way the years run. */
+const byYear = (direction: 1 | -1) => (a: MonthTitle, b: MonthTitle) => {
+  if (!a.item.year || !b.item.year)
+    return Number(!a.item.year) - Number(!b.item.year);
+  return (a.item.year - b.item.year) * direction || byName(a, b);
+};
+
+const SORTS: Record<MonthSort, (a: MonthTitle, b: MonthTitle) => number> = {
+  most: (a, b) => b.count - a.count || byName(a, b),
+  latest: (a, b) => b.lastAt - a.lastAt || byName(a, b),
+  az: byName,
+  za: (a, b) => byName(b, a),
+  "year-new": byYear(-1),
+  "year-old": byYear(1),
+};
+
+/** A month's titles in the chosen order, leaving the original as it was. */
+export const sortMonthTitles = (titles: MonthTitle[], sort: MonthSort) =>
+  titles.toSorted(SORTS[sort]);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { monthlyActivity, nextMonth } from "@/lib/monthly";
+import { monthlyActivity, nextMonth, sortMonthTitles } from "@/lib/monthly";
 import type { Entry, MediaItem } from "@/types/media";
 
 let n = 0;
@@ -59,4 +59,30 @@ test("reports entries marked without a date, and skips unwatched ones", () => {
 test("steps to the month before or after", () => {
   assert.equal(nextMonth("2026-01", -1), "2025-12");
   assert.equal(nextMonth("2026-12", 1), "2027-01");
+});
+
+test("sorts a month's titles by marks, last mark, name or year", () => {
+  const title = (id: string, count: number, lastAt: number, year?: number) => ({
+    item: { ...item(id, "series", []), year },
+    count,
+    lastAt,
+  });
+  const titles = [
+    title("b", 2, 10, 2020),
+    title("a", 5, 5, undefined),
+    title("c", 2, 20, 2018),
+  ];
+  const ids = (sort: Parameters<typeof sortMonthTitles>[1]) =>
+    sortMonthTitles(titles, sort).map((t) => t.item.id);
+  assert.deepEqual(ids("most"), ["a", "b", "c"]);
+  assert.deepEqual(ids("latest"), ["c", "b", "a"]);
+  assert.deepEqual(ids("az"), ["a", "b", "c"]);
+  assert.deepEqual(ids("za"), ["c", "b", "a"]);
+  assert.deepEqual(ids("year-new"), ["b", "c", "a"]);
+  assert.deepEqual(ids("year-old"), ["c", "b", "a"]);
+  // The list handed in is left as it was.
+  assert.deepEqual(
+    titles.map((t) => t.item.id),
+    ["b", "a", "c"],
+  );
 });

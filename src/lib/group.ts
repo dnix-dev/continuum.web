@@ -78,6 +78,50 @@ export function libraryRows(
   return rows.sort((a, b) => lastEdited(b) - lastEdited(a));
 }
 
+const lastMarked = (row: LibraryRow) =>
+  Math.max(
+    ...(row.kind === "item" ? [row.item] : row.members).map(
+      (item) => item.progressAt ?? 0,
+    ),
+  );
+
+/**
+ * The sidebar's "Recently updated": titles you last marked watched or read,
+ * latest first. Only adding a title doesn't count; see `newlyAddedRows`.
+ */
+export function recentRows(library: MediaItem[], groups: Groups): LibraryRow[] {
+  return libraryRows(library, groups)
+    .filter((row) => lastMarked(row) > 0)
+    .sort((a, b) => lastMarked(b) - lastMarked(a));
+}
+
+const addedAt = (row: LibraryRow) =>
+  Math.max(
+    ...(row.kind === "item" ? [row.item] : row.members).map(
+      (item) => item.addedAt ?? 0,
+    ),
+  );
+
+/** How long a title counts as newly added if nothing is marked in it. */
+export const NEWLY_ADDED_DAYS = 30;
+
+/**
+ * The sidebar's "Newly added": titles added in the last 30 days that you
+ * haven't marked anything in yet, newest first. The first mark moves one to
+ * "Recently updated"; after the 30 days it drops out (it is still in All
+ * library).
+ */
+export function newlyAddedRows(
+  library: MediaItem[],
+  groups: Groups,
+  now: number,
+): LibraryRow[] {
+  const since = now - NEWLY_ADDED_DAYS * 24 * 60 * 60 * 1000;
+  return libraryRows(library, groups)
+    .filter((row) => lastMarked(row) === 0 && addedAt(row) > since)
+    .sort((a, b) => addedAt(b) - addedAt(a));
+}
+
 export type Suggestion =
   | { kind: "group"; id: string; name: string }
   | { kind: "item"; item: MediaItem };
