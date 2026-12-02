@@ -46,7 +46,12 @@ export function DesktopTopBar({
           title={label}
           aria-expanded={pinned}
           className="border border-border bg-surface"
-          onClick={onToggle}
+          onClick={() => {
+            // Collapsing must really collapse: the mouse is still on the
+            // button, which counts as part of the sidebar, so forget the hover.
+            if (pinned) opening.close();
+            onToggle();
+          }}
         >
           <PanelIcon />
         </IconButton>
@@ -54,7 +59,9 @@ export function DesktopTopBar({
           label="Dashboard"
           title="Dashboard"
           aria-current={view.name === "home" ? "page" : undefined}
-          className="border border-border bg-surface aria-[current=page]:border-accent aria-[current=page]:text-primary"
+          // Already on the Dashboard: greyed out and not clickable.
+          disabled={view.name === "home"}
+          className="border border-border bg-surface disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-secondary"
           onClick={() => showView({ name: "home" })}
         >
           <HomeIcon />

@@ -19,6 +19,11 @@ export function useSidebarOpening() {
     },
     /** Stops a pending close, without opening a closed sidebar. */
     keep,
+    /** Shuts it now, whatever the mouse is on. It opens again on re-entering the sidebar. */
+    close: () => {
+      keep();
+      setHovered(false);
+    },
     leave: () => {
       keep();
       closing.current = setTimeout(() => setHovered(false), CLOSE_AFTER_MS);
