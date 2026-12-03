@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClearFiltersButton } from "@/components/library/clear-filters-button";
+import { LibraryList } from "@/components/library/library-list";
 import { FilteredEmpty } from "@/components/library/filtered-empty";
 import { FilterChips } from "@/components/library/filter-chips";
 import { useActiveFilters } from "@/components/library/use-active-filters";
 import { LayoutToggle } from "./LayoutToggle";
 import { StatusSwitch } from "./StatusSwitch";
 import { TitleGrid } from "./TitleGrid";
+import { useLayoutChoice } from "./useLibraryLayout";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import {
@@ -22,11 +24,13 @@ import { useView } from "@/context/ViewProvider";
 import {
   filterLibrary,
   groupsIn,
+  matchesStatus,
   NO_FILTER,
   typesIn,
   yearsIn,
   type LibraryFilter,
   type SortOrder,
+  type StatusFilter,
 } from "@/lib/libraryFilter";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaType } from "@/types/media";
@@ -51,6 +55,7 @@ export function LibraryView({
 }) {
   const { library, groups } = useLibrary();
   const { showView } = useView();
+  const [layout] = useLayoutChoice("library");
   const [filter, setFilter] = useState<LibraryFilter>({
     ...NO_FILTER,
     type: type ?? "all",
@@ -112,24 +117,54 @@ export function LibraryView({
     );
   }
 
+  const statusCounts: Record<StatusFilter, number> = {
+    all: library.length,
+    ongoing: library.filter((item) => matchesStatus(item, "ongoing")).length,
+    done: library.filter((item) => matchesStatus(item, "done")).length,
+    new: library.filter((item) => matchesStatus(item, "new")).length,
+  };
+
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-large-title font-semibold">All Library</h1>
-        <p className="text-secondary" aria-live="polite">
-          {shown.length} of {library.length}{" "}
-          {library.length === 1 ? "title" : "titles"}
+    // One column, one left edge: the header, the controls, the chips and the
+    // titles all start at the same place.
+    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
+          All Library
+        </h1>
+        <p className="text-[0.9375rem] text-secondary">
+          Everything in your library
         </p>
       </header>
 
       <div ref={toolbar} className="flex flex-col gap-4">
-        <StatusSwitch
-          value={filter.status}
-          onChange={(status) => setFilter({ ...filter, status })}
-        />
-        {/* The filters, then the list / grid switch at the end of the row. */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {/* The same arrangement as the Monthly page: tabs on the left, sort
+            and the list / grid switch on the right. */}
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <StatusSwitch
+            value={filter.status}
+            onChange={(status) => setFilter({ ...filter, status })}
+            counts={statusCounts}
+          />
+          <div className="ml-auto flex items-center gap-3">
+            <div className="w-64 max-sm:w-44">
+              <Select
+                prefix="Sort"
+                leadingIcon={<SortIcon />}
+                aria-label="Sort by"
+                value={filter.sort}
+                onValueChange={(next) =>
+                  setFilter({ ...filter, sort: next as SortOrder })
+                }
+                options={SORTS}
+              />
+            </div>
+            <LayoutToggle />
+          </div>
+        </div>
+        {/* What to show: the filters, in a row of their own. */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-full sm:w-56">
             <Select
               prefix="Type"
               active={filter.type !== "all"}
@@ -151,6 +186,8 @@ export function LibraryView({
                 })),
               ]}
             />
+          </div>
+          <div className="w-full sm:w-56">
             <Select
               prefix="Year"
               active={filter.year !== "all"}
@@ -168,7 +205,9 @@ export function LibraryView({
                 })),
               ]}
             />
-            {groupList.length > 0 && (
+          </div>
+          {groupList.length > 0 && (
+            <div className="w-full sm:w-56">
               <Select
                 prefix="Group"
                 active={filter.group !== "all"}
@@ -186,20 +225,9 @@ export function LibraryView({
                   })),
                 ]}
               />
-            )}
-            <Select
-              prefix="Sort"
-              leadingIcon={<SortIcon />}
-              aria-label="Sort by"
-              value={filter.sort}
-              onValueChange={(next) =>
-                setFilter({ ...filter, sort: next as SortOrder })
-              }
-              options={SORTS}
-            />
-          </div>
+            </div>
+          )}
           <ClearFiltersButton count={count} onClear={clearAll} />
-          <LayoutToggle />
         </div>
       </div>
 
@@ -222,18 +250,29 @@ export function LibraryView({
       )}
 
       {shown.length ? (
-        <TitleGrid
-          titles={shown.map((item) => ({
-            item,
-            detail: [
-              typeLabel(item.type),
-              item.year,
-              item.groupId && groups[item.groupId],
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          }))}
-        />
+        layout === "list" ? (
+          // Rows with real columns (title, type, year, group, status).
+          <LibraryList
+            items={shown}
+            groups={groups}
+            onOpen={(item) => showView({ name: "media", id: item.id })}
+          />
+        ) : (
+          <TitleGrid
+            titles={shown.map((item) => ({
+              item,
+              detail: [
+                typeLabel(item.type),
+                item.year,
+                item.groupId && groups[item.groupId],
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              // Under a poster in the grid: just the type; the rest is on hover.
+              gridDetail: typeLabel(item.type),
+            }))}
+          />
+        )
       ) : (
         <FilteredEmpty onClear={clearAll} />
       )}

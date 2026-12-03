@@ -17,18 +17,25 @@ const STATUSES = [
   { value: "new", label: "Not started", icon: <ClockIcon /> },
 ] as const;
 
-/** All, Ongoing, Done or Not started, as tabs. */
+/** All, Ongoing, Done or Not started, as tabs that fit their words, each with its count. */
 export function StatusSwitch({
   value,
   onChange,
+  counts,
 }: {
   value: StatusFilter;
   onChange: (value: StatusFilter) => void;
+  /** How many titles are at each stage. */
+  counts?: Record<StatusFilter, number>;
 }) {
   return (
     <SegmentedTabs
+      fullWidth={false}
       aria-label="Show titles by progress"
-      items={STATUSES}
+      items={STATUSES.map((status) => ({
+        ...status,
+        count: counts?.[status.value],
+      }))}
       value={value}
       onValueChange={onChange}
     />

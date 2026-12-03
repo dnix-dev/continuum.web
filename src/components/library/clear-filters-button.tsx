@@ -22,8 +22,12 @@ export function ClearFiltersButton({
   return (
     <div
       className={cn(
-        "grid transition-[grid-template-columns,opacity] duration-150 ease-out motion-reduce:transition-none",
-        shown ? "grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0",
+        // Shut it is no height either, so a toolbar that wraps doesn't keep an
+        // empty line for it.
+        "grid transition-[grid-template-columns,opacity,height] duration-150 ease-out motion-reduce:transition-none",
+        shown
+          ? "h-10 grid-cols-[1fr] opacity-100"
+          : "h-0 grid-cols-[0fr] opacity-0",
         className,
       )}
       // Shut: nothing in it can be tabbed to or read out.

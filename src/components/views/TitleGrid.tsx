@@ -11,7 +11,8 @@ import { useLibraryLayout } from "./useLibraryLayout";
 export function TitleGrid({
   titles,
 }: {
-  titles: { item: MediaItem; detail: string }[];
+  /** `gridDetail`: a shorter line for the poster grid; `detail` is for the list. */
+  titles: { item: MediaItem; detail: string; gridDetail?: string }[];
 }) {
   const [layout] = useLibraryLayout();
   const { showView } = useView();
@@ -24,7 +25,7 @@ export function TitleGrid({
           : "flex flex-col gap-1"
       }
     >
-      {titles.map(({ item, detail }) => {
+      {titles.map(({ item, detail, gridDetail }) => {
         const props = {
           posterId: item.id,
           posterUrl: item.posterUrl,
@@ -36,7 +37,11 @@ export function TitleGrid({
         return (
           <li key={item.id}>
             {layout === "grid" ? (
-              <LibraryPosterCard {...props} />
+              <LibraryPosterCard
+                {...props}
+                detail={gridDetail ?? detail}
+                tooltip={detail}
+              />
             ) : (
               <LibraryItem
                 {...props}

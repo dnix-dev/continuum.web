@@ -9,13 +9,17 @@ export function LibraryPosterCard({
   posterUrl,
   title,
   detail,
+  tooltip,
   status,
   onSelect,
 }: {
   posterId: string;
   posterUrl?: string;
   title: string;
+  /** The small line under the name. */
   detail: string;
+  /** The whole of it, for a hover; the detail itself if none. */
+  tooltip?: string;
   status: Status;
   onSelect: () => void;
 }) {
@@ -23,7 +27,7 @@ export function LibraryPosterCard({
     <button
       type="button"
       onClick={onSelect}
-      title={`${title} (${detail})`}
+      title={`${title} (${tooltip ?? detail})`}
       className={cn(
         "group flex w-full flex-col gap-2 rounded-md p-1.5 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover",
       )}

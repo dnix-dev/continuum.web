@@ -123,7 +123,9 @@ export function SegmentedTabs<T extends string>({
             disabled={item.disabled}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "relative z-10 flex items-center justify-center gap-2 rounded-sm px-3 font-medium whitespace-nowrap text-secondary outline-none",
+              "relative z-10 flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap text-secondary outline-none",
+              // Tabs as wide as their words need room either side to stay apart.
+              fullWidth ? "px-3" : "px-4",
               // Equal shares of the width, or each as wide as its words.
               fullWidth ? "min-w-0 flex-1" : "shrink-0",
               "transition-[color,background-color,font-weight] duration-150 ease-out motion-reduce:transition-none",
