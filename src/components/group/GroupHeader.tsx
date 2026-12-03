@@ -7,7 +7,9 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field } from "@/components/ui/Field";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { groupLastInfo } from "@/lib/group";
+import { typeLabel } from "@/lib/mediaTypes";
+import { statusOf } from "@/lib/status";
+import { CoverStack } from "@/components/library/cover-stack";
 import type { MediaItem } from "@/types/media";
 
 type Panel = "rename" | "delete";
@@ -28,7 +30,6 @@ export function GroupHeader({
   const [draft, setDraft] = useState(name);
   const menuButton = useRef<HTMLButtonElement>(null);
   const opening = useRef(false);
-  const last = groupLastInfo(members, name);
 
   const show = (panel: Panel) => {
     opening.current = true;
@@ -59,18 +60,34 @@ export function GroupHeader({
 
   return (
     <div className="flex flex-col gap-3">
-      <header className="flex items-start gap-3">
+      <header className="flex items-center gap-[18px]">
+        <CoverStack
+          items={members}
+          className="h-[60px] w-11 rounded-[12px] sm:h-[76px] sm:w-14 [&:not(:first-child)]:-ml-[18px] sm:[&:not(:first-child)]:-ml-[22px]"
+        />
         <div className="min-w-0 flex-1">
-          <h1 className="text-large-title font-semibold text-balance">
+          <p className="text-[11.5px] font-bold tracking-[0.05em] text-muted uppercase">
+            Group
+          </p>
+          <h1
+            title={name}
+            className="truncate text-2xl font-bold tracking-tight min-[720px]:text-[30px] min-[720px]:leading-tight"
+          >
             {name}
           </h1>
-          <p className="text-secondary">
-            Group · {members.length} {members.length === 1 ? "title" : "titles"}
+          <p className="truncate text-[13px] text-secondary min-[720px]:text-[14.5px]">
+            {members.length} {members.length === 1 ? "title" : "titles"} ·{" "}
+            {[...new Set(members.map((item) => typeLabel(item.type)))].join(
+              ", ",
+            )}{" "}
+            ·{" "}
+            {members.filter((item) => statusOf(item.entries) === "done").length}{" "}
+            of {members.length} done
           </p>
-          {last && <p className="mt-3 text-caption text-secondary">{last}</p>}
         </div>
         <ActionMenu
           label={`Options for ${name} group`}
+          className="size-10 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"
           triggerRef={menuButton}
           keepFocus={() => {
             const keep = opening.current;

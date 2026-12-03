@@ -133,6 +133,9 @@
   /* Modals: a veil, a deep soft shadow for the panel and the sheet. */
   --modal-scrim: rgb(28 24 48 / 0.45);
   --shadow-modal: 0 24px 64px rgb(28 24 48 / 0.22);
+  /* A panel opened in the page, softer than a dialog over a scrim. */
+  --shadow-panel:
+    0 1px 2px rgb(28 24 48 / 0.04), 0 12px 32px rgb(28 24 48 / 0.08);
   --shadow-toast:
     0 12px 32px rgb(28 24 48 / 0.14), 0 2px 6px rgb(28 24 48 / 0.06);
   --shadow-sheet: 0 -12px 40px rgb(28 24 48 / 0.2);
@@ -206,6 +209,7 @@
   --backdrop: rgb(0 0 0 / 0.6);
   --modal-scrim: rgb(0 0 0 / 0.6);
   --shadow-modal: 0 24px 64px rgb(0 0 0 / 0.6);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
   --shadow-toast: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
   --shadow-sheet: 0 -12px 40px rgb(0 0 0 / 0.55);
   --sheet-handle: #4a4860;
@@ -452,6 +456,21 @@ li[data-settling] {
   .wave-glows,
   .wave-layer {
     animation: none;
+  }
+}
+
+/* An inline panel opening where a strip was: fades and settles 6px. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+    }
   }
 }
 

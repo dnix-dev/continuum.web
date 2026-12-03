@@ -1,20 +1,24 @@
-import { cn } from "@/lib/cn";
 import type { TitleInfo } from "@/lib/titleInfo";
 
-/** Facts in equal columns, each label above its value. */
+/** Facts as small tiles, each label above its value. */
 export function FactGrid({ facts }: { facts: TitleInfo["facts"] }) {
+  if (!facts.length) return null;
   return (
-    <dl
-      className={cn(
-        "grid grid-cols-2 gap-x-6 gap-y-3 text-caption",
-        // Six make two even rows of three, where there's room.
-        facts.length > 4 && "xl:grid-cols-3",
-      )}
-    >
+    <dl className="mt-3.5 grid grid-cols-2 gap-2 min-[720px]:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
       {facts.map(({ label, value }) => (
-        <div key={label} className="min-w-0 border-t border-border pt-2">
-          <dt className="text-secondary">{label}</dt>
-          <dd className="font-medium break-words">{value}</dd>
+        <div
+          key={label}
+          className="min-w-0 rounded-[12px] bg-hover px-2.5 py-1.5 min-[720px]:px-3 min-[720px]:py-2"
+        >
+          <dt className="truncate text-[10.5px] font-bold tracking-[0.05em] text-muted uppercase">
+            {label}
+          </dt>
+          <dd
+            title={value}
+            className="truncate text-sm font-semibold text-primary"
+          >
+            {value}
+          </dd>
         </div>
       ))}
     </dl>

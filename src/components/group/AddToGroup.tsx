@@ -1,77 +1,202 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Select } from "@/components/ui/Select";
+import { CloseIcon, PlusIcon } from "@/components/ui/icons";
+import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { typeLabel } from "@/lib/mediaTypes";
+import { GroupPicker, type PickerRow } from "./GroupPicker";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
+import { useWide } from "./useWide";
 
-/** Adds a title you already have, or goes to search for a new one. */
-export function AddToGroup({ groupId }: { groupId: string }) {
+/**
+ * Adds a title you already have, or goes to search for a new one. On a wide
+ * screen the panel opens where the strip was; on a phone it is a bottom sheet.
+ */
+export function AddToGroup({
+  groupId,
+  name,
+}: {
+  groupId: string;
+  name: string;
+}) {
   const { library, addToGroup } = useLibrary();
   const { showView } = useView();
+  const { show } = useToast();
+  const wide = useWide();
+  const [layout, setLayout] = useLayoutChoice("picker");
+  const formId = useId();
   const [open, setOpen] = useState(false);
-  const [choice, setChoice] = useState("");
+  const [query, setQuery] = useState("");
+  const [chosen, setChosen] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
-  const available = library.filter((item) => !item.groupId);
-  const selected = available.find((item) => item.id === choice) ?? available[0];
 
+  // Titles with no group, and this group's own (shown, but not to be picked).
+  const term = query.trim().toLowerCase();
+  const rows: PickerRow[] = library
+    .filter((item) => !item.groupId || item.groupId === groupId)
+    .filter((item) => !term || item.title.toLowerCase().includes(term))
+    .map((item) => ({ item, inGroup: item.groupId === groupId }))
+    .sort((a, b) => Number(a.inGroup) - Number(b.inGroup));
+  const picked = rows.find((row) => !row.inGroup && row.item.id === chosen);
+
+  const start = () => {
+    setQuery("");
+    setChosen("");
+    setOpen(true);
+  };
   const close = () => {
     setOpen(false);
     requestAnimationFrame(() => trigger.current?.focus());
   };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!picked) return;
+    addToGroup(groupId, [picked.item.id]);
+    show({
+      variant: "success",
+      title: "Added to group",
+      description: `${picked.item.title} to ${name}`,
+    });
+    close();
+  };
+  const addNew = () => showView({ name: "search", groupId });
 
-  if (!open) {
+  const newTitle = (
+    <Button
+      variant="soft"
+      onClick={addNew}
+      className="min-h-10 bg-transparent px-2.5 font-semibold text-accent-hover hover:bg-accent-soft [&_svg]:size-4"
+    >
+      <PlusIcon />
+      Add a new title
+    </Button>
+  );
+  const picker = (
+    <GroupPicker
+      rows={rows}
+      query={query}
+      onQuery={setQuery}
+      chosen={picked ? chosen : ""}
+      onChoose={setChosen}
+      layout={layout}
+      onLayout={setLayout}
+      empty={
+        <>
+          <p>No titles match “{query.trim()}”.</p>
+          {newTitle}
+        </>
+      }
+    />
+  );
+  const cancel = (
+    <Button variant="soft" className={MODAL_BUTTON} onClick={close}>
+      Cancel
+    </Button>
+  );
+  const add = (
+    <Button
+      type="submit"
+      form={formId}
+      disabled={!picked}
+      className={`${MODAL_BUTTON} disabled:pointer-events-none`}
+    >
+      Add to group
+    </Button>
+  );
+
+  const strip = (
+    // The last item of the grid, the full width: the whole of it is the button.
+    <button
+      ref={trigger}
+      type="button"
+      onClick={start}
+      className="flex min-h-18 w-full items-center justify-center gap-3.5 rounded-[20px] border-[1.5px] border-dashed border-accent/30 bg-transparent px-4 py-4 text-left transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:min-h-[104px]"
+    >
+      <span
+        aria-hidden="true"
+        className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-soft text-accent-hover [&_svg]:size-5"
+      >
+        <PlusIcon />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold text-accent-hover">
+          Add to group
+        </span>
+        <span className="block truncate text-[12.5px] text-secondary max-[480px]:hidden">
+          Link another title to {name}
+        </span>
+      </span>
+    </button>
+  );
+
+  if (open && wide) {
     return (
-      <Button ref={trigger} variant="secondary" onClick={() => setOpen(true)}>
-        Add to group
-      </Button>
+      <li className="col-span-full min-w-0">
+        <form
+          id={formId}
+          role="group"
+          aria-labelledby={`${formId}-title`}
+          onSubmit={submit}
+          onKeyDown={(event) => event.key === "Escape" && close()}
+          className="animate-[panel-in_160ms_ease-out] overflow-hidden rounded-[20px] border border-border bg-surface shadow-(--shadow-panel)"
+        >
+          <header className="flex items-start gap-3 pt-[18px] pr-[18px] pb-3 pl-[22px]">
+            <div className="min-w-0 flex-1">
+              <h2
+                id={`${formId}-title`}
+                className="text-[17px] leading-7 font-bold"
+              >
+                Add to group
+              </h2>
+              <p className="text-[13.5px] text-secondary">
+                Link a title from your library to {name}.
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={close}
+              className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-3.5"
+            >
+              <CloseIcon />
+            </button>
+          </header>
+          <div className="px-[22px] pb-4">{picker}</div>
+          <footer className="flex items-center gap-2.5 border-t border-border px-[22px] pt-3.5 pb-[18px]">
+            <div className="mr-auto">{newTitle}</div>
+            {cancel}
+            {add}
+          </footer>
+        </form>
+      </li>
     );
   }
 
   return (
-    <div
-      role="group"
-      aria-label="Add to group"
-      onKeyDown={(event) => event.key === "Escape" && close()}
-      className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-sm"
-    >
-      {selected && (
-        <div className="flex items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <Select
-              label="From your library"
-              autoFocus
-              value={selected.id}
-              onValueChange={setChoice}
-              options={available.map((item) => ({
-                value: item.id,
-                label: `${item.title} (${typeLabel(item.type)})`,
-              }))}
-            />
-          </div>
-          <Button
-            onClick={() => {
-              addToGroup(groupId, [selected.id]);
-              close();
-            }}
-          >
-            Add
-          </Button>
-        </div>
-      )}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" onClick={close}>
-          Cancel
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => showView({ name: "search", groupId })}
+    <li className="col-span-full min-w-0">
+      {strip}
+      {open && (
+        <Modal
+          title="Add to group"
+          description={`Link a title to ${name}.`}
+          onClose={close}
+          finalFocus={trigger}
+          footerStart={newTitle}
+          footer={
+            <>
+              {cancel}
+              {add}
+            </>
+          }
         >
-          Add a new title
-        </Button>
-      </div>
-    </div>
+          <form id={formId} onSubmit={submit}>
+            {picker}
+          </form>
+        </Modal>
+      )}
+    </li>
   );
 }

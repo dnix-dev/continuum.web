@@ -82,6 +82,19 @@ export function entryLabel(type: MediaType, entry: Entry) {
   return `${prefix} ${ownTitle(type, entry)}`.trim();
 }
 
+/**
+ * An entry in two parts: its code ("S1 · E8", "Chapter 100", a film's title)
+ * and, when it has one, its own name ("Khun's Strategy").
+ */
+export function entryParts(type: MediaType, entry: Entry) {
+  const unit = unitLabel(type);
+  if (!unit) return { code: entry.title, name: undefined };
+  const code = entry.season
+    ? `S${entry.season} · E${entry.number}`
+    : `${unit} ${entry.number}`;
+  return { code, name: ownTitle(type, entry) || undefined };
+}
+
 /** The name of a row inside its own list. */
 export function rowTitle(type: MediaType, entry: Entry) {
   const unit = unitLabel(type);

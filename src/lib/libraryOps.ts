@@ -67,6 +67,8 @@ export type LibraryOp =
   | { type: "setEntryNote"; itemId: string; entryId: string; note: string }
   | { type: "removeEntry"; itemId: string; entryId: string }
   | { type: "restoreEntry"; itemId: string; entry: Entry; index: number }
+  /** Brings back source entries you deleted, by their catalog ids. */
+  | { type: "restoreHidden"; itemId: string; entryIds: string[] }
   | {
       type: "updateItem";
       itemId: string;

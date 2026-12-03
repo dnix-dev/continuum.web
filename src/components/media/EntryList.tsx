@@ -1,36 +1,74 @@
-import { isMovieType } from "@/lib/entries";
+import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { isMovieType, progressWords } from "@/lib/entries";
+import { RANGE_SIZE } from "@/lib/ranges";
 import { AddEntry } from "./AddEntry";
 import { AddMovie } from "./AddMovie";
-import { RANGE_SIZE } from "@/lib/ranges";
-import { MarkAllButton } from "./MarkAllButton";
-import { SortButton } from "./SortButton";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
+import { canMarkAll, MarkAllButton } from "./MarkAllButton";
+import { SortButton } from "./SortButton";
 
 /** A single list, for anything not split into seasons. */
 export function EntryList({
   heading,
   ...props
 }: Omit<EntriesProps, "groupName"> & { heading: string }) {
-  const newestFirst = useEntryEditing()?.newestFirst ?? false;
+  const editing = useEntryEditing();
+  const newestFirst = editing?.newestFirst ?? false;
+  const { entries, type, onMark } = props;
   // The button sits where the new entry will appear.
-  const add = isMovieType(props.type) ? (
-    <AddMovie entries={props.entries} groupName={heading} />
+  const add = isMovieType(type) ? (
+    <AddMovie entries={entries} groupName={heading} />
   ) : (
-    <AddEntry type={props.type} entries={props.entries} groupName={heading} />
+    <AddEntry type={type} entries={entries} groupName={heading} />
   );
+  const sortable = entries.length > 1;
+  // Long lists have a button on each range instead.
+  const markable = entries.length <= RANGE_SIZE && canMarkAll(entries);
+
+  // On a phone the two buttons move into the card's own menu.
+  const complete = entries.every((entry) => entry.watched);
+  const { done } = progressWords(type);
+  const menu: MenuAction[] = [
+    ...(sortable && editing
+      ? [
+          {
+            label: newestFirst ? "Show oldest first" : "Show newest first",
+            onSelect: editing.toggleSort,
+          },
+        ]
+      : []),
+    ...(markable
+      ? [
+          {
+            label: `Mark all ${complete ? `un${done}` : done}`,
+            onSelect: () => onMark(entries, !complete),
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <section className="rounded-lg bg-surface p-2 shadow-sm">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 pl-2">
-        <h2 className="font-semibold">{heading}</h2>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          {props.entries.length > 1 && <SortButton groupName={heading} />}
-          {/* Long lists have a button on each range instead. */}
-          {props.entries.length <= RANGE_SIZE && (
-            <MarkAllButton {...props} groupName={heading} />
-          )}
+    <section className="rounded-[20px] border border-border bg-surface p-3 shadow-sm min-[720px]:p-4">
+      <div className="flex min-h-10 items-center gap-2.5 px-1 pb-3">
+        <h2 className="text-[17px] font-bold">{heading}</h2>
+        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
+          {entries.length}
+        </span>
+        <div className="ml-auto flex items-center gap-2 max-[719px]:hidden">
+          {sortable && <SortButton groupName={heading} />}
+          {markable && <MarkAllButton {...props} groupName={heading} />}
         </div>
+        {menu.length > 0 && (
+          <div className="ml-auto min-[720px]:hidden">
+            <ActionMenu
+              label={`List options: ${heading}`}
+              actions={menu}
+              className="size-10 rounded-[12px] bg-hover"
+            />
+          </div>
+        )}
       </div>
       {newestFirst && add}
       <GroupedEntries {...props} groupName={heading} />

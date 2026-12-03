@@ -16,6 +16,7 @@ export function Pagination({
   size,
   onPage,
   onSize,
+  noun = "titles",
 }: {
   page: number;
   pages: number;
@@ -25,6 +26,8 @@ export function Pagination({
   size: number;
   onPage: (page: number) => void;
   onSize: (size: number) => void;
+  /** What is listed, for the menu's name. */
+  noun?: string;
 }) {
   return (
     <nav
@@ -38,7 +41,7 @@ export function Pagination({
         <div className="w-44">
           <Select
             prefix="Per page"
-            aria-label="Titles per page"
+            aria-label={`${noun[0].toUpperCase()}${noun.slice(1)} per page`}
             value={String(size)}
             onValueChange={(next) => onSize(Number(next))}
             options={PAGE_SIZES.map((one) => ({

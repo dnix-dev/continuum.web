@@ -29,7 +29,8 @@ type EntryOpType =
   | "setPosition"
   | "setEntryNote"
   | "removeEntry"
-  | "restoreEntry";
+  | "restoreEntry"
+  | "restoreHidden";
 export type EntryOp = Extract<LibraryOp, { type: EntryOpType }>;
 
 const yearOf = (date?: string) => (date ? Number(date.slice(0, 4)) : null);
@@ -212,6 +213,18 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       }
       break;
     }
+
+    case "restoreHidden":
+      // Only this title's own hidden rows, by the source entries they cover.
+      await tx.userEntry.updateMany({
+        where: {
+          itemId: item.id,
+          hidden: true,
+          catalogEntryId: { in: op.entryIds },
+        },
+        data: { hidden: false },
+      });
+      break;
 
     case "restoreEntry": {
       const { entry, index } = op;

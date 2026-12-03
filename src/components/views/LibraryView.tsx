@@ -141,6 +141,12 @@ export function LibraryView({
     pageAt.key === pageKey ? pageAt.page : 1,
     pageSize,
   );
+  const tiles = tilesAtStage(filter.status);
+  const pagedTiles = paginate(
+    tiles,
+    pageAt.key === pageKey ? pageAt.page : 1,
+    pageSize,
+  );
   const listTop = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   // Where focus goes when the last chip is removed: the first control.
@@ -353,10 +359,28 @@ export function LibraryView({
         />
       )}
 
-      {groupsPage && tilesAtStage(filter.status).length ? (
+      {groupsPage && tiles.length ? (
         // Groups chosen from Categories: one tile for each group, not the
         // titles inside it. Each opens the group's own page.
-        <GroupGrid groups={tilesAtStage(filter.status)} />
+        <div ref={listTop} className="flex scroll-mt-4 flex-col gap-6">
+          <GroupGrid groups={pagedTiles.items} />
+          {tiles.length > PAGE_SIZES[0] && (
+            <Pagination
+              noun="groups"
+              page={pagedTiles.page}
+              pages={pagedTiles.pages}
+              from={pagedTiles.from}
+              to={pagedTiles.to}
+              total={tiles.length}
+              size={pageSize}
+              onPage={(page) => {
+                setPageAt({ key: pageKey, page });
+                listTop.current?.scrollIntoView({ block: "start" });
+              }}
+              onSize={setPageSize}
+            />
+          )}
+        </div>
       ) : !groupsPage && shown.length ? (
         <div ref={listTop} className="flex scroll-mt-4 flex-col gap-6">
           {layout === "list" ? (

@@ -92,6 +92,7 @@ export function ItemActions({
         menu={
           <ActionMenu
             label={`Options for ${item.title}`}
+            className="size-10 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"
             actions={actions}
             triggerRef={menuButton}
             keepFocus={() => {

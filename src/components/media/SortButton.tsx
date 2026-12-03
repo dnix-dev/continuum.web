@@ -11,8 +11,8 @@ export function SortButton({ groupName }: { groupName: string }) {
 
   return (
     <Button
-      variant="secondary"
-      className="px-3 text-caption whitespace-nowrap"
+      variant="soft"
+      className="min-h-10 rounded-[12px] px-3.5 text-sm font-semibold whitespace-nowrap focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
       aria-label={`${current}: ${groupName}. Reverse the order`}
       onClick={editing.toggleSort}
     >

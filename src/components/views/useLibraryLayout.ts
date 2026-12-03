@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 export type LibraryLayout = "list" | "grid";
 
 /** Which page's choice: each remembers its own list or grid. */
-export type LayoutKey = "library" | "search" | "collection";
+export type LayoutKey = "library" | "search" | "collection" | "picker";
 
 const keyOf = (name: LayoutKey) => `continuum-${name}-layout`;
 const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
@@ -13,7 +13,10 @@ const fallback: Record<LayoutKey, LibraryLayout> = {
   library: "grid",
   search: "grid",
   collection: "grid",
+  picker: "grid",
 };
+// What a page shows until a choice is made.
+const FIRST: Record<LayoutKey, LibraryLayout> = { ...fallback };
 
 function subscribe(name: LayoutKey, onChange: () => void) {
   window.addEventListener(changedOf(name), onChange);
@@ -30,12 +33,13 @@ export function useLayoutChoice(name: LayoutKey = "library") {
     (onChange) => subscribe(name, onChange),
     () => {
       try {
-        return localStorage.getItem(keyOf(name)) === "list" ? "list" : "grid";
+        const saved = localStorage.getItem(keyOf(name));
+        return saved === "list" || saved === "grid" ? saved : FIRST[name];
       } catch {
         return fallback[name];
       }
     },
-    () => "grid" as const,
+    () => FIRST[name],
   );
   const setLayout = (next: LibraryLayout) => {
     fallback[name] = next;

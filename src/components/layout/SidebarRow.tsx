@@ -1,18 +1,18 @@
 "use client";
 
 import { Poster } from "@/components/media/Poster";
-import { BookmarkIcon, CheckIcon, ClockIcon } from "@/components/ui/icons";
+import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type Status } from "@/lib/status";
 
 const ICONS = {
-  done: <CheckIcon />,
+  done: <DoneIcon />,
   progress: <BookmarkIcon />,
   new: <ClockIcon />,
 };
 
-// Each stage as a small rounded square: a check on a soft tint, a bookmark in a
+// Each stage as a small rounded square: a double check on a soft tint, a bookmark in a
 // white square with an accent border, a clock on a neutral fill.
 const CHIP = {
   done: "bg-accent-soft text-accent-hover",
@@ -27,7 +27,7 @@ const DOT = {
   new: "bg-muted/50",
 };
 
-/** The stage as a small chip: a single check for Done, a bookmark, or a clock. */
+/** The stage as a small chip: a double check for Done, a bookmark, or a clock. */
 function StatusChip({ status }: { status: Status }) {
   return (
     <Tip label={STATUS_LABEL[status]}>

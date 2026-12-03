@@ -17,6 +17,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   const externalId = `tv:9${String(Date.now()).slice(-9)}`;
   const resultId = `tmdb:${externalId}`;
   const users: string[] = [];
+  // Shows a test made for itself, removed after the users are.
+  const extraShows: string[] = [];
   const run = Date.now().toString(36);
 
   const newUser = async (name: string) => {
@@ -70,7 +72,9 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
 
   after(async () => {
     await db.user.deleteMany({ where: { id: { in: users } } });
-    await db.catalogTitle.deleteMany({ where: { externalId } });
+    await db.catalogTitle.deleteMany({
+      where: { externalId: { in: [externalId, ...extraShows] } },
+    });
     await db.$disconnect();
   });
 
@@ -281,6 +285,62 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       await titles(alice, show),
       before_.entries.map((e) => e.title),
     );
+  });
+
+  test("source episodes you deleted come back, only for their owner", async () => {
+    const mine = `hidden-a-${run}`;
+    const theirs = `hidden-b-${run}`;
+    // Its own show, so the shared one above stays free for the next test.
+    const own = `tv:7${String(Date.now()).slice(-9)}`;
+    const { storeCatalog } = await import("@/server/search/catalog");
+    extraShows.push(own);
+    await storeCatalog({
+      source: "TMDB",
+      externalId: own,
+      type: "series",
+      title: "Hidden Show",
+      entries: [1, 2, 3].map((number) => ({
+        externalId: `h${number}`,
+        title: `Part ${number}`,
+        season: 1,
+        number,
+      })),
+    });
+    const first = await save(alice, {
+      type: "addFromSearch",
+      itemId: mine,
+      resultId: `tmdb:${own}`,
+    });
+    await save(bob, {
+      type: "addFromSearch",
+      itemId: theirs,
+      resultId: `tmdb:${own}`,
+    });
+    const [one, two] = first!.entries;
+    for (const gone of [one, two]) {
+      await save(alice, {
+        type: "removeEntry",
+        itemId: mine,
+        entryId: gone.id,
+      });
+    }
+    assert.equal((await item(alice, mine)).entries.length, 1);
+
+    // Someone else's title can't be changed by naming its entries.
+    await assert.rejects(
+      save(bob, { type: "restoreHidden", itemId: mine, entryIds: [one.id] }),
+      "not theirs",
+    );
+    assert.equal((await item(alice, mine)).entries.length, 1);
+
+    await save(alice, {
+      type: "restoreHidden",
+      itemId: mine,
+      entryIds: [one.id, two.id],
+    });
+    assert.equal((await item(alice, mine)).entries.length, 3);
+    // Bob's copy was never touched.
+    assert.equal((await item(bob, theirs)).entries.length, 3);
   });
 
   test("many moves into one gap still keep the right order", async () => {

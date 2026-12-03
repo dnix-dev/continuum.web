@@ -1,4 +1,4 @@
-import { Poster } from "@/components/media/Poster";
+import { CoverStack } from "./cover-stack";
 import { ChevronIcon } from "@/components/ui/icons";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
@@ -20,7 +20,6 @@ export function GroupBanner({
 }) {
   const done = items.filter((item) => statusOf(item.entries) === "done").length;
   const types = [...new Set(items.map((item) => typeLabel(item.type)))];
-  const covers = items.slice(0, 3);
 
   return (
     <section
@@ -28,17 +27,10 @@ export function GroupBanner({
       className="mb-[22px] flex flex-wrap items-center gap-3 rounded-[20px] border border-border bg-surface py-3.5 pr-3.5 pl-4 shadow-sm sm:flex-nowrap sm:gap-4"
     >
       <div className="flex min-w-0 flex-1 items-center gap-4 max-sm:basis-full">
-        <div aria-hidden="true" className="flex shrink-0 pl-1">
-          {covers.map((item) => (
-            <Poster
-              key={item.id}
-              id={item.id}
-              title={item.title}
-              src={item.posterUrl}
-              className="h-[50px] w-9 rounded-[10px] border-2 border-surface text-xs shadow-md sm:h-[60px] sm:w-11 [&:not(:first-child)]:-ml-[18px] [&:not(:first-child)]:rotate-4"
-            />
-          ))}
-        </div>
+        <CoverStack
+          items={items}
+          className="h-[50px] w-9 rounded-[10px] border-surface sm:h-[60px] sm:w-11 [&:not(:first-child)]:-ml-[18px]"
+        />
         <div className="min-w-0 flex-1">
           <p className="text-[11.5px] font-bold tracking-[0.05em] text-muted uppercase">
             Group

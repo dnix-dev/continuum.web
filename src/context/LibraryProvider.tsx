@@ -29,6 +29,8 @@ import { savesSettled, useSaveQueue } from "./saveQueue";
 
 interface LibraryContextValue {
   library: MediaItem[];
+  /** Fetches the library again, for what changed on the server. */
+  reload: () => Promise<void>;
   /** Set when a change could not be saved. */
   saveError: string;
   dismissSaveError: () => void;
@@ -61,6 +63,8 @@ interface LibraryContextValue {
   removeEntry: (itemId: string, entryId: string) => void;
   /** Puts a deleted entry back where it was, for Undo. */
   insertEntry: (itemId: string, entry: Entry, index: number) => void;
+  /** Brings back source episodes you deleted, then fetches the list again. */
+  restoreDeleted: (itemId: string, entryIds: string[]) => Promise<void>;
   setNotes: (itemId: string, notes: string) => void;
   updateDetails: (itemId: string, title: string, year?: number) => void;
   renameTitle: (itemId: string, title: string) => void;
@@ -354,6 +358,12 @@ export function LibraryProvider({
     send({ type: "restoreEntry", itemId, entry, index });
   };
 
+  const restoreDeleted = async (itemId: string, entryIds: string[]) => {
+    send({ type: "restoreHidden", itemId, entryIds });
+    // They are not in the list here, so fetch it as the server now has it.
+    await refresh();
+  };
+
   /** Sets exact watched values; used for ticks, bulk marking and Undo. */
   const applyWatched = (
     itemId: string,
@@ -538,6 +548,7 @@ export function LibraryProvider({
         setEntryNote,
         removeEntry,
         insertEntry,
+        restoreDeleted,
         setNotes,
         updateDetails,
         renameTitle,
@@ -546,6 +557,7 @@ export function LibraryProvider({
         groups,
         createGroup,
         addToGroup,
+        reload: refresh,
         removeFromGroup,
         renameGroup,
         dissolveGroup,

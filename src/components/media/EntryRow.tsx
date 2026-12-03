@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Badge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { cn } from "@/lib/cn";
@@ -189,22 +188,42 @@ export function EntryRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-1 rounded-md border transition-colors duration-(--dur-fast) ease-(--ease)",
-        // Finished entries are tinted, so they read at a glance.
-        entry.watched ? "border-done-border bg-done" : "border-transparent",
+        "flex items-center gap-1 rounded-[14px] transition-colors duration-(--dur-fast) ease-(--ease)",
+        // Where you are up to is tinted; finished rows are plain.
+        isNext && !entry.watched
+          ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
+          : "",
       )}
     >
-      <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md p-2 transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover">
+      <label
+        className={cn(
+          "flex min-h-[60px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 transition-colors duration-(--dur-fast) ease-(--ease)",
+          !(isNext && !entry.watched) && "hover:bg-hover",
+        )}
+      >
         <Checkbox
           checked={entry.watched}
           next={isNext}
+          // Round status icons: filled when done, outlined otherwise.
+          markClassName={
+            entry.watched
+              ? undefined
+              : "border-0 bg-surface shadow-[inset_0_0_0_1.5px_var(--status-ring)] " +
+                (isNext
+                  ? "text-accent-hover [--status-ring:color-mix(in_srgb,var(--accent)_26%,transparent)]"
+                  : "text-muted [--status-ring:var(--border)]")
+          }
           onChange={onToggle}
           aria-label={`${progressWords(type).Done}: ${title}`}
         />
         <span className="min-w-0 flex-1">
-          <span className="block font-medium break-words">{title}</span>
+          <span className="block text-[15px] leading-snug font-semibold break-words">
+            {title}
+          </span>
           {details && (
-            <span className="block text-caption text-secondary">{details}</span>
+            <span className="block text-[12.5px] text-secondary">
+              {details}
+            </span>
           )}
           {position && (
             <span className="mt-1 block text-caption font-medium">
@@ -229,7 +248,11 @@ export function EntryRow({
             </span>
           )}
         </span>
-        {isNext && <Badge>Next</Badge>}
+        {isNext && !entry.watched && (
+          <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface px-2.5 text-xs font-bold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]">
+            Next
+          </span>
+        )}
       </label>
       {editing && (
         <ActionMenu
@@ -238,7 +261,7 @@ export function EntryRow({
           actions={actions}
           triggerRef={menuButton}
           autoFocus={editor === "closed"}
-          className="touch-none select-none [-webkit-touch-callout:none]"
+          className="touch-none select-none [-webkit-touch-callout:none] min-[720px]:size-8 min-[720px]:rounded-[10px]"
           keepFocus={() => {
             const keep = renaming.current;
             renaming.current = false;

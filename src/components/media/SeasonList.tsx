@@ -19,7 +19,7 @@ export function SeasonList({
     <div className="flex flex-col gap-3">
       {props.entries.length > 1 && (
         <div className="flex items-center justify-between gap-2 pl-2">
-          <h2 className="font-semibold">{heading}</h2>
+          <h2 className="text-[17px] font-bold">{heading}</h2>
           <SortButton groupName={heading} />
         </div>
       )}

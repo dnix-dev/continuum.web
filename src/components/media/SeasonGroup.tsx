@@ -39,7 +39,7 @@ export function SeasonGroup({
           <MarkAllButton {...props} groupName={name} />
         )
       }
-      className="rounded-lg bg-surface px-2 shadow-sm"
+      className="rounded-[20px] border border-border bg-surface px-3 shadow-sm"
     >
       {newestFirst && add}
       <GroupedEntries {...props} groupName={name} />

@@ -235,6 +235,12 @@ export function parseOp(value: unknown): LibraryOp {
       };
     case "removeEntry":
       return { type: data.type, itemId: itemId(), entryId: entryId() };
+    case "restoreHidden":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryIds: list(data.entryIds, id, 500),
+      };
     case "restoreEntry":
       return {
         type: data.type,

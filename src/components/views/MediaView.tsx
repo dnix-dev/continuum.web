@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CollectionCheck } from "@/components/media/CollectionCheck";
 import { ContinueFrom } from "@/components/media/ContinueFrom";
+import { EpisodeCheck } from "@/components/media/EpisodeCheck";
 import { EntryEditingContext } from "@/components/media/EntryEditing";
 import { GroupSuggestion } from "@/components/media/GroupSuggestion";
 import { MediaSkeleton } from "@/components/media/MediaSkeleton";
@@ -137,7 +138,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <ItemActions
         item={item}
         onAddNote={showNote ? undefined : () => setAddingNote(true)}
@@ -152,6 +153,14 @@ function MediaDetails({ item }: { item: MediaItem }) {
         />
       )}
       {item.type === "collection" && <CollectionCheck item={item} />}
+      {/* Shows from TMDB or TVmaze, and reading from MangaUpdates. */}
+      {(((item.type === "series" || item.type === "anime") &&
+        (item.sourceId?.startsWith("tmdb:") ||
+          item.sourceId?.startsWith("tvmaze:"))) ||
+        (["manga", "manhwa", "manhua", "novel"].includes(item.type) &&
+          item.sourceId?.startsWith("mangaupdates:"))) && (
+        <EpisodeCheck item={item} />
+      )}
       <EntryEditingContext value={editing}>
         {item.entries.some((entry) => entry.season) ? (
           <SeasonList
