@@ -23,7 +23,7 @@ export function DesktopTopBar({
   onToggle: () => void;
 }) {
   const { view, showView } = useView();
-  const label = pinned ? "Collapse sidebar" : "Keep sidebar open";
+  const label = pinned ? "Unpin sidebar" : "Pin sidebar";
 
   return (
     <header
@@ -44,7 +44,9 @@ export function DesktopTopBar({
         <IconButton
           label={label}
           title={label}
-          aria-expanded={pinned}
+          // Pinned: the sidebar stays open and pushes the page. Not pinned: a
+          // rail that only opens over it.
+          aria-pressed={pinned}
           className="size-10 rounded-md border border-border bg-surface"
           onClick={() => {
             // Collapsing must really collapse: the mouse is still on the
@@ -59,10 +61,14 @@ export function DesktopTopBar({
           label="Dashboard"
           title="Dashboard"
           aria-current={view.name === "home" ? "page" : undefined}
-          // A tint of the accent behind an accent icon, no border.
-          // Already on the Dashboard: grey and fainter, and not clickable.
-          disabled={view.name === "home"}
-          className="size-10 rounded-md bg-accent/15 text-accent hover:bg-accent/25 hover:text-accent disabled:cursor-default disabled:bg-hover disabled:text-secondary disabled:opacity-50 disabled:hover:bg-hover disabled:hover:text-secondary"
+          // Plain on every page but the Dashboard, so it is never a second
+          // thing that looks active; there it takes the accent tint.
+          className={cn(
+            "size-10 rounded-md border",
+            view.name === "home"
+              ? "pointer-events-none border-transparent bg-accent-soft text-accent-hover"
+              : "border-border bg-surface text-secondary hover:bg-hover hover:text-primary",
+          )}
           onClick={() => showView({ name: "home" })}
         >
           <HomeIcon />

@@ -21,9 +21,10 @@ function renderView(view: View) {
       // A new type starts the filters afresh.
       return (
         <LibraryView
-          key={`${view.type ?? "all"}|${view.group ?? "all"}`}
+          key={`${view.type ?? "all"}|${view.group ?? "all"}|${view.sort ?? ""}`}
           type={view.type}
           group={view.group}
+          sort={view.sort}
         />
       );
     case "categories":

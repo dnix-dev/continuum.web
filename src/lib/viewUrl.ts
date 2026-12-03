@@ -14,9 +14,11 @@ export function viewToHash(view: View): string {
       const path = view.type
         ? `#/library/${encodeURIComponent(view.type)}`
         : "#/library";
-      return view.group
-        ? `${path}?${new URLSearchParams({ group: view.group })}`
-        : path;
+      const params = new URLSearchParams();
+      if (view.group) params.set("group", view.group);
+      if (view.sort) params.set("sort", view.sort);
+      const text = params.toString();
+      return text ? `${path}?${text}` : path;
     }
     case "categories":
     case "monthly":
@@ -51,11 +53,15 @@ export function hashToView(hash: string): View {
   };
   switch (first) {
     case "library": {
-      const group = new URLSearchParams(query).get("group") ?? undefined;
+      const params = new URLSearchParams(query);
+      const group = params.get("group") ?? undefined;
+      const found = params.get("sort");
+      const sort = found === "added" || found === "updated" ? found : undefined;
       return {
         name: "library",
         ...(rest ? { type: decode(rest) as MediaType } : {}),
         ...(group ? { group } : {}),
+        ...(sort ? { sort } : {}),
       };
     }
     case "categories":

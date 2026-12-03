@@ -67,7 +67,7 @@
   /* The floating cards of the landing banner. */
   --dur-deck: 700ms;
   --ease-deck: cubic-bezier(0.22, 0.8, 0.24, 1);
-  --sidebar-w: 280px;
+  --sidebar-w: 288px;
   --sidebar-w-collapsed: 72px;
 
   --poster-1: linear-gradient(150deg, #3a4a63, #141b26);

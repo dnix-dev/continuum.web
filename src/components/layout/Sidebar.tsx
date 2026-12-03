@@ -1,27 +1,26 @@
-import {
-  CalendarIcon,
-  CategoryIcon,
-  ClockIcon,
-  LibraryIcon,
-  PlusIcon,
-} from "@/components/ui/icons";
 import { useState } from "react";
+import { CalendarIcon, CategoryIcon, LibraryIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
-import { newlyAddedRows } from "@/lib/group";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
+import { newlyAddedRows, recentRows } from "@/lib/group";
+import { categoriesIn } from "@/lib/libraryFilter";
+import { monthKeyOf, monthlyActivity } from "@/lib/monthly";
 import { LibraryList } from "./LibraryList";
 import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarLink } from "./SidebarLink";
+import { SidebarSection } from "./SidebarSection";
 
 const SHARED_ROWS = 11;
 const ADDED_ROWS = 3;
 const MIN_RECENT = 6;
 
 /**
- * Your list, shared by the desktop sidebar (an icon strip until opened) and the
- * mobile drawer. Searching and adding are in the top bar.
+ * The sidebar, shared by the desktop (a 72px rail that opens over the page, or
+ * 288px when pinned) and the phone's drawer. Four parts: the header and the
+ * navigation stay put, the lists in the middle scroll, and the account stays
+ * at the foot. Searching and adding are in the top bar.
  */
 export function Sidebar({
   collapsed = false,
@@ -43,76 +42,132 @@ export function Sidebar({
     newlyAddedRows(library, groups, now).length,
   );
   const recentLimit = added ? Math.max(MIN_RECENT, SHARED_ROWS - added) : 10;
+  const hasRecent = recentRows(library, groups).length > 0;
+  const hasAdded = added > 0;
+
+  const counts = {
+    library: library.length,
+    categories: categoriesIn(library).length,
+    // What was marked this month.
+    monthly:
+      monthlyActivity(library).months.find(
+        (month) => month.key === monthKeyOf(new Date(now)),
+      )?.titles.length ?? 0,
+  };
+  // One item is active at a time: a page here, a title below, or the account.
+  const go = (target: Parameters<typeof showView>[0]) => () => {
+    showView(target);
+    onClose?.();
+  };
 
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <SidebarHeader collapsed={collapsed} onClose={onClose} />
-      <div className="flex flex-col gap-0.5 px-3 pb-3">
+      <nav
+        aria-label="Primary"
+        className={cn("grid gap-1 py-1", !collapsed && "px-3")}
+      >
         <SidebarLink
           icon={<LibraryIcon />}
           label="All Library"
-          active={view.name === "library" && !view.type}
+          count={counts.library}
+          active={view.name === "library" && !view.type && !view.group}
           collapsed={collapsed}
-          onSelect={() => {
-            showView({ name: "library" });
-            onClose?.();
-          }}
+          onSelect={go({ name: "library" })}
         />
         <SidebarLink
           icon={<CategoryIcon />}
           label="Categories"
+          count={counts.categories}
           active={
             view.name === "categories" ||
-            (view.name === "library" && !!view.type)
+            (view.name === "library" && (!!view.type || !!view.group))
           }
           collapsed={collapsed}
-          onSelect={() => {
-            showView({ name: "categories" });
-            onClose?.();
-          }}
+          onSelect={go({ name: "categories" })}
         />
         <SidebarLink
           icon={<CalendarIcon />}
           label="Monthly"
+          count={counts.monthly}
           active={view.name === "monthly"}
           collapsed={collapsed}
-          onSelect={() => {
-            showView({ name: "monthly" });
-            onClose?.();
-          }}
+          onSelect={go({ name: "monthly" })}
         />
-      </div>
-      {/* One scrolling area for both lists. */}
+      </nav>
+      {/* The only part that scrolls. */}
       <div
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain",
-          // Still scrolls; a bar would crowd the narrow strip.
-          collapsed && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "mt-2.5 min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain border-t border-border pt-1.5 [&::-webkit-scrollbar]:hidden",
+          !collapsed && "px-3",
         )}
       >
-        {/* The whole lists: searching is done from the top bar. */}
-        <LibraryList
-          term=""
-          mode="recent"
-          heading="Recently updated"
-          headingIcon={<ClockIcon />}
-          // Enough to pick up where you were; the rest is in All Library.
-          limit={recentLimit}
-          collapsed={collapsed}
-          onNavigate={onClose}
-          onAdd={goAdd}
-        />
-        <LibraryList
-          term=""
-          mode="added"
-          now={now}
-          heading="Newly added"
-          headingIcon={<PlusIcon />}
-          limit={ADDED_ROWS}
-          collapsed={collapsed}
-          onNavigate={onClose}
-          onAdd={goAdd}
-        />
+        {collapsed ? (
+          // The rail has no room for words: the two groups, one divider apart.
+          <>
+            <LibraryList
+              bare
+              term=""
+              mode="recent"
+              limit={recentLimit}
+              collapsed
+              onNavigate={onClose}
+              onAdd={goAdd}
+            />
+            {hasRecent && hasAdded && (
+              <div
+                aria-hidden="true"
+                className="mx-auto my-1.5 h-px w-7 bg-border"
+              />
+            )}
+            <LibraryList
+              bare
+              term=""
+              mode="added"
+              now={now}
+              limit={ADDED_ROWS}
+              collapsed
+              onNavigate={onClose}
+              onAdd={goAdd}
+            />
+          </>
+        ) : (
+          <>
+            {hasRecent && (
+              <SidebarSection
+                name="recent"
+                label="Recently updated"
+                onSeeAll={go({ name: "library", sort: "updated" })}
+              >
+                <LibraryList
+                  bare
+                  term=""
+                  mode="recent"
+                  limit={recentLimit}
+                  onNavigate={onClose}
+                  onAdd={goAdd}
+                />
+              </SidebarSection>
+            )}
+            {hasAdded && (
+              <SidebarSection
+                name="added"
+                label="Newly added"
+                onSeeAll={go({ name: "library", sort: "added" })}
+              >
+                <LibraryList
+                  bare
+                  term=""
+                  mode="added"
+                  now={now}
+                  limit={ADDED_ROWS}
+                  onNavigate={onClose}
+                  onAdd={goAdd}
+                />
+              </SidebarSection>
+            )}
+          </>
+        )}
       </div>
       <SidebarFooter collapsed={collapsed} onNavigate={onClose} />
     </div>

@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
-import { LogoutIcon, SettingsIcon } from "@/components/ui/icons";
+import { GearIcon, LogoutIcon } from "@/components/ui/icons";
 import { LogoutDialog } from "@/components/ui/LogoutDialog";
 import { useAuth } from "@/context/AuthProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { UserBadge } from "./UserBadge";
+import { initials } from "@/lib/initials";
+import { viewToHash } from "@/lib/viewUrl";
 
-const ROW =
-  "flex min-h-11 items-center transition-colors duration-(--dur-fast) ease-(--ease)";
-
+/**
+ * The foot of the sidebar: your account, which is a link to Settings (theme,
+ * accent and account all live there, so no menu), and Sign out as its own
+ * quiet icon button that turns red only when it is the one pointed at.
+ */
 export function SidebarFooter({
   collapsed,
   onNavigate,
@@ -20,84 +23,127 @@ export function SidebarFooter({
   onNavigate?: () => void;
 }) {
   const { view, showView } = useView();
-  const active = view.name === "settings";
   const { user } = useAuth();
   const [leaving, setLeaving] = useState(false);
-  const open = () => {
-    showView({ name: "settings" });
-    onNavigate?.();
-  };
+  // On the Settings page this row is the one active item.
+  const active = view.name === "settings";
+  const name = user?.name ?? "Account";
 
-  // One row in both states, so the footer is the same height open or closed.
-  return (
-    <div className="flex items-center gap-2 border-t border-border p-3">
-      {collapsed ? (
-        // The narrow strip shows the picture alone, which then opens Settings.
-        <button
-          type="button"
-          aria-label="Settings"
-          title={user ? `${user.name} (settings)` : "Settings"}
-          aria-current={active ? "page" : undefined}
-          onClick={open}
-          className={cn(
-            ROW,
-            // The picture 6px in, as when opened.
-            "ml-0.5 size-11 justify-center rounded-full",
-            active ? "bg-accent-soft" : "hover:bg-hover",
-          )}
-        >
-          {user ? (
-            <Avatar name={user.name} image={user.image} />
-          ) : (
-            <SettingsIcon />
-          )}
-        </button>
-      ) : (
-        <>
-          {/* The picture, the name and the cog are one button, so Settings is
-              anywhere along the bar and the mouse needn't travel. */}
-          <button
-            type="button"
-            aria-label={user ? `${user.name}, settings` : "Settings"}
-            title="Settings"
-            aria-current={active ? "page" : undefined}
-            onClick={open}
-            className={cn(
-              ROW,
-              "min-w-0 flex-1 gap-3 rounded-full pr-3 pl-1.5 text-left",
-              active ? "bg-accent-soft" : "hover:bg-hover",
-            )}
-          >
-            {user && <UserBadge user={user} />}
-            {!user && (
-              <span className="min-w-0 flex-1 font-medium">Settings</span>
-            )}
-            <span aria-hidden="true" className="text-secondary">
-              <SettingsIcon />
-            </span>
-          </button>
-          {/* Only while open: a quick way out, on a red ground. A mouse
-              over it widens it to say "Log out" beside the icon, like the status
-              badges; touch screens keep the icon alone. */}
-          <button
-            type="button"
-            aria-label="Log out"
-            title="Log out"
-            onClick={() => setLeaving(true)}
-            className="group/out inline-flex h-9 shrink-0 items-center rounded-full bg-danger text-on-danger transition-colors duration-(--dur-fast) ease-(--ease) hover:brightness-90"
-          >
-            <span className="inline-flex size-9 shrink-0 items-center justify-center">
-              <LogoutIcon />
-            </span>
-            <span
-              aria-hidden="true"
-              className="max-w-0 overflow-hidden text-caption font-medium whitespace-nowrap opacity-0 transition-[max-width,opacity,padding,margin] duration-(--dur-base) ease-(--ease) [@media(hover:hover)]:group-hover/out:-ml-1.5 [@media(hover:hover)]:group-hover/out:max-w-20 [@media(hover:hover)]:group-hover/out:pr-3.5 [@media(hover:hover)]:group-hover/out:opacity-100"
-            >
-              Log out
-            </span>
-          </button>
-        </>
+  // The labels only fade in. Both rows keep a 40px icon slot at the same spot
+  // in the rail, the peek and the open sidebar, so nothing moves under the pointer.
+  const label = cn(
+    "min-w-0 flex-1 text-left transition-opacity duration-(--dur-fast) motion-reduce:transition-none",
+    collapsed ? "opacity-0" : "opacity-100",
+  );
+
+  const signOut = (
+    <button
+      type="button"
+      aria-label="Sign out"
+      onClick={() => setLeaving(true)}
+      className={cn(
+        "group flex h-12 items-center rounded-md text-muted transition-colors duration-150 outline-none hover:text-danger focus-visible:text-danger motion-reduce:transition-none",
+        // Open: the row is the highlight, 6px wider to the left than its icon
+        // (as the account row is). The rail highlights only the 40px slot.
+        collapsed
+          ? "w-full"
+          : "-ml-1.5 w-[calc(100%+6px)] gap-3.5 pr-3 pl-1.5 hover:bg-danger/10 focus-visible:bg-danger/10 focus-visible:shadow-(--shadow-add-focus)",
       )}
+    >
+      <span
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-md transition-colors duration-150 motion-reduce:transition-none [&_svg]:size-5",
+          collapsed &&
+            "group-hover:bg-danger/10 group-focus-visible:bg-danger/10 group-focus-visible:shadow-(--shadow-add-focus)",
+        )}
+      >
+        <LogoutIcon />
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          label,
+          "truncate text-sm font-semibold text-primary group-hover:text-danger group-focus-visible:text-danger",
+        )}
+      >
+        Sign out
+      </span>
+    </button>
+  );
+
+  const account = (
+    <a
+      href={viewToHash({ name: "settings" })}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        showView({ name: "settings" });
+        onNavigate?.();
+      }}
+      aria-label={
+        user ? `Account settings, signed in as ${name}` : "Account settings"
+      }
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group flex h-12 items-center rounded-md transition-colors duration-150 outline-none motion-reduce:transition-none",
+        collapsed
+          ? "w-full"
+          : cn(
+              "-ml-1.5 w-[calc(100%+6px)] gap-3.5 pr-3 pl-1.5 focus-visible:shadow-(--shadow-add-focus)",
+              active ? "bg-accent-soft" : "hover:bg-hover",
+            ),
+      )}
+    >
+      <span
+        className={cn(
+          "relative flex size-10 shrink-0 items-center justify-center rounded-md",
+          // The rail has no row background: a ring hugs the tile instead.
+          collapsed &&
+            (active
+              ? "outline-2 outline-offset-2 outline-accent"
+              : "outline-2 outline-offset-2 outline-transparent group-hover:outline-accent/30 group-focus-visible:outline-accent/30"),
+        )}
+      >
+        {user?.image ? (
+          <Avatar
+            name={user.name}
+            image={user.image}
+            className="size-10 rounded-md"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "flex size-10 items-center justify-center rounded-md bg-accent-soft text-sm font-bold text-accent-hover",
+              !collapsed && active && "ring-2 ring-accent",
+            )}
+          >
+            {initials(name)}
+          </span>
+        )}
+        {/* A small gear: this tile leads to settings. */}
+        <span
+          aria-hidden="true"
+          className="absolute -right-[3px] -bottom-[3px] flex size-[18px] items-center justify-center rounded-full border border-border bg-surface text-secondary [&_svg]:size-2.5"
+        >
+          <GearIcon />
+        </span>
+      </span>
+      <span aria-hidden="true" className={cn(label, "min-w-0")}>
+        <span className="block truncate text-sm leading-tight font-semibold text-primary">
+          {name}
+        </span>
+        <span className="block truncate text-xs leading-tight text-muted">
+          Account settings
+        </span>
+      </span>
+    </a>
+  );
+
+  return (
+    <div className="flex flex-col gap-[5px] overflow-hidden border-t border-border px-4 py-3">
+      {signOut}
+      {account}
       {leaving && <LogoutDialog onCancel={() => setLeaving(false)} />}
     </div>
   );

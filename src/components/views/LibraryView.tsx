@@ -48,10 +48,13 @@ const SORTS: { value: SortOrder; label: string }[] = [
 export function LibraryView({
   type,
   group,
+  sort,
 }: {
   type?: MediaType;
   /** Starts filtered to one group's id, or "any" for titles in a group. */
   group?: string;
+  /** Starts sorted by when titles were added or last updated. */
+  sort?: "added" | "updated";
 }) {
   const { library, groups } = useLibrary();
   const { showView } = useView();
@@ -60,6 +63,7 @@ export function LibraryView({
     ...NO_FILTER,
     type: type ?? "all",
     group: group ?? "all",
+    sort: sort ?? NO_FILTER.sort,
   });
   const shown = filterLibrary(library, filter);
   // What is filtered, worked out from the filter itself. Sorting is not a

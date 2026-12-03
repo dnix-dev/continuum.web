@@ -14,6 +14,7 @@ const noop = () => {};
 const STILL = {
   opened: false,
   enter: noop,
+  openNow: noop,
   keep: noop,
   close: noop,
   leave: noop,

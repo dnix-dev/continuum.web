@@ -17,7 +17,12 @@ export type View =
    * Every title; `type` starts it filtered to one type, `group` to one group
    * (or "any" for titles in a group).
    */
-  | { name: "library"; type?: MediaType; group?: string }
+  | {
+      name: "library";
+      type?: MediaType;
+      group?: string;
+      sort?: "added" | "updated";
+    }
   | { name: "categories" }
   | { name: "monthly" }
   /**
