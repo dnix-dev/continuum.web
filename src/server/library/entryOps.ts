@@ -28,6 +28,7 @@ type EntryOpType =
   | "setShort"
   | "setPosition"
   | "setEntryNote"
+  | "setEntryTag"
   | "removeEntry"
   | "restoreEntry"
   | "restoreHidden";
@@ -202,6 +203,14 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       });
       break;
 
+    case "setEntryTag":
+      // A collection's films are tagged; other titles are tagged as a whole.
+      if (type !== "collection") throw new NotAllowed("not a collection");
+      await writeRow(tx, item.id, findRow(rows, op.entryId), {
+        tag: op.tag || null,
+      });
+      break;
+
     case "removeEntry": {
       const row = findRow(rows, op.entryId);
       if (rows.length <= 1) throw new NotAllowed("the last entry stays");
@@ -253,6 +262,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           positionMinutes: entry.position,
           positionAt: entry.positionAt ? new Date(entry.positionAt) : null,
           note: entry.note,
+          tag: entry.tag,
           watched: entry.watched,
           watchedAt: entry.watchedAt ? new Date(entry.watchedAt) : null,
           sortKey: await keyAt(tx, item.id, rows, Math.min(index, rows.length)),

@@ -97,6 +97,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
     setShort,
     setPosition,
     setEntryNote,
+    setEntryTag,
     setNotes,
     newestFirst,
     toggleSort,
@@ -129,6 +130,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
       setPosition(item.id, entry.id, position),
     setNote: (entry: Entry, note: string) =>
       setEntryNote(item.id, entry.id, note),
+    setTag: (entry: Entry, tag: string) => setEntryTag(item.id, entry.id, tag),
     newestFirst: newestFirst.has(item.id),
     toggleSort: () => toggleSort(item.id),
   };
@@ -144,7 +146,6 @@ function MediaDetails({ item }: { item: MediaItem }) {
             <EpisodeCheckButton state={check} />
           ) : null
         }
-        onAddNote={showNote ? undefined : () => setAddingNote(true)}
       />
       <ContinueFrom item={item} onMarkNext={marking.markNext} />
       {showNote ? (

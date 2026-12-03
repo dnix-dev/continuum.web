@@ -15,6 +15,7 @@ export interface EntryEditing {
   setShort: (entry: Entry, isShort: boolean) => void;
   setPosition: (entry: Entry, position?: number) => void;
   setNote: (entry: Entry, note: string) => void;
+  setTag: (entry: Entry, tag: string) => void;
   /** How grouped lists are shown. The stored order doesn't change. */
   newestFirst: boolean;
   toggleSort: () => void;

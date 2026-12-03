@@ -26,6 +26,7 @@ export interface Entry {
   position?: number; // minutes in, while unwatched; films only
   positionAt?: string; // when that was set
   note?: string;
+  tag?: string; // a collection's films only, such as Original or OVA
   addedAt?: string; // when a film was added to a collection; none if it was there from the start
   watched: boolean; // means "read" for comics and novels
   watchedAt?: string;

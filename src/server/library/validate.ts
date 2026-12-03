@@ -212,6 +212,13 @@ export function parseOp(value: unknown): LibraryOp {
         entryId: entryId(),
         note: entryNote(data.note),
       };
+    case "setEntryTag":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryId: entryId(),
+        tag: text(data.tag, 40, "tag", 0),
+      };
     case "setShort":
       return {
         type: data.type,

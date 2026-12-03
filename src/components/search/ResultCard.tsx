@@ -24,6 +24,7 @@ function ResultAction({
   className,
   revealOnHover = false,
   addLabel = "Add to library",
+  addedLabel = "Added",
 }: {
   result: SearchResult;
   added: boolean;
@@ -35,6 +36,8 @@ function ResultAction({
   revealOnHover?: boolean;
   /** The words on the Add button, when it adds to something else. */
   addLabel?: string;
+  /** The words once it is there already, shown disabled with a tick. */
+  addedLabel?: string;
 }) {
   if (added && onOpen) {
     return (
@@ -66,10 +69,10 @@ function ResultAction({
           className,
         )}
         disabled
-        aria-label={`${added ? "Added" : "Adding"}: ${result.title}`}
+        aria-label={`${added ? addedLabel : "Adding"}: ${result.title}`}
       >
         {added && <CheckIcon />}
-        {added ? "Added" : "Adding…"}
+        {added ? addedLabel : "Adding…"}
       </Button>
     );
   }
@@ -99,11 +102,13 @@ export function ResultRow({
   onAdd,
   onOpen,
   addLabel,
+  addedLabel,
   label,
   children,
 }: {
   result: SearchResult;
   addLabel?: string;
+  addedLabel?: string;
   /** Replaces the type, e.g. "Short film" for a movie of that length. */
   label?: string;
   runtime?: number;
@@ -160,6 +165,7 @@ export function ResultRow({
             onAdd={onAdd}
             onOpen={onOpen}
             addLabel={addLabel}
+            addedLabel={addedLabel}
             className="shrink-0"
           />
         )}
@@ -180,6 +186,7 @@ export function ResultCard({
   onAdd,
   onOpen,
   addLabel,
+  addedLabel,
   label,
   children,
 }: {
@@ -188,6 +195,8 @@ export function ResultCard({
   label?: string;
   /** The words on the Add button, when it adds to something else. */
   addLabel?: string;
+  /** The words once it is there already, shown disabled with a tick. */
+  addedLabel?: string;
   /** Movies only, in minutes, once known. */
   runtime?: number;
   added: boolean;
@@ -264,6 +273,7 @@ export function ResultCard({
             onAdd={onAdd}
             onOpen={onOpen}
             addLabel={addLabel}
+            addedLabel={addedLabel}
             className="absolute right-4 bottom-4"
             // With a mouse, Add waits until the card is pointed at or reached by
             // keyboard; touch screens always show it.

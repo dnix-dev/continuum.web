@@ -27,9 +27,10 @@ export type View =
   | { name: "monthly" }
   /**
    * The Add screen. `groupId`: titles added from here join that group.
+   * `collectionId`: films added from here join that collection.
    * `query`: words to start searching for.
    */
-  | { name: "search"; groupId?: string; query?: string }
+  | { name: "search"; groupId?: string; collectionId?: string; query?: string }
   | { name: "group"; id: string }
   | { name: "media"; id: string }
   | { name: "settings" };

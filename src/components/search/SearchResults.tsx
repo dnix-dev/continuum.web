@@ -9,8 +9,11 @@ import { Select } from "@/components/ui/Select";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { fetchRuntime } from "@/app/app/actions";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { isShortRuntime } from "@/lib/shortFilm";
 import { cn } from "@/lib/cn";
 import { typeInfo } from "@/lib/mediaTypes";
 import { sortResults, type SearchSort } from "@/lib/searchSort";
@@ -37,15 +40,20 @@ export function SearchResults({
   state,
   scope,
   groupId,
+  collectionId,
   onRetry,
 }: {
   state: SearchState;
   scope: SearchScope;
   groupId?: string;
+  /** Films added here join this collection instead of the library. */
+  collectionId?: string;
   onRetry: () => void;
 }) {
-  const { findInLibrary, addItem, addToGroup } = useLibrary();
+  const { findInLibrary, addItem, addToGroup, addMovie, library } =
+    useLibrary();
   const { showView } = useView();
+  const { show } = useToast();
   const [adding, setAdding] = useState<string>();
 
   // The comic or novel whose chapter total is being asked for.
@@ -62,7 +70,51 @@ export function SearchResults({
   const [sort, setSort] = useState<SearchSort>("best");
   const [layout] = useLayoutChoice("search");
 
+  // In a collection, a film already in it is shown as there, not as addable.
+  const collection = collectionId
+    ? library.find((item) => item.id === collectionId)
+    : undefined;
+  const inCollection = (result: SearchResult) =>
+    Boolean(
+      collection?.entries.some(
+        (entry) => entry.tmdbId === Number(result.id.split(":")[2]),
+      ),
+    );
+
+  // A film from search becomes one of the collection's films, not a title.
+  const addFilm = async (result: SearchResult) => {
+    if (!collectionId) return;
+    const title = result.title;
+    if (result.type !== "movie") {
+      return show({
+        variant: "info",
+        title: "Only films join a collection",
+        description: title,
+      });
+    }
+    const tmdbId = Number(result.id.split(":")[2]);
+    const collection = library.find((item) => item.id === collectionId);
+    if (collection?.entries.some((entry) => entry.tmdbId === tmdbId)) {
+      return show({
+        variant: "info",
+        title: "Already in the collection",
+        description: title,
+      });
+    }
+    setAdding(result.id);
+    const runtime = await fetchRuntime(result.id).catch(() => undefined);
+    setAdding(undefined);
+    addMovie(collectionId, title, result.year ? String(result.year) : undefined, {
+      tmdbId,
+      runtime,
+      isShort: isShortRuntime(runtime),
+    });
+    show({ variant: "success", title: "Added to collection", description: title });
+    showView({ name: "media", id: collectionId });
+  };
+
   const add = async (result: SearchResult, chapters?: number) => {
+    if (collectionId) return addFilm(result);
     setAdding(result.id);
     const id = await addItem(result, chapters);
     setAdding(undefined);
@@ -221,13 +273,24 @@ export function SearchResults({
             <Result
               result={result}
               runtime={runtimes[result.id]}
-              added={Boolean(findInLibrary(result))}
+              added={
+                collectionId
+                  ? inCollection(result)
+                  : Boolean(findInLibrary(result))
+              }
               adding={adding === result.id}
               busy={Boolean(adding)}
-              onOpen={() => {
-                const item = findInLibrary(result);
-                if (item) showView({ name: "media", id: item.id });
-              }}
+              addLabel={collectionId ? "Add to collection" : undefined}
+              addedLabel={collectionId ? "Already added" : undefined}
+              // In a collection there's no library title to open.
+              onOpen={
+                collectionId
+                  ? undefined
+                  : () => {
+                      const item = findInLibrary(result);
+                      if (item) showView({ name: "media", id: item.id });
+                    }
+              }
               onAdd={() =>
                 typeInfo(result.type).unit === "chapter"
                   ? setAsking(result.id)

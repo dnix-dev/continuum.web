@@ -3,7 +3,7 @@ import { isMovieType, progressWords } from "@/lib/entries";
 import { RANGE_SIZE } from "@/lib/ranges";
 import { EntriesViewToggle } from "./EntriesViewToggle";
 import { AddEntry } from "./AddEntry";
-import { AddMovie } from "./AddMovie";
+import { AddToCollection } from "./AddToCollection";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
@@ -22,7 +22,7 @@ export function EntryList({
   // other films to add; a collection does.
   const add =
     type === "movie" ? null : isMovieType(type) ? (
-      <AddMovie entries={entries} groupName={heading} />
+      <AddToCollection />
     ) : (
       <AddEntry type={type} entries={entries} groupName={heading} />
     );

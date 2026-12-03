@@ -9,7 +9,6 @@ import type { MediaItem } from "@/types/media";
 import { EditDetailsForm } from "./EditDetailsForm";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
-import { sourceTarget } from "./SourceLink";
 import { PosterDialog } from "./PosterDialog";
 import { TagForm } from "./TagForm";
 
@@ -18,14 +17,11 @@ type Panel = "edit" | "tag" | "group" | "poster" | "delete";
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
   item,
-  onAddNote,
   checkButton,
 }: {
   item: MediaItem;
   /** The icon button that checks the source for new episodes, if it can. */
   checkButton?: ReactNode;
-  /** Offered in the menu only while there is no note. */
-  onAddNote?: () => void;
 }) {
   const { library, removeItems, removeFromGroup } = useLibrary();
   const { showView } = useView();
@@ -56,38 +52,10 @@ export function ItemActions({
   };
 
   const actions: MenuAction[] = [
-    ...(onAddNote
-      ? [
-          {
-            label: "Add note",
-            onSelect: () => {
-              // The note box takes focus, like the panels here.
-              opening.current = true;
-              setOpen(null);
-              onAddNote();
-            },
-          },
-        ]
-      : []),
-    // The small print has the link on a desktop; a phone has it here. Not for
-    // MangaUpdates, which has no link in the menu.
-    ...(sourceTarget(item.sourceId) &&
-    sourceTarget(item.sourceId)?.name !== "MangaUpdates"
-      ? [
-          {
-            label: `Open on ${sourceTarget(item.sourceId)?.name}`,
-            onSelect: () => {
-              opening.current = true;
-              window.open(
-                sourceTarget(item.sourceId)?.href,
-                "_blank",
-                "noopener,noreferrer",
-              );
-            },
-          },
-        ]
-      : []),
-    { label: "Set tag", onSelect: () => show("tag") },
+    // A collection's tag is not set here: each film in it is tagged instead.
+    ...(item.type === "collection"
+      ? []
+      : [{ label: "Set tag", onSelect: () => show("tag") }]),
     item.groupId
       ? {
           label: "Remove from group",

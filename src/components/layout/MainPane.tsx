@@ -37,6 +37,7 @@ function renderView(view: View) {
           // New words start the screen afresh.
           key={view.query}
           groupId={view.groupId}
+          collectionId={view.collectionId}
           initialQuery={view.query}
         />
       );

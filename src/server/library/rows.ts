@@ -51,6 +51,7 @@ function toEntry(
     position: user?.positionMinutes ?? undefined,
     positionAt: user?.positionAt?.toISOString(),
     note: user?.note ?? undefined,
+    tag: user?.tag ?? undefined,
     addedAt: user?.addedAt?.toISOString(),
     watched: user?.watched ?? false,
     watchedAt: user?.watchedAt?.toISOString(),

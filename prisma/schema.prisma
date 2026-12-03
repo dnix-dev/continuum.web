@@ -232,6 +232,8 @@ model UserEntry {
   /// When the stopping time was set.
   positionAt      DateTime?
   note            String? @db.VarChar(1000)
+  /// A film's tag in a collection, such as Original or OVA.
+  tag             String? @db.VarChar(40)
 
   // Always kept, so progress survives if catalog data is cleared.
   season      Int?

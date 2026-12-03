@@ -19,6 +19,7 @@ import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
 import { EntryInfoDialog } from "./EntryInfoDialog";
 import { EntryNoteEditor } from "./EntryNoteEditor";
+import { EntryTagEditor } from "./EntryTagEditor";
 import { PositionEditor } from "./PositionEditor";
 import { useDragSort } from "./useDragSort";
 
@@ -41,7 +42,7 @@ export function EntryRow({
   const editing = useEntryEditing();
   // "closed" means the editor was just used, so focus returns to the ⋮ button.
   const [editor, setEditor] = useState<
-    "idle" | "rename" | "position" | "note" | "closed"
+    "idle" | "rename" | "position" | "note" | "tag" | "closed"
   >("idle");
   // The editor takes focus itself, so the menu must not pull it back.
   const renaming = useRef(false);
@@ -51,7 +52,7 @@ export function EntryRow({
   const film = isMovieType(type);
   const stoppable = canStop(type) && !entry.watched;
   const position = stoppable ? entry.position : undefined;
-  const open = (panel: "rename" | "position" | "note") => {
+  const open = (panel: "rename" | "position" | "note" | "tag") => {
     renaming.current = true;
     setEditor(panel);
   };
@@ -62,6 +63,7 @@ export function EntryRow({
     .join(" of ");
   const details = [
     entry.releaseDate && formatDate(entry.releaseDate),
+    entry.tag,
     // Nothing is said when the running time isn't known.
     entry.isSpecial && "Special",
     !entry.isSpecial && entry.isShort === true && "Short film",
@@ -103,6 +105,15 @@ export function EntryRow({
               {
                 label: entry.note ? "Edit note" : "Add note",
                 onSelect: () => open("note"),
+              },
+            ]
+          : []),
+        // A collection's films carry the tags; a whole title's tag is set on it.
+        ...(type === "collection"
+          ? [
+              {
+                label: entry.tag ? "Edit tag" : "Set tag",
+                onSelect: () => open("tag"),
               },
             ]
           : []),
@@ -169,6 +180,17 @@ export function EntryRow({
         note={entry.note ?? ""}
         title={title}
         onSave={(next) => editing.setNote(entry, next)}
+        onClose={close}
+      />
+    );
+  }
+
+  if (editing && editor === "tag") {
+    return (
+      <EntryTagEditor
+        tag={entry.tag ?? ""}
+        title={title}
+        onSave={(next) => editing.setTag(entry, next)}
         onClose={close}
       />
     );
