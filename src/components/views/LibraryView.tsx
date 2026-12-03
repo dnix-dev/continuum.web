@@ -6,6 +6,7 @@ import { LibraryList } from "@/components/library/library-list";
 import { FilteredEmpty } from "@/components/library/filtered-empty";
 import { FilterChips } from "@/components/library/filter-chips";
 import { useActiveFilters } from "@/components/library/use-active-filters";
+import { useGridColumns, wholeRows } from "@/components/library/useGridColumns";
 import { LayoutToggle } from "./LayoutToggle";
 import { StatusSwitch } from "./StatusSwitch";
 import { TitleGrid } from "./TitleGrid";
@@ -136,18 +137,26 @@ export function LibraryView({
               subtitle: `Your ${typeLabel(type)} titles`,
             }
           : { title: "All Library", subtitle: "Everything in your library" };
+  const listTop = useRef<HTMLDivElement>(null);
+  // A grid's page is whole rows of however many tiles fit across it now.
+  const [gridEl, setGridEl] = useState<HTMLDivElement | null>(null);
+  const setListTop = useCallback((element: HTMLDivElement | null) => {
+    listTop.current = element;
+    setGridEl(element);
+  }, []);
+  const columns = useGridColumns(gridEl);
+  const gridSize = wholeRows(pageSize, columns);
   const paged = paginate(
     shown,
     pageAt.key === pageKey ? pageAt.page : 1,
-    pageSize,
+    layout === "list" ? pageSize : gridSize,
   );
   const tiles = tilesAtStage(filter.status);
   const pagedTiles = paginate(
     tiles,
     pageAt.key === pageKey ? pageAt.page : 1,
-    pageSize,
+    gridSize,
   );
-  const listTop = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
@@ -362,7 +371,7 @@ export function LibraryView({
       {groupsPage && tiles.length ? (
         // Groups chosen from Categories: one tile for each group, not the
         // titles inside it. Each opens the group's own page.
-        <div ref={listTop} className="flex scroll-mt-4 flex-col gap-6">
+        <div ref={setListTop} className="flex scroll-mt-4 flex-col gap-6">
           <GroupGrid groups={pagedTiles.items} />
           {tiles.length > PAGE_SIZES[0] && (
             <Pagination
@@ -382,7 +391,7 @@ export function LibraryView({
           )}
         </div>
       ) : !groupsPage && shown.length ? (
-        <div ref={listTop} className="flex scroll-mt-4 flex-col gap-6">
+        <div ref={setListTop} className="flex scroll-mt-4 flex-col gap-6">
           {layout === "list" ? (
             // Rows with real columns (title, type, year, group, status).
             <LibraryList
