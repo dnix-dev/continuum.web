@@ -9,6 +9,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   disabled,
   className,
+  itemClassName,
 }: {
   name: string;
   options: readonly { value: T; label: ReactNode }[];
@@ -16,6 +17,7 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
   disabled?: boolean;
   className?: string;
+  itemClassName?: string;
 }) {
   return (
     <div
@@ -27,7 +29,10 @@ export function SegmentedControl<T extends string>({
       {options.map((option) => (
         <label
           key={option.value}
-          className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-sm text-secondary transition-colors duration-(--dur-fast) ease-(--ease) has-checked:bg-raised has-checked:font-medium has-checked:text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent"
+          className={cn(
+            "relative flex min-h-11 cursor-pointer items-center justify-center rounded-sm text-secondary transition-colors duration-(--dur-fast) ease-(--ease) has-checked:bg-raised has-checked:font-medium has-checked:text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent",
+            itemClassName,
+          )}
         >
           <input
             type="radio"

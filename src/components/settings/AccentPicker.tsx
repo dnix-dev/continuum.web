@@ -9,13 +9,16 @@ export function AccentPicker() {
 
   return (
     <fieldset>
-      <legend className="float-left mb-2 w-full font-semibold">Accent</legend>
-      <div className="clear-both flex flex-wrap justify-between gap-2 sm:justify-start sm:gap-4">
+      <legend className="mb-2.5 text-xs font-bold tracking-[0.05em] text-muted uppercase">
+        Accent colour
+      </legend>
+      <div className="grid grid-cols-3 gap-3 min-[560px]:grid-cols-5">
         {ACCENTS.map((value) => (
+          // data-accent here gives each card its own colour to show.
           <label
             key={value}
             data-accent={value}
-            className="group relative flex min-w-11 cursor-pointer flex-col items-center gap-1"
+            className="group relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-border bg-raised px-2.5 pt-3.5 pb-3 transition-colors duration-(--dur-fast) ease-(--ease) hover:border-accent/30 has-checked:border-accent/30 has-checked:bg-accent-soft has-checked:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)] has-focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none"
           >
             <input
               type="radio"
@@ -23,12 +26,13 @@ export function AccentPicker() {
               value={value}
               checked={accent === value}
               onChange={() => setAccent(value)}
+              aria-label={`${value.charAt(0).toUpperCase()}${value.slice(1)} accent`}
               className="peer sr-only"
             />
-            <span className="flex size-9 items-center justify-center rounded-full bg-accent text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
+            <span className="flex size-10 items-center justify-center rounded-full bg-accent text-on-accent [&>svg]:size-[18px] [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
               <CheckIcon />
             </span>
-            <span className="text-caption text-secondary capitalize">
+            <span className="text-[0.8125rem] font-semibold text-secondary capitalize group-has-checked:text-accent-hover">
               {value}
             </span>
           </label>
