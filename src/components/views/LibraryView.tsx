@@ -261,15 +261,10 @@ export function LibraryView({
           <TitleGrid
             titles={shown.map((item) => ({
               item,
-              detail: [
-                typeLabel(item.type),
-                item.year,
-                item.groupId && groups[item.groupId],
-              ]
+              meta: [typeLabel(item.type), item.year]
                 .filter(Boolean)
                 .join(" · "),
-              // Under a poster in the grid: just the type; the rest is on hover.
-              gridDetail: typeLabel(item.type),
+              group: item.groupId ? groups[item.groupId] : undefined,
             }))}
           />
         )

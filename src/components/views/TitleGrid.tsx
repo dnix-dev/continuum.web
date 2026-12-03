@@ -1,55 +1,42 @@
 "use client";
 
-import { LibraryItem } from "@/components/layout/LibraryItem";
+import { MediaCard, toCardStatus } from "@/components/ui/media-card";
 import { useView } from "@/context/ViewProvider";
 import { statusOf } from "@/lib/status";
+import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
-import { LibraryPosterCard } from "./LibraryPosterCard";
-import { useLibraryLayout } from "./useLibraryLayout";
 
-/** Titles as a grid of posters or a list of rows, as chosen with the toggle. */
-export function TitleGrid({
-  titles,
-}: {
-  /** `gridDetail`: a shorter line for the poster grid; `detail` is for the list. */
-  titles: { item: MediaItem; detail: string; gridDetail?: string }[];
-}) {
-  const [layout] = useLibraryLayout();
+export interface GridTitle {
+  item: MediaItem;
+  /** The one line under the title. */
+  meta: string;
+  group?: string;
+  /** Where it stands, for the pill and the bar, when the page knows it. */
+  progress?: { label?: string; pct?: number };
+}
+
+/** Titles as a grid of poster tiles, as many columns as fit. */
+export function TitleGrid({ titles }: { titles: GridTitle[] }) {
   const { showView } = useView();
 
   return (
-    <ul
-      className={
-        layout === "grid"
-          ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3"
-          : "flex flex-col gap-1"
-      }
-    >
-      {titles.map(({ item, detail, gridDetail }) => {
-        const props = {
-          posterId: item.id,
-          posterUrl: item.posterUrl,
-          title: item.title,
-          detail,
-          status: statusOf(item.entries),
-          onSelect: () => showView({ name: "media", id: item.id }),
-        };
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]">
+      {titles.map(({ item, meta, group, progress }) => {
+        const view = { name: "media", id: item.id } as const;
         return (
-          <li key={item.id}>
-            {layout === "grid" ? (
-              <LibraryPosterCard
-                {...props}
-                detail={gridDetail ?? detail}
-                tooltip={detail}
-              />
-            ) : (
-              <LibraryItem
-                {...props}
-                active={false}
-                collapsed={false}
-                round={false}
-              />
-            )}
+          <li key={item.id} className="min-w-0">
+            <MediaCard
+              href={viewToHash(view)}
+              onOpen={() => showView(view)}
+              title={item.title}
+              meta={meta}
+              coverUrl={item.posterUrl}
+              type={item.type}
+              status={toCardStatus(statusOf(item.entries))}
+              progressLabel={progress?.label}
+              progressPct={progress?.pct}
+              group={group}
+            />
           </li>
         );
       })}

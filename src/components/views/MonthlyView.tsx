@@ -15,6 +15,7 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { typeInfo, typeLabel } from "@/lib/mediaTypes";
+import { progressLabel } from "@/lib/progressLabel";
 import {
   monthKeyOf,
   monthLabel,
@@ -185,15 +186,25 @@ export function MonthlyView() {
                     <TitleGrid
                       titles={day.titles.map(({ item, count }) => {
                         const unit = typeInfo(item.type).unit;
+                        const progress = progressLabel(item);
+                        const total = item.entries.length;
+                        const watched = item.entries.filter(
+                          (entry) => entry.watched,
+                        ).length;
                         return {
                           item,
-                          detail: [
+                          meta: [
                             typeLabel(item.type),
                             unit ? plural(count, unit, `${unit}s`) : "watched",
-                            item.groupId && groups[item.groupId],
-                          ]
-                            .filter(Boolean)
-                            .join(" · "),
+                          ].join(" · "),
+                          group: item.groupId
+                            ? groups[item.groupId]
+                            : undefined,
+                          // Where it stands, for the pill and the bar.
+                          progress: {
+                            label: progress.done ? undefined : progress.text,
+                            pct: total ? (watched / total) * 100 : undefined,
+                          },
                         };
                       })}
                     />

@@ -150,6 +150,20 @@
   --shadow-category-hover:
     0 1px 2px rgb(0 0 0 / 0.05),
     0 18px 36px -16px color-mix(in srgb, var(--accent) 50%, transparent);
+  /* The poster tile: a hairline ring so pale covers don't blend into the page. */
+  --shadow-media:
+    0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.08),
+    0 12px 24px -16px rgb(0 0 0 / 0.4);
+  --shadow-media-hover:
+    0 0 0 2px var(--surface), 0 0 0 4px var(--accent),
+    0 18px 30px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Text on the tile's white status pill, which is white in both modes. */
+  --pill-ink: color-mix(in srgb, var(--accent) 72%, black);
+  --pill-ink-muted: #5d5a73;
+  --pill-bg: rgb(255 255 255 / 0.95);
+  --pill-bg-solid: rgb(255 255 255);
+  --pill-track: rgb(255 255 255 / 0.3);
+  --card-scrim: linear-gradient(to top, rgb(10 8 24 / 0.55), transparent);
   --shadow-tab: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 10px -4px rgb(0 0 0 / 0.12);
   --shadow-add-pressed: inset 0 2px 4px rgb(0 0 0 / 0.2);
   --shadow-add-focus: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent);

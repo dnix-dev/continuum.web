@@ -1,25 +1,41 @@
 "use client";
 
+import { useState } from "react";
 import { useQuickMark } from "@/components/group/useQuickMark";
-import { ContinueItem } from "@/components/home/ContinueItem";
 import { TitleLink } from "@/components/home/TitleLink";
 import { Button } from "@/components/ui/Button";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
+import { MediaCard, toCardStatus } from "@/components/ui/media-card";
 import { NoticeBar } from "@/components/ui/NoticeBar";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { progressWords, unitName } from "@/lib/entries";
-import { finishedTitles, unfinishedTitles } from "@/lib/home";
+import { entryLabel, progressWords, unitName } from "@/lib/entries";
+import { getContinueFrom } from "@/lib/getContinueFrom";
+import {
+  finishedTitles,
+  isStarted,
+  newlyAddedTitles,
+  unfinishedTitles,
+} from "@/lib/home";
+import { progressLabel } from "@/lib/progressLabel";
+import { timeAgo } from "@/lib/relativeTime";
+import { statusOf } from "@/lib/status";
+import { viewToHash } from "@/lib/viewUrl";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 import { EmptyView } from "./EmptyView";
 
-/** The dashboard: where you left off, and what you've finished. */
+const TILES =
+  "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] items-start gap-x-[18px] gap-y-[26px]";
+
+/** The dashboard: where you left off, what is newly added, and what you've finished. */
 export function HomeView() {
   const { library, groups } = useLibrary();
   const { showView } = useView();
   const quick = useQuickMark();
+  // Read once, so what counts as newly added holds still while it is open.
+  const [now] = useState(() => Date.now());
   // Read by screen readers only: the sections below carry the visible headings.
   const heading = <h1 className="sr-only">Dashboard</h1>;
   if (!library.length) {
@@ -32,47 +48,108 @@ export function HomeView() {
   }
 
   const unfinished = unfinishedTitles(library);
+  const newlyAdded = newlyAddedTitles(library, now);
   const finished = finishedTitles(library);
   const open = (id: string) => showView({ name: "media", id });
   const typeOf = (item: MediaItem) =>
     [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
 
+  // One tile for a title: where it stands, how long ago, and a "⋯" with what
+  // marking next would do. A group goes by its name; the tile opens the title,
+  // whose page links back to the group.
+  const card = (item: MediaItem, size: "md" | "lg") => {
+    const { groupId } = item;
+    const next = getContinueFrom(item);
+    const progress = progressLabel(item);
+    const watched = item.entries.filter((entry) => entry.watched).length;
+    const started = isStarted(item);
+    const view = { name: "media", id: item.id } as const;
+    return (
+      <MediaCard
+        size={size}
+        href={viewToHash(view)}
+        onOpen={() => open(item.id)}
+        title={groupId ? groups[groupId] : item.title}
+        meta={
+          started
+            ? [progress.text, item.progressAt && timeAgo(item.progressAt)]
+                .filter(Boolean)
+                .join(" · ")
+            : [
+                typeLabel(item.type),
+                item.addedAt && `added ${timeAgo(item.addedAt)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")
+        }
+        coverUrl={item.posterUrl}
+        type={item.type}
+        status={toCardStatus(statusOf(item.entries))}
+        progressLabel={started && !progress.done ? progress.text : undefined}
+        progressPct={
+          started && item.entries.length
+            ? (watched / item.entries.length) * 100
+            : undefined
+        }
+        actions={
+          next
+            ? [
+                {
+                  label: `Mark ${progressWords(item.type).done}: ${entryLabel(item.type, next)}`,
+                  onSelect: () => quick.mark(item, next),
+                },
+              ]
+            : undefined
+        }
+      />
+    );
+  };
+
   return (
     <div className="flex flex-col gap-8">
       {heading}
-      <section aria-labelledby="continue" className="flex flex-col gap-3">
-        <h2 id="continue" className="text-title font-semibold">
-          Pick up where you left off
-        </h2>
-        {unfinished.length ? (
-          <ul className={cn(CARD_COLUMNS, "gap-3")}>
-            {unfinished.map((item) => {
-              const { groupId } = item;
-              return (
-                <li key={groupId ?? item.id} className="@container">
-                  {/* A group goes by its name, labelled with the part in progress. */}
-                  <ContinueItem
-                    item={item}
-                    posterId={groupId ?? item.id}
-                    title={groupId ? groups[groupId] : item.title}
-                    detail={
-                      // The title is named too when it differs from the group.
-                      groupId && item.title !== groups[groupId]
-                        ? `${typeOf(item)} · ${item.title}`
-                        : typeOf(item)
-                    }
-                    // Straight to the title; its page links back to the group.
-                    onOpen={() => open(item.id)}
-                    onMarkNext={(entry) => quick.mark(item, entry)}
-                  />
+      {/* Only what you have started. With nothing started yet, and nothing
+          finished, there is nothing to say here: the new titles are below. */}
+      {(unfinished.length > 0 || finished.length > 0) && (
+        <section aria-labelledby="continue" className="flex flex-col gap-3">
+          <h2 id="continue" className="text-title font-semibold">
+            Pick up where you left off
+          </h2>
+          {unfinished.length ? (
+            <ul className={TILES}>
+              {unfinished.map((item) => (
+                <li key={item.groupId ?? item.id} className="min-w-0">
+                  {card(item, "lg")}
                 </li>
-              );
-            })}
+              ))}
+            </ul>
+          ) : (
+            <p className="text-secondary">You&apos;re all caught up.</p>
+          )}
+        </section>
+      )}
+
+      {newlyAdded.length > 0 && (
+        <section aria-labelledby="added" className="flex flex-col gap-3">
+          <h2 id="added" className="text-title font-semibold">
+            Newly added
+          </h2>
+          <ul className={TILES}>
+            {newlyAdded.map((item) => (
+              <li key={item.groupId ?? item.id} className="min-w-0">
+                {card(item, "lg")}
+              </li>
+            ))}
           </ul>
-        ) : (
-          <p className="text-secondary">You&apos;re all caught up.</p>
-        )}
-      </section>
+        </section>
+      )}
+
+      {/* Old titles never started are in none of the rows: say so, not nothing. */}
+      {!unfinished.length && !newlyAdded.length && !finished.length && (
+        <p className="text-secondary">
+          Nothing started yet. Open a title in All Library to begin.
+        </p>
+      )}
 
       {finished.length > 0 && (
         <section aria-labelledby="finished" className="flex flex-col gap-3">
