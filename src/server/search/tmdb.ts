@@ -228,6 +228,17 @@ const movieEntry = (movie: Movie, number: number): CatalogEntryData => ({
   runtime: movie.runtime || undefined,
 });
 
+/** A film's poster address; `undefined` if it has none or TMDB can't say. */
+export const tmdbPoster = (id: string | number) =>
+  cached(`tmdb:poster:${id}`, () =>
+    tmdbGet<Movie>(`/movie/${id}`).then(
+      (movie) => poster(movie.poster_path) ?? null,
+    ),
+  ).then(
+    (url) => url ?? undefined,
+    () => undefined,
+  );
+
 /** A film's length in minutes; `undefined` if TMDB can't say. */
 export const tmdbRuntime = (id: string | number) =>
   cached(`tmdb:runtime:${id}`, () =>

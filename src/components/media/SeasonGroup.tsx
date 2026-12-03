@@ -1,7 +1,6 @@
 import { watchedCount } from "@/lib/ranges";
 import { statusOf } from "@/lib/status";
 import { AddEntry } from "./AddEntry";
-import { EntriesViewToggle } from "./EntriesViewToggle";
 import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
@@ -38,21 +37,15 @@ export function SeasonGroup({
       defaultOpen={defaultOpen}
       season
       action={
-        <div className="flex items-center gap-2">
-          {/* On a phone the toggle is in the card's header. */}
-          <EntriesViewToggle
-            total={editing?.all.length ?? props.entries.length}
-            className="max-[719px]:hidden"
+        canMarkAll(props.entries) && (
+          <MarkAllButton
+            {...props}
+            responsive
+            // As tall as the list / grid switch and Newest first on a desktop.
+            className="min-h-9 px-3 min-[720px]:min-h-12"
+            groupName={name}
           />
-          {canMarkAll(props.entries) && (
-            <MarkAllButton
-              {...props}
-              responsive
-              className="min-h-9 px-3"
-              groupName={name}
-            />
-          )}
-        </div>
+        )
       }
       className="mt-1.5 rounded-[14px] border border-border bg-surface"
     >

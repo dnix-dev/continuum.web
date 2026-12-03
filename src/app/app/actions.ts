@@ -18,6 +18,7 @@ import {
   searchTmdbMovies,
   tmdbCollectionFilms,
   tmdbConfigured,
+  tmdbPoster,
   tmdbRuntime,
 } from "@/server/search/tmdb";
 import type { CollectionAnswer } from "@/lib/collectionCheck";
@@ -153,6 +154,27 @@ export async function fetchRuntimes(
       const id = /^tmdb:movie:(\d{1,10})$/.exec(String(resultId))?.[1];
       const minutes = id && (await tmdbRuntime(id));
       return minutes ? [[String(resultId), minutes] as const] : [];
+    }),
+  );
+  return Object.fromEntries(found.flat());
+}
+
+/**
+ * Posters for films in a collection, by TMDB id; unknown ones are left out.
+ * `null` means they weren't asked, so try again later.
+ */
+export async function fetchFilmPosters(
+  tmdbIds: unknown,
+): Promise<Record<string, string> | null> {
+  const userId = await currentUserId();
+  if (!userId || !Array.isArray(tmdbIds)) return null;
+  if (!(await allowed(userId, "runtimes"))) return null;
+  const found = await Promise.all(
+    // No more than a collection shows at once.
+    tmdbIds.slice(0, 50).map(async (value) => {
+      const id = /^\d{1,10}$/.test(String(value)) ? String(value) : "";
+      const url = id && (await tmdbPoster(id));
+      return url ? [[id, url] as const] : [];
     }),
   );
   return Object.fromEntries(found.flat());

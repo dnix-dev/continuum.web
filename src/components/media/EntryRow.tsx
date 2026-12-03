@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { DoneIcon } from "@/components/ui/icons";
+import { StatusWithPreview } from "@/components/ui/ListStatusPill";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/relativeTime";
 import { duration } from "@/lib/titleInfo";
@@ -14,6 +16,7 @@ import {
   isMovieType,
   canStop,
 } from "@/lib/entries";
+import { entryStatusOf } from "@/lib/status";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
@@ -21,9 +24,18 @@ import { EntryInfoDialog } from "./EntryInfoDialog";
 import { EntryNoteEditor } from "./EntryNoteEditor";
 import { EntryTagEditor } from "./EntryTagEditor";
 import { PositionEditor } from "./PositionEditor";
+import { Poster } from "./Poster";
 import { useDragSort } from "./useDragSort";
 
-/** An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move. */
+// A collection's films as cards, with the same columns as All Library's rows.
+// Under 900px only the title, status and menu remain.
+const CARD_COLUMNS =
+  "grid-cols-[minmax(0,1fr)_auto_auto] min-[900px]:grid-cols-[minmax(0,1fr)_120px_64px_128px_auto]";
+
+/**
+ * An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move.
+ * A collection's films are cards, in a list or, with `tile`, in a grid.
+ */
 export function EntryRow({
   type,
   entry,
@@ -31,6 +43,8 @@ export function EntryRow({
   previousId,
   followingId,
   onToggle,
+  tile = false,
+  posterUrl,
 }: {
   type: MediaType;
   entry: Entry;
@@ -38,6 +52,10 @@ export function EntryRow({
   previousId?: string;
   followingId?: string;
   onToggle: () => void;
+  /** In a grid: the row is one tile. Only a collection's films have tiles. */
+  tile?: boolean;
+  /** A collection's film poster, when TMDB has one. */
+  posterUrl?: string;
 }) {
   const editing = useEntryEditing();
   // "closed" means the editor was just used, so focus returns to the ⋮ button.
@@ -52,6 +70,9 @@ export function EntryRow({
   const film = isMovieType(type);
   // A movie's page is one film, so it isn't shown as the place you are up to.
   const showNext = isNext && type !== "movie";
+  const next = showNext && !entry.watched;
+  // A collection's films are cards; a movie's page keeps its plain row.
+  const card = type === "collection";
   const stoppable = canStop(type) && !entry.watched;
   const position = stoppable ? entry.position : undefined;
   const open = (panel: "rename" | "position" | "note" | "tag") => {
@@ -63,18 +84,28 @@ export function EntryRow({
   const stoppedAt = [duration(position), duration(entry.runtime)]
     .filter(Boolean)
     .join(" of ");
+  const kind = entry.isSpecial
+    ? "Special"
+    : entry.isShort === true
+      ? "Short film"
+      : entry.isShort === false
+        ? "Movie"
+        : "";
+  // Only for a film added to the collection later, so what is new can be told.
+  const added = entry.addedAt
+    ? `Added ${timeAgo(Date.parse(entry.addedAt))}`
+    : "";
+  const year = entry.releaseDate?.match(/^\d{4}/)?.[0] ?? "";
   const details = [
     entry.releaseDate && formatDate(entry.releaseDate),
     entry.tag,
-    // Nothing is said when the running time isn't known.
-    entry.isSpecial && "Special",
-    !entry.isSpecial && entry.isShort === true && "Short film",
-    !entry.isSpecial && entry.isShort === false && "Movie",
-    // Only for a film added to the collection later, so what is new can be told.
-    entry.addedAt && `Added ${timeAgo(Date.parse(entry.addedAt))}`,
+    kind,
+    added,
   ]
     .filter(Boolean)
     .join(" · ");
+  // On a wide list the date and kind are columns, so only these stay here.
+  const extras = [entry.tag, added].filter(Boolean).join(" · ");
   const drag = useDragSort((targetId) => editing?.move(entry.id, targetId));
 
   // In the order the menu shows them.
@@ -173,125 +204,130 @@ export function EntryRow({
       ]
     : [];
 
+  // An editor replaces the row; in a grid it takes the whole width.
+  const inGrid = (node: ReactNode) =>
+    tile ? <div className="col-span-full">{node}</div> : node;
+
   if (editing && editor === "position") {
-    return (
+    return inGrid(
       <PositionEditor
         entry={entry}
         title={title}
         onSave={(next) => editing.setPosition(entry, next)}
         onClose={close}
-      />
+      />,
     );
   }
 
   if (editing && editor === "note") {
-    return (
+    return inGrid(
       <EntryNoteEditor
         note={entry.note ?? ""}
         title={title}
         onSave={(next) => editing.setNote(entry, next)}
         onClose={close}
-      />
+      />,
     );
   }
 
   if (editing && editor === "tag") {
-    return (
+    return inGrid(
       <EntryTagEditor
         tag={entry.tag ?? ""}
         title={title}
         onSave={(next) => editing.setTag(entry, next)}
         onClose={close}
-      />
+      />,
     );
   }
 
   if (editing && editor === "rename") {
-    return (
+    return inGrid(
       <EntryEditor
         type={type}
         entry={entry}
         onSave={(next) => editing.rename(entry, next)}
         onClose={() => setEditor("closed")}
-      />
+      />,
     );
   }
 
-  return (
-    <div
-      className={cn(
-        "mx-1.5 flex items-center gap-1 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
-        // Where you are up to is tinted; finished rows are plain.
-        showNext && !entry.watched
-          ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
-          : "",
-      )}
-    >
-      <label
-        className={cn(
-          "flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
-          !(showNext && !entry.watched) && "hover:bg-hover",
-        )}
-      >
-        <Checkbox
-          checked={entry.watched}
-          next={showNext}
-          // Round status icons: filled when done, outlined otherwise.
-          markClassName={
-            entry.watched
-              ? undefined
-              : "border-0 bg-surface shadow-[inset_0_0_0_1.5px_var(--status-ring)] " +
-                (showNext
-                  ? "text-accent-hover [--status-ring:color-mix(in_srgb,var(--accent)_26%,transparent)]"
-                  : "text-muted [--status-ring:var(--border)]")
-          }
-          onChange={onToggle}
-          aria-label={`${progressWords(type).Done}: ${title}`}
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] leading-snug font-semibold break-words">
-            {title}
-          </span>
-          {details && (
-            <span className="block text-[12.5px] text-secondary">
-              {details}
-            </span>
+  const checkbox = (
+    <Checkbox
+      checked={entry.watched}
+      next={showNext}
+      // Round status icons: filled when done, outlined otherwise.
+      markClassName={
+        entry.watched
+          ? undefined
+          : "border-0 bg-surface shadow-[inset_0_0_0_1.5px_var(--status-ring)] " +
+            (showNext
+              ? "text-accent-hover [--status-ring:color-mix(in_srgb,var(--accent)_26%,transparent)]"
+              : "text-muted [--status-ring:var(--border)]")
+      }
+      onChange={onToggle}
+      aria-label={`${progressWords(type).Done}: ${title}`}
+    />
+  );
+
+  const nextPill = next && (
+    <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface px-2.5 text-xs font-bold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]">
+      Next
+    </span>
+  );
+
+  const text = (
+    <span className="min-w-0 flex-1">
+      <span className="block text-[15px] leading-snug font-semibold break-words">
+        {title}
+      </span>
+      {details && (
+        <span
+          className={cn(
+            "block text-[12.5px] text-secondary",
+            // The card's columns carry the date and kind on a wide list.
+            card && !tile && "min-[900px]:hidden",
           )}
-          {position && (
-            <span className="mt-1 block text-caption font-medium">
-              {stoppedAt}
-            </span>
-          )}
-          {position && entry.runtime && (
-            // The words above already say this to a screen reader.
-            <span
-              aria-hidden="true"
-              className="mt-1 block h-1 max-w-48 overflow-hidden rounded-full bg-selected"
-            >
-              <span
-                className="block h-full rounded-full bg-accent"
-                style={{ width: `${(position / entry.runtime) * 100}%` }}
-              />
-            </span>
-          )}
-          {entry.note && (
-            <span className="mt-1 line-clamp-2 text-caption break-words whitespace-pre-line text-secondary italic">
-              {entry.note}
-            </span>
-          )}
+        >
+          {details}
         </span>
-        {showNext && !entry.watched && (
-          <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface px-2.5 text-xs font-bold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]">
-            Next
-          </span>
-        )}
-      </label>
-      {/* A watched movie shows when it was watched, in place of the menu. */}
-      {type === "movie" && entry.watched ? (
-        <p className="shrink-0 px-2 text-caption whitespace-nowrap text-secondary">
-          {finishedInfo(type, entry)}
-        </p>
-      ) : editing && (
+      )}
+      {card && !tile && extras && (
+        <span className="hidden text-[12.5px] text-secondary min-[900px]:block">
+          {extras}
+        </span>
+      )}
+      {position && (
+        <span className="mt-1 block text-caption font-medium">{stoppedAt}</span>
+      )}
+      {position && entry.runtime && (
+        // The words above already say this to a screen reader.
+        <span
+          aria-hidden="true"
+          className="mt-1 block h-1 max-w-48 overflow-hidden rounded-full bg-selected"
+        >
+          <span
+            className="block h-full rounded-full bg-accent"
+            style={{ width: `${(position / entry.runtime) * 100}%` }}
+          />
+        </span>
+      )}
+      {entry.note && (
+        <span className="mt-1 line-clamp-2 text-caption break-words whitespace-pre-line text-secondary italic">
+          {entry.note}
+        </span>
+      )}
+    </span>
+  );
+
+  // A watched movie shows when it was watched, in place of the menu.
+  const menu =
+    type === "movie" && entry.watched ? (
+      <p className="shrink-0 px-2 text-caption whitespace-nowrap text-secondary">
+        {finishedInfo(type, entry)}
+      </p>
+    ) : (
+      editing && (
         <ActionMenu
           label={`Options: ${title}`}
           info={finishedInfo(type, entry)}
@@ -306,19 +342,189 @@ export function EntryRow({
           }}
           hold={{ ...drag, description: "Hold and drag to move" }}
         />
-      )}
-      {showInfo && editing && entry.tmdbId && (
-        <EntryInfoDialog
-          itemId={editing.itemId}
-          entryId={entry.id}
-          tmdbId={entry.tmdbId}
-          title={title}
-          onClose={() => {
-            menuButton.current?.focus();
-            setShowInfo(false);
-          }}
-        />
-      )}
-    </div>
+      )
+    );
+
+  const dialog = showInfo && editing && entry.tmdbId && (
+    <EntryInfoDialog
+      itemId={editing.itemId}
+      entryId={entry.id}
+      tmdbId={entry.tmdbId}
+      title={title}
+      onClose={() => {
+        menuButton.current?.focus();
+        setShowInfo(false);
+      }}
+    />
+  );
+
+  const status = entryStatusOf(entry);
+  // Hovering the toggle shows what a tap would make it, but not from the menu.
+  const preview = !entry.watched && status !== "done";
+
+  // In a collection the poster is the toggle, in place of the checkbox.
+  const toggleLabel = `${progressWords(type).Done}: ${title}`;
+  const toggleFocus =
+    "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
+
+  if (card && tile) {
+    const { done } = progressWords(type);
+    // The type and the tag, as two badges with a divider between them.
+    const badges = [kind, entry.tag].filter(Boolean);
+    const dateLine = [entry.releaseDate && formatDate(entry.releaseDate), added]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <>
+        <div
+          className={cn(
+            "relative grid flex-1 grid-cols-[84px_minmax(0,1fr)] gap-x-3.5 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) hover:border-accent/30 hover:shadow-(--shadow-category-hover) motion-reduce:transition-none min-[720px]:grid-cols-[92px_minmax(0,1fr)]",
+            next &&
+              "border-transparent bg-accent-soft shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent)_26%,transparent)]",
+          )}
+        >
+          {/* The poster and details are the toggle; the footer below has its own button. */}
+          <button
+            type="button"
+            aria-pressed={entry.watched}
+            aria-label={toggleLabel}
+            onClick={onToggle}
+            className={cn(
+              "group/toggle col-span-2 row-start-1 flex min-w-0 cursor-pointer items-start gap-3.5 rounded-[14px] pr-9 text-left",
+              toggleFocus,
+            )}
+          >
+            <Poster
+              id={entry.id}
+              title={title}
+              src={posterUrl}
+              className="aspect-2/3 w-[84px] shrink-0 rounded-[14px] text-large-title shadow-[0_4px_14px_rgb(28_24_48/0.18)] min-[720px]:w-[92px]"
+            />
+            <span className="flex min-w-0 flex-1 flex-col self-stretch">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <StatusWithPreview status={status} preview={preview} compact />
+                {nextPill}
+              </span>
+              <span className="mt-2 line-clamp-2 text-base leading-[21px] font-bold break-words">
+                {title}
+              </span>
+              {dateLine && (
+                <span className="mt-0.5 truncate text-[12.5px] text-secondary">
+                  {dateLine}
+                </span>
+              )}
+              {position && (
+                <span className="mt-1 text-caption font-medium">
+                  {stoppedAt}
+                </span>
+              )}
+              {badges.length > 0 && (
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {badges.map((badge, index) => (
+                    <Fragment key={badge}>
+                      {index > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="h-3 w-px bg-border"
+                        />
+                      )}
+                      <span className="inline-flex h-5 items-center rounded-[7px] bg-hover px-2 text-[11.5px] font-semibold text-secondary">
+                        {badge}
+                      </span>
+                    </Fragment>
+                  ))}
+                </span>
+              )}
+              {entry.watched && (
+                <span className="mt-auto flex items-center gap-1.5 pt-1.5 text-[12.5px] font-medium text-muted [&_svg]:size-[15px] [&_svg]:text-accent">
+                  <DoneIcon />
+                  {finishedInfo(type, entry)}
+                </span>
+              )}
+              {entry.note && (
+                <span className="mt-1.5 line-clamp-1 text-caption break-words text-secondary italic">
+                  {entry.note}
+                </span>
+              )}
+            </span>
+          </button>
+          <div className="absolute top-2.5 right-2.5">{menu}</div>
+        </div>
+        {dialog}
+      </>
+    );
+  }
+
+  if (card) {
+    return (
+      <>
+        <div
+          className={cn(
+            "grid items-center gap-x-4 rounded-md border border-border bg-surface py-2 pr-2 pl-2.5 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) hover:border-accent/30",
+            next && "border-accent/30 bg-accent-soft",
+            CARD_COLUMNS,
+          )}
+        >
+          {/* Everything but the menu is the toggle, laid out on the row's columns. */}
+          <button
+            type="button"
+            aria-pressed={entry.watched}
+            aria-label={toggleLabel}
+            onClick={onToggle}
+            className={cn(
+              "group/toggle col-span-2 grid w-full min-w-0 cursor-pointer grid-cols-subgrid items-center gap-x-4 rounded-md text-left min-[900px]:col-span-4",
+              toggleFocus,
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <Poster
+                id={entry.id}
+                title={title}
+                src={posterUrl}
+                className="aspect-auto h-14 w-10 rounded-sm text-caption shadow-sm"
+              />
+              {text}
+              {nextPill}
+            </span>
+            <span className="hidden min-w-0 truncate text-[0.84375rem] text-secondary min-[900px]:block">
+              {kind || <span className="text-border">—</span>}
+            </span>
+            <span className="hidden text-[0.84375rem] text-secondary tabular-nums min-[900px]:block">
+              {year || <span className="text-border">—</span>}
+            </span>
+            <StatusWithPreview status={status} preview={preview} />
+          </button>
+          {menu}
+        </div>
+        {dialog}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div
+        className={cn(
+          "mx-1.5 flex items-center gap-1 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
+          // Where you are up to is tinted; finished rows are plain.
+          next
+            ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
+            : "",
+        )}
+      >
+        <label
+          className={cn(
+            "flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
+            !next && "hover:bg-hover",
+          )}
+        >
+          {checkbox}
+          {text}
+          {nextPill}
+        </label>
+        {menu}
+      </div>
+      {dialog}
+    </>
   );
 }

@@ -88,7 +88,7 @@ export function AddEntry({
 
   if (!open) {
     return (
-      <div className="px-0 pt-2.5 pb-1">
+      <div className="px-1.5 pt-2.5 pb-1">
         <button
           ref={trigger}
           type="button"

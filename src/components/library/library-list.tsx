@@ -1,16 +1,12 @@
 "use client";
 
 import { Poster } from "@/components/media/Poster";
-import {
-  BookmarkIcon,
-  DoneIcon,
-  ClockIcon,
-  FolderIcon,
-} from "@/components/ui/icons";
+import { FolderIcon } from "@/components/ui/icons";
+import { ListStatusPill } from "@/components/ui/ListStatusPill";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
-import { STATUS_LABEL, statusOf, type Status } from "@/lib/status";
+import { STATUS_LABEL, statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 
@@ -19,45 +15,6 @@ import type { MediaItem } from "@/types/media";
 // and the status remain, with the rest as a line under the title.
 const COLUMNS =
   "grid-cols-[minmax(0,1fr)_auto] min-[900px]:grid-cols-[minmax(0,1fr)_130px_64px_170px_128px]";
-
-const STATUS = {
-  done: {
-    text: STATUS_LABEL.done,
-    icon: <DoneIcon />,
-    style:
-      "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]",
-  },
-  progress: {
-    text: STATUS_LABEL.progress,
-    icon: <BookmarkIcon />,
-    style: "border border-accent/25 bg-accent-soft text-accent-hover",
-  },
-  new: {
-    text: STATUS_LABEL.new,
-    icon: <ClockIcon />,
-    style: "bg-hover text-secondary",
-  },
-} satisfies Record<
-  Status,
-  { text: string; icon: React.ReactNode; style: string }
->;
-
-/** Where a title stands, always in words: Done, Ongoing or Not started. */
-function StatusPill({ status }: { status: Status }) {
-  const { text, icon, style } = STATUS[status];
-  return (
-    <span
-      className={cn(
-        "inline-flex h-[30px] items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold whitespace-nowrap max-[480px]:px-2 [&_svg]:size-3.5",
-        style,
-      )}
-    >
-      <span aria-hidden="true">{icon}</span>
-      {/* Words go on very narrow screens; the link's name still says them. */}
-      <span className="max-[480px]:sr-only">{text}</span>
-    </span>
-  );
-}
 
 /**
  * Every title as a card row with real columns: Title, Type, Year, Group and
@@ -114,7 +71,7 @@ export function LibraryList({
                   type,
                   item.year,
                   group && `in ${group}`,
-                  STATUS[status].text,
+                  STATUS_LABEL[status],
                 ]
                   .filter(Boolean)
                   .join(", ")}
@@ -184,7 +141,7 @@ export function LibraryList({
                   aria-hidden="true"
                   className="justify-self-start max-[899px]:justify-self-end"
                 >
-                  <StatusPill status={status} />
+                  <ListStatusPill status={status} />
                 </span>
               </a>
             </li>

@@ -48,19 +48,17 @@ export function SeasonList({
   return (
     <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
       {sortable && (
-        <div className="flex min-h-10 items-center gap-2.5 px-1">
+        <div className="flex min-h-10 items-center gap-2.5">
           <h2 className="text-[17px] font-bold">{heading}</h2>
           <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
             {count}
           </span>
           <div className="ml-auto flex items-center gap-2">
-            {/* A desktop has it in each season's header. */}
-            <EntriesViewToggle
-              total={props.entries.length}
-              className="min-[720px]:hidden"
-            />
+            {/* One choice for every season, so it sits once, beside the sort. */}
+            <EntriesViewToggle total={props.entries.length} />
             <div className="max-[719px]:hidden">
-              <SortButton groupName={heading} />
+              {/* As tall as the list / grid switch and the season buttons. */}
+              <SortButton groupName={heading} className="min-h-12" />
             </div>
           </div>
           {menu.length > 0 && (

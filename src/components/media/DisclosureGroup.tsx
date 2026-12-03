@@ -64,7 +64,7 @@ export function DisclosureGroup({
       <summary
         className={cn(
           "flex cursor-pointer list-none items-center gap-2 rounded-md px-2 [&::-webkit-details-marker]:hidden",
-          season ? "min-h-13 px-3" : "min-h-14",
+          season ? "min-h-13 px-3 min-[720px]:min-h-15" : "min-h-14",
           // Leave room for the action, which can't sit inside a summary.
           showAction &&
             (stacked ? "pr-28" : season ? "pr-28 min-[720px]:pr-64" : "pr-40"),
@@ -117,7 +117,9 @@ export function DisclosureGroup({
         <div
           className={cn(
             "absolute top-0 flex items-center",
-            season ? "right-3 h-13" : "right-2 h-14",
+            season
+              ? "right-3 h-13 min-[720px]:top-1 min-[720px]:right-4 min-[720px]:h-15"
+              : "right-2 h-14",
           )}
         >
           {action}

@@ -35,7 +35,7 @@ export function GroupedEntries(props: EntriesProps) {
   if (newestFirst) order.reverse();
 
   return (
-    <ul className="pl-2">
+    <ul>
       {order.map((index, position) => {
         const range = ranges[index];
         const shown = newestFirst ? range.toReversed() : range;

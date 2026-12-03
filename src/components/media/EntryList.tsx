@@ -1,7 +1,7 @@
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { isMovieType, progressWords } from "@/lib/entries";
 import { RANGE_SIZE } from "@/lib/ranges";
-import { EntriesViewToggle } from "./EntriesViewToggle";
+import { EntriesViewToggle, FilmsViewToggle } from "./EntriesViewToggle";
 import { AddEntry } from "./AddEntry";
 import { AddToCollection } from "./AddToCollection";
 import { useEntryEditing } from "./EntryEditing";
@@ -61,33 +61,43 @@ export function EntryList({
   return (
     <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
       {showHeader && (
-      <div className="flex min-h-10 items-center gap-2.5 px-1 pb-3">
-        {/* A single movie's page has no need to name its one release. */}
-        {type !== "movie" && (
-          <>
-            <h2 className="text-[17px] font-bold">{heading}</h2>
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
-              {entries.length}
-            </span>
-          </>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          {gridable && <EntriesViewToggle total={entries.length} />}
-          <div className="flex items-center gap-2 max-[719px]:hidden">
-            {sortable && <SortButton groupName={heading} />}
-            {markable && <MarkAllButton {...props} groupName={heading} />}
+        <div className="flex min-h-10 items-center gap-2.5 px-1 pb-3">
+          {/* A single movie's page has no need to name its one release. */}
+          {type !== "movie" && (
+            <>
+              <h2 className="text-[17px] font-bold">{heading}</h2>
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
+                {entries.length}
+              </span>
+            </>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            {gridable && <EntriesViewToggle total={entries.length} />}
+            {type === "collection" && <FilmsViewToggle />}
+            <div className="flex items-center gap-2 max-[719px]:hidden">
+              {/* As tall as the list / grid switch beside them. */}
+              {sortable && (
+                <SortButton groupName={heading} className="min-h-12" />
+              )}
+              {markable && (
+                <MarkAllButton
+                  {...props}
+                  groupName={heading}
+                  className="min-h-12"
+                />
+              )}
+            </div>
           </div>
+          {menu.length > 0 && (
+            <div className="min-[720px]:hidden">
+              <ActionMenu
+                label={`List options: ${heading}`}
+                actions={menu}
+                className="size-8 rounded-[10px] bg-hover"
+              />
+            </div>
+          )}
         </div>
-        {menu.length > 0 && (
-          <div className="min-[720px]:hidden">
-            <ActionMenu
-              label={`List options: ${heading}`}
-              actions={menu}
-              className="size-8 rounded-[10px] bg-hover"
-            />
-          </div>
-        )}
-      </div>
       )}
       {newestFirst && add}
       <GroupedEntries {...props} groupName={heading} />

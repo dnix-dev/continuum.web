@@ -12,7 +12,7 @@ const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
 const fallback: Record<LayoutKey, LibraryLayout> = {
   library: "grid",
   search: "grid",
-  collection: "grid",
+  collection: "list",
   picker: "grid",
 };
 // What a page shows until a choice is made.

@@ -14,3 +14,11 @@ export function statusOf(entries: Entry[]): Status {
   if (!watched) return "new";
   return watched === entries.length ? "done" : "progress";
 }
+
+/** A single film or episode: done when watched, ongoing once a stop is saved. */
+export function entryStatusOf(
+  entry: Pick<Entry, "watched" | "position">,
+): Status {
+  if (entry.watched) return "done";
+  return entry.position ? "progress" : "new";
+}

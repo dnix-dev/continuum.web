@@ -77,12 +77,8 @@ export function Sidebar({
           icon={<LibraryIcon />}
           label="All Library"
           count={counts.library}
-          // A group or a title is part of the library, so it is lit here too.
-          active={
-            (view.name === "library" && !view.type && !view.group) ||
-            view.name === "group" ||
-            view.name === "media"
-          }
+          // A group or a title is lit in the list below, not here.
+          active={view.name === "library" && !view.type && !view.group}
           collapsed={collapsed}
           onSelect={go({ name: "library" })}
         />
