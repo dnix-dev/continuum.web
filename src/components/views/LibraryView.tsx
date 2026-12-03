@@ -32,6 +32,7 @@ import {
   groupsIn,
   matchesStatus,
   NO_FILTER,
+  tagsIn,
   typesIn,
   yearsIn,
   type LibraryFilter,
@@ -101,6 +102,7 @@ export function LibraryView({
     groups,
   );
   const groupList = groupsIn(library, groups);
+  const tagList = tagsIn(library);
   // The groups that have a title in what is shown, in the order they first appear.
   const groupTiles = groupList.length
     ? [...new Set(shown.flatMap((item) => item.groupId ?? []))].flatMap((id) =>
@@ -333,32 +335,46 @@ export function LibraryView({
                 />
               </div>
             )}
+            {tagList.length > 0 && !fixedPage && (
+              <div className="w-full sm:w-56">
+                <Select
+                  prefix="Tag"
+                  active={!!filter.tag && filter.tag !== "all"}
+                  leadingIcon={<FilterIcon />}
+                  aria-label="Tag"
+                  value={filter.tag ?? "all"}
+                  onValueChange={(next) => setFilter({ ...filter, tag: next })}
+                  options={[
+                    { value: "all", label: "All", count: library.length },
+                    ...tagList,
+                  ]}
+                />
+              </div>
+            )}
             {!fixedPage && (
               <ClearFiltersButton count={count} onClear={clearAll} />
+            )}
+            {!fixedPage && (
+              <FilterChips
+                // The group filter is the page itself here, so it is no chip to drop.
+                filters={
+                  groupsPage
+                    ? active.filter((one) => one.key !== "group")
+                    : categoryPage
+                      ? active.filter((one) => one.key !== "type")
+                      : active
+                }
+                visible={
+                  groupsPage ? tilesAtStage(filter.status).length : shown.length
+                }
+                onRemove={clear}
+                focusFallback={focusToolbar}
+              />
             )}
           </div>
         )}
       </div>
 
-      {/* The tabs above already say which status is shown, so on a page that
-          is fixed to a category or the groups there is no chip row to repeat it. */}
-      {!fixedPage && (
-        <FilterChips
-          // The group filter is the page itself here, so it is no chip to drop.
-          filters={
-            groupsPage
-              ? active.filter((one) => one.key !== "group")
-              : categoryPage
-                ? active.filter((one) => one.key !== "type")
-                : active
-          }
-          visible={
-            groupsPage ? tilesAtStage(filter.status).length : shown.length
-          }
-          onRemove={clear}
-          focusFallback={focusToolbar}
-        />
-      )}
       {/* One group chosen: its banner, with the way to its own page. */}
       {groups[filter.group] && (
         <GroupBanner

@@ -4,7 +4,7 @@ import { NO_FILTER, type LibraryFilter } from "@/lib/libraryFilter";
 import { STATUS_LABEL } from "@/lib/status";
 import type { MediaType } from "@/types/media";
 
-export type FilterKey = "status" | "type" | "year" | "group";
+export type FilterKey = "status" | "type" | "year" | "group" | "tag";
 
 export interface ActiveFilter {
   key: FilterKey;
@@ -53,6 +53,8 @@ export function activeFilters(
           ? "Any group"
           : (groups[filter.group] ?? "Group"),
     });
+  if (filter.tag && filter.tag !== "all")
+    found.push({ key: "tag", label: "Tag", valueLabel: filter.tag });
   return found;
 }
 

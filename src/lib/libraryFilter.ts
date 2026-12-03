@@ -16,6 +16,8 @@ export interface LibraryFilter {
   year: string;
   /** "all"; "any" for titles that are in some group; or one group's id. */
   group: string;
+  /** "all", or a tag a title's films carry. */
+  tag?: string;
   sort: SortOrder;
 }
 
@@ -24,6 +26,7 @@ export const NO_FILTER: LibraryFilter = {
   type: "all",
   year: "all",
   group: "all",
+  tag: "all",
   sort: "updated",
 };
 
@@ -75,7 +78,10 @@ export function filterLibrary(library: MediaItem[], filter: LibraryFilter) {
         (filter.group === "all" ||
           (filter.group === "any"
             ? Boolean(item.groupId)
-            : item.groupId === filter.group)),
+            : item.groupId === filter.group)) &&
+        (!filter.tag ||
+          filter.tag === "all" ||
+          item.entries.some((entry) => entry.tag === filter.tag)),
     )
     .sort(SORTS[filter.sort]);
 }
@@ -86,6 +92,22 @@ export function typesIn(library: MediaItem[]) {
   for (const item of library)
     if (!seen.has(item.type)) seen.set(item.type, typeLabel(item.type));
   return [...seen].map(([value, label]) => ({ value, label }));
+}
+
+/** The tags on the films in the library, in name order, with how many titles have each. */
+export function tagsIn(library: MediaItem[]) {
+  const counts = new Map<string, number>();
+  for (const item of library) {
+    const tags = new Set(
+      item.entries.flatMap((entry) => (entry.tag ? [entry.tag] : [])),
+    );
+    for (const tag of tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ value: tag, label: tag, count }))
+    .sort((a, b) =>
+      a.label.localeCompare(b.label, undefined, { numeric: true }),
+    );
 }
 
 /** The release years in the library, newest first. */

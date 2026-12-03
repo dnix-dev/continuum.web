@@ -1,8 +1,37 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { CloseIcon } from "@/components/ui/icons";
 import type { ActiveFilter, FilterKey } from "./use-active-filters";
+
+/** One active filter as a chip, with its × to drop it. */
+export function FilterChip({
+  label,
+  value,
+  onRemove,
+  buttonRef,
+}: {
+  label: string;
+  value: string;
+  onRemove: () => void;
+  buttonRef?: Ref<HTMLButtonElement>;
+}) {
+  return (
+    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft pr-1.5 pl-3 text-[0.84375rem] text-accent-hover">
+      <span className="opacity-75">{label}</span>
+      <span className="font-semibold">{value}</span>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={`Remove filter: ${label} ${value}`}
+        onClick={onRemove}
+        className="flex size-5 items-center justify-center rounded-full transition-colors duration-150 outline-none hover:bg-accent/15 focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none [&_svg]:size-[11px] [&_svg]:stroke-[2.6]"
+      >
+        <CloseIcon />
+      </button>
+    </span>
+  );
+}
 
 /**
  * The filters that are on, as chips you can drop one at a time, after "Showing
@@ -52,22 +81,15 @@ export function FilterChips({
       <ul className="contents" aria-label="Active filters">
         {filters.map((filter, index) => (
           <li key={filter.key} className="contents">
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft pr-1.5 pl-3 text-[0.84375rem] text-accent-hover">
-              <span className="opacity-75">{filter.label}</span>
-              <span className="font-semibold">{filter.valueLabel}</span>
-              <button
-                ref={(element) => {
-                  if (element) buttons.current.set(filter.key, element);
-                  else buttons.current.delete(filter.key);
-                }}
-                type="button"
-                aria-label={`Remove filter: ${filter.label} ${filter.valueLabel}`}
-                onClick={() => remove(filter, index)}
-                className="flex size-5 items-center justify-center rounded-full transition-colors duration-150 outline-none hover:bg-accent/15 focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none [&_svg]:size-[11px] [&_svg]:stroke-[2.6]"
-              >
-                <CloseIcon />
-              </button>
-            </span>
+            <FilterChip
+              label={filter.label}
+              value={filter.valueLabel}
+              onRemove={() => remove(filter, index)}
+              buttonRef={(element) => {
+                if (element) buttons.current.set(filter.key, element);
+                else buttons.current.delete(filter.key);
+              }}
+            />
           </li>
         ))}
       </ul>
