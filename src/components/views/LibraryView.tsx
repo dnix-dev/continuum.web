@@ -12,10 +12,10 @@ import { TitleGrid } from "./TitleGrid";
 import { useLayoutChoice } from "./useLibraryLayout";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
+import { GroupBanner } from "@/components/library/group-banner";
 import { GroupGrid } from "./GroupGrid";
 import {
   CalendarIcon,
-  ChevronIcon,
   FilterIcon,
   FolderIcon,
   SortIcon,
@@ -259,17 +259,13 @@ export function LibraryView({
         onRemove={clear}
         focusFallback={focusToolbar}
       />
-      {/* One group chosen: a way to its own page. */}
+      {/* One group chosen: its banner, with the way to its own page. */}
       {groups[filter.group] && (
-        // A way out of the filter, not part of it: tinted with the accent.
-        <button
-          type="button"
-          onClick={() => showView({ name: "group", id: filter.group })}
-          className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-md bg-accent-soft py-0 pr-3 pl-4 text-sm font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent/20 focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none [&_svg]:size-4"
-        >
-          Open the group “{groups[filter.group]}”
-          <ChevronIcon />
-        </button>
+        <GroupBanner
+          name={groups[filter.group]}
+          items={library.filter((item) => item.groupId === filter.group)}
+          onOpen={() => showView({ name: "group", id: filter.group })}
+        />
       )}
 
       {shown.length && filter.group === "any" ? (
