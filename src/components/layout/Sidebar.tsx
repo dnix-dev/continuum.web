@@ -11,6 +11,7 @@ import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarLink } from "./SidebarLink";
 import { SidebarSection } from "./SidebarSection";
+import { useSidebarSections } from "./useSidebarSections";
 
 const SHARED_ROWS = 11;
 const ADDED_ROWS = 3;
@@ -44,6 +45,11 @@ export function Sidebar({
   const recentLimit = added ? Math.max(MIN_RECENT, SHARED_ROWS - added) : 10;
   const hasRecent = recentRows(library, groups).length > 0;
   const hasAdded = added > 0;
+  // A folded section is folded in the rail too, so the rail and the peek always
+  // list the same titles and the one you point at is still there when it opens.
+  const { isOpen } = useSidebarSections();
+  const showRecent = hasRecent && isOpen("recent");
+  const showAdded = hasAdded && isOpen("added");
 
   const counts = {
     library: library.length,
@@ -105,31 +111,35 @@ export function Sidebar({
         {collapsed ? (
           // The rail has no room for words: the two groups, one divider apart.
           <>
-            <LibraryList
-              bare
-              term=""
-              mode="recent"
-              limit={recentLimit}
-              collapsed
-              onNavigate={onClose}
-              onAdd={goAdd}
-            />
-            {hasRecent && hasAdded && (
+            {showRecent && (
+              <LibraryList
+                bare
+                term=""
+                mode="recent"
+                limit={recentLimit}
+                collapsed
+                onNavigate={onClose}
+                onAdd={goAdd}
+              />
+            )}
+            {showRecent && showAdded && (
               <div
                 aria-hidden="true"
                 className="mx-auto my-1.5 h-px w-7 bg-border"
               />
             )}
-            <LibraryList
-              bare
-              term=""
-              mode="added"
-              now={now}
-              limit={ADDED_ROWS}
-              collapsed
-              onNavigate={onClose}
-              onAdd={goAdd}
-            />
+            {showAdded && (
+              <LibraryList
+                bare
+                term=""
+                mode="added"
+                now={now}
+                limit={ADDED_ROWS}
+                collapsed
+                onNavigate={onClose}
+                onAdd={goAdd}
+              />
+            )}
           </>
         ) : (
           <>
