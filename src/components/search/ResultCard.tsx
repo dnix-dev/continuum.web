@@ -99,10 +99,13 @@ export function ResultRow({
   onAdd,
   onOpen,
   addLabel,
+  label,
   children,
 }: {
   result: SearchResult;
   addLabel?: string;
+  /** Replaces the type, e.g. "Short film" for a movie of that length. */
+  label?: string;
   runtime?: number;
   added: boolean;
   adding: boolean;
@@ -132,7 +135,7 @@ export function ResultRow({
             {result.title}
           </h2>
           <p className="text-caption text-secondary">
-            {typeLabel(result.type)}
+            {label ?? typeLabel(result.type)}
             {result.year && ` · ${result.year}`}
             {runtime && ` · ${duration(runtime)}`}
             {result.rating && ` · ★ ${result.rating.toFixed(1)}`}
@@ -140,6 +143,11 @@ export function ResultRow({
           {result.genres && result.genres.length > 0 && (
             <p className="line-clamp-1 text-caption text-muted">
               {result.genres.join(", ")}
+            </p>
+          )}
+          {result.overview && (
+            <p className="mt-1 line-clamp-2 text-caption text-secondary">
+              {result.overview}
             </p>
           )}
         </div>
@@ -172,9 +180,12 @@ export function ResultCard({
   onAdd,
   onOpen,
   addLabel,
+  label,
   children,
 }: {
   result: SearchResult;
+  /** Replaces the type, e.g. "Short film" for a movie of that length. */
+  label?: string;
   /** The words on the Add button, when it adds to something else. */
   addLabel?: string;
   /** Movies only, in minutes, once known. */
@@ -215,7 +226,7 @@ export function ResultCard({
             {result.title}
           </h2>
           <p className="mt-1 text-caption text-secondary">
-            {typeLabel(result.type)}
+            {label ?? typeLabel(result.type)}
             {result.year && ` · ${result.year}`}
             {runtime && ` · ${duration(runtime)}`}
             {result.rating && (

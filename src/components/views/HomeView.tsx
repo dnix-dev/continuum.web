@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { TitleLink } from "@/components/home/TitleLink";
-import { Button } from "@/components/ui/Button";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { MediaCard, toCardStatus } from "@/components/ui/media-card";
-import { NoticeBar } from "@/components/ui/NoticeBar";
+import { NoticeToast } from "@/components/ui/toast/NoticeToast";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
@@ -184,15 +183,7 @@ export function HomeView() {
         </section>
       )}
 
-      <NoticeBar
-        message={quick.notice?.message}
-        onDismiss={quick.dismiss}
-        action={
-          <Button variant="secondary" onClick={quick.undo}>
-            Undo
-          </Button>
-        }
-      />
+      <NoticeToast notice={quick.toast} onDismiss={quick.dismiss} />
     </div>
   );
 }

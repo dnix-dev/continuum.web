@@ -304,3 +304,15 @@ export const RefreshIcon = () => (
     <path d="M20 11a8 8 0 00-14.5-4M4 5v3h3M4 13a8 8 0 0014.5 4M20 19v-3h-3" />
   </Icon>
 );
+
+export const TrashIcon = () => (
+  <Icon>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" />
+  </Icon>
+);
+export const AlertIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5M12 16.5v.01" />
+  </Icon>
+);

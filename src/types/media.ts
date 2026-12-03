@@ -25,12 +25,16 @@ export interface Entry {
   position?: number; // minutes in, while unwatched; films only
   positionAt?: string; // when that was set
   note?: string;
+  addedAt?: string; // when a film was added to a collection; none if it was there from the start
   watched: boolean; // means "read" for comics and novels
   watchedAt?: string;
 }
 
 /** What a search knows about a film being added. */
-export type FilmDetails = Pick<Entry, "isShort" | "tmdbId" | "runtime">;
+export type FilmDetails = Pick<
+  Entry,
+  "isShort" | "tmdbId" | "runtime" | "releaseDate"
+>;
 
 export interface MediaItem {
   id: string;

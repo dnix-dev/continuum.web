@@ -38,7 +38,7 @@ function toEntry(
     season,
     number,
     releaseDate: releaseOf(
-      catalog?.releaseDate,
+      catalog?.releaseDate ?? user?.releaseDate,
       catalog?.releaseYear ?? user?.releaseYear,
     ),
     isShort: user?.isShort ?? catalog?.isShort ?? undefined,
@@ -50,6 +50,7 @@ function toEntry(
     position: user?.positionMinutes ?? undefined,
     positionAt: user?.positionAt?.toISOString(),
     note: user?.note ?? undefined,
+    addedAt: user?.addedAt?.toISOString(),
     watched: user?.watched ?? false,
     watchedAt: user?.watchedAt?.toISOString(),
   };

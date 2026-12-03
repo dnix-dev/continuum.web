@@ -235,6 +235,10 @@ model UserEntry {
   season      Int?
   number      Decimal? @db.Decimal(7, 2)
   releaseYear Int?
+  /// The full date, for a film added from TMDB; the year alone otherwise.
+  releaseDate DateTime? @db.Date
+  /// When the user added a film to a collection; empty for what was there from the start.
+  addedAt     DateTime?
 
   item         LibraryItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
   catalogEntry CatalogEntry? @relation(fields: [catalogEntryId], references: [id], onDelete: SetNull)

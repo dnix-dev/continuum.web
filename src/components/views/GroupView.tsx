@@ -4,8 +4,7 @@ import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { ContinueItem } from "@/components/home/ContinueItem";
 import { useQuickMark } from "@/components/group/useQuickMark";
-import { Button } from "@/components/ui/Button";
-import { NoticeBar } from "@/components/ui/NoticeBar";
+import { NoticeToast } from "@/components/ui/toast/NoticeToast";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { ACTIONS, typeInfo, typeLabel } from "@/lib/mediaTypes";
@@ -57,15 +56,7 @@ export function GroupView({ id }: { id: string }) {
         </section>
       ))}
       <AddToGroup groupId={id} />
-      <NoticeBar
-        message={quick.notice?.message}
-        onDismiss={quick.dismiss}
-        action={
-          <Button variant="secondary" onClick={quick.undo}>
-            Undo
-          </Button>
-        }
-      />
+      <NoticeToast notice={quick.toast} onDismiss={quick.dismiss} />
     </div>
   );
 }

@@ -1,22 +1,38 @@
 "use client";
 
-import { CloseIcon } from "@/components/ui/icons";
-import { IconButton } from "@/components/ui/IconButton";
+import { useEffect } from "react";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
+import { FAILED, OFFLINE } from "@/context/saveQueue";
 
+// The two messages the save queue gives, split into a title and a second line.
+const WORDS: Record<string, { title: string; description: string }> = {
+  [FAILED]: {
+    title: "That change couldn't be saved",
+    description: "It was undone. Please try again.",
+  },
+  [OFFLINE]: {
+    title: "Couldn't save",
+    description: "Check your connection, then refresh.",
+  },
+};
+
+/** Says a change wasn't saved, as an error toast that stays until dismissed. */
 export function SaveError() {
   const { saveError, dismissSaveError } = useLibrary();
-  if (!saveError) return null;
+  const { show, dismiss } = useToast();
 
-  return (
-    <div
-      role="alert"
-      className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-30 flex w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-2 rounded-lg border border-danger bg-raised p-2 pl-4 shadow-lg"
-    >
-      <p className="min-w-0 flex-1 text-caption font-medium">{saveError}</p>
-      <IconButton label="Dismiss" onClick={dismissSaveError}>
-        <CloseIcon />
-      </IconButton>
-    </div>
-  );
+  useEffect(() => {
+    if (!saveError) return;
+    const words = WORDS[saveError] ?? { title: saveError };
+    const id = show({
+      id: "save-error",
+      variant: "error",
+      ...words,
+      onClose: dismissSaveError,
+    });
+    return () => dismiss(id);
+  }, [saveError, dismissSaveError, show, dismiss]);
+
+  return null;
 }

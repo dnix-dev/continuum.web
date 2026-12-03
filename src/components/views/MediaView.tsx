@@ -13,6 +13,7 @@ import { useMarking } from "@/components/media/useMarking";
 import { EntryList } from "@/components/media/EntryList";
 import { SeasonList } from "@/components/media/SeasonList";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { ChevronIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
@@ -89,6 +90,7 @@ export function MediaView({ id }: { id: string }) {
 
 function MediaDetails({ item }: { item: MediaItem }) {
   const marking = useMarking(item);
+  const { show } = useToast();
   // A new, still empty note that was opened from the menu.
   const [addingNote, setAddingNote] = useState(false);
   const showNote = Boolean(item.notes) || addingNote;
@@ -116,8 +118,14 @@ function MediaDetails({ item }: { item: MediaItem }) {
       moveEntry(item.id, entryId, targetId),
     add: (season: number | undefined, number: number, title: string) =>
       addEntry(item.id, season, number, title),
-    addMovie: (title: string, year?: string, film?: FilmDetails) =>
-      addMovie(item.id, title, year, film),
+    addMovie: (title: string, year?: string, film?: FilmDetails) => {
+      addMovie(item.id, title, year, film);
+      show({
+        variant: "success",
+        title: "Added to collection",
+        description: title,
+      });
+    },
     setShort: (entry: Entry, isShort: boolean) =>
       setShort(item.id, entry.id, isShort),
     setPosition: (entry: Entry, position?: number) =>

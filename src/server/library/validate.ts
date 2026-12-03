@@ -183,6 +183,16 @@ export function parseOp(value: unknown): LibraryOp {
           year(Number(v));
           return v;
         }),
+        date: optional(data.date, (v) => {
+          check(
+            typeof v === "string" &&
+              /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+              !Number.isNaN(Date.parse(v)),
+            "date",
+          );
+          year(Number((v as string).slice(0, 4)));
+          return v as string;
+        }),
         isShort: optional(data.isShort, flag),
         tmdbId: optional(data.tmdbId, tmdbId),
         runtime: optional(data.runtime, minutes),

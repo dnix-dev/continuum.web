@@ -253,13 +253,25 @@ export function LibraryProvider({
       entries: insertByYear(item.entries, {
         id: entryId,
         title,
-        releaseDate: year,
         ...film,
+        // The whole date when the source gave one, else the year.
+        releaseDate: film?.releaseDate ?? year,
         number: item.entries.length + 1,
+        addedAt: new Date().toISOString(),
         watched: false,
       }),
     }));
-    send({ type: "addMovie", itemId, entryId, title, year, ...film });
+    send({
+      type: "addMovie",
+      itemId,
+      entryId,
+      title,
+      year,
+      date: film?.releaseDate,
+      isShort: film?.isShort,
+      tmdbId: film?.tmdbId,
+      runtime: film?.runtime,
+    });
   };
 
   const moveEntry = (itemId: string, entryId: string, targetId: string) => {

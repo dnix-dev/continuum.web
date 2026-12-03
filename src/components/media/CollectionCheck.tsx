@@ -11,7 +11,9 @@ import { RefreshIcon } from "@/components/ui/icons";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { cn } from "@/lib/cn";
+import { filmLabel } from "@/lib/filmLabel";
 import { isShortRuntime } from "@/lib/shortFilm";
 import {
   compareCollection,
@@ -43,6 +45,7 @@ const asResult = (film: ApiFilm): SearchResult => ({
  */
 export function CollectionCheck({ item }: { item: MediaItem }) {
   const { addMovie, renameEntry } = useLibrary();
+  const { show } = useToast();
   const [layout] = useLayoutChoice("collection");
   // `undefined` before asking, `null` if TMDB couldn't be asked.
   const [answer, setAnswer] = useState<CollectionAnswer | null>();
@@ -75,11 +78,21 @@ export function CollectionCheck({ item }: { item: MediaItem }) {
     films.forEach((film, i) =>
       addMovie(item.id, film.title, yearOf(film.releaseDate), {
         tmdbId: film.tmdbId,
+        // The whole date, as the films TMDB lists itself show it.
+        releaseDate: film.releaseDate,
         runtime: times[i],
         isShort: isShortRuntime(times[i]),
       }),
     );
     setAdding(false);
+    show({
+      variant: "success",
+      title:
+        films.length === 1
+          ? "Added to collection"
+          : `Added ${films.length} films to collection`,
+      description: films.length === 1 ? films[0].title : item.title,
+    });
   };
 
   const Result = layout === "grid" ? ResultCard : ResultRow;
@@ -144,6 +157,7 @@ export function CollectionCheck({ item }: { item: MediaItem }) {
                 <li key={film.tmdbId} className="@container">
                   <Result
                     result={asResult(film)}
+                    label={filmLabel(runtimes[asResult(film).id])}
                     runtime={runtimes[asResult(film).id]}
                     added={false}
                     adding={false}

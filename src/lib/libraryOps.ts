@@ -47,6 +47,8 @@ export type LibraryOp =
       entryId: string;
       title: string;
       year?: string;
+      /** The full release date (YYYY-MM-DD), when the source gives one. */
+      date?: string;
       isShort?: boolean;
       tmdbId?: number;
       runtime?: number;

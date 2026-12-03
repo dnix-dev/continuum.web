@@ -120,7 +120,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       const added: Entry = {
         id: op.entryId,
         title: op.title,
-        releaseDate: op.year,
+        releaseDate: op.date ?? op.year,
         number: rows.length + 1,
         watched: false,
       };
@@ -131,7 +131,9 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           itemId: item.id,
           title: added.title,
           number: added.number,
-          releaseYear: yearOf(op.year),
+          releaseYear: yearOf(op.date ?? op.year),
+          releaseDate: op.date ? new Date(op.date) : null,
+          addedAt: new Date(),
           isShort: op.isShort,
           tmdbId: op.tmdbId,
           runtime: op.runtime,

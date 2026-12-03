@@ -4,7 +4,13 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { isShortRuntime } from "@/lib/shortFilm";
 import type { FilmDetails, SearchResult } from "@/types/media";
-import { Poster } from "./Poster";
+import { ResultCard, ResultRow } from "@/components/search/ResultCard";
+import { useRuntimes } from "@/components/search/useRuntimes";
+import { CARD_COLUMNS } from "@/components/ui/cardColumns";
+import { LayoutToggle } from "@/components/views/LayoutToggle";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
+import { cn } from "@/lib/cn";
+import { filmLabel } from "@/lib/filmLabel";
 
 /** Films to add to a list. Nothing is asked until Search is pressed. */
 export function MovieSearch({
@@ -21,10 +27,14 @@ export function MovieSearch({
 
   // The one being added; others wait, so nothing is added twice.
   const [adding, setAdding] = useState<string>();
+  const [layout] = useLayoutChoice("collection");
+  const runtimes = useRuntimes(Array.isArray(results) ? results : []);
+  const Result = layout === "grid" ? ResultCard : ResultRow;
 
   const add = async ({ id, title, year }: SearchResult) => {
     setAdding(id);
-    const runtime = await fetchRuntime(id).catch(() => undefined);
+    const runtime =
+      runtimes[id] ?? (await fetchRuntime(id).catch(() => undefined));
     // The id reads like "tmdb:movie:123".
     const tmdbId = Number(id.split(":")[2]) || undefined;
     onAdd(title, year?.toString(), {
@@ -67,51 +77,38 @@ export function MovieSearch({
       )}
       {results?.length === 0 && <p role="status">No movies found.</p>}
       {Array.isArray(results) && results.length > 0 && (
-        // Cards like the dashboard's: the poster, then the words and button.
-        <ul
-          aria-label="Movies found"
-          className="grid max-h-112 gap-3 overflow-y-auto overscroll-contain sm:grid-cols-2"
-        >
-          {results.map((result) => {
-            const listed = isListed(result.title);
-            return (
-              <li
-                key={result.id}
-                className="flex gap-3 rounded-lg bg-surface p-3 shadow-sm"
-              >
-                <Poster
-                  id={result.id}
-                  title={result.title}
-                  src={result.posterUrl}
-                  className="w-24 self-start rounded-md"
+        <>
+          <div className="flex justify-end">
+            <LayoutToggle name="collection" />
+          </div>
+          {/* The same cards and rows as the Add page and the collection check. */}
+          <ul
+            aria-label="Movies found"
+            className={
+              layout === "grid"
+                ? cn(
+                    CARD_COLUMNS,
+                    "max-h-112 gap-4 overflow-y-auto overscroll-contain",
+                  )
+                : "flex max-h-112 flex-col gap-2 overflow-y-auto overscroll-contain"
+            }
+          >
+            {results.map((result) => (
+              <li key={result.id} className="@container">
+                <Result
+                  result={result}
+                  label={filmLabel(runtimes[result.id])}
+                  runtime={runtimes[result.id]}
+                  added={isListed(result.title)}
+                  adding={adding === result.id}
+                  busy={adding !== undefined}
+                  addLabel="Add to collection"
+                  onAdd={() => void add(result)}
                 />
-                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-                  <div>
-                    <p className="line-clamp-3 font-semibold break-words">
-                      {result.title}
-                    </p>
-                    <p className="text-caption text-secondary">
-                      {result.year ?? "No date"}
-                    </p>
-                  </div>
-                  <Button
-                    variant={listed ? "secondary" : "primary"}
-                    className="self-end"
-                    disabled={listed || adding !== undefined}
-                    aria-label={`${listed ? "Listed" : "Add"}: ${result.title}`}
-                    onClick={() => void add(result)}
-                  >
-                    {listed
-                      ? "Listed"
-                      : adding === result.id
-                        ? "Adding…"
-                        : "Add"}
-                  </Button>
-                </div>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        </>
       )}
       {Array.isArray(results) && results.length > 0 && (
         <p className="text-caption text-secondary">Results from TMDB.</p>

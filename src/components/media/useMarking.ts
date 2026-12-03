@@ -5,7 +5,16 @@ import type { Entry, MediaItem } from "@/types/media";
 
 export type Notice =
   | { kind: "offer"; entryId: string }
-  | { kind: "undo"; message: string; revert: () => void };
+  | {
+      kind: "undo";
+      /** Marked something, or deleted it: the toast looks different. */
+      deleted?: boolean;
+      title: string;
+      description?: string;
+      /** What to say once Undo is pressed. */
+      restored?: string;
+      revert: () => void;
+    };
 
 /** Unwatched entries that come earlier in release order. */
 function unwatchedBefore({ entries }: MediaItem, entryId: string) {
@@ -48,7 +57,8 @@ export function useMarking(item: MediaItem) {
     setNotice({
       kind: "undo",
       revert: () => restoreEntries(item.id, previous, item.progressAt),
-      message: `Marked ${previous.length} ${unitName(item.type, previous.length)} ${watched ? done : `un${done}`}`,
+      title: `Marked ${previous.length} ${unitName(item.type, previous.length)} ${watched ? done : `un${done}`}`,
+      description: item.title,
     });
   };
 
@@ -57,7 +67,8 @@ export function useMarking(item: MediaItem) {
     toggleWatched(item.id, entry.id);
     setNotice({
       kind: "undo",
-      message: `Marked ${entryLabel(item.type, entry)} ${progressWords(item.type).done}`,
+      title: `Marked as ${progressWords(item.type).Done}`,
+      description: `${item.title} · ${entryLabel(item.type, entry)}`,
       revert: () => restoreEntries(item.id, [entry], item.progressAt),
     });
   };
@@ -67,7 +78,10 @@ export function useMarking(item: MediaItem) {
     removeEntry(item.id, entry.id);
     setNotice({
       kind: "undo",
-      message: `Deleted ${rowTitle(item.type, entry)}`,
+      deleted: true,
+      title: `Deleted ${rowTitle(item.type, entry)}`,
+      description: "Removed from your library",
+      restored: `Restored ${rowTitle(item.type, entry)}`,
       revert: () => insertEntry(item.id, entry, index),
     });
   };

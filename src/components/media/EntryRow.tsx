@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { cn } from "@/lib/cn";
+import { timeAgo } from "@/lib/relativeTime";
 import { duration } from "@/lib/titleInfo";
 import {
   finishedInfo,
@@ -65,6 +66,8 @@ export function EntryRow({
     // Nothing is said when the running time isn't known.
     entry.isShort === true && "Short film",
     entry.isShort === false && "Movie",
+    // Only for a film added to the collection later, so what is new can be told.
+    entry.addedAt && `Added ${timeAgo(Date.parse(entry.addedAt))}`,
   ]
     .filter(Boolean)
     .join(" · ");

@@ -54,7 +54,10 @@ const SORTS: Record<SortOrder, (a: MediaItem, b: MediaItem) => number> = {
   updated: (a, b) =>
     (b.progressAt ?? 0) - (a.progressAt ?? 0) ||
     (b.addedAt ?? 0) - (a.addedAt ?? 0),
-  added: (a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0),
+  // A collection given a new film counts as added again, as in the sidebar.
+  added: (a, b) =>
+    Math.max(b.addedAt ?? 0, b.newEntriesAt ?? 0) -
+    Math.max(a.addedAt ?? 0, a.newEntriesAt ?? 0),
   az: byTitle,
   za: (a, b) => byTitle(b, a),
   "year-new": byYear(-1),

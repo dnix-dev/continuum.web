@@ -137,7 +137,7 @@ export const searchTmdbYear = (query: string, year: number) =>
 
 /** Films only, short ones included, for adding to a list. */
 export const searchTmdbMovies = (query: string) =>
-  cached(`tmdb:movies:${query.toLowerCase()}`, () => askTmdbMovies(query));
+  cached(`tmdb:movies:v2:${query.toLowerCase()}`, () => askTmdbMovies(query));
 
 async function askTmdbMovies(query: string): Promise<SearchResult[]> {
   const { results } = await tmdbGet<{ results: Found[] }>(
@@ -146,7 +146,7 @@ async function askTmdbMovies(query: string): Promise<SearchResult[]> {
   return results
     .filter((found) => !found.adult)
     .slice(0, 10)
-    .map((found) => toResult(found, "movie"));
+    .map((found) => described(found, "movie"));
 }
 
 interface Episode {

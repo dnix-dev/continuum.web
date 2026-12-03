@@ -4,6 +4,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/context/AuthProvider";
 import { isDemoEmail } from "@/lib/demo";
 import { useState } from "react";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { cn } from "@/lib/cn";
 import { initials } from "@/lib/initials";
 import { CARD, ROW_ACTION } from "./card";
@@ -18,12 +19,11 @@ export function AccountCard() {
   const [changing, setChanging] = useState(false);
   // Which form has taken the buttons' place.
   const [form, setForm] = useState<"name" | "password">();
-  const [saved, setSaved] = useState("");
+  const { show } = useToast();
   const [deleting, setDeleting] = useState(false);
   const hasPassword = useHasPassword();
   const close = () => setForm(undefined);
   const open = (next: "name" | "password") => {
-    setSaved("");
     setForm(next);
   };
   if (!user) return null;
@@ -111,7 +111,11 @@ export function AccountCard() {
             <PasswordForm
               onClose={close}
               onChanged={() => {
-                setSaved("Password changed.");
+                show({
+                  variant: "success",
+                  title: "Password changed",
+                  description: "Your other devices were signed out.",
+                });
                 close();
               }}
             />
@@ -140,9 +144,6 @@ export function AccountCard() {
             account.
           </p>
         )}
-        <p role="status" className="text-caption text-secondary">
-          {saved}
-        </p>
       </section>
       {/* Its own card, last, so it isn't pressed by habit. */}
       {!demo && hasPassword !== undefined && (
