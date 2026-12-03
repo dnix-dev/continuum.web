@@ -74,6 +74,46 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     await db.$disconnect();
   });
 
+  test("a typed-in special is kept, and cleared by marking it a movie", async () => {
+    const films = `specials-${run}`;
+    const special = `special-${run}`;
+    const entryOf = async () =>
+      (await item(alice, films)).entries.find((e) => e.id === special)!;
+    await save(alice, {
+      type: "addCustom",
+      itemId: films,
+      input: { title: "Specials", type: "movie", count: 1, done: 0 },
+    });
+    await save(alice, {
+      type: "addMovie",
+      itemId: films,
+      entryId: special,
+      title: "A Special",
+      isSpecial: true,
+    });
+    assert.equal((await entryOf()).isSpecial, true);
+
+    assert.throws(
+      () =>
+        parse({
+          type: "addMovie",
+          itemId: films,
+          entryId: "x",
+          title: "T",
+          isSpecial: "yes",
+        }),
+      "a flag must be true or false",
+    );
+    await save(alice, {
+      type: "setShort",
+      itemId: films,
+      entryId: special,
+      isShort: false,
+    });
+    assert.equal((await entryOf()).isSpecial, false);
+    assert.equal((await entryOf()).isShort, false);
+  });
+
   test("a release can be marked as a short film, by its owner only", async () => {
     const films = `films-${run}`;
     const short = `short-${run}`;
