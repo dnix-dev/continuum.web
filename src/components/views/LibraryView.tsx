@@ -14,6 +14,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { GroupBanner } from "@/components/library/group-banner";
 import { GroupGrid } from "./GroupGrid";
+import { Pagination } from "@/components/library/pagination";
+import { usePageSize } from "@/components/library/usePageSize";
+import { PAGE_SIZES, paginate } from "@/lib/paginate";
 import {
   CalendarIcon,
   FilterIcon,
@@ -80,6 +83,11 @@ export function LibraryView({
   const scope = categoryPage
     ? library.filter((item) => item.type === type)
     : library;
+  const [pageSize, setPageSize] = usePageSize();
+  // The page you are on belongs to the filters and size it was chosen under:
+  // change either and it is the first page again.
+  const [pageAt, setPageAt] = useState({ key: "", page: 1 });
+  const pageKey = `${JSON.stringify(filter)}:${pageSize}`;
   const shown = filterLibrary(
     library,
     groupsPage ? { ...filter, status: "all" } : filter,
@@ -128,6 +136,12 @@ export function LibraryView({
               subtitle: `Your ${typeLabel(type)} titles`,
             }
           : { title: "All Library", subtitle: "Everything in your library" };
+  const paged = paginate(
+    shown,
+    pageAt.key === pageKey ? pageAt.page : 1,
+    pageSize,
+  );
+  const listTop = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
@@ -199,7 +213,7 @@ export function LibraryView({
         <p className="text-[0.9375rem] text-secondary">{heading.subtitle}</p>
       </header>
 
-      <div ref={toolbar} className="flex flex-col gap-4">
+      <div ref={toolbar} className="mb-2 flex flex-col gap-4">
         {/* The same arrangement as the Monthly page: tabs on the left, sort
             and the list / grid switch on the right. */}
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
@@ -225,84 +239,90 @@ export function LibraryView({
             <LayoutToggle />
           </div>
         </div>
-        {/* What to show: the filters, in a row of their own. */}
-        <div className="flex flex-wrap items-center gap-3">
-          {!fixedPage && (
-            <div className="w-full sm:w-56">
-              <Select
-                prefix="Type"
-                active={filter.type !== "all"}
-                leadingIcon={<FilterIcon />}
-                aria-label="Type"
-                value={filter.type}
-                onValueChange={(next) =>
-                  setFilter({
-                    ...filter,
-                    type: next as LibraryFilter["type"],
-                  })
-                }
-                options={[
-                  { value: "all", label: "All", count: library.length },
-                  ...typesIn(library).map((type) => ({
-                    ...type,
-                    count: library.filter((item) => item.type === type.value)
-                      .length,
-                  })),
-                ]}
-              />
-            </div>
-          )}
-          {!fixedPage && (
-            <div className="w-full sm:w-56">
-              <Select
-                prefix="Year"
-                active={filter.year !== "all"}
-                leadingIcon={<CalendarIcon />}
-                aria-label="Year"
-                value={filter.year}
-                onValueChange={(next) => setFilter({ ...filter, year: next })}
-                options={[
-                  { value: "all", label: "All", count: library.length },
-                  ...yearsIn(library).map((year) => ({
-                    value: year,
-                    label: year,
-                    count: library.filter((item) => String(item.year) === year)
-                      .length,
-                  })),
-                ]}
-              />
-            </div>
-          )}
-          {/* In the Groups view the tiles are the list of groups, so no menu. */}
-          {groupList.length > 0 && !fixedPage && (
-            <div className="w-full sm:w-56">
-              <Select
-                prefix="Group"
-                active={filter.group !== "all"}
-                leadingIcon={<FolderIcon />}
-                aria-label="Group"
-                value={filter.group}
-                onValueChange={(next) => setFilter({ ...filter, group: next })}
-                options={[
-                  { value: "all", label: "All", count: library.length },
-                  {
-                    value: "any",
-                    label: "Any group",
-                    count: library.filter((item) => item.groupId).length,
-                  },
-                  ...groupList.map((one) => ({
-                    value: one.id,
-                    label: one.name,
-                    count: one.count,
-                  })),
-                ]}
-              />
-            </div>
-          )}
-          {!fixedPage && (
-            <ClearFiltersButton count={count} onClear={clearAll} />
-          )}
-        </div>
+        {/* What to show: the filters, in a row of their own. Pages fixed to a category or the groups
+            have neither. */}
+        {!fixedPage && (
+          <div className="flex flex-wrap items-center gap-3">
+            {!fixedPage && (
+              <div className="w-full sm:w-56">
+                <Select
+                  prefix="Type"
+                  active={filter.type !== "all"}
+                  leadingIcon={<FilterIcon />}
+                  aria-label="Type"
+                  value={filter.type}
+                  onValueChange={(next) =>
+                    setFilter({
+                      ...filter,
+                      type: next as LibraryFilter["type"],
+                    })
+                  }
+                  options={[
+                    { value: "all", label: "All", count: library.length },
+                    ...typesIn(library).map((type) => ({
+                      ...type,
+                      count: library.filter((item) => item.type === type.value)
+                        .length,
+                    })),
+                  ]}
+                />
+              </div>
+            )}
+            {!fixedPage && (
+              <div className="w-full sm:w-56">
+                <Select
+                  prefix="Year"
+                  active={filter.year !== "all"}
+                  leadingIcon={<CalendarIcon />}
+                  aria-label="Year"
+                  value={filter.year}
+                  onValueChange={(next) => setFilter({ ...filter, year: next })}
+                  options={[
+                    { value: "all", label: "All", count: library.length },
+                    ...yearsIn(library).map((year) => ({
+                      value: year,
+                      label: year,
+                      count: library.filter(
+                        (item) => String(item.year) === year,
+                      ).length,
+                    })),
+                  ]}
+                />
+              </div>
+            )}
+            {/* In the Groups view the tiles are the list of groups, so no menu. */}
+            {groupList.length > 0 && !fixedPage && (
+              <div className="w-full sm:w-56">
+                <Select
+                  prefix="Group"
+                  active={filter.group !== "all"}
+                  leadingIcon={<FolderIcon />}
+                  aria-label="Group"
+                  value={filter.group}
+                  onValueChange={(next) =>
+                    setFilter({ ...filter, group: next })
+                  }
+                  options={[
+                    { value: "all", label: "All", count: library.length },
+                    {
+                      value: "any",
+                      label: "Any group",
+                      count: library.filter((item) => item.groupId).length,
+                    },
+                    ...groupList.map((one) => ({
+                      value: one.id,
+                      label: one.name,
+                      count: one.count,
+                    })),
+                  ]}
+                />
+              </div>
+            )}
+            {!fixedPage && (
+              <ClearFiltersButton count={count} onClear={clearAll} />
+            )}
+          </div>
+        )}
       </div>
 
       {/* The tabs above already say which status is shown, so on a page that
@@ -320,8 +340,6 @@ export function LibraryView({
           visible={
             groupsPage ? tilesAtStage(filter.status).length : shown.length
           }
-          total={groupsPage ? groupList.length : scope.length}
-          unit={groupsPage ? " groups" : ""}
           onRemove={clear}
           focusFallback={focusToolbar}
         />
@@ -340,24 +358,41 @@ export function LibraryView({
         // titles inside it. Each opens the group's own page.
         <GroupGrid groups={tilesAtStage(filter.status)} />
       ) : !groupsPage && shown.length ? (
-        layout === "list" ? (
-          // Rows with real columns (title, type, year, group, status).
-          <LibraryList
-            items={shown}
-            groups={groups}
-            onOpen={(item) => showView({ name: "media", id: item.id })}
-          />
-        ) : (
-          <TitleGrid
-            titles={shown.map((item) => ({
-              item,
-              meta: [typeLabel(item.type), item.year]
-                .filter(Boolean)
-                .join(" · "),
-              group: item.groupId ? groups[item.groupId] : undefined,
-            }))}
-          />
-        )
+        <div ref={listTop} className="flex scroll-mt-4 flex-col gap-6">
+          {layout === "list" ? (
+            // Rows with real columns (title, type, year, group, status).
+            <LibraryList
+              items={paged.items}
+              groups={groups}
+              onOpen={(item) => showView({ name: "media", id: item.id })}
+            />
+          ) : (
+            <TitleGrid
+              titles={paged.items.map((item) => ({
+                item,
+                meta: [typeLabel(item.type), item.year]
+                  .filter(Boolean)
+                  .join(" · "),
+                group: item.groupId ? groups[item.groupId] : undefined,
+              }))}
+            />
+          )}
+          {shown.length > PAGE_SIZES[0] && (
+            <Pagination
+              page={paged.page}
+              pages={paged.pages}
+              from={paged.from}
+              to={paged.to}
+              total={shown.length}
+              size={pageSize}
+              onPage={(page) => {
+                setPageAt({ key: pageKey, page });
+                listTop.current?.scrollIntoView({ block: "start" });
+              }}
+              onSize={setPageSize}
+            />
+          )}
+        </div>
       ) : fixedPage ? (
         // Only the stage can be changed here, so that is all there is to undo.
         <FilteredEmpty

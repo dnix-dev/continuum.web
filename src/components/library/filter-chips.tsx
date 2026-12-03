@@ -13,17 +13,12 @@ import type { ActiveFilter, FilterKey } from "./use-active-filters";
 export function FilterChips({
   filters,
   visible,
-  total,
-  unit = "",
   onRemove,
   focusFallback,
 }: {
   filters: ActiveFilter[];
-  /** How many titles pass the filters now. */
+  /** How many titles pass the filters now, for the message after a removal. */
   visible: number;
-  total: number;
-  /** What is counted, when not titles: " groups". */
-  unit?: string;
   onRemove: (key: FilterKey) => void;
   /** Where focus goes when the last chip is removed. */
   focusFallback: () => void;
@@ -54,10 +49,6 @@ export function FilterChips({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <p className="mr-1 text-[0.8125rem] text-secondary" aria-live="polite">
-        Showing {visible} of {total}
-        {unit}
-      </p>
       <ul className="contents" aria-label="Active filters">
         {filters.map((filter, index) => (
           <li key={filter.key} className="contents">
