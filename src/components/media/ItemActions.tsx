@@ -12,7 +12,7 @@ import { MediaHeader } from "./MediaHeader";
 import { PosterDialog } from "./PosterDialog";
 import { TagForm } from "./TagForm";
 
-type Panel = "edit" | "tag" | "group" | "poster" | "delete";
+type Panel = "edit" | "tag" | "group" | "ungroup" | "poster" | "delete";
 
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
@@ -23,7 +23,7 @@ export function ItemActions({
   /** The icon button that checks the source for new episodes, if it can. */
   checkButton?: ReactNode;
 }) {
-  const { library, removeItems, removeFromGroup } = useLibrary();
+  const { library, groups, removeItems, removeFromGroup } = useLibrary();
   const { showView } = useView();
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -51,24 +51,28 @@ export function ItemActions({
     }
   };
 
-  const actions: MenuAction[] = [
-    // A collection's tag is not set here: each film in it is tagged instead.
-    ...(item.type === "collection"
-      ? []
-      : [{ label: "Set tag", onSelect: () => show("tag") }]),
-    item.groupId
-      ? {
-          label: "Remove from group",
-          onSelect: () => removeFromGroup(item.id),
-        }
-      : { label: "Add to group", onSelect: () => show("group") },
-    { label: "Rename", onSelect: () => show("edit") },
-    {
-      label: "Delete from library",
-      danger: true,
-      onSelect: () => show("delete"),
-    },
-  ];
+  const group: MenuAction = item.groupId
+    ? {
+        label: "Remove from group",
+        onSelect: () => show("ungroup"),
+      }
+    : { label: "Add to group", onSelect: () => show("group") };
+  const rename: MenuAction = { label: "Rename", onSelect: () => show("edit") };
+  const deleteFromLibrary: MenuAction = {
+    label: "Delete from library",
+    danger: true,
+    onSelect: () => show("delete"),
+  };
+  // A collection's films are tagged one by one, so its menu has no tag item.
+  const actions: MenuAction[] =
+    item.type === "collection"
+      ? [rename, group, deleteFromLibrary]
+      : [
+          { label: "Set tag", onSelect: () => show("tag") },
+          rename,
+          group,
+          deleteFromLibrary,
+        ];
 
   return (
     <div className="flex flex-col gap-3">
@@ -98,6 +102,19 @@ export function ItemActions({
           item={item}
           onClose={() => setOpen(null)}
           onCancel={close}
+        />
+      )}
+      {open === "ungroup" && item.groupId && (
+        <ConfirmDialog
+          title="Remove from group?"
+          message={`“${item.title}” will leave “${groups[item.groupId]}”. Its progress and notes stay.`}
+          confirmLabel="Remove"
+          onConfirm={() => {
+            removeFromGroup(item.id);
+            setOpen(null);
+          }}
+          onCancel={() => setOpen(null)}
+          returnFocus={menuButton}
         />
       )}
       {open === "delete" && (

@@ -50,6 +50,8 @@ export function EntryRow({
   const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
   const film = isMovieType(type);
+  // A movie's page is one film, so it isn't shown as the place you are up to.
+  const showNext = isNext && type !== "movie";
   const stoppable = canStop(type) && !entry.watched;
   const position = stoppable ? entry.position : undefined;
   const open = (panel: "rename" | "position" | "note" | "tag") => {
@@ -75,23 +77,9 @@ export function EntryRow({
     .join(" · ");
   const drag = useDragSort((targetId) => editing?.move(entry.id, targetId));
 
+  // In the order the menu shows them.
   const actions: MenuAction[] = editing
     ? [
-        ...(entry.tmdbId
-          ? [
-              {
-                label: "More info",
-                onSelect: () => {
-                  renaming.current = true;
-                  setShowInfo(true);
-                },
-              },
-            ]
-          : []),
-        {
-          label: "Rename",
-          onSelect: () => open("rename"),
-        },
         ...(stoppable
           ? [
               {
@@ -100,7 +88,8 @@ export function EntryRow({
               },
             ]
           : []),
-        ...(film
+        // A movie's page is one film, so its notes box is the note to use.
+        ...(film && type !== "movie"
           ? [
               {
                 label: entry.note ? "Edit note" : "Add note",
@@ -114,6 +103,32 @@ export function EntryRow({
               {
                 label: entry.tag ? "Edit tag" : "Set tag",
                 onSelect: () => open("tag"),
+              },
+            ]
+          : []),
+        // A movie's page is one film, so it isn't renamed here.
+        ...(type !== "movie"
+          ? [
+              {
+                label: "Rename",
+                onSelect: () => open("rename"),
+              },
+            ]
+          : []),
+        // Both are offered while it isn't known which this is.
+        ...(isMovieType(type) && type !== "movie" && entry.isShort !== true
+          ? [
+              {
+                label: "Mark as short film",
+                onSelect: () => editing.setShort(entry, true),
+              },
+            ]
+          : []),
+        ...(isMovieType(type) && entry.isShort !== false
+          ? [
+              {
+                label: "Mark as movie",
+                onSelect: () => editing.setShort(entry, false),
               },
             ]
           : []),
@@ -133,20 +148,15 @@ export function EntryRow({
               },
             ]
           : []),
-        // Both are offered while it isn't known which this is.
-        ...(isMovieType(type) && entry.isShort !== true
+        // A movie's details are already in its title box.
+        ...(entry.tmdbId && type !== "movie"
           ? [
               {
-                label: "Mark as short film",
-                onSelect: () => editing.setShort(entry, true),
-              },
-            ]
-          : []),
-        ...(isMovieType(type) && entry.isShort !== false
-          ? [
-              {
-                label: "Mark as movie",
-                onSelect: () => editing.setShort(entry, false),
+                label: "More info",
+                onSelect: () => {
+                  renaming.current = true;
+                  setShowInfo(true);
+                },
               },
             ]
           : []),
@@ -212,7 +222,7 @@ export function EntryRow({
       className={cn(
         "mx-1.5 flex items-center gap-1 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
         // Where you are up to is tinted; finished rows are plain.
-        isNext && !entry.watched
+        showNext && !entry.watched
           ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
           : "",
       )}
@@ -220,18 +230,18 @@ export function EntryRow({
       <label
         className={cn(
           "flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
-          !(isNext && !entry.watched) && "hover:bg-hover",
+          !(showNext && !entry.watched) && "hover:bg-hover",
         )}
       >
         <Checkbox
           checked={entry.watched}
-          next={isNext}
+          next={showNext}
           // Round status icons: filled when done, outlined otherwise.
           markClassName={
             entry.watched
               ? undefined
               : "border-0 bg-surface shadow-[inset_0_0_0_1.5px_var(--status-ring)] " +
-                (isNext
+                (showNext
                   ? "text-accent-hover [--status-ring:color-mix(in_srgb,var(--accent)_26%,transparent)]"
                   : "text-muted [--status-ring:var(--border)]")
           }
@@ -270,13 +280,18 @@ export function EntryRow({
             </span>
           )}
         </span>
-        {isNext && !entry.watched && (
+        {showNext && !entry.watched && (
           <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface px-2.5 text-xs font-bold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]">
             Next
           </span>
         )}
       </label>
-      {editing && (
+      {/* A watched movie shows when it was watched, in place of the menu. */}
+      {type === "movie" && entry.watched ? (
+        <p className="shrink-0 px-2 text-caption whitespace-nowrap text-secondary">
+          {finishedInfo(type, entry)}
+        </p>
+      ) : editing && (
         <ActionMenu
           label={`Options: ${title}`}
           info={finishedInfo(type, entry)}

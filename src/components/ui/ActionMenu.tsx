@@ -74,7 +74,7 @@ export function ActionMenu({
             finalFocus={() => !keepFocus?.()}
             className="min-w-56 rounded-[16px] border border-border bg-raised p-1.5 shadow-lg"
           >
-            <Menu.Group>
+            <Menu.Group className="flex flex-col gap-1">
               {info && (
                 <Menu.GroupLabel className="mb-1.5 border-b border-border px-3.5 py-2.5 text-caption text-secondary">
                   {info}
