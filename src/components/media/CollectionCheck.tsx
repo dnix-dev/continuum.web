@@ -6,6 +6,7 @@ import { Poster } from "@/components/media/Poster";
 import { ResultCard, ResultRow } from "@/components/search/ResultCard";
 import { useRuntimes } from "@/components/search/useRuntimes";
 import { Button } from "@/components/ui/Button";
+import { Tip } from "@/components/ui/tip";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { RefreshIcon } from "@/components/ui/icons";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
@@ -43,10 +44,9 @@ const asResult = (film: ApiFilm): SearchResult => ({
  * list or grid, and can be added one by one or all together; titles TMDB now
  * names differently can be updated. Nothing changes until you choose to.
  */
-export function CollectionCheck({ item }: { item: MediaItem }) {
-  const { addMovie, renameEntry } = useLibrary();
+export function useCollectionCheck(item: MediaItem) {
+  const { addMovie } = useLibrary();
   const { show } = useToast();
-  const [layout] = useLayoutChoice("collection");
   // `undefined` before asking, `null` if TMDB couldn't be asked.
   const [answer, setAnswer] = useState<CollectionAnswer | null>();
   const [checking, setChecking] = useState(false);
@@ -95,17 +95,58 @@ export function CollectionCheck({ item }: { item: MediaItem }) {
     });
   };
 
+  return { answer, diff, runtimes, checking, check, adding, add };
+}
+
+export type CollectionCheckState = ReturnType<typeof useCollectionCheck>;
+
+/** The icon button for the title's header; its words are the tooltip. */
+export function CollectionCheckButton({
+  state: { checking, check },
+}: {
+  state: CollectionCheckState;
+}) {
+  return (
+    <Tip
+      label={checking ? "Checking TMDB…" : "Check for new films"}
+      side="bottom"
+    >
+      <button
+        type="button"
+        aria-label="Check for new films"
+        aria-busy={checking}
+        disabled={checking}
+        onClick={() => void check()}
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 min-[720px]:size-10 [&_svg]:size-[18px]"
+      >
+        <span
+          className={
+            checking ? "animate-spin motion-reduce:animate-none" : undefined
+          }
+        >
+          <RefreshIcon />
+        </span>
+      </button>
+    </Tip>
+  );
+}
+
+/** What the check found, under the Continue row. */
+export function CollectionCheckResults({
+  item,
+  state: { answer, diff, runtimes, adding, add },
+}: {
+  item: MediaItem;
+  state: CollectionCheckState;
+}) {
+  const { renameEntry } = useLibrary();
+  const [layout] = useLayoutChoice("collection");
+  if (answer === undefined) return null;
+
   const Result = layout === "grid" ? ResultCard : ResultRow;
 
   return (
-    <section
-      aria-label="Collection check"
-      className="flex flex-col items-start gap-3"
-    >
-      <Button variant="soft" disabled={checking} onClick={() => void check()}>
-        <RefreshIcon />
-        {checking ? "Checking TMDB…" : "Check for new films"}
-      </Button>
+    <section aria-label="Collection check">
       <div role="status" className="flex w-full flex-col gap-4">
         {answer === null && (
           <p className="text-secondary">

@@ -188,7 +188,7 @@ export function EntryRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-1 rounded-[14px] transition-colors duration-(--dur-fast) ease-(--ease)",
+        "mx-1.5 flex items-center gap-1 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
         // Where you are up to is tinted; finished rows are plain.
         isNext && !entry.watched
           ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
@@ -197,7 +197,7 @@ export function EntryRow({
     >
       <label
         className={cn(
-          "flex min-h-[60px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 transition-colors duration-(--dur-fast) ease-(--ease)",
+          "flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
           !(isNext && !entry.watched) && "hover:bg-hover",
         )}
       >

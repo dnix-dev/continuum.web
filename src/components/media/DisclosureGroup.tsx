@@ -1,10 +1,21 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronIcon } from "@/components/ui/icons";
+import {
+  BookmarkIcon,
+  ChevronIcon,
+  ClockIcon,
+  DoneIcon,
+} from "@/components/ui/icons";
 import { StatusMark } from "@/components/ui/StatusMark";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type Status } from "@/lib/status";
+
+const PILL_ICON = {
+  done: <DoneIcon />,
+  progress: <BookmarkIcon />,
+  new: <ClockIcon />,
+} satisfies Record<Status, React.ReactNode>;
 
 /** A collapsible group. Closed groups don't render their contents. */
 export function DisclosureGroup({
@@ -15,6 +26,7 @@ export function DisclosureGroup({
   defaultOpen,
   action,
   stacked,
+  season,
   className,
   children,
 }: {
@@ -27,6 +39,8 @@ export function DisclosureGroup({
   action?: ReactNode;
   /** On phones, puts the count under the title to leave the title room. */
   stacked?: boolean;
+  /** A season of a show: a taller header with its progress as a pill. */
+  season?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -49,9 +63,11 @@ export function DisclosureGroup({
     >
       <summary
         className={cn(
-          "flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-md px-2 [&::-webkit-details-marker]:hidden",
+          "flex cursor-pointer list-none items-center gap-2 rounded-md px-2 [&::-webkit-details-marker]:hidden",
+          season ? "min-h-13 px-3" : "min-h-14",
           // Leave room for the action, which can't sit inside a summary.
-          showAction && (stacked ? "pr-28" : "pr-40"),
+          showAction &&
+            (stacked ? "pr-28" : season ? "pr-28 min-[720px]:pr-44" : "pr-40"),
         )}
       >
         <span
@@ -69,16 +85,41 @@ export function DisclosureGroup({
               : "items-center gap-2",
           )}
         >
-          <Heading className="min-w-0 flex-1 font-semibold">{title}</Heading>
-          <span className="flex items-center gap-1.5 text-caption text-secondary">
-            <StatusMark status={status} size="sm" />
-            <span className="sr-only">{STATUS_LABEL[status]}</span>
-            {summary}
-          </span>
+          <Heading
+            className={cn(
+              "min-w-0 font-semibold",
+              season ? "text-[15.5px] font-bold" : "flex-1",
+            )}
+          >
+            {title}
+          </Heading>
+          {season ? (
+            <span
+              className={cn(
+                "inline-flex h-[26px] items-center gap-1.5 rounded-full bg-hover px-2.5 text-[12.5px] font-semibold [&_svg]:size-3.5",
+                status === "new" ? "text-secondary" : "text-accent-hover",
+              )}
+            >
+              {PILL_ICON[status]}
+              <span className="sr-only">{STATUS_LABEL[status]}</span>
+              {summary}
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 text-caption text-secondary">
+              <StatusMark status={status} size="sm" />
+              <span className="sr-only">{STATUS_LABEL[status]}</span>
+              {summary}
+            </span>
+          )}
         </span>
       </summary>
       {showAction && (
-        <div className="absolute top-0 right-2 flex h-14 items-center">
+        <div
+          className={cn(
+            "absolute top-0 flex items-center",
+            season ? "right-3 h-13" : "right-2 h-14",
+          )}
+        >
           {action}
         </div>
       )}

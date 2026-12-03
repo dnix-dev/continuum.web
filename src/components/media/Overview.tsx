@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { cn } from "@/lib/cn";
 
-/** A description. Compact, it shows four lines and offers the rest. */
+/** A description. Compact, it shows three lines on a phone and two on a desktop, and offers the rest. */
 export function Overview({
   text,
   compact,
@@ -27,14 +27,16 @@ export function Overview({
 
   if (!compact) return <p className="break-words text-secondary">{text}</p>;
 
+  // The clip is a height, so "Show more" can sit over the end of the last
+  // line, as it would inline.
   return (
-    <div>
+    <div className="relative mt-2">
       <p
         ref={measure}
         data-open={expanded}
         className={cn(
-          "text-[14.5px] leading-[1.55] break-words text-secondary",
-          !expanded && "line-clamp-4",
+          "text-sm leading-[21px] break-words text-secondary",
+          !expanded && "max-h-[63px] overflow-hidden min-[720px]:max-h-[42px]",
         )}
       >
         {text}
@@ -44,7 +46,12 @@ export function Overview({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="min-h-8 rounded-sm text-[13px] font-semibold text-accent-hover outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+          className={cn(
+            "min-h-[21px] rounded-sm text-sm font-semibold text-accent-hover outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+            expanded
+              ? "block"
+              : "absolute right-0 bottom-0 bg-surface pl-6 shadow-[-12px_0_10px_var(--surface)]",
+          )}
         >
           {expanded ? "Show less" : "Show more"}
         </button>

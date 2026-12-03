@@ -1,14 +1,19 @@
+import { cn } from "@/lib/cn";
 import type { TitleInfo } from "@/lib/titleInfo";
 
 /** Facts as small tiles, each label above its value. */
 export function FactGrid({ facts }: { facts: TitleInfo["facts"] }) {
   if (!facts.length) return null;
   return (
-    <dl className="mt-3.5 grid grid-cols-2 gap-2 min-[720px]:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-      {facts.map(({ label, value }) => (
+    <dl className="mt-3 grid grid-cols-3 gap-2 min-[720px]:grid-cols-[repeat(auto-fit,minmax(130px,1fr))]">
+      {facts.slice(0, 5).map(({ label, value }, index) => (
         <div
           key={label}
-          className="min-w-0 rounded-[12px] bg-hover px-2.5 py-1.5 min-[720px]:px-3 min-[720px]:py-2"
+          // A phone has room for three.
+          className={cn(
+            "min-w-0 rounded-[12px] bg-hover px-3 py-1.5",
+            index > 2 && "max-[719px]:hidden",
+          )}
         >
           <dt className="truncate text-[10.5px] font-bold tracking-[0.05em] text-muted uppercase">
             {label}

@@ -50,7 +50,7 @@ export function EntryList({
   ];
 
   return (
-    <section className="rounded-[20px] border border-border bg-surface p-3 shadow-sm min-[720px]:p-4">
+    <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
       <div className="flex min-h-10 items-center gap-2.5 px-1 pb-3">
         <h2 className="text-[17px] font-bold">{heading}</h2>
         <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
@@ -65,7 +65,7 @@ export function EntryList({
             <ActionMenu
               label={`List options: ${heading}`}
               actions={menu}
-              className="size-10 rounded-[12px] bg-hover"
+              className="size-8 rounded-[10px] bg-hover"
             />
           </div>
         )}

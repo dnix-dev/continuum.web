@@ -12,9 +12,11 @@ import type { ReactElement } from "react";
  */
 export function Tip({
   label,
+  side = "top",
   children,
 }: {
   label: string;
+  side?: "top" | "bottom";
   /** The one element the hint belongs to. */
   children: ReactElement;
 }) {
@@ -23,14 +25,14 @@ export function Tip({
       <Tooltip.Trigger delay={150} closeDelay={0} render={children} />
       <Tooltip.Portal>
         <Tooltip.Positioner
-          side="top"
+          side={side}
           sideOffset={8}
           collisionPadding={8}
           className="z-60"
         >
           <Tooltip.Popup className="pointer-events-none rounded-[9px] bg-primary px-[11px] py-[7px] text-[0.75rem] font-semibold text-bg shadow-md transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none">
             {label}
-            <Tooltip.Arrow className="data-[side=top]:-bottom-[3px]">
+            <Tooltip.Arrow className="data-[side=bottom]:-top-[3px] data-[side=top]:-bottom-[3px]">
               <span className="block size-2 rotate-45 rounded-[1px] bg-primary" />
             </Tooltip.Arrow>
           </Tooltip.Popup>

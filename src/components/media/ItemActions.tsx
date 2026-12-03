@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -9,6 +9,7 @@ import type { MediaItem } from "@/types/media";
 import { EditDetailsForm } from "./EditDetailsForm";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
+import { sourceTarget } from "./SourceLink";
 import { PosterDialog } from "./PosterDialog";
 import { TagForm } from "./TagForm";
 
@@ -18,8 +19,11 @@ type Panel = "edit" | "tag" | "group" | "poster" | "delete";
 export function ItemActions({
   item,
   onAddNote,
+  checkButton,
 }: {
   item: MediaItem;
+  /** The icon button that checks the source for new episodes, if it can. */
+  checkButton?: ReactNode;
   /** Offered in the menu only while there is no note. */
   onAddNote?: () => void;
 }) {
@@ -65,6 +69,22 @@ export function ItemActions({
           },
         ]
       : []),
+    // The small print has the link on a desktop; a phone has it here.
+    ...(sourceTarget(item.sourceId)
+      ? [
+          {
+            label: `Open on ${sourceTarget(item.sourceId)?.name}`,
+            onSelect: () => {
+              opening.current = true;
+              window.open(
+                sourceTarget(item.sourceId)?.href,
+                "_blank",
+                "noopener,noreferrer",
+              );
+            },
+          },
+        ]
+      : []),
     { label: "Set tag", onSelect: () => show("tag") },
     {
       label: item.posterUrl ? "Change poster" : "Add poster",
@@ -88,11 +108,12 @@ export function ItemActions({
     <div className="flex flex-col gap-3">
       <MediaHeader
         item={item}
+        checkButton={checkButton}
         onAddPoster={() => setOpen("poster")}
         menu={
           <ActionMenu
             label={`Options for ${item.title}`}
-            className="size-10 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"
+            className="size-9 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]"
             actions={actions}
             triggerRef={menuButton}
             keepFocus={() => {

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 import { progressWords } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 
@@ -10,6 +11,8 @@ export function MarkAllButton({
   entries,
   groupName,
   short,
+  responsive,
+  className,
   onMark,
 }: {
   type: MediaType;
@@ -17,6 +20,9 @@ export function MarkAllButton({
   groupName: string;
   /** Drops "watched" where the header line is crowded. */
   short?: boolean;
+  /** Says the whole words on a desktop and "Mark all" on a phone. */
+  responsive?: boolean;
+  className?: string;
   onMark: (entries: Entry[], watched: boolean) => void;
 }) {
   if (!canMarkAll(entries)) return null;
@@ -28,11 +34,29 @@ export function MarkAllButton({
   return (
     <Button
       variant="soft"
-      className="min-h-10 rounded-[12px] px-3.5 text-sm font-semibold whitespace-nowrap focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+      className={cn(
+        "min-h-10 rounded-[12px] px-3.5 text-sm font-semibold whitespace-nowrap focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+        className,
+      )}
       aria-label={`${label}: ${groupName}`}
       onClick={() => onMark(entries, !complete)}
     >
-      {short ? (complete ? "Unmark all" : "Mark all") : label}
+      {responsive ? (
+        <>
+          <span className="max-[719px]:hidden">{label}</span>
+          <span className="min-[720px]:hidden">
+            {complete ? "Unmark all" : "Mark all"}
+          </span>
+        </>
+      ) : short ? (
+        complete ? (
+          "Unmark all"
+        ) : (
+          "Mark all"
+        )
+      ) : (
+        label
+      )}
     </Button>
   );
 }

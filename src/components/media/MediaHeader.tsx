@@ -3,13 +3,17 @@
 import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { progressWords, titleLastInfo } from "@/lib/entries";
+import { ChevronRightIcon, LayersIcon } from "@/components/ui/icons";
+import { useLibrary } from "@/context/LibraryProvider";
+import { lastChangedInfo, progressWords } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
+import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 import { Poster } from "./Poster";
 import { PosterButton } from "./PosterButton";
 import { PosterViewer } from "./PosterViewer";
+import { SourceLink, sourceTarget } from "./SourceLink";
 import { TitleDetails } from "./TitleDetails";
 
 /**
@@ -20,27 +24,49 @@ import { TitleDetails } from "./TitleDetails";
 export function MediaHeader({
   item,
   menu,
+  checkButton,
   onAddPoster,
 }: {
   item: MediaItem;
   menu?: ReactNode;
+  /** Checks the source for new episodes; only where that can be done. */
+  checkButton?: ReactNode;
   /** Opens the poster choices, from the poster itself. */
   onAddPoster?: () => void;
 }) {
   const total = item.entries.length;
   const watched = item.entries.filter((entry) => entry.watched).length;
   const words = progressWords(item.type);
-  const note = titleLastInfo(item);
+  const note = lastChangedInfo(item, true);
+  const fullNote = lastChangedInfo(item);
+  const { groups } = useLibrary();
+  const groupName = item.groupId ? groups[item.groupId] : undefined;
   const [enlarged, setEnlarged] = useState(false);
 
+  const groupPill = groupName && item.groupId && (
+    <a
+      href={viewToHash({ name: "group", id: item.groupId })}
+      aria-label={`Open group: ${groupName}`}
+      title={groupName}
+      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2 pl-[9px] text-[13px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5"
+    >
+      <LayersIcon />
+      <span className="max-w-[260px] truncate max-[719px]:hidden">
+        Group: {groupName}
+      </span>
+      <span className="min-[720px]:hidden">Group</span>
+      <ChevronRightIcon />
+    </a>
+  );
+
   return (
-    <header className="relative grid grid-cols-[110px_minmax(0,1fr)] gap-x-3.5 gap-y-3.5 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm min-[720px]:grid-cols-[220px_minmax(0,1fr)] min-[720px]:gap-x-6 min-[720px]:gap-y-0 min-[720px]:p-5">
-      <div className="relative row-span-1 self-start min-[720px]:row-span-2">
+    <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-3 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
+      <div className="relative self-start">
         <Poster
           id={item.id}
           title={item.title}
           src={item.posterUrl}
-          className="aspect-2/3 w-full rounded-[14px] text-large-title shadow-[0_8px_24px_rgb(28_24_48/0.18)] min-[720px]:rounded-[16px]"
+          className="aspect-2/3 w-full rounded-[14px] text-large-title shadow-[0_8px_24px_rgb(28_24_48/0.18)]"
         />
         {onAddPoster && (
           // The whole poster is the button: it shows the poster larger, and the
@@ -50,7 +76,7 @@ export function MediaHeader({
             hasPoster={Boolean(item.posterUrl)}
             onOpen={onAddPoster}
             onEnlarge={() => setEnlarged(true)}
-            className="[&>button:first-child]:rounded-[14px] min-[720px]:[&>button:first-child]:rounded-[16px]"
+            className="[&>button:first-child]:rounded-[14px]"
           />
         )}
         {enlarged && item.posterUrl && (
@@ -69,71 +95,102 @@ export function MediaHeader({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-col pr-12 min-[720px]:pr-14">
-        <h1 className="line-clamp-2 text-[22px] leading-7 font-bold tracking-[-0.02em] break-words min-[720px]:text-[30px] min-[720px]:leading-9">
-          {item.title}
-        </h1>
-        <p className="mt-0.5 text-[14.5px] text-secondary">
-          {typeLabel(item.type)}
-          {item.year && ` · ${item.year}`}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <StatusPill status={statusOf(item.entries)} size="md" />
-          {total > 0 && (
-            <div className="flex items-center gap-2.5">
-              <div
-                role="progressbar"
-                aria-label={`${watched} of ${total} ${words.done}`}
-                aria-valuemin={0}
-                aria-valuemax={total}
-                aria-valuenow={watched}
-                className="h-1.5 w-[90px] overflow-hidden rounded-[3px] bg-border min-[720px]:w-[140px]"
-              >
-                <div
-                  className="h-full rounded-[3px] bg-accent"
-                  style={{ width: `${(watched / total) * 100}%` }}
-                />
-              </div>
-              <span className="text-[13px] font-semibold whitespace-nowrap text-secondary">
-                {watched} of {total} {words.done}
-              </span>
+      {/* One column beside the poster on a desktop, so the foot can sit at its
+          bottom; on a phone its two parts are grid items of their own. */}
+      <div className="contents min-[720px]:flex min-[720px]:min-w-0 min-[720px]:flex-col">
+        <div className="flex min-w-0 flex-col">
+          <div className="flex items-start gap-2">
+            <h1 className="line-clamp-2 min-w-0 flex-1 text-[21px] leading-[26px] font-bold tracking-[-0.02em] break-words min-[720px]:text-[28px] min-[720px]:leading-[34px]">
+              {item.title}
+            </h1>
+            <div className="flex shrink-0 items-center gap-2">
+              {checkButton}
+              {menu}
             </div>
-          )}
-          {item.tag && <Badge>{item.tag}</Badge>}
-          {item.custom && <Badge>Added by you</Badge>}
-        </div>
-        {/* Small print, left out beside a phone's poster to leave it room. */}
-        {(note || item.addedAt) && (
-          <div className="mt-2.5 flex flex-col text-[12.5px] leading-[1.6] text-secondary max-[719px]:hidden">
-            {note && <p>{note}</p>}
-            {item.addedAt && (
-              <p>
-                Added on{" "}
-                <time dateTime={new Date(item.addedAt).toISOString()}>
-                  {new Date(item.addedAt).toLocaleDateString(undefined, {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </time>
-              </p>
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <p className="text-[14.5px] text-secondary">
+              {typeLabel(item.type)}
+              {item.year && ` · ${item.year}`}
+            </p>
+            {groupPill && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="size-1 rounded-full bg-border max-[719px]:hidden"
+                />
+                <span className="min-w-0 max-[719px]:hidden">{groupPill}</span>
+              </>
             )}
           </div>
-        )}
-      </div>
-
-      {item.sourceId && (
-        <div className="col-span-2 min-w-0 min-[720px]:col-span-1 min-[720px]:col-start-2">
-          <TitleDetails
-            key={item.id}
-            itemId={item.id}
-            sourceId={item.sourceId}
-          />
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <StatusPill status={statusOf(item.entries)} size="md" />
+            {total > 0 && (
+              <div className="flex items-center gap-2.5">
+                <div
+                  role="progressbar"
+                  aria-label={`${watched} of ${total} ${words.done}`}
+                  aria-valuemin={0}
+                  aria-valuemax={total}
+                  aria-valuenow={watched}
+                  className="h-1.5 w-[60px] overflow-hidden rounded-[3px] bg-border min-[720px]:w-[140px]"
+                >
+                  <div
+                    className="h-full rounded-[3px] bg-accent"
+                    style={{ width: `${(watched / total) * 100}%` }}
+                  />
+                </div>
+                <span className="text-[13px] font-semibold whitespace-nowrap text-secondary">
+                  {watched} of {total}
+                  <span className="max-[719px]:hidden"> {words.done}</span>
+                </span>
+              </div>
+            )}
+            {item.tag && <Badge>{item.tag}</Badge>}
+            {item.custom && <Badge>Added by you</Badge>}
+          </div>
+          {groupPill && (
+            <div className="mt-2 flex min-[720px]:hidden">{groupPill}</div>
+          )}
+          {/* One line of small print; left out beside a phone's poster. */}
+          {(note || item.addedAt || sourceTarget(item.sourceId)) && (
+            <div className="mt-2 flex items-baseline gap-3 text-[12.5px] text-secondary max-[719px]:hidden">
+              <p
+                title={[
+                  fullNote,
+                  item.addedAt &&
+                    `Added to library on ${new Date(item.addedAt).toLocaleDateString("en-US", { dateStyle: "medium" })}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                className="min-w-0 truncate"
+              >
+                {note}
+                {note && item.addedAt && <span> · </span>}
+                {item.addedAt && (
+                  <>
+                    Added{" "}
+                    <time dateTime={new Date(item.addedAt).toISOString()}>
+                      {new Date(item.addedAt).toLocaleDateString("en-US", {
+                        dateStyle: "medium",
+                      })}
+                    </time>
+                  </>
+                )}
+              </p>
+              <SourceLink
+                sourceId={item.sourceId}
+                className="ml-auto min-h-0 shrink-0 text-[12.5px] whitespace-nowrap"
+              />
+            </div>
+          )}
         </div>
-      )}
-      {/* The page's own menu, top right of the card. */}
-      <div className="absolute top-3.5 right-3.5 min-[720px]:top-5 min-[720px]:right-5">
-        {menu}
+
+        {item.sourceId && (
+          <div className="col-span-2 flex min-w-0 flex-col min-[720px]:flex-1">
+            <TitleDetails key={item.id} itemId={item.id} />
+          </div>
+        )}
       </div>
     </header>
   );

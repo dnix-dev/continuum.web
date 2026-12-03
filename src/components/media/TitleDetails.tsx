@@ -8,19 +8,12 @@ import { savesSettled } from "@/context/saveQueue";
 import type { TitleInfo } from "@/lib/titleInfo";
 import { FactGrid } from "./FactGrid";
 import { Overview } from "./Overview";
-import { SourceLink } from "./SourceLink";
 
 /**
  * What the source says, on the page itself: the description, the facts as small
  * tiles, the genres as chips, and the link back to the source at the foot.
  */
-export function TitleDetails({
-  itemId,
-  sourceId,
-}: {
-  itemId: string;
-  sourceId: string;
-}) {
+export function TitleDetails({ itemId }: { itemId: string }) {
   // `undefined` while loading, `null` if the source couldn't be asked.
   const [info, setInfo] = useState<TitleInfo | null>();
 
@@ -78,11 +71,15 @@ export function TitleDetails({
   const facts = info.facts.filter((fact) => fact.label !== "Genres");
 
   return (
-    <div className="flex flex-col pt-3 min-[720px]:pt-3">
+    <div className="flex flex-col pt-1 min-[720px]:flex-1">
       <Overview text={info.overview ?? "No description available."} compact />
       <FactGrid facts={facts} />
+      {/* Genres sit at the card's foot; the source link is in the small print. */}
       {genres && genres.length > 0 && (
-        <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-1.5">
+        <ul
+          aria-label="Genres"
+          className="mt-2 flex flex-wrap gap-1.5 max-[719px]:hidden min-[720px]:mt-auto min-[720px]:pt-3"
+        >
           {genres.map((genre) => (
             <li
               key={genre}
@@ -93,9 +90,6 @@ export function TitleDetails({
           ))}
         </ul>
       )}
-      <div className="-mb-1 pt-1.5">
-        <SourceLink sourceId={sourceId} />
-      </div>
     </div>
   );
 }

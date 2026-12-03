@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { checkEpisodes } from "@/app/app/actions";
 import { Button } from "@/components/ui/Button";
+import { Tip } from "@/components/ui/tip";
 import { RefreshIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -31,16 +32,28 @@ const labelOf =
       .filter(Boolean)
       .join(" ");
 
+/** Whether a source can be asked about this title's episodes or chapters. */
+export function canCheckEpisodes(item: MediaItem) {
+  return (
+    ((item.type === "series" || item.type === "anime") &&
+      Boolean(
+        item.sourceId?.startsWith("tmdb:") ||
+        item.sourceId?.startsWith("tvmaze:"),
+      )) ||
+    (["manga", "manhwa", "manhua", "novel"].includes(item.type) &&
+      Boolean(item.sourceId?.startsWith("mangaupdates:")))
+  );
+}
+
 /**
  * "Check for new episodes": asks the source for the show's episodes again,
  * rather than waiting for the next visit. Any it has are in the list at once;
- * this says which they are.
+ * the button sits in the title's header and the answer below it.
  */
-export function EpisodeCheck({ item }: { item: MediaItem }) {
+export function useEpisodeCheck(item: MediaItem) {
   const { reload, restoreDeleted } = useLibrary();
   // Episodes for shows, chapters for reading.
   const noun = entryNoun(item.type);
-  const label = labelOf(noun);
   const { show } = useToast();
   // `undefined` before asking, `null` if the source couldn't be asked.
   const [answer, setAnswer] = useState<EpisodeAnswer | null>();
@@ -56,6 +69,12 @@ export function EpisodeCheck({ item }: { item: MediaItem }) {
       show({
         variant: "success",
         title: `${count(found.added.length, noun)} added`,
+        description: item.title,
+      });
+    } else if (found?.found && !found.deleted.length) {
+      show({
+        variant: "success",
+        title: `No new ${noun}s`,
         description: item.title,
       });
     }
@@ -91,15 +110,51 @@ export function EpisodeCheck({ item }: { item: MediaItem }) {
     });
   };
 
+  return { noun, answer, checking, check, restoring, restore };
+}
+
+export type EpisodeCheckState = ReturnType<typeof useEpisodeCheck>;
+
+/** The icon button for the title's header; its words are the tooltip. */
+export function EpisodeCheckButton({
+  state: { noun, checking, check },
+}: {
+  state: EpisodeCheckState;
+}) {
+  const label = `Check for new ${noun}s`;
   return (
-    <section
-      aria-label={`${capital(noun)} check`}
-      className="flex flex-col items-start gap-3"
-    >
-      <Button variant="soft" disabled={checking} onClick={() => void check()}>
-        <RefreshIcon />
-        {checking ? "Checking…" : `Check for new ${noun}s`}
-      </Button>
+    <Tip label={checking ? "Checking…" : label} side="bottom">
+      <button
+        type="button"
+        aria-label={label}
+        aria-busy={checking}
+        disabled={checking}
+        onClick={() => void check()}
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 min-[720px]:size-10 [&_svg]:size-[18px]"
+      >
+        <span
+          className={
+            checking ? "animate-spin motion-reduce:animate-none" : undefined
+          }
+        >
+          <RefreshIcon />
+        </span>
+      </button>
+    </Tip>
+  );
+}
+
+/** What the check found, under the Continue row. */
+export function EpisodeCheckResults({
+  state: { noun, answer, restoring, restore },
+}: {
+  state: EpisodeCheckState;
+}) {
+  const label = labelOf(noun);
+  if (answer === undefined) return null;
+
+  return (
+    <section aria-label={`${capital(noun)} check`}>
       <div role="status" className="flex w-full flex-col gap-2">
         {answer === null && (
           <p className="text-secondary">

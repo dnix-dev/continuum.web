@@ -1,26 +1,69 @@
-import { groupBySeason, listHeading } from "@/lib/entries";
+import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { groupBySeason, listHeading, progressWords } from "@/lib/entries";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { SeasonGroup } from "./SeasonGroup";
 import { SortButton } from "./SortButton";
 
-/** Every season, in either order; the one you're up to starts open. */
+/**
+ * Every season in one card with its heading, in either order; the one you're
+ * up to starts open.
+ */
 export function SeasonList({
   openSeason,
   ...props
 }: Omit<EntriesProps, "groupName"> & { openSeason: number }) {
-  const newestFirst = useEntryEditing()?.newestFirst ?? false;
+  const editing = useEntryEditing();
+  const newestFirst = editing?.newestFirst ?? false;
   const seasons = groupBySeason(props.entries);
   if (newestFirst) seasons.reverse();
   // With one season, the order that changes is its episodes'.
   const heading = seasons.length > 1 ? "Seasons" : listHeading(props.type);
+  const count = seasons.length > 1 ? seasons.length : props.entries.length;
+  const sortable = props.entries.length > 1;
+
+  // On a phone the sort moves into the card's own menu, with marking them all.
+  const complete = props.entries.every((entry) => entry.watched);
+  const { done } = progressWords(props.type);
+  const menu: MenuAction[] = [
+    ...(sortable && editing
+      ? [
+          {
+            label: newestFirst ? "Show oldest first" : "Show newest first",
+            onSelect: editing.toggleSort,
+          },
+        ]
+      : []),
+    ...(props.entries.length > 1
+      ? [
+          {
+            label: `Mark all ${complete ? `un${done}` : done}`,
+            onSelect: () => props.onMark(props.entries, !complete),
+          },
+        ]
+      : []),
+  ];
 
   return (
-    <div className="flex flex-col gap-3">
-      {props.entries.length > 1 && (
-        <div className="flex items-center justify-between gap-2 pl-2">
+    <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
+      {sortable && (
+        <div className="flex min-h-10 items-center gap-2.5 px-1">
           <h2 className="text-[17px] font-bold">{heading}</h2>
-          <SortButton groupName={heading} />
+          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
+            {count}
+          </span>
+          <div className="ml-auto max-[719px]:hidden">
+            <SortButton groupName={heading} />
+          </div>
+          {menu.length > 0 && (
+            <div className="ml-auto min-[720px]:hidden">
+              <ActionMenu
+                label={`List options: ${heading}`}
+                actions={menu}
+                className="size-8 rounded-[10px] bg-hover"
+              />
+            </div>
+          )}
         </div>
       )}
       {seasons.map(([season, entries]) => (
@@ -32,6 +75,6 @@ export function SeasonList({
           defaultOpen={season === openSeason}
         />
       ))}
-    </div>
+    </section>
   );
 }

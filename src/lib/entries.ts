@@ -119,6 +119,19 @@ const formatWhen = (time: number | string) =>
     timeStyle: "short",
   }).format(new Date(time));
 
+/** The same, shorter: no year while it is this one ("Dec 3, 8:21 PM"). */
+const formatWhenShort = (time: number) => {
+  const date = new Date(time);
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(thisYear ? {} : { year: "numeric" }),
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+};
+
 const timeOf = (iso?: string) => (iso ? Date.parse(iso) : 0);
 
 /** The latest time given among these, or 0. */
@@ -157,6 +170,46 @@ function markedInfo(item: MediaItem) {
     entry,
     `Last changed to ${done} on ${formatWhen(item.progressAt)}`,
   );
+}
+
+/**
+ * The line under a title's name: the last mark with the entry it was made on
+ * ("Last changed to watched S1 · E8 on Dec 3, 2026, 8:13 PM"), or where you
+ * stopped, whichever was later; `null` when there is neither.
+ */
+export function lastChangedInfo(
+  item: MediaItem,
+  /** "Changed to watched S1 · E8 Dec 3, 8:21 PM", for a tight line. */
+  short = false,
+) {
+  const stopped = stoppedInfo(item);
+  const watched = item.entries.filter((entry) => entry.watched);
+  const { done, Done } = progressWords(item.type);
+  let marked: string | null = null;
+  if (watched.length && !item.progressAt) {
+    marked =
+      watched.length === item.entries.length
+        ? `${Done}, date not recorded`
+        : null;
+  } else if (watched.length && item.progressAt) {
+    // Bulk marking dates no entry, so then none is named.
+    const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
+    const entry =
+      latest >= item.progressAt
+        ? watched.find((one) => timeOf(one.watchedAt) === latest)
+        : undefined;
+    const which =
+      entry && item.entries.length > 1
+        ? ` ${entryLabel(item.type, entry)}`
+        : "";
+    marked = short
+      ? `Changed to ${done}${which} ${formatWhenShort(item.progressAt)}`
+      : `Last changed to ${done}${which} on ${formatWhen(item.progressAt)}`;
+  }
+  if (!marked || !stopped) return stopped ?? marked;
+  const stoppedLater =
+    timeOf(lastStopped(item).positionAt) > (item.progressAt ?? 0);
+  return stoppedLater ? stopped : marked;
 }
 
 /** Where you stopped, in the entry you did that for last. */

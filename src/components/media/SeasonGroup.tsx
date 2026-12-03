@@ -34,12 +34,18 @@ export function SeasonGroup({
       summary={watchedCount(props.entries)}
       status={statusOf(props.entries)}
       defaultOpen={defaultOpen}
+      season
       action={
         canMarkAll(props.entries) && (
-          <MarkAllButton {...props} groupName={name} />
+          <MarkAllButton
+            {...props}
+            responsive
+            className="min-h-9 px-3"
+            groupName={name}
+          />
         )
       }
-      className="rounded-[20px] border border-border bg-surface px-3 shadow-sm"
+      className="mt-1.5 rounded-[14px] border border-border bg-surface"
     >
       {newestFirst && add}
       <GroupedEntries {...props} groupName={name} />

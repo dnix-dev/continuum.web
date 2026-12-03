@@ -49,7 +49,7 @@ function Tile({
   return (
     <div
       className={cn(
-        "min-w-0 rounded-[14px] px-3 py-2.5 min-[720px]:px-3.5",
+        "min-w-0 rounded-[14px] px-3.5 py-[9px]",
         next
           ? "bg-accent-soft text-accent-hover ring-1 ring-accent/25 ring-inset"
           : "bg-hover",
@@ -66,7 +66,7 @@ function Tile({
       <dd
         title={value}
         className={cn(
-          "mt-[3px] truncate text-[15px] leading-snug",
+          "mt-0.5 truncate text-[15px] leading-snug",
           muted ? "font-medium text-muted" : "font-bold",
           !next && !muted && "text-primary",
         )}
