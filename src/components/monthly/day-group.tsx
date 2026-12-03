@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
-import { BookmarkIcon, CheckIcon } from "@/components/ui/icons";
+import { BookmarkIcon, DoneIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { typeInfo, typeLabel } from "@/lib/mediaTypes";
 import { dayHeading, type MonthTitle } from "@/lib/monthly";
@@ -30,7 +30,7 @@ export function DayHeader({ day, count }: { day: string; count: number }) {
   );
 }
 
-/** Where it stands: a pill with a bookmark and "Ch. 19", or a solid "Finished". */
+/** Where it stands: a pill with a bookmark and "Ch. 19", or a solid "Done". */
 function StatusPill({ done, text }: { done: boolean; text: string }) {
   return (
     <span
@@ -39,7 +39,7 @@ function StatusPill({ done, text }: { done: boolean; text: string }) {
         done ? "bg-accent text-on-accent" : "bg-accent-soft text-accent-hover",
       )}
     >
-      {done ? <CheckIcon /> : <BookmarkIcon />}
+      {done ? <DoneIcon /> : <BookmarkIcon />}
       {text}
     </span>
   );

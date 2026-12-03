@@ -3,14 +3,14 @@
 import { Poster } from "@/components/media/Poster";
 import {
   BookmarkIcon,
-  CheckIcon,
+  DoneIcon,
   ClockIcon,
   FolderIcon,
 } from "@/components/ui/icons";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
-import { statusOf, type Status } from "@/lib/status";
+import { STATUS_LABEL, statusOf, type Status } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 
@@ -22,18 +22,18 @@ const COLUMNS =
 
 const STATUS = {
   done: {
-    text: "Finished",
-    icon: <CheckIcon />,
+    text: STATUS_LABEL.done,
+    icon: <DoneIcon />,
     style:
       "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]",
   },
   progress: {
-    text: "Ongoing",
+    text: STATUS_LABEL.progress,
     icon: <BookmarkIcon />,
     style: "border border-accent/25 bg-accent-soft text-accent-hover",
   },
   new: {
-    text: "Not started",
+    text: STATUS_LABEL.new,
     icon: <ClockIcon />,
     style: "bg-hover text-secondary",
   },
@@ -42,7 +42,7 @@ const STATUS = {
   { text: string; icon: React.ReactNode; style: string }
 >;
 
-/** Where a title stands, always in words: Finished, Ongoing or Not started. */
+/** Where a title stands, always in words: Done, Ongoing or Not started. */
 function StatusPill({ status }: { status: Status }) {
   const { text, icon, style } = STATUS[status];
   return (

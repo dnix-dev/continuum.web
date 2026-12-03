@@ -13,11 +13,11 @@ const item = (
   entries: parts.map((part, i) => ({ id: String(i), title: "e", ...part })),
 });
 
-test("a finished title says Finished", () => {
+test("a finished title says Done", () => {
   assert.deepEqual(
     progressLabel(item("manga", [{ number: 1, watched: true }])),
     {
-      text: "Finished",
+      text: "Done",
       done: true,
     },
   );

@@ -8,13 +8,15 @@ import {
 } from "@/components/ui/icons";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { StatusFilter } from "@/lib/libraryFilter";
+import { STATUS_LABEL } from "@/lib/status";
 
 // The same marks the app uses for progress everywhere.
+// The words come from one place, so a tab, a badge and a pill never differ.
 const STATUSES = [
   { value: "all", label: "All", icon: <GridIcon /> },
-  { value: "ongoing", label: "Ongoing", icon: <BookmarkIcon /> },
-  { value: "done", label: "Done", icon: <DoneIcon /> },
-  { value: "new", label: "Not started", icon: <ClockIcon /> },
+  { value: "ongoing", label: STATUS_LABEL.progress, icon: <BookmarkIcon /> },
+  { value: "done", label: STATUS_LABEL.done, icon: <DoneIcon /> },
+  { value: "new", label: STATUS_LABEL.new, icon: <ClockIcon /> },
 ] as const;
 
 /** All, Ongoing, Done or Not started, as tabs that fit their words, each with its count. */

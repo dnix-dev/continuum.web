@@ -1,12 +1,12 @@
 import { getLastWatched } from "@/lib/entries";
 import { typeInfo } from "@/lib/mediaTypes";
-import { statusOf } from "@/lib/status";
+import { STATUS_LABEL, statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 
 const number = (value: number) => String(Number(value.toFixed(2)));
 
 /**
- * Where a title stands, in a few characters for a pill: "Finished" once all
+ * Where a title stands, in a few characters for a pill: "Done" once all
  * of it is done, otherwise "Ch. 19" or "Ep. 3" for the furthest one marked,
  * and "2 of 9" for films and anything without numbered parts.
  */
@@ -15,7 +15,7 @@ export function progressLabel(item: MediaItem): {
   done: boolean;
 } {
   if (statusOf(item.entries) === "done")
-    return { text: "Finished", done: true };
+    return { text: STATUS_LABEL.done, done: true };
   const last = getLastWatched(item);
   const unit = typeInfo(item.type).unit;
   if (last?.number !== undefined && unit === "chapter")

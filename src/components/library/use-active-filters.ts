@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { typeLabel } from "@/lib/mediaTypes";
 import { NO_FILTER, type LibraryFilter } from "@/lib/libraryFilter";
+import { STATUS_LABEL } from "@/lib/status";
 import type { MediaType } from "@/types/media";
 
 export type FilterKey = "status" | "type" | "year" | "group";
@@ -13,10 +14,11 @@ export interface ActiveFilter {
   valueLabel: string;
 }
 
+// The one set of status words, shared with the tabs, the badges and the pills.
 const STATUS_WORDS = {
-  ongoing: "Ongoing",
-  done: "Done",
-  new: "Not started",
+  ongoing: STATUS_LABEL.progress,
+  done: STATUS_LABEL.done,
+  new: STATUS_LABEL.new,
 } as const;
 
 /**
