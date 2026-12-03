@@ -188,6 +188,7 @@ export function SearchResults({
         <div className="w-56 max-w-[60%]">
           <Select
             prefix="Sort"
+            size="lg"
             leadingIcon={<SortIcon />}
             aria-label="Sort by"
             value={sort}

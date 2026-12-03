@@ -162,6 +162,7 @@ export function MonthlyView() {
               <div className="w-64 max-sm:w-44">
                 <Select
                   prefix="Sort"
+                  size="lg"
                   leadingIcon={<SortIcon />}
                   aria-label="Sort by"
                   value={sort}

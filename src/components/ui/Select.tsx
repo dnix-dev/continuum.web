@@ -90,7 +90,8 @@ interface Props {
   /** A muted word inside the control before the value ("Type  All"). */
   prefix?: string;
   leadingIcon?: ReactNode;
-  size?: "md" | "sm";
+  /** "lg" is as tall as the list / grid switch it sits beside. */
+  size?: "md" | "sm" | "lg";
   fullWidth?: boolean;
   invalid?: boolean;
   /** Not at its default: tinted with the accent, so you can see what is filtering. */
@@ -175,7 +176,7 @@ export function Select({
 
   const triggerClass = cn(
     TRIGGER,
-    size === "sm" ? "h-8 rounded-sm" : "h-10",
+    size === "sm" ? "h-8 rounded-sm" : size === "lg" ? "h-12" : "h-10",
     !fullWidth && "w-auto",
   );
   const chevron = (

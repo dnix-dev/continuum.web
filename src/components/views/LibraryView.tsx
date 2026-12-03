@@ -35,7 +35,7 @@ import {
   type StatusFilter,
 } from "@/lib/libraryFilter";
 import { typeLabel } from "@/lib/mediaTypes";
-import type { MediaType } from "@/types/media";
+import type { MediaItem, MediaType } from "@/types/media";
 
 const SORTS: { value: SortOrder; label: string }[] = [
   { value: "updated", label: "Recently updated" },
@@ -53,7 +53,7 @@ export function LibraryView({
   sort,
 }: {
   type?: MediaType;
-  /** Starts filtered to one group's id, or "any" for titles in a group. */
+  /** Starts filtered to one group's id; "any" opens the Groups page. */
   group?: string;
   /** Starts sorted by when titles were added or last updated. */
   sort?: "added" | "updated";
@@ -67,7 +67,23 @@ export function LibraryView({
     group: group ?? "all",
     sort: sort ?? NO_FILTER.sort,
   });
-  const shown = filterLibrary(library, filter);
+  // The Groups page counts and filters groups, not titles: a group is at the
+  // stage its titles are at together, as its tile says.
+  // Decided by how the page was opened, not by the menu: picking "Any group"
+  // on All Library only filters its titles.
+  const groupsPage = group === "any";
+  // A category's page is that category, as the Groups page is the groups: the
+  // menus that would widen or change it are not offered.
+  const categoryPage = Boolean(type);
+  const fixedPage = groupsPage || categoryPage;
+  // What the counts are of: the category's titles, not the whole library.
+  const scope = categoryPage
+    ? library.filter((item) => item.type === type)
+    : library;
+  const shown = filterLibrary(
+    library,
+    groupsPage ? { ...filter, status: "all" } : filter,
+  );
   // What is filtered, worked out from the filter itself. Sorting is not a
   // filter, so it never counts.
   const { active, count, clear, clearAll } = useActiveFilters(
@@ -90,6 +106,28 @@ export function LibraryView({
           : [],
       )
     : [];
+  const tilesAtStage = (status: StatusFilter) =>
+    groupTiles.filter(
+      (tile) =>
+        status === "all" ||
+        matchesStatus(
+          { entries: tile.items.flatMap((item) => item.entries) } as MediaItem,
+          status,
+        ),
+    );
+  // Named for where you came from (Categories, a group), as the sidebar is,
+  // and fixed while you change the filters.
+  const heading =
+    group === "any"
+      ? { title: "Groups", subtitle: "Every group in your library" }
+      : group && groups[group]
+        ? { title: groups[group], subtitle: "A group in your library" }
+        : type
+          ? {
+              title: typeLabel(type),
+              subtitle: `Your ${typeLabel(type)} titles`,
+            }
+          : { title: "All Library", subtitle: "Everything in your library" };
   const toolbar = useRef<HTMLDivElement>(null);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
@@ -114,13 +152,13 @@ export function LibraryView({
       )
         return;
       if (document.querySelector("[aria-modal='true']")) return;
-      if (!count) return;
+      if (!count || fixedPage) return;
       event.preventDefault();
       clearAll();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [count, clearAll]);
+  }, [count, clearAll, fixedPage]);
 
   if (!library.length) {
     return (
@@ -136,12 +174,19 @@ export function LibraryView({
     );
   }
 
-  const statusCounts: Record<StatusFilter, number> = {
-    all: library.length,
-    ongoing: library.filter((item) => matchesStatus(item, "ongoing")).length,
-    done: library.filter((item) => matchesStatus(item, "done")).length,
-    new: library.filter((item) => matchesStatus(item, "new")).length,
-  };
+  const statusCounts: Record<StatusFilter, number> = groupsPage
+    ? {
+        all: groupTiles.length,
+        ongoing: tilesAtStage("ongoing").length,
+        done: tilesAtStage("done").length,
+        new: tilesAtStage("new").length,
+      }
+    : {
+        all: scope.length,
+        ongoing: scope.filter((item) => matchesStatus(item, "ongoing")).length,
+        done: scope.filter((item) => matchesStatus(item, "done")).length,
+        new: scope.filter((item) => matchesStatus(item, "new")).length,
+      };
 
   return (
     // One column, one left edge: the header, the controls, the chips and the
@@ -149,11 +194,9 @@ export function LibraryView({
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5">
       <header className="flex flex-col gap-1.5">
         <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
-          All Library
+          {heading.title}
         </h1>
-        <p className="text-[0.9375rem] text-secondary">
-          Everything in your library
-        </p>
+        <p className="text-[0.9375rem] text-secondary">{heading.subtitle}</p>
       </header>
 
       <div ref={toolbar} className="flex flex-col gap-4">
@@ -169,6 +212,7 @@ export function LibraryView({
             <div className="w-64 max-sm:w-44">
               <Select
                 prefix="Sort"
+                size="lg"
                 leadingIcon={<SortIcon />}
                 aria-label="Sort by"
                 value={filter.sort}
@@ -183,50 +227,54 @@ export function LibraryView({
         </div>
         {/* What to show: the filters, in a row of their own. */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="w-full sm:w-56">
-            <Select
-              prefix="Type"
-              active={filter.type !== "all"}
-              leadingIcon={<FilterIcon />}
-              aria-label="Type"
-              value={filter.type}
-              onValueChange={(next) =>
-                setFilter({
-                  ...filter,
-                  type: next as LibraryFilter["type"],
-                })
-              }
-              options={[
-                { value: "all", label: "All", count: library.length },
-                ...typesIn(library).map((type) => ({
-                  ...type,
-                  count: library.filter((item) => item.type === type.value)
-                    .length,
-                })),
-              ]}
-            />
-          </div>
-          <div className="w-full sm:w-56">
-            <Select
-              prefix="Year"
-              active={filter.year !== "all"}
-              leadingIcon={<CalendarIcon />}
-              aria-label="Year"
-              value={filter.year}
-              onValueChange={(next) => setFilter({ ...filter, year: next })}
-              options={[
-                { value: "all", label: "All", count: library.length },
-                ...yearsIn(library).map((year) => ({
-                  value: year,
-                  label: year,
-                  count: library.filter((item) => String(item.year) === year)
-                    .length,
-                })),
-              ]}
-            />
-          </div>
+          {!fixedPage && (
+            <div className="w-full sm:w-56">
+              <Select
+                prefix="Type"
+                active={filter.type !== "all"}
+                leadingIcon={<FilterIcon />}
+                aria-label="Type"
+                value={filter.type}
+                onValueChange={(next) =>
+                  setFilter({
+                    ...filter,
+                    type: next as LibraryFilter["type"],
+                  })
+                }
+                options={[
+                  { value: "all", label: "All", count: library.length },
+                  ...typesIn(library).map((type) => ({
+                    ...type,
+                    count: library.filter((item) => item.type === type.value)
+                      .length,
+                  })),
+                ]}
+              />
+            </div>
+          )}
+          {!fixedPage && (
+            <div className="w-full sm:w-56">
+              <Select
+                prefix="Year"
+                active={filter.year !== "all"}
+                leadingIcon={<CalendarIcon />}
+                aria-label="Year"
+                value={filter.year}
+                onValueChange={(next) => setFilter({ ...filter, year: next })}
+                options={[
+                  { value: "all", label: "All", count: library.length },
+                  ...yearsIn(library).map((year) => ({
+                    value: year,
+                    label: year,
+                    count: library.filter((item) => String(item.year) === year)
+                      .length,
+                  })),
+                ]}
+              />
+            </div>
+          )}
           {/* In the Groups view the tiles are the list of groups, so no menu. */}
-          {groupList.length > 0 && filter.group !== "any" && (
+          {groupList.length > 0 && !fixedPage && (
             <div className="w-full sm:w-56">
               <Select
                 prefix="Group"
@@ -237,7 +285,11 @@ export function LibraryView({
                 onValueChange={(next) => setFilter({ ...filter, group: next })}
                 options={[
                   { value: "all", label: "All", count: library.length },
-                  { value: "any", label: "Any group", count: groupList.length },
+                  {
+                    value: "any",
+                    label: "Any group",
+                    count: library.filter((item) => item.groupId).length,
+                  },
                   ...groupList.map((one) => ({
                     value: one.id,
                     label: one.name,
@@ -247,18 +299,33 @@ export function LibraryView({
               />
             </div>
           )}
-          <ClearFiltersButton count={count} onClear={clearAll} />
+          {!fixedPage && (
+            <ClearFiltersButton count={count} onClear={clearAll} />
+          )}
         </div>
       </div>
 
-      <FilterChips
-        filters={active}
-        visible={filter.group === "any" ? groupTiles.length : shown.length}
-        total={filter.group === "any" ? groupList.length : library.length}
-        unit={filter.group === "any" ? " groups" : ""}
-        onRemove={clear}
-        focusFallback={focusToolbar}
-      />
+      {/* The tabs above already say which status is shown, so on a page that
+          is fixed to a category or the groups there is no chip row to repeat it. */}
+      {!fixedPage && (
+        <FilterChips
+          // The group filter is the page itself here, so it is no chip to drop.
+          filters={
+            groupsPage
+              ? active.filter((one) => one.key !== "group")
+              : categoryPage
+                ? active.filter((one) => one.key !== "type")
+                : active
+          }
+          visible={
+            groupsPage ? tilesAtStage(filter.status).length : shown.length
+          }
+          total={groupsPage ? groupList.length : scope.length}
+          unit={groupsPage ? " groups" : ""}
+          onRemove={clear}
+          focusFallback={focusToolbar}
+        />
+      )}
       {/* One group chosen: its banner, with the way to its own page. */}
       {groups[filter.group] && (
         <GroupBanner
@@ -268,11 +335,11 @@ export function LibraryView({
         />
       )}
 
-      {shown.length && filter.group === "any" ? (
+      {groupsPage && tilesAtStage(filter.status).length ? (
         // Groups chosen from Categories: one tile for each group, not the
         // titles inside it. Each opens the group's own page.
-        <GroupGrid groups={groupTiles} />
-      ) : shown.length ? (
+        <GroupGrid groups={tilesAtStage(filter.status)} />
+      ) : !groupsPage && shown.length ? (
         layout === "list" ? (
           // Rows with real columns (title, type, year, group, status).
           <LibraryList
@@ -291,6 +358,14 @@ export function LibraryView({
             }))}
           />
         )
+      ) : fixedPage ? (
+        // Only the stage can be changed here, so that is all there is to undo.
+        <FilteredEmpty
+          title="Nothing at this stage"
+          hint="Try another status to see more."
+          action="Show all"
+          onClear={() => setFilter({ ...filter, status: "all" })}
+        />
       ) : (
         <FilteredEmpty onClear={clearAll} />
       )}
