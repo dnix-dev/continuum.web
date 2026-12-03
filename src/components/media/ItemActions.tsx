@@ -69,8 +69,10 @@ export function ItemActions({
           },
         ]
       : []),
-    // The small print has the link on a desktop; a phone has it here.
-    ...(sourceTarget(item.sourceId)
+    // The small print has the link on a desktop; a phone has it here. Not for
+    // MangaUpdates, which has no link in the menu.
+    ...(sourceTarget(item.sourceId) &&
+    sourceTarget(item.sourceId)?.name !== "MangaUpdates"
       ? [
           {
             label: `Open on ${sourceTarget(item.sourceId)?.name}`,
@@ -86,10 +88,6 @@ export function ItemActions({
         ]
       : []),
     { label: "Set tag", onSelect: () => show("tag") },
-    {
-      label: item.posterUrl ? "Change poster" : "Add poster",
-      onSelect: () => show("poster"),
-    },
     item.groupId
       ? {
           label: "Remove from group",

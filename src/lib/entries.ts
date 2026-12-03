@@ -173,6 +173,21 @@ function markedInfo(item: MediaItem) {
 }
 
 /**
+ * The entry the last mark was made on, as its label ("S1 · E2 Title"), for
+ * lists of more than one; `undefined` otherwise.
+ */
+export function lastChangedLabel(item: MediaItem) {
+  const watched = item.entries.filter((entry) => entry.watched);
+  if (!watched.length || !item.progressAt || item.entries.length < 2) {
+    return undefined;
+  }
+  const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
+  if (latest < item.progressAt) return undefined;
+  const entry = watched.find((one) => timeOf(one.watchedAt) === latest);
+  return entry && entryLabel(item.type, entry);
+}
+
+/**
  * The line under a title's name: the last mark with the entry it was made on
  * ("Last changed to watched S1 · E8 on Dec 3, 2026, 8:13 PM"), or where you
  * stopped, whichever was later; `null` when there is neither.
@@ -199,12 +214,11 @@ export function lastChangedInfo(
         ? watched.find((one) => timeOf(one.watchedAt) === latest)
         : undefined;
     const which =
-      entry && item.entries.length > 1
-        ? ` ${entryLabel(item.type, entry)}`
-        : "";
+      entry && item.entries.length > 1 ? entryLabel(item.type, entry) : "";
     marked = short
-      ? `Changed to ${done}${which} ${formatWhenShort(item.progressAt)}`
-      : `Last changed to ${done}${which} on ${formatWhen(item.progressAt)}`;
+      ? // The short line has an icon for the word, so it is left out here.
+        [which, formatWhenShort(item.progressAt)].filter(Boolean).join(" ")
+      : `Last changed to ${done}${which && ` ${which}`} on <i>${formatWhen(item.progressAt)}</i>`;
   }
   if (!marked || !stopped) return stopped ?? marked;
   const stoppedLater =

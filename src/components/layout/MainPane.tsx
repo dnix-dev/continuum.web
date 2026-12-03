@@ -89,7 +89,7 @@ export function MainPane() {
           // Only the dashboard fills the screen with columns of cards; the rest
           // read as one.
           view.name !== "home" && "max-w-3xl",
-          // On desktop every other page takes 85% of the space,
+          // On desktop every other page takes 90% of the space,
           // and never less than the narrow ones get.
           (view.name === "search" ||
             view.name === "media" ||
@@ -98,7 +98,7 @@ export function MainPane() {
             view.name === "categories" ||
             view.name === "monthly" ||
             view.name === "settings") &&
-            "lg:max-w-[max(48rem,85%)]",
+            "lg:max-w-[max(48rem,90%)]",
         )}
       >
         {renderView(view)}

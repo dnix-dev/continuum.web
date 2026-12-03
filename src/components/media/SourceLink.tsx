@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { GlobeIcon } from "@/components/ui/icons";
 
 /** Where a title's data came from, if it has a page to go to. */
 export function sourceTarget(sourceId?: string) {
@@ -32,12 +33,15 @@ export function SourceLink({
       href={target.href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={`Data from ${target.name}`}
+      title={`Data from ${target.name}`}
       className={cn(
-        "inline-flex min-h-11 items-center text-caption text-secondary underline underline-offset-2 hover:text-primary",
+        "inline-flex min-h-11 items-center gap-1.5 text-caption text-secondary underline underline-offset-2 hover:text-primary [&_svg]:size-3.5 [&_svg]:shrink-0",
         className,
       )}
     >
-      Data from {target.name}
+      <GlobeIcon />
+      {target.name}
     </a>
   );
 }

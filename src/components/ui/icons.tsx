@@ -161,6 +161,18 @@ export const BookIcon = () => (
     <path d="M12 6.5C10.5 5.2 8.2 4.5 5 4.5v13c3.2 0 5.5.7 7 2 1.5-1.3 3.8-2 7-2v-13c-3.2 0-5.5.7-7 2zM12 6.5v13" />
   </Icon>
 );
+export const GlobeIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z" />
+  </Icon>
+);
+export const FileTextIcon = () => (
+  <Icon>
+    <path d="M7 3.5h7l4 4V19.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 017 19.5v-16z" />
+    <path d="M9.5 12h5M9.5 15.5h5" />
+  </Icon>
+);
 export const ClapperIcon = () => (
   <Icon>
     <rect x="3.5" y="9.5" width="17" height="10" rx="2" />

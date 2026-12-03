@@ -17,6 +17,7 @@ import { EntryEditingContext } from "@/components/media/EntryEditing";
 import { GroupSuggestion } from "@/components/media/GroupSuggestion";
 import { MediaSkeleton } from "@/components/media/MediaSkeleton";
 import { NotesCard } from "@/components/media/NotesCard";
+import { NotesStrip } from "@/components/media/NotesStrip";
 import { ItemActions } from "@/components/media/ItemActions";
 import { MarkingBar } from "@/components/media/MarkingBar";
 import { useMarking } from "@/components/media/useMarking";
@@ -146,13 +147,15 @@ function MediaDetails({ item }: { item: MediaItem }) {
         onAddNote={showNote ? undefined : () => setAddingNote(true)}
       />
       <ContinueFrom item={item} onMarkNext={marking.markNext} />
-      {showNote && (
+      {showNote ? (
         <NotesCard
           notes={item.notes ?? ""}
           autoFocus={addingNote}
           onSave={(notes) => setNotes(item.id, notes)}
           onClose={() => setAddingNote(false)}
         />
+      ) : (
+        <NotesStrip onAdd={() => setAddingNote(true)} />
       )}
       {item.type === "collection" && (
         <CollectionCheckResults item={item} state={collection} />

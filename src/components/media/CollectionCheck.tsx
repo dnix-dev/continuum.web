@@ -25,6 +25,14 @@ import type { MediaItem, SearchResult } from "@/types/media";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
+/**
+ * TMDB's collections are lists of movies (its /collection answer and its info
+ * panel both say "movies"), so the wording follows that: "movie"/"movies".
+ */
+const filmWords = (type: MediaItem["type"]): [string, string] =>
+  type === "movie" || type === "collection"
+    ? ["movie", "movies"]
+    : ["film", "films"];
 const yearOf = (date?: string) => date?.slice(0, 4);
 
 /** A film of TMDB's as the same result the Add page shows, to reuse its cards. */
@@ -53,7 +61,18 @@ export function useCollectionCheck(item: MediaItem) {
 
   const check = async () => {
     setChecking(true);
-    setAnswer(await checkCollection(item.id).catch(() => null));
+    const found = await checkCollection(item.id).catch(() => null);
+    setAnswer(found);
+    if (found?.found) {
+      const { missing, outdated } = compareCollection(item.entries, found.films);
+      if (!missing.length && !outdated.length) {
+        show({
+          variant: "success",
+          title: "Up to date",
+          description: `Your list matches the source (${plural(found.films.length, ...filmWords(item.type))}).`,
+        });
+      }
+    }
     setChecking(false);
   };
   // Worked out from the list as it is now, so adding a film clears it.
@@ -90,7 +109,7 @@ export function useCollectionCheck(item: MediaItem) {
       title:
         films.length === 1
           ? "Added to collection"
-          : `Added ${films.length} films to collection`,
+          : `Added ${plural(films.length, ...filmWords(item.type))} to collection`,
       description: films.length === 1 ? films[0].title : item.title,
     });
   };
@@ -159,20 +178,12 @@ export function CollectionCheckResults({
             compare it with.
           </p>
         )}
-        {answer?.found &&
-          diff &&
-          !diff.missing.length &&
-          !diff.outdated.length && (
-            <p className="text-secondary">
-              Up to date. Your list matches TMDB&apos;s {answer.name} (
-              {plural(answer.films.length, "film", "films")}).
-            </p>
-          )}
         {diff && diff.missing.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-semibold text-primary">
-                {plural(diff.missing.length, "film", "films")} not in your list
+                {plural(diff.missing.length, ...filmWords(item.type))} not in
+                your list
               </p>
               <div className="flex items-center gap-2">
                 {diff.missing.length > 1 && (
@@ -187,7 +198,7 @@ export function CollectionCheckResults({
               </div>
             </div>
             <ul
-              aria-label="Films not in your list"
+              aria-label={`${filmWords(item.type)[1][0].toUpperCase()}${filmWords(item.type)[1].slice(1)} not in your list`}
               className={
                 layout === "grid"
                   ? cn(CARD_COLUMNS, "gap-4 lg:gap-5")

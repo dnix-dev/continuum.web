@@ -4,7 +4,12 @@ import { entryLabel, progressWords, rowTitle, unitName } from "@/lib/entries";
 import type { Entry, MediaItem } from "@/types/media";
 
 export type Notice =
-  | { kind: "offer"; entryId: string }
+  | {
+      kind: "offer";
+      entryId: string;
+      /** Marking the ones before it, or unmarking the ones after it. */
+      watched: boolean;
+    }
   | {
       kind: "undo";
       /** Marked something, or deleted it: the toast looks different. */
@@ -22,6 +27,12 @@ function unwatchedBefore({ entries }: MediaItem, entryId: string) {
   return entries.slice(0, Math.max(index, 0)).filter((entry) => !entry.watched);
 }
 
+/** Watched entries that come later in release order. */
+function watchedAfter({ entries }: MediaItem, entryId: string) {
+  const index = entries.findIndex((entry) => entry.id === entryId);
+  return index < 0 ? [] : entries.slice(index + 1).filter((entry) => entry.watched);
+}
+
 /** Marking and deleting entries of one title, with a one-step undo. */
 export function useMarking(item: MediaItem) {
   const {
@@ -34,14 +45,24 @@ export function useMarking(item: MediaItem) {
   const [notice, setNotice] = useState<Notice | null>(null);
 
   const toggle = (entryId: string) => {
-    const marking = !item.entries.find((entry) => entry.id === entryId)
-      ?.watched;
+    const entry = item.entries.find((one) => one.id === entryId);
+    if (!entry) return;
+    const marking = !entry.watched;
+    const { done, Done } = progressWords(item.type);
     toggleWatched(item.id, entryId);
-    // Only offered; earlier entries are never marked automatically.
+    // Only offered; the others are never changed automatically. Otherwise the
+    // change is said, with Undo, as the Mark button's is.
     setNotice(
       marking && unwatchedBefore(item, entryId).length
-        ? { kind: "offer", entryId }
-        : null,
+        ? { kind: "offer", entryId, watched: true }
+        : !marking && watchedAfter(item, entryId).length
+          ? { kind: "offer", entryId, watched: false }
+          : {
+            kind: "undo",
+            title: marking ? `Marked as ${Done}` : `Marked as un${done}`,
+            description: `${item.title} · ${entryLabel(item.type, entry)}`,
+            revert: () => restoreEntries(item.id, [entry], item.progressAt),
+          },
     );
   };
 
@@ -91,12 +112,17 @@ export function useMarking(item: MediaItem) {
     setNotice(null);
   };
 
-  const earlier =
-    notice?.kind === "offer" ? unwatchedBefore(item, notice.entryId) : [];
+  // The entries the offer is about: unwatched before, or watched after.
+  const offered =
+    notice?.kind === "offer"
+      ? notice.watched
+        ? unwatchedBefore(item, notice.entryId)
+        : watchedAfter(item, notice.entryId)
+      : [];
 
   return {
     notice,
-    earlier,
+    offered,
     toggle,
     mark,
     markNext,

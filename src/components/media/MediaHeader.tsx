@@ -3,9 +3,20 @@
 import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { ChevronRightIcon, LayersIcon } from "@/components/ui/icons";
+import {
+  BookIcon,
+  ChevronRightIcon,
+  DoneIcon,
+  LayersIcon,
+  PlusIcon,
+  TvIcon,
+} from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
-import { lastChangedInfo, progressWords } from "@/lib/entries";
+import {
+  lastChangedInfo,
+  lastChangedLabel,
+  progressWords,
+} from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
@@ -15,6 +26,13 @@ import { PosterButton } from "./PosterButton";
 import { PosterViewer } from "./PosterViewer";
 import { SourceLink, sourceTarget } from "./SourceLink";
 import { TitleDetails } from "./TitleDetails";
+
+/** A book for reading, a screen for watching, a tick for the rest. */
+function ProgressIcon({ done }: { done: string }) {
+  if (done === "read") return <BookIcon />;
+  if (done === "watched") return <TvIcon />;
+  return <DoneIcon />;
+}
 
 /**
  * The top of a title's page, as one card: the poster, then the name, where it
@@ -39,6 +57,7 @@ export function MediaHeader({
   const words = progressWords(item.type);
   const note = lastChangedInfo(item, true);
   const fullNote = lastChangedInfo(item);
+  const lead = lastChangedLabel(item);
   const { groups } = useLibrary();
   const groupName = item.groupId ? groups[item.groupId] : undefined;
   const [enlarged, setEnlarged] = useState(false);
@@ -166,25 +185,43 @@ export function MediaHeader({
                 ]
                   .filter(Boolean)
                   .join(" · ")}
-                className="min-w-0 truncate"
+                className="flex min-w-0 items-center gap-4"
               >
-                {note}
-                {note && item.addedAt && <span> · </span>}
+                {note && (
+                  <span className="inline-flex min-w-0 items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+                    <ProgressIcon done={words.done} />
+                    <span className="truncate">
+                      {lead && note?.startsWith(lead) ? (
+                        <>
+                          <strong className="font-semibold text-primary">
+                            {lead}
+                          </strong>
+                          {note.slice(lead.length)}
+                        </>
+                      ) : (
+                        note
+                      )}
+                    </span>
+                  </span>
+                )}
                 {item.addedAt && (
-                  <>
-                    Added{" "}
+                  <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0">
+                    <PlusIcon />
+                    <span className="sr-only">Added</span>
                     <time dateTime={new Date(item.addedAt).toISOString()}>
                       {new Date(item.addedAt).toLocaleDateString("en-US", {
                         dateStyle: "medium",
                       })}
                     </time>
-                  </>
+                  </span>
+                )}
+                {sourceTarget(item.sourceId) && (
+                  <SourceLink
+                    sourceId={item.sourceId}
+                    className="min-h-0 shrink-0 whitespace-nowrap text-[12.5px]"
+                  />
                 )}
               </p>
-              <SourceLink
-                sourceId={item.sourceId}
-                className="ml-auto min-h-0 shrink-0 text-[12.5px] whitespace-nowrap"
-              />
             </div>
           )}
         </div>

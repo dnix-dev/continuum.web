@@ -26,7 +26,7 @@ export interface CatalogData {
 }
 
 /** Keeps what is already out; a title not out yet keeps everything listed. */
-export function released(entries: CatalogEntryData[]) {
+export function released<T extends { releaseDate?: string }>(entries: T[]): T[] {
   const today = new Date().toISOString().slice(0, 10);
   const out = entries.filter(
     (entry) => entry.releaseDate && entry.releaseDate <= today,

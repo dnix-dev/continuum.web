@@ -13,7 +13,7 @@ export interface EntriesProps {
 
 export function EntryRows({ type, entries, nextId, onToggle }: EntriesProps) {
   return (
-    <ul className="flex flex-col gap-1 pb-2">
+    <ul className="flex flex-col gap-1">
       {entries.map((entry, index) => (
         <li key={entry.id} data-entry-id={entry.id}>
           <EntryRow

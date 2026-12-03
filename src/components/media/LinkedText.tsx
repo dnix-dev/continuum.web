@@ -1,9 +1,18 @@
+import { cn } from "@/lib/cn";
 import { linkify } from "@/lib/linkify";
 
 /** User text with clickable web links. Never uses raw HTML. */
-export function LinkedText({ value }: { value: string }) {
+export function LinkedText({
+  value,
+  className,
+}: {
+  value: string;
+  className?: string;
+}) {
   return (
-    <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">
+    <p
+      className={cn("[overflow-wrap:anywhere] whitespace-pre-wrap", className)}
+    >
       {linkify(value).map((part, index) =>
         part.href ? (
           <a

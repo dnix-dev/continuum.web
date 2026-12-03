@@ -30,6 +30,8 @@ export function GroupHeader({
   const [draft, setDraft] = useState(name);
   const menuButton = useRef<HTMLButtonElement>(null);
   const opening = useRef(false);
+  // Save waits for a real change to a name that isn't empty.
+  const changed = draft.trim() !== "" && draft.trim() !== name;
 
   const show = (panel: Panel) => {
     opening.current = true;
@@ -110,7 +112,7 @@ export function GroupHeader({
           onSubmit={rename}
           onKeyDown={(event) => event.key === "Escape" && close()}
           aria-label="Rename group"
-          className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-sm"
+          className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm min-[720px]:p-4"
         >
           <Field
             label="Group name"
@@ -119,11 +121,16 @@ export function GroupHeader({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <div className="flex justify-end gap-2">
+          <div className="flex items-center justify-end gap-2">
+            <p role="status" className="mr-auto text-caption text-secondary">
+              {changed ? "Not saved yet" : ""}
+            </p>
             <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
-            <Button type="submit">Save</Button>
+            <Button type="submit" disabled={!changed}>
+              Save
+            </Button>
           </div>
         </form>
       )}

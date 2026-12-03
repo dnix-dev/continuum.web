@@ -4,7 +4,7 @@ import { duration, facts, type TitleInfo } from "@/lib/titleInfo";
 import { clean, getJson, isoDate, safeImage } from "./http";
 import { mangaUpdatesInfo } from "./mangaupdates";
 import { IMAGE, tmdbGet } from "./tmdb";
-import type { SourceName } from "./types";
+import { released, type SourceName } from "./types";
 
 const MAX_OVERVIEW = 2000;
 
@@ -32,7 +32,7 @@ export interface TmdbInfo {
   last_episode_to_air?: { runtime?: number | null } | null;
   number_of_seasons?: number;
   number_of_episodes?: number;
-  parts?: unknown[];
+  parts?: { release_date?: string | null }[];
   poster_path?: string | null;
 }
 
@@ -60,7 +60,16 @@ export function fromTmdb(kind: string, data: TmdbInfo): TitleInfo {
             ["First aired", day(data.first_air_date)],
           ] satisfies Fact[])
         : []),
-      ["Movies", data.parts?.length],
+      // Released films only, as the collection's list shows them.
+      [
+        "Movies",
+        data.parts &&
+          released(
+            data.parts.map((part) => ({
+              releaseDate: part.release_date ?? undefined,
+            })),
+          ).length,
+      ],
       ["Genres", names(data.genres)],
       ["Status", clean(data.status, "", 40)],
     ]),

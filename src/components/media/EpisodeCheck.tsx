@@ -74,8 +74,8 @@ export function useEpisodeCheck(item: MediaItem) {
     } else if (found?.found && !found.deleted.length) {
       show({
         variant: "success",
-        title: `No new ${noun}s`,
-        description: item.title,
+        title: "Up to date",
+        description: `Your list has no ${noun}s missing from the source.`,
       });
     }
     setChecking(false);
@@ -164,11 +164,6 @@ export function EpisodeCheckResults({
         {answer?.found === false && (
           <p className="text-secondary">
             This title has no source to compare with.
-          </p>
-        )}
-        {answer?.found && !answer.added.length && !answer.deleted.length && (
-          <p className="text-secondary">
-            Up to date. The source has no {noun}s yours lacks.
           </p>
         )}
         {answer?.found && answer.added.length > 0 && (

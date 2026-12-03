@@ -7,23 +7,29 @@ import type { useMarking } from "./useMarking";
 /** The catch-up offer, or Undo, said as a toast. */
 export function MarkingBar({
   type,
-  marking: { notice, earlier, mark, undo, dismiss },
+  marking: { notice, offered, mark, undo, dismiss },
 }: {
   type: MediaType;
   marking: ReturnType<typeof useMarking>;
 }) {
   const { done } = progressWords(type);
-  const count = earlier.length;
+  const count = offered.length;
 
   const toast = useMemo<Notice | undefined>(() => {
     if (notice?.kind === "offer" && count > 0) {
+      const { watched } = notice;
       return {
         variant: "info",
-        title: `Mark the ${count} earlier ${unitName(type, count)} too?`,
-        description: `They aren't ${done} yet`,
+        title: watched
+          ? `Mark the ${count} earlier ${unitName(type, count)} too?`
+          : `Unmark the ${count} later ${unitName(type, count)} too?`,
+        description: watched ? `They aren't ${done} yet` : `They're ${done} too`,
         // An offer, so it waits a little longer than a plain message.
         duration: 8000,
-        action: { label: "Mark all", onSelect: () => mark(earlier, true) },
+        action: {
+          label: watched ? "Mark all" : "Unmark all",
+          onSelect: () => mark(offered, watched),
+        },
       };
     }
     if (notice?.kind === "undo") {
@@ -39,7 +45,7 @@ export function MarkingBar({
       };
     }
     return undefined;
-    // `earlier` is worked out afresh each time; the notice and its count say when it changes.
+    // `offered` is worked out afresh each time; the notice and its count say when it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notice, count]);
 

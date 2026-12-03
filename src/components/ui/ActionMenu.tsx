@@ -69,14 +69,14 @@ export function ActionMenu({
         <MoreIcon />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner align="end" sideOffset={4} className="z-20">
+        <Menu.Positioner align="end" sideOffset={6} className="z-20">
           <Menu.Popup
             finalFocus={() => !keepFocus?.()}
-            className="min-w-52 rounded-md border border-border bg-raised p-1 shadow-lg"
+            className="min-w-56 rounded-[16px] border border-border bg-raised p-1.5 shadow-lg"
           >
             <Menu.Group>
               {info && (
-                <Menu.GroupLabel className="mb-1 border-b border-border px-3 py-2 text-caption text-secondary">
+                <Menu.GroupLabel className="mb-1.5 border-b border-border px-3.5 py-2.5 text-caption text-secondary">
                   {info}
                 </Menu.GroupLabel>
               )}
@@ -85,7 +85,7 @@ export function ActionMenu({
                   key={action.label}
                   onClick={action.onSelect}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-center rounded-sm px-3 data-highlighted:bg-hover",
+                    "flex min-h-11 cursor-pointer items-center rounded-[12px] px-3.5 text-[14.5px] data-highlighted:bg-hover",
                     action.danger && "text-danger",
                   )}
                 >
