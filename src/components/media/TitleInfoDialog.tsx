@@ -1,7 +1,6 @@
-import { Dialog } from "@base-ui/react/dialog";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/lib/cn";
+import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
 import type { TitleInfo } from "@/lib/titleInfo";
 import { Poster } from "./Poster";
 import { FactGrid } from "./FactGrid";
@@ -48,9 +47,14 @@ export function InfoBody({
       ) : (
         <dl className="flex flex-col divide-y divide-border">
           {info.facts.map(({ label, value }) => (
-            <div key={label} className="flex gap-3 py-2">
-              <dt className="w-32 shrink-0 text-secondary">{label}</dt>
-              <dd className="min-w-0 font-medium break-words">{value}</dd>
+            <div
+              key={label}
+              className="flex min-h-11 items-center justify-between gap-4 py-2"
+            >
+              <dt className="shrink-0 text-secondary">{label}</dt>
+              <dd className="min-w-0 text-right font-semibold break-words text-primary">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
@@ -59,7 +63,6 @@ export function InfoBody({
   );
 }
 
-/** Escape, a backdrop tap and focus are handled by Base UI. */
 export function TitleInfoDialog({
   open,
   onOpenChange,
@@ -78,80 +81,44 @@ export function TitleInfoDialog({
   /** For a film in a list; a title's page already shows its poster. */
   withPoster?: boolean;
 }) {
+  if (!open) return null;
   const poster = withPoster ? info?.posterUrl : undefined;
-  // For a film from 640px: the poster fills the left side, and only the words
-  // beside it scroll. On phones the whole window scrolls.
-  const column = withPoster && "sm:col-start-2 sm:px-5";
-  const art = "sm:col-start-1 sm:row-span-3 sm:row-start-1 sm:size-full";
+  // The picture fills the side of the panel (the top of a phone's sheet); a
+  // blank one stands in while loading, so the panel never changes size.
+  const media = !withPoster ? undefined : poster ? (
+    <Poster id={sourceId} title={title} src={poster} className="rounded-none" />
+  ) : info === undefined ? (
+    <Skeleton className="rounded-none" />
+  ) : (
+    <Poster id={sourceId} title={title} className="rounded-none" />
+  );
+
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-30 bg-backdrop" />
-        <Dialog.Popup
-          className={cn(
-            "fixed top-1/2 left-1/2 z-30 flex max-h-[85dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto overscroll-contain rounded-lg bg-raised p-5 shadow-lg",
-            // A set size from the start, so it doesn't jump on loading.
-            withPoster &&
-              "sm:grid sm:h-[min(30rem,85dvh)] sm:w-[min(46rem,calc(100vw-2rem))] sm:grid-cols-[min(20rem,45%)_minmax(0,1fr)] sm:grid-rows-[auto_minmax(0,1fr)_auto] sm:gap-x-0 sm:overflow-hidden sm:p-0",
-          )}
+    <Modal
+      size={withPoster ? "lg" : "md"}
+      title={title}
+      media={media}
+      onClose={() => onOpenChange(false)}
+      footerStart={<SourceLink sourceId={sourceId} />}
+      footer={
+        <Button
+          variant="soft"
+          className={MODAL_BUTTON}
+          onClick={() => onOpenChange(false)}
         >
-          <Dialog.Title
-            className={cn(
-              "text-title font-semibold break-words",
-              column,
-              withPoster && "sm:pt-5",
-            )}
-          >
-            {title}
-          </Dialog.Title>
-          {poster ? (
-            <Poster
-              id={sourceId}
-              title={title}
-              src={poster}
-              className={cn("w-36 self-center rounded-md sm:rounded-none", art)}
-            />
-          ) : (
-            withPoster &&
-            (info === undefined ? (
-              <Skeleton className={cn("hidden sm:block", art)} />
-            ) : (
-              <Poster
-                id={sourceId}
-                title={title}
-                className={cn("hidden rounded-none sm:inline-flex", art)}
-              />
-            ))
-          )}
-          <div
-            // Focusable, so a keyboard can scroll it.
-            tabIndex={withPoster ? 0 : undefined}
-            role={withPoster ? "group" : undefined}
-            aria-label={withPoster ? `About ${title}` : undefined}
-            className={cn(
-              "flex flex-col gap-3",
-              column,
-              withPoster && "sm:overflow-y-auto sm:overscroll-contain",
-            )}
-          >
-            <InfoBody info={info} onRetry={onRetry} />
-          </div>
-          <div
-            className={cn(
-              "flex shrink-0 items-center justify-between gap-3",
-              column,
-              withPoster && "sm:pb-5",
-            )}
-          >
-            <SourceLink sourceId={sourceId} />
-            <Dialog.Close
-              render={<Button variant="secondary" className="ml-auto" />}
-            >
-              Close
-            </Dialog.Close>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+          Close
+        </Button>
+      }
+    >
+      <div
+        // Focusable, so a keyboard can scroll it.
+        tabIndex={withPoster ? 0 : undefined}
+        role={withPoster ? "group" : undefined}
+        aria-label={withPoster ? `About ${title}` : undefined}
+        className="flex flex-col gap-3"
+      >
+        <InfoBody info={info} onRetry={onRetry} />
+      </div>
+    </Modal>
   );
 }

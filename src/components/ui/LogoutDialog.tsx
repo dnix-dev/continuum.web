@@ -19,6 +19,7 @@ export function LogoutDialog({ onCancel }: { onCancel: () => void }) {
           : "You'll need to sign in again to see your library."
       }
       confirmLabel="Log out"
+      destructive={false}
       onConfirm={signOut}
       onCancel={onCancel}
     />

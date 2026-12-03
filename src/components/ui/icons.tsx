@@ -292,3 +292,9 @@ export const MonitorIcon = () => (
     <path d="M8 20h8M12 16v4" />
   </Icon>
 );
+
+export const UploadIcon = () => (
+  <Icon>
+    <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
+  </Icon>
+);

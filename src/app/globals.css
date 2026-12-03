@@ -130,6 +130,16 @@
   --tile-glass: rgb(255 255 255 / 0.6);
   --tile-glass-line: rgb(255 255 255 / 0.7);
   --backdrop: rgb(0 0 0 / 0.32);
+  /* Modals: a veil, a deep soft shadow for the panel and the sheet. */
+  --modal-scrim: rgb(28 24 48 / 0.45);
+  --shadow-modal: 0 24px 64px rgb(28 24 48 / 0.22);
+  --shadow-sheet: 0 -12px 40px rgb(28 24 48 / 0.2);
+  --sheet-handle: #d4d3e0;
+  /* The image viewer: near-black, with glassy buttons. */
+  --lightbox-scrim: rgb(14 12 24 / 0.92);
+  --lightbox-fg: #ffffff;
+  --lightbox-btn: rgb(255 255 255 / 0.16);
+  --lightbox-btn-hover: rgb(255 255 255 / 0.24);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.07);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08);
   --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.16);
@@ -192,6 +202,10 @@
   --tile-glass: rgb(255 255 255 / 0.1);
   --tile-glass-line: rgb(255 255 255 / 0.18);
   --backdrop: rgb(0 0 0 / 0.6);
+  --modal-scrim: rgb(0 0 0 / 0.6);
+  --shadow-modal: 0 24px 64px rgb(0 0 0 / 0.6);
+  --shadow-sheet: 0 -12px 40px rgb(0 0 0 / 0.55);
+  --sheet-handle: #4a4860;
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.6);
