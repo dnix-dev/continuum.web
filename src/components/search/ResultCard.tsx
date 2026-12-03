@@ -23,6 +23,7 @@ function ResultAction({
   onOpen,
   className,
   revealOnHover = false,
+  addLabel = "Add to library",
 }: {
   result: SearchResult;
   added: boolean;
@@ -32,6 +33,8 @@ function ResultAction({
   onOpen?: () => void;
   className?: string;
   revealOnHover?: boolean;
+  /** The words on the Add button, when it adds to something else. */
+  addLabel?: string;
 }) {
   if (added && onOpen) {
     return (
@@ -73,14 +76,14 @@ function ResultAction({
   // The same button as the top bar's Add.
   return (
     <AddButton
-      label="Add to library"
+      label={addLabel}
       className={cn(
         revealOnHover &&
           "transition-[background-color,translate,box-shadow,opacity] group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0",
         className,
       )}
       disabled={busy}
-      aria-label={`Add to library: ${result.title}`}
+      aria-label={`${addLabel}: ${result.title}`}
       onClick={onAdd}
     />
   );
@@ -95,9 +98,11 @@ export function ResultRow({
   busy,
   onAdd,
   onOpen,
+  addLabel,
   children,
 }: {
   result: SearchResult;
+  addLabel?: string;
   runtime?: number;
   added: boolean;
   adding: boolean;
@@ -146,6 +151,7 @@ export function ResultRow({
             busy={busy}
             onAdd={onAdd}
             onOpen={onOpen}
+            addLabel={addLabel}
             className="shrink-0"
           />
         )}
@@ -165,9 +171,12 @@ export function ResultCard({
   busy,
   onAdd,
   onOpen,
+  addLabel,
   children,
 }: {
   result: SearchResult;
+  /** The words on the Add button, when it adds to something else. */
+  addLabel?: string;
   /** Movies only, in minutes, once known. */
   runtime?: number;
   added: boolean;
@@ -243,6 +252,7 @@ export function ResultCard({
             busy={busy}
             onAdd={onAdd}
             onOpen={onOpen}
+            addLabel={addLabel}
             className="absolute right-4 bottom-4"
             // With a mouse, Add waits until the card is pointed at or reached by
             // keyboard; touch screens always show it.

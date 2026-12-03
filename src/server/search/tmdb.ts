@@ -212,6 +212,9 @@ interface Movie {
   title?: string;
   release_date?: string;
   poster_path?: string | null;
+  overview?: string;
+  vote_average?: number;
+  vote_count?: number;
   /** Minutes. Only on a film's own page, not in lists. */
   runtime?: number | null;
 }
@@ -278,4 +281,47 @@ export function tmdbDetails(kind: string, id: string) {
   if (kind === "tv") return tvDetails(id);
   if (kind === "movie") return movieDetails(id);
   return collectionDetails(id);
+}
+
+/**
+ * TMDB's list of films in a collection: the one given, or the one a film of
+ * yours belongs to. `null` if there is none. Released films only, as in the
+ * catalog, and no running times, so it is two requests at most.
+ */
+export async function tmdbCollectionFilms(from: {
+  collectionId?: string;
+  filmId?: number;
+}) {
+  let id = from.collectionId;
+  if (!id && from.filmId) {
+    const film = await tmdbGet<{
+      belongs_to_collection?: { id: number } | null;
+    }>(`/movie/${from.filmId}`);
+    id = film.belongs_to_collection
+      ? String(film.belongs_to_collection.id)
+      : undefined;
+  }
+  if (!id) return null;
+  const set = await tmdbGet<{ name?: string; parts?: Movie[] }>(
+    `/collection/${id}`,
+  );
+  const parts = (set.parts ?? []).toSorted((a, b) =>
+    (a.release_date || "9999").localeCompare(b.release_date || "9999"),
+  );
+  return {
+    name: clean(set.name, "Untitled", 300),
+    films: released(parts.map((part, i) => movieEntry(part, i + 1))).map(
+      (entry) => {
+        const part = parts.find((one) => String(one.id) === entry.externalId);
+        return {
+          tmdbId: Number(entry.externalId),
+          title: entry.title,
+          releaseDate: entry.releaseDate,
+          posterUrl: poster(part?.poster_path),
+          overview: summary(part?.overview),
+          rating: rated(part?.vote_average, part?.vote_count ?? 0),
+        };
+      },
+    ),
+  };
 }

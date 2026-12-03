@@ -42,6 +42,7 @@ export interface MediaItem {
   tag?: string; // "Live action", "Fan-made" and so on
   addedAt?: number; // when it was added to the library, in ms
   updatedAt?: number; // last change, in ms; the sidebar sorts by it
+  newEntriesAt?: number; // when a film was last added to a collection, in ms
   progressAt?: number; // last time something was marked watched or read
   posterUrl?: string; // chosen, uploaded or from the source; else a placeholder
   ownPoster?: boolean; // the user chose it, so it can be reset

@@ -298,3 +298,9 @@ export const UploadIcon = () => (
     <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
   </Icon>
 );
+
+export const RefreshIcon = () => (
+  <Icon>
+    <path d="M20 11a8 8 0 00-14.5-4M4 5v3h3M4 13a8 8 0 0014.5 4M20 19v-3h-3" />
+  </Icon>
+);

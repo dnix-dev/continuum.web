@@ -15,9 +15,11 @@ import { catalogForResult } from "@/server/search/catalog";
 import { sourceInfo } from "@/server/search/info";
 import {
   searchTmdbMovies,
+  tmdbCollectionFilms,
   tmdbConfigured,
   tmdbRuntime,
 } from "@/server/search/tmdb";
+import type { CollectionAnswer } from "@/lib/collectionCheck";
 import type { SourceName } from "@/server/search/types";
 import type { TitleInfo } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
@@ -180,6 +182,36 @@ export async function fetchTitleInfo(
     return await sourceInfo(title.source as SourceName, title.externalId);
   } catch (error) {
     console.error("Title details failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
+ * TMDB's current list of films for one of your collections, to compare with
+ * yours; `null` if it couldn't be asked.
+ */
+export async function checkCollection(
+  itemId: unknown,
+): Promise<CollectionAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string") return null;
+  // Filtered by user, and every id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    include: ITEM_INCLUDE,
+  });
+  if (!item || !(await allowed(userId, "details"))) return null;
+  const catalog = item.catalogTitle;
+  const collectionId =
+    catalog?.source === "TMDB" && catalog.externalId.startsWith("collection:")
+      ? catalog.externalId.slice("collection:".length)
+      : undefined;
+  const filmId = rowsOf(item).find((row) => row.entry.tmdbId)?.entry.tmdbId;
+  try {
+    const set = await tmdbCollectionFilms({ collectionId, filmId });
+    return set ? { found: true, ...set } : { found: false };
+  } catch (error) {
+    console.error("Collection check failed:", (error as Error).message);
     return null;
   }
 }

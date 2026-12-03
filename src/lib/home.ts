@@ -51,12 +51,19 @@ export function newlyAddedTitles(library: MediaItem[], now: number) {
     library
       .filter(
         (item) =>
-          !isStarted(item) &&
+          // Nothing marked yet, or a film was added to the collection after.
+          (!isStarted(item) ||
+            (item.newEntriesAt ?? 0) > (item.progressAt ?? 0)) &&
           getContinueFrom(item) &&
-          (item.addedAt ?? 0) > since &&
-          !(item.groupId && started.has(item.groupId)),
+          Math.max(item.addedAt ?? 0, item.newEntriesAt ?? 0) > since &&
+          (!(item.groupId && started.has(item.groupId)) ||
+            (item.newEntriesAt ?? 0) > (item.progressAt ?? 0)),
       )
-      .sort((a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0)),
+      .sort(
+        (a, b) =>
+          Math.max(b.addedAt ?? 0, b.newEntriesAt ?? 0) -
+          Math.max(a.addedAt ?? 0, a.newEntriesAt ?? 0),
+      ),
   );
 }
 

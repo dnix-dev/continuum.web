@@ -181,6 +181,8 @@ model LibraryItem {
   chapterLimit        Int?
   chapterLimitOf      Int?
   progressAt          DateTime?
+  /// When a film was last added to this collection, so it shows under "Newly added".
+  entriesAddedAt      DateTime?
   createdAt           DateTime  @default(now())
   /// Set by the app: only real edits change it (see the design).
   updatedAt           DateTime  @default(now())

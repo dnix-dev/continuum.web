@@ -95,10 +95,18 @@ export function recentRows(library: MediaItem[], groups: Groups): LibraryRow[] {
     .sort((a, b) => lastMarked(b) - lastMarked(a));
 }
 
+/** When a row last became new: added, or given another film. */
 const addedAt = (row: LibraryRow) =>
   Math.max(
+    ...(row.kind === "item" ? [row.item] : row.members).map((item) =>
+      Math.max(item.addedAt ?? 0, item.newEntriesAt ?? 0),
+    ),
+  );
+
+const filmAddedAt = (row: LibraryRow) =>
+  Math.max(
     ...(row.kind === "item" ? [row.item] : row.members).map(
-      (item) => item.addedAt ?? 0,
+      (item) => item.newEntriesAt ?? 0,
     ),
   );
 
@@ -106,8 +114,9 @@ const addedAt = (row: LibraryRow) =>
 export const NEWLY_ADDED_DAYS = 30;
 
 /**
- * The sidebar's "Newly added": titles added in the last 30 days that you
- * haven't marked anything in yet, newest first. The first mark moves one to
+ * The sidebar's "Newly added": titles added (or, for a collection, given a new
+ * film) in the last 30 days that you haven't marked anything in yet, or not since
+ * the film came, newest first. The first mark moves one to
  * "Recently updated"; after the 30 days it drops out (it is still in All
  * library).
  */
@@ -118,7 +127,12 @@ export function newlyAddedRows(
 ): LibraryRow[] {
   const since = now - NEWLY_ADDED_DAYS * 24 * 60 * 60 * 1000;
   return libraryRows(library, groups)
-    .filter((row) => lastMarked(row) === 0 && addedAt(row) > since)
+    .filter(
+      (row) =>
+        addedAt(row) > since &&
+        // Nothing marked yet, or a film arrived after the last mark.
+        (lastMarked(row) === 0 || filmAddedAt(row) > lastMarked(row)),
+    )
     .sort((a, b) => addedAt(b) - addedAt(a));
 }
 

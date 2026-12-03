@@ -78,3 +78,22 @@ test("newly added drops out after 30 days", () => {
     "29-days",
   ]);
 });
+
+test("a collection given a new film shows under newly added, in the sidebar too", () => {
+  const DAY = 86_400_000;
+  const now = 100 * DAY;
+  const library: MediaItem[] = [
+    {
+      ...item("collection", undefined, 0),
+      addedAt: now - 90 * DAY,
+      newEntriesAt: now - DAY,
+    },
+    {
+      ...item("caught-up", now - DAY, 0),
+      addedAt: now - 90 * DAY,
+      newEntriesAt: now - 2 * DAY,
+    },
+    { ...item("old", undefined, 0), addedAt: now - 90 * DAY },
+  ];
+  assert.deepEqual(ids(newlyAddedRows(library, {}, now)), ["collection"]);
+});

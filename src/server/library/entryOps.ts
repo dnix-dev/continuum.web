@@ -138,10 +138,11 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           sortKey: await keyAt(tx, item.id, rows, index),
         },
       });
-      // A movie with a second release becomes a collection, for this user.
+      // A movie with a second release becomes a collection, for this user. The
+      // time is kept so the collection shows under "Newly added".
       await tx.libraryItem.update({
         where: { id: item.id },
-        data: { type: "COLLECTION" },
+        data: { type: "COLLECTION", entriesAddedAt: new Date() },
       });
       break;
     }

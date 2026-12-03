@@ -249,6 +249,7 @@ export function LibraryProvider({
     updateItem(itemId, (item) => ({
       ...item,
       type: "collection",
+      newEntriesAt: Date.now(),
       entries: insertByYear(item.entries, {
         id: entryId,
         title,

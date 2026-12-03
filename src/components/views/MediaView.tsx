@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CollectionCheck } from "@/components/media/CollectionCheck";
 import { ContinueFrom } from "@/components/media/ContinueFrom";
 import { EntryEditingContext } from "@/components/media/EntryEditing";
 import { GroupSuggestion } from "@/components/media/GroupSuggestion";
@@ -142,6 +143,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
           onClose={() => setAddingNote(false)}
         />
       )}
+      {item.type === "collection" && <CollectionCheck item={item} />}
       <EntryEditingContext value={editing}>
         {item.entries.some((entry) => entry.season) ? (
           <SeasonList

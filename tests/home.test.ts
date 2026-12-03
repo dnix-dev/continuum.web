@@ -68,3 +68,37 @@ test("a group is one card, and not under newly added if it is already started", 
     ["a"],
   );
 });
+
+test("a collection given a new film is newly added again, started or not", () => {
+  const library = [
+    // Old, unstarted, but a film arrived: counts.
+    item("collection", [false, false], {
+      type: "collection",
+      addedAt: NOW - 90 * DAY,
+      newEntriesAt: NOW - DAY,
+    }),
+    // Started, and the film came after the last mark: counts.
+    item("started", [true, false], {
+      type: "collection",
+      addedAt: NOW - 90 * DAY,
+      progressAt: NOW - 3 * DAY,
+      newEntriesAt: NOW - 2 * DAY,
+    }),
+    // Started after the film came: nothing new since.
+    item("caught", [true, false], {
+      type: "collection",
+      addedAt: NOW - 90 * DAY,
+      progressAt: NOW - DAY,
+      newEntriesAt: NOW - 2 * DAY,
+    }),
+    // The film came too long ago.
+    item("old", [false], {
+      addedAt: NOW - 90 * DAY,
+      newEntriesAt: NOW - 60 * DAY,
+    }),
+  ];
+  assert.deepEqual(
+    newlyAddedTitles(library, NOW).map((i) => i.id),
+    ["collection", "started"],
+  );
+});

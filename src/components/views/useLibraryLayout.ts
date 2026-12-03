@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 export type LibraryLayout = "list" | "grid";
 
 /** Which page's choice: each remembers its own list or grid. */
-export type LayoutKey = "library" | "search";
+export type LayoutKey = "library" | "search" | "collection";
 
 const keyOf = (name: LayoutKey) => `continuum-${name}-layout`;
 const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
@@ -12,6 +12,7 @@ const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
 const fallback: Record<LayoutKey, LibraryLayout> = {
   library: "grid",
   search: "grid",
+  collection: "grid",
 };
 
 function subscribe(name: LayoutKey, onChange: () => void) {

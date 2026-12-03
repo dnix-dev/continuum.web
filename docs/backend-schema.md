@@ -196,7 +196,7 @@ model CustomType {
 
 **Duplicates.** When a source publishes an entry matching one the user added (same season and number), the app asks. _Merge_ links the user's row to the catalog entry and keeps their ticks; _keep both_ sets `keepSeparate` so it isn't asked again.
 
-**Movies.** Adding a second movie to a movie turns it into a collection, for that user only.
+**Movies.** Adding a second movie to a movie turns it into a collection, for that user only. Adding a film to a collection sets `LibraryItem.entriesAddedAt`, so the collection shows under "Newly added" for 30 days (unless the user has marked something since).
 
 **Short films.** 40 minutes or less. A collection asks TMDB for each film's running time; an unknown one leaves what is stored.
 

@@ -57,7 +57,7 @@ export function HomeView() {
   // One tile for a title: where it stands, how long ago, and a "⋯" with what
   // marking next would do. A group goes by its name; the tile opens the title,
   // whose page links back to the group.
-  const card = (item: MediaItem, size: "md" | "lg") => {
+  const card = (item: MediaItem, size: "md" | "lg", fresh = false) => {
     const { groupId } = item;
     const next = getContinueFrom(item);
     const progress = progressLabel(item);
@@ -71,13 +71,15 @@ export function HomeView() {
         onOpen={() => open(item.id)}
         title={groupId ? groups[groupId] : item.title}
         meta={
-          started
+          started && !fresh
             ? [progress.text, item.progressAt && timeAgo(item.progressAt)]
                 .filter(Boolean)
                 .join(" · ")
             : [
                 typeLabel(item.type),
-                item.addedAt && `added ${timeAgo(item.addedAt)}`,
+                fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0)
+                  ? `film added ${timeAgo(item.newEntriesAt!)}`
+                  : item.addedAt && `added ${timeAgo(item.addedAt)}`,
               ]
                 .filter(Boolean)
                 .join(" · ")
@@ -137,7 +139,7 @@ export function HomeView() {
           <ul className={TILES}>
             {newlyAdded.map((item) => (
               <li key={item.groupId ?? item.id} className="min-w-0">
-                {card(item, "lg")}
+                {card(item, "lg", true)}
               </li>
             ))}
           </ul>
