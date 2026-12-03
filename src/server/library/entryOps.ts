@@ -135,6 +135,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           releaseDate: op.date ? new Date(op.date) : null,
           addedAt: new Date(),
           isShort: op.isShort,
+          isSpecial: op.isSpecial,
           tmdbId: op.tmdbId,
           runtime: op.runtime,
           sortKey: await keyAt(tx, item.id, rows, index),
@@ -173,6 +174,8 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       if (!isMovieType(type)) throw new NotAllowed("not a movie list");
       await writeRow(tx, item.id, findRow(rows, op.entryId), {
         isShort: op.isShort,
+        // Choosing movie or short says it is no longer a special.
+        isSpecial: false,
       });
       break;
 

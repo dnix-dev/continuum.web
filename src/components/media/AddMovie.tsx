@@ -13,6 +13,7 @@ import { useAboveKeyboard } from "./useAboveKeyboard";
 const KINDS = [
   { value: "movie", label: "Movie" },
   { value: "short", label: "Short film" },
+  { value: "special", label: "Special" },
 ] as const;
 
 /** A release left out of the list: searched for, or typed in. */
@@ -82,7 +83,10 @@ export function AddMovie({
     setErrors(next);
     if (next.title || next.year) return;
 
-    add(name, year || undefined, { isShort: kind === "short" });
+    add(name, year || undefined, {
+      isShort: kind === "short",
+      isSpecial: kind === "special",
+    });
     setTitle("");
     setYear("");
     setKind("movie");

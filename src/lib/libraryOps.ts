@@ -50,6 +50,7 @@ export type LibraryOp =
       /** The full release date (YYYY-MM-DD), when the source gives one. */
       date?: string;
       isShort?: boolean;
+      isSpecial?: boolean;
       tmdbId?: number;
       runtime?: number;
     }

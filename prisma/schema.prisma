@@ -222,6 +222,8 @@ model UserEntry {
   title   String? @db.VarChar(160)
   sortKey Float?
   isShort Boolean?
+  /// A special typed in by hand: not a feature film or a short.
+  isSpecial Boolean?
   /// A film added by search, so its details can be asked for later.
   tmdbId  Int?
   runtime Int?

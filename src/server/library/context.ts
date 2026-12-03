@@ -47,6 +47,7 @@ type UserFields = {
   hidden?: boolean;
   watched?: boolean;
   isShort?: boolean;
+  isSpecial?: boolean;
   positionMinutes?: number | null;
   positionAt?: Date | null;
   note?: string | null;

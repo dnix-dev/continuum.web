@@ -194,6 +194,7 @@ export function parseOp(value: unknown): LibraryOp {
           return v as string;
         }),
         isShort: optional(data.isShort, flag),
+        isSpecial: optional(data.isSpecial, flag),
         tmdbId: optional(data.tmdbId, tmdbId),
         runtime: optional(data.runtime, minutes),
       };

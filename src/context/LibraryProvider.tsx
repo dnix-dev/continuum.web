@@ -269,6 +269,7 @@ export function LibraryProvider({
       year,
       date: film?.releaseDate,
       isShort: film?.isShort,
+      isSpecial: film?.isSpecial,
       tmdbId: film?.tmdbId,
       runtime: film?.runtime,
     });
@@ -303,7 +304,7 @@ export function LibraryProvider({
     updateItem(itemId, (item) => ({
       ...item,
       entries: item.entries.map((entry) =>
-        entry.id === entryId ? { ...entry, isShort } : entry,
+        entry.id === entryId ? { ...entry, isShort, isSpecial: false } : entry,
       ),
     }));
     send({ type: "setShort", itemId, entryId, isShort });

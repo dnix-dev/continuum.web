@@ -42,6 +42,7 @@ function toEntry(
       catalog?.releaseYear ?? user?.releaseYear,
     ),
     isShort: user?.isShort ?? catalog?.isShort ?? undefined,
+    isSpecial: user?.isSpecial ?? undefined,
     // A film list's catalog entries come from TMDB, one film each.
     tmdbId: isMovieType(type)
       ? (user?.tmdbId ?? (Number(catalog?.externalId) || undefined))

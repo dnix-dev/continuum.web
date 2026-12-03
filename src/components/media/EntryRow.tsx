@@ -64,8 +64,9 @@ export function EntryRow({
   const details = [
     entry.releaseDate && formatDate(entry.releaseDate),
     // Nothing is said when the running time isn't known.
-    entry.isShort === true && "Short film",
-    entry.isShort === false && "Movie",
+    entry.isSpecial && "Special",
+    !entry.isSpecial && entry.isShort === true && "Short film",
+    !entry.isSpecial && entry.isShort === false && "Movie",
     // Only for a film added to the collection later, so what is new can be told.
     entry.addedAt && `Added ${timeAgo(Date.parse(entry.addedAt))}`,
   ]

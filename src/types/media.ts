@@ -20,6 +20,7 @@ export interface Entry {
   number?: number; // episode, chapter, or order in a collection
   releaseDate?: string; // ISO date; unknown for chapters
   isShort?: boolean; // a short film; films only
+  isSpecial?: boolean; // a special, set when typed in; films only
   tmdbId?: number; // the film on TMDB, when known; films only
   runtime?: number; // minutes; films only
   position?: number; // minutes in, while unwatched; films only
@@ -33,7 +34,7 @@ export interface Entry {
 /** What a search knows about a film being added. */
 export type FilmDetails = Pick<
   Entry,
-  "isShort" | "tmdbId" | "runtime" | "releaseDate"
+  "isShort" | "isSpecial" | "tmdbId" | "runtime" | "releaseDate"
 >;
 
 export interface MediaItem {
