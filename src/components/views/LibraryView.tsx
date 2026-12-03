@@ -12,8 +12,10 @@ import { TitleGrid } from "./TitleGrid";
 import { useLayoutChoice } from "./useLibraryLayout";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
+import { GroupGrid } from "./GroupGrid";
 import {
   CalendarIcon,
+  ChevronIcon,
   FilterIcon,
   FolderIcon,
   SortIcon,
@@ -74,7 +76,20 @@ export function LibraryView({
     groups,
   );
   const groupList = groupsIn(library, groups);
-  const grouped = library.filter((item) => item.groupId).length;
+  // The groups that have a title in what is shown, in the order they first appear.
+  const groupTiles = groupList.length
+    ? [...new Set(shown.flatMap((item) => item.groupId ?? []))].flatMap((id) =>
+        groups[id]
+          ? [
+              {
+                id,
+                name: groups[id],
+                items: library.filter((item) => item.groupId === id),
+              },
+            ]
+          : [],
+      )
+    : [];
   const toolbar = useRef<HTMLDivElement>(null);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
@@ -210,7 +225,8 @@ export function LibraryView({
               ]}
             />
           </div>
-          {groupList.length > 0 && (
+          {/* In the Groups view the tiles are the list of groups, so no menu. */}
+          {groupList.length > 0 && filter.group !== "any" && (
             <div className="w-full sm:w-56">
               <Select
                 prefix="Group"
@@ -221,7 +237,7 @@ export function LibraryView({
                 onValueChange={(next) => setFilter({ ...filter, group: next })}
                 options={[
                   { value: "all", label: "All", count: library.length },
-                  { value: "any", label: "Any group", count: grouped },
+                  { value: "any", label: "Any group", count: groupList.length },
                   ...groupList.map((one) => ({
                     value: one.id,
                     label: one.name,
@@ -237,23 +253,30 @@ export function LibraryView({
 
       <FilterChips
         filters={active}
-        visible={shown.length}
-        total={library.length}
+        visible={filter.group === "any" ? groupTiles.length : shown.length}
+        total={filter.group === "any" ? groupList.length : library.length}
+        unit={filter.group === "any" ? " groups" : ""}
         onRemove={clear}
         focusFallback={focusToolbar}
       />
       {/* One group chosen: a way to its own page. */}
       {groups[filter.group] && (
-        <Button
-          variant="soft"
-          className="self-start"
+        // A way out of the filter, not part of it: tinted with the accent.
+        <button
+          type="button"
           onClick={() => showView({ name: "group", id: filter.group })}
+          className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-md bg-accent-soft py-0 pr-3 pl-4 text-sm font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent/20 focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none [&_svg]:size-4"
         >
           Open the group “{groups[filter.group]}”
-        </Button>
+          <ChevronIcon />
+        </button>
       )}
 
-      {shown.length ? (
+      {shown.length && filter.group === "any" ? (
+        // Groups chosen from Categories: one tile for each group, not the
+        // titles inside it. Each opens the group's own page.
+        <GroupGrid groups={groupTiles} />
+      ) : shown.length ? (
         layout === "list" ? (
           // Rows with real columns (title, type, year, group, status).
           <LibraryList

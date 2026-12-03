@@ -6,12 +6,12 @@ import { FolderIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { categoriesIn, groupedSummary } from "@/lib/libraryFilter";
+import { categoriesIn, groupedSummary, groupsIn } from "@/lib/libraryFilter";
 import { viewToHash } from "@/lib/viewUrl";
 
 /** Your titles by type, with how many are done, ongoing and not started. */
 export function CategoriesView() {
-  const { library } = useLibrary();
+  const { library, groups } = useLibrary();
   const { showView } = useView();
   const categories = categoriesIn(library);
   // The titles you have put in groups, as one more card after the types.
@@ -63,6 +63,7 @@ export function CategoriesView() {
           <li>
             <CategoryCard
               icon={<FolderIcon />}
+              groupCount={groupsIn(library, groups).length}
               category={{ type: "series", label: "Groups", ...grouped }}
               href={viewToHash({ name: "library", group: "any" })}
               onOpen={() => showView({ name: "library", group: "any" })}

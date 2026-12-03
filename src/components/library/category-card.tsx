@@ -19,6 +19,7 @@ export function CategoryCard({
   href,
   onOpen,
   icon,
+  groupCount,
 }: {
   category: Category;
   /** Instead of the type's own icon, for a card that isn't a type. */
@@ -26,8 +27,17 @@ export function CategoryCard({
   /** The address it goes to, so it can also open in a new tab. */
   href: string;
   onOpen: () => void;
+  /** For the Groups card: how many groups the titles are in. */
+  groupCount?: number;
 }) {
   const { label, total, done, ongoing, notStarted } = category;
+  // "3 groups · 9 titles" for the card of groups, else just the titles.
+  const count = [
+    groupCount !== undefined && plural(groupCount, "group", "groups"),
+    plural(total, "title", "titles"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const parts = [
     {
       key: "done",
@@ -70,7 +80,7 @@ export function CategoryCard({
         event.preventDefault();
         onOpen();
       }}
-      aria-label={`${label}, ${plural(total, "title", "titles")}, ${summary}`}
+      aria-label={`${label}, ${count}, ${summary}`}
       className={cn(
         "group flex flex-col gap-4 rounded-lg border border-border bg-surface px-[18px] pt-[18px] pb-4 shadow-(--shadow-category) outline-none",
         "transition-[translate,border-color,box-shadow,background-color] duration-150 ease-out",
@@ -88,9 +98,7 @@ export function CategoryCard({
           <span className="block truncate text-[1.0625rem] leading-snug font-semibold tracking-tight">
             {label}
           </span>
-          <span className="block text-[0.8125rem] text-secondary">
-            {plural(total, "title", "titles")}
-          </span>
+          <span className="block text-[0.8125rem] text-secondary">{count}</span>
         </span>
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted transition-[background-color,color,translate] duration-150 ease-out group-hover:translate-x-0.5 group-hover:bg-accent-soft group-hover:text-accent-hover motion-reduce:transition-colors motion-reduce:group-hover:translate-x-0 [&_svg]:size-4 [&_svg]:stroke-[2.2]">
           <ChevronIcon />

@@ -14,6 +14,7 @@ export function FilterChips({
   filters,
   visible,
   total,
+  unit = "",
   onRemove,
   focusFallback,
 }: {
@@ -21,6 +22,8 @@ export function FilterChips({
   /** How many titles pass the filters now. */
   visible: number;
   total: number;
+  /** What is counted, when not titles: " groups". */
+  unit?: string;
   onRemove: (key: FilterKey) => void;
   /** Where focus goes when the last chip is removed. */
   focusFallback: () => void;
@@ -53,6 +56,7 @@ export function FilterChips({
     <div className="flex flex-wrap items-center gap-2">
       <p className="mr-1 text-[0.8125rem] text-secondary" aria-live="polite">
         Showing {visible} of {total}
+        {unit}
       </p>
       <ul className="contents" aria-label="Active filters">
         {filters.map((filter, index) => (
