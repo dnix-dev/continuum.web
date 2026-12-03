@@ -3,7 +3,8 @@ import { listHeading } from "@/lib/entries";
 import { RANGE_SIZE, toRanges, watchedCount } from "@/lib/ranges";
 import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
-import { EntryRows, type EntriesProps } from "./EntryRows";
+import { EntryBody } from "./EntryBody";
+import type { EntriesProps } from "./EntryRows";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
 import { statusOf } from "@/lib/status";
 
@@ -14,8 +15,9 @@ export function GroupedEntries(props: EntriesProps) {
 
   if (entries.length <= RANGE_SIZE) {
     return (
-      <EntryRows
+      <EntryBody
         {...props}
+        scope={entries}
         entries={newestFirst ? entries.toReversed() : entries}
       />
     );
@@ -68,7 +70,7 @@ export function GroupedEntries(props: EntriesProps) {
                 )
               }
             >
-              <EntryRows {...props} entries={shown} />
+              <EntryBody {...props} scope={entries} entries={shown} />
             </DisclosureGroup>
           </li>
         );

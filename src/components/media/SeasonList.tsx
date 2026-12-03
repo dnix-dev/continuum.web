@@ -2,6 +2,7 @@ import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { groupBySeason, listHeading, progressWords } from "@/lib/entries";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
+import { EntriesViewToggle } from "./EntriesViewToggle";
 import { SeasonGroup } from "./SeasonGroup";
 import { SortButton } from "./SortButton";
 
@@ -52,11 +53,18 @@ export function SeasonList({
           <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
             {count}
           </span>
-          <div className="ml-auto max-[719px]:hidden">
-            <SortButton groupName={heading} />
+          <div className="ml-auto flex items-center gap-2">
+            {/* A desktop has it in each season's header. */}
+            <EntriesViewToggle
+              total={props.entries.length}
+              className="min-[720px]:hidden"
+            />
+            <div className="max-[719px]:hidden">
+              <SortButton groupName={heading} />
+            </div>
           </div>
           {menu.length > 0 && (
-            <div className="ml-auto min-[720px]:hidden">
+            <div className="min-[720px]:hidden">
               <ActionMenu
                 label={`List options: ${heading}`}
                 actions={menu}

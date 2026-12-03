@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 import type { TitleInfo } from "@/lib/titleInfo";
 
@@ -5,7 +6,10 @@ import type { TitleInfo } from "@/lib/titleInfo";
 export function FactGrid({ facts }: { facts: TitleInfo["facts"] }) {
   if (!facts.length) return null;
   return (
-    <dl className="mt-3 grid grid-cols-3 gap-2 min-[720px]:grid-cols-[repeat(auto-fit,minmax(130px,1fr))]">
+    <dl
+      style={{ "--n": Math.min(facts.length, 5) } as CSSProperties}
+      className="grid grid-cols-3 gap-2 min-[720px]:grid-cols-[repeat(var(--n),minmax(0,1fr))]"
+    >
       {facts.slice(0, 5).map(({ label, value }, index) => (
         <div
           key={label}

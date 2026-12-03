@@ -1,6 +1,7 @@
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { isMovieType, progressWords } from "@/lib/entries";
 import { RANGE_SIZE } from "@/lib/ranges";
+import { EntriesViewToggle } from "./EntriesViewToggle";
 import { AddEntry } from "./AddEntry";
 import { AddMovie } from "./AddMovie";
 import { useEntryEditing } from "./EntryEditing";
@@ -24,6 +25,8 @@ export function EntryList({
     <AddEntry type={type} entries={entries} groupName={heading} />
   );
   const sortable = entries.length > 1;
+  // Films are named rather than numbered, so they have no grid.
+  const gridable = sortable && !isMovieType(type);
   // Long lists have a button on each range instead.
   const markable = entries.length <= RANGE_SIZE && canMarkAll(entries);
 
@@ -56,12 +59,15 @@ export function EntryList({
         <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
           {entries.length}
         </span>
-        <div className="ml-auto flex items-center gap-2 max-[719px]:hidden">
-          {sortable && <SortButton groupName={heading} />}
-          {markable && <MarkAllButton {...props} groupName={heading} />}
+        <div className="ml-auto flex items-center gap-2">
+          {gridable && <EntriesViewToggle total={entries.length} />}
+          <div className="flex items-center gap-2 max-[719px]:hidden">
+            {sortable && <SortButton groupName={heading} />}
+            {markable && <MarkAllButton {...props} groupName={heading} />}
+          </div>
         </div>
         {menu.length > 0 && (
-          <div className="ml-auto min-[720px]:hidden">
+          <div className="min-[720px]:hidden">
             <ActionMenu
               label={`List options: ${heading}`}
               actions={menu}

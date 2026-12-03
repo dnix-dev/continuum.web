@@ -67,7 +67,7 @@ export function DisclosureGroup({
           season ? "min-h-13 px-3" : "min-h-14",
           // Leave room for the action, which can't sit inside a summary.
           showAction &&
-            (stacked ? "pr-28" : season ? "pr-28 min-[720px]:pr-44" : "pr-40"),
+            (stacked ? "pr-28" : season ? "pr-28 min-[720px]:pr-64" : "pr-40"),
         )}
       >
         <span

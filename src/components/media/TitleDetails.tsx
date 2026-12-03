@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { savesSettled } from "@/context/saveQueue";
 import type { TitleInfo } from "@/lib/titleInfo";
 import { FactGrid } from "./FactGrid";
+import { GenreChips } from "./GenreChips";
 import { Overview } from "./Overview";
 
 /**
@@ -72,24 +73,15 @@ export function TitleDetails({ itemId }: { itemId: string }) {
 
   return (
     <div className="flex flex-col pt-1 min-[720px]:flex-1">
-      <Overview text={info.overview ?? "No description available."} compact />
-      <FactGrid facts={facts} />
-      {/* Genres sit at the card's foot; the source link is in the small print. */}
-      {genres && genres.length > 0 && (
-        <ul
-          aria-label="Genres"
-          className="mt-2 flex flex-wrap gap-1.5 max-[719px]:hidden min-[720px]:mt-auto min-[720px]:pt-3"
-        >
-          {genres.map((genre) => (
-            <li
-              key={genre}
-              className="inline-flex h-7 items-center rounded-full bg-accent-soft px-[11px] text-[12.5px] font-semibold text-accent-hover"
-            >
-              {genre}
-            </li>
-          ))}
-        </ul>
-      )}
+      <Overview text={info.overview ?? "No description yet"} compact />
+      {/* The tiles and genres are pinned to the card's foot, level with the
+          poster's bottom edge. */}
+      <div className="mt-3 min-[720px]:mt-auto min-[720px]:pt-3">
+        <FactGrid facts={facts} />
+        {genres && genres.length > 0 && (
+          <GenreChips key={genres.join("|")} genres={genres} />
+        )}
+      </div>
     </div>
   );
 }

@@ -61,12 +61,12 @@ export function MediaHeader({
 
   return (
     <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-3 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
-      <div className="relative self-start">
+      <div className="relative self-start min-[720px]:max-h-[320px] min-[720px]:min-h-[252px] min-[720px]:self-stretch">
         <Poster
           id={item.id}
           title={item.title}
           src={item.posterUrl}
-          className="aspect-2/3 w-full rounded-[14px] text-large-title shadow-[0_8px_24px_rgb(28_24_48/0.18)]"
+          className="aspect-2/3 w-full rounded-[14px] object-top text-large-title shadow-[0_8px_24px_rgb(28_24_48/0.18)] min-[720px]:absolute min-[720px]:inset-0 min-[720px]:aspect-auto min-[720px]:size-full"
         />
         {onAddPoster && (
           // The whole poster is the button: it shows the poster larger, and the
@@ -100,7 +100,10 @@ export function MediaHeader({
       <div className="contents min-[720px]:flex min-[720px]:min-w-0 min-[720px]:flex-col">
         <div className="flex min-w-0 flex-col">
           <div className="flex items-start gap-2">
-            <h1 className="line-clamp-2 min-w-0 flex-1 text-[21px] leading-[26px] font-bold tracking-[-0.02em] break-words min-[720px]:text-[28px] min-[720px]:leading-[34px]">
+            <h1
+              title={item.title}
+              className="line-clamp-2 min-w-0 flex-1 text-[21px] leading-[26px] font-bold tracking-[-0.02em] break-words min-[720px]:text-[28px] min-[720px]:leading-[34px]"
+            >
               {item.title}
             </h1>
             <div className="flex shrink-0 items-center gap-2">
@@ -154,7 +157,7 @@ export function MediaHeader({
           )}
           {/* One line of small print; left out beside a phone's poster. */}
           {(note || item.addedAt || sourceTarget(item.sourceId)) && (
-            <div className="mt-2 flex items-baseline gap-3 text-[12.5px] text-secondary max-[719px]:hidden">
+            <div className="mt-2 flex items-baseline gap-4 text-[12.5px] text-secondary max-[719px]:hidden">
               <p
                 title={[
                   fullNote,
