@@ -326,30 +326,35 @@ export function EntryRow({
     </span>
   );
 
-  // A watched movie shows when it was watched, in place of the menu.
-  const menu =
-    type === "movie" && entry.watched ? (
-      <p className="shrink-0 px-2 text-caption whitespace-nowrap text-secondary">
-        {finishedInfo(type, entry)}
-      </p>
-    ) : (
-      editing && (
-        <ActionMenu
-          label={`Options: ${title}`}
-          info={finishedInfo(type, entry)}
-          actions={actions}
-          triggerRef={menuButton}
-          autoFocus={editor === "closed"}
-          className="touch-none select-none [-webkit-touch-callout:none] min-[720px]:size-8 min-[720px]:rounded-[10px]"
-          keepFocus={() => {
-            const keep = renaming.current;
-            renaming.current = false;
-            return keep;
-          }}
-          hold={{ ...drag, description: "Hold and drag to move" }}
-        />
-      )
-    );
+  // A finished movie: its section is the hover and the click, so the date
+  // turns into the Unwatch action while the section is hovered.
+  const finishedMovie = type === "movie" && entry.watched;
+  // A finished movie shows Unwatch in place of the menu, only while hovered.
+  const menu = finishedMovie ? (
+    <span
+      aria-hidden="true"
+      className="inline-flex h-[30px] shrink-0 items-center rounded-full bg-surface px-3 text-[0.8125rem] font-semibold whitespace-nowrap text-secondary opacity-0 shadow-[inset_0_0_0_1px_var(--border)] transition-opacity duration-150 group-hover/movie:opacity-100 motion-reduce:transition-none"
+    >
+      Unwatch
+    </span>
+  ) : (
+    editing && (
+      <ActionMenu
+        label={`Options: ${title}`}
+        info={finishedInfo(type, entry)}
+        actions={actions}
+        triggerRef={menuButton}
+        autoFocus={editor === "closed"}
+        className="touch-none select-none [-webkit-touch-callout:none] min-[720px]:size-8 min-[720px]:rounded-[10px]"
+        keepFocus={() => {
+          const keep = renaming.current;
+          renaming.current = false;
+          return keep;
+        }}
+        hold={{ ...drag, description: "Hold and drag to move" }}
+      />
+    )
+  );
 
   const dialog = showInfo && editing && entry.tmdbId && (
     <EntryInfoDialog
@@ -516,18 +521,41 @@ export function EntryRow({
           next
             ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
             : "",
+          finishedMovie && "cursor-pointer",
         )}
+        // A finished movie's whole row unwatches on a click, but not its menu.
+        onClick={
+          finishedMovie
+            ? (event) => {
+                if (!(event.target as Element).closest("button, [role='menu']"))
+                  onToggle();
+              }
+            : undefined
+        }
       >
         <label
           className={cn(
             "flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
-            !next && "hover:bg-hover",
+            // The row's click is the click, so the label passes it on.
+            finishedMovie ? "pointer-events-none" : !next && "hover:bg-hover",
           )}
         >
           {checkbox}
           {text}
           {nextPill}
         </label>
+        {/* A movie is one film, so its mark sits here, left of the ⋮ menu. */}
+        {type === "movie" && !entry.watched && (
+          <button
+            type="button"
+            aria-label={`Mark ${progressWords(type).done}: ${title}`}
+            onClick={onToggle}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[12px] bg-accent px-3.5 text-[14px] font-semibold text-on-accent transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+          >
+            <DoneIcon />
+            Mark {progressWords(type).done}
+          </button>
+        )}
         {menu}
       </div>
       {dialog}

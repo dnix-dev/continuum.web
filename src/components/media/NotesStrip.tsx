@@ -16,7 +16,7 @@ export function NotesStrip({ onAdd }: { onAdd: () => void }) {
       </span>
       <span className="font-semibold text-accent-hover">Add a note</span>
       <span className="hidden text-[13px] font-medium text-muted min-[720px]:inline">
-        · reminders, where you stopped, thoughts
+        · reminders, thoughts or save a related link 
       </span>
     </button>
   );

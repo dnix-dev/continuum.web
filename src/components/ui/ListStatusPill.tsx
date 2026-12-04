@@ -78,11 +78,13 @@ export function StatusWithPreview({
 }) {
   return (
     <span className="grid justify-items-start">
+      {/* The two take turns: the old one leaves before the Done one arrives, so
+          their words never overlap half-faded. Leaving reverses the order. */}
       <span
         className={cn(
           "[grid-area:1/1]",
           preview &&
-            "transition-opacity duration-150 group-hover/toggle:opacity-0 motion-reduce:transition-none",
+            "transition-opacity delay-150 duration-150 group-hover/toggle:opacity-0 group-hover/toggle:delay-0 motion-reduce:transition-none motion-reduce:delay-0",
         )}
       >
         <ListStatusPill status={status} compact={compact} />
@@ -90,7 +92,7 @@ export function StatusWithPreview({
       {preview && (
         <span
           aria-hidden="true"
-          className="opacity-0 transition-opacity duration-150 [grid-area:1/1] group-hover/toggle:opacity-100 motion-reduce:transition-none"
+          className="opacity-0 transition-opacity duration-150 [grid-area:1/1] group-hover/toggle:opacity-100 group-hover/toggle:delay-150 motion-reduce:transition-none motion-reduce:delay-0"
         >
           <DonePreview compact={compact} />
         </span>

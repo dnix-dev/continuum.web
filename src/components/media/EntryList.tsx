@@ -1,4 +1,5 @@
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { cn } from "@/lib/cn";
 import { isMovieType, progressWords } from "@/lib/entries";
 import { RANGE_SIZE } from "@/lib/ranges";
 import { EntriesViewToggle, FilmsViewToggle } from "./EntriesViewToggle";
@@ -57,9 +58,16 @@ export function EntryList({
   // A movie's page keeps this row only while it has a control to show.
   const showHeader =
     type !== "movie" || gridable || sortable || markable || menu.length > 0;
+  // A watched movie's card lights up as a whole, as a link would.
+  const watchedMovie = type === "movie" && complete;
 
   return (
-    <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
+    <section
+      className={cn(
+        "rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm transition-colors duration-(--dur-fast) ease-(--ease) min-[720px]:px-4 min-[720px]:pb-4",
+        watchedMovie && "group/movie cursor-pointer hover:bg-accent-soft",
+      )}
+    >
       {showHeader && (
         <div className="flex min-h-10 items-center gap-2.5 px-1 pb-3">
           {/* A single movie's page has no need to name its one release. */}

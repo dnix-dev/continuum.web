@@ -147,7 +147,10 @@ function MediaDetails({ item }: { item: MediaItem }) {
           ) : null
         }
       />
-      <ContinueFrom item={item} onMarkNext={marking.markNext} />
+      {/* A movie is one film: its mark sits in its row, not in this strip. */}
+      {item.type !== "movie" && (
+        <ContinueFrom item={item} onMarkNext={marking.markNext} />
+      )}
       {showNote ? (
         <NotesCard
           notes={item.notes ?? ""}
