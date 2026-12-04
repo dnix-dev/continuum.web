@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { GroupBanner } from "@/components/library/group-banner";
 import { GroupGrid } from "./GroupGrid";
+import { GroupList } from "./GroupList";
 import { Pagination } from "@/components/library/pagination";
 import { usePageSize } from "@/components/library/usePageSize";
 import { PAGE_SIZES, paginate } from "@/lib/paginate";
@@ -388,7 +389,11 @@ export function LibraryView({
         // Groups chosen from Categories: one tile for each group, not the
         // titles inside it. Each opens the group's own page.
         <div ref={setListTop} className="flex scroll-mt-4 flex-col gap-6">
-          <GroupGrid groups={pagedTiles.items} />
+          {layout === "list" ? (
+            <GroupList groups={pagedTiles.items} />
+          ) : (
+            <GroupGrid groups={pagedTiles.items} />
+          )}
           {tiles.length > PAGE_SIZES[0] && (
             <Pagination
               noun="groups"
