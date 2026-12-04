@@ -28,6 +28,13 @@ export const metadata: Metadata = {
   title: "Continuum",
   description:
     "Stop forgetting the last episode or chapter you got to, or whether you finished that movie.",
+  applicationName: "Continuum",
+  // iPhone and iPad: open full screen from the home screen, with the app's name under its icon.
+  appleWebApp: {
+    capable: true,
+    title: "Continuum",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
