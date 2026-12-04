@@ -332,34 +332,29 @@ export function EntryRow({
     </span>
   );
 
-  // A finished movie: its section is the hover and the click, so the date
-  // turns into the Unwatch action while the section is hovered.
+  // A finished movie's row is not a control: its Unmark button, in the row, unwatches it.
   const finishedMovie = type === "movie" && entry.watched;
-  // A finished movie shows Unwatch in place of the menu, only while hovered.
-  const menu = finishedMovie ? (
-    <span
-      aria-hidden="true"
-      className="inline-flex h-[30px] shrink-0 items-center rounded-full bg-surface px-3 text-[0.8125rem] font-semibold whitespace-nowrap text-secondary opacity-0 shadow-[inset_0_0_0_1px_var(--border)] transition-opacity duration-150 group-hover/movie:opacity-100 motion-reduce:transition-none"
-    >
-      Unwatch
-    </span>
-  ) : (
-    editing && (
-      <ActionMenu
-        label={`Options: ${title}`}
-        info={finishedInfo(type, entry)}
-        actions={actions}
-        triggerRef={menuButton}
-        autoFocus={editor === "closed"}
-        className="touch-none select-none [-webkit-touch-callout:none] min-[720px]:size-8 min-[720px]:rounded-[10px]"
-        keepFocus={() => {
-          const keep = renaming.current;
-          renaming.current = false;
-          return keep;
-        }}
-        hold={{ ...drag, description: "Hold and drag to move" }}
-      />
-    )
+  // A watched movie has no ⋮ menu: its Unmark button is the only action.
+  const menu = editing && !finishedMovie && (
+    <ActionMenu
+      label={`Options: ${title}`}
+      info={finishedInfo(type, entry)}
+      actions={actions}
+      triggerRef={menuButton}
+      autoFocus={editor === "closed"}
+      className={cn(
+        "touch-none select-none [-webkit-touch-callout:none] min-[720px]:size-8 min-[720px]:rounded-[10px]",
+        // On an episode or chapter row the item is accent when hovered, so the
+        // ⋮ lifts onto a surface to stand out from it.
+        !isMovieType(type) && "hover:bg-surface hover:shadow-sm",
+      )}
+      keepFocus={() => {
+        const keep = renaming.current;
+        renaming.current = false;
+        return keep;
+      }}
+      hold={{ ...drag, description: "Hold and drag to move" }}
+    />
   );
 
   const dialog = showInfo && editing && entry.tmdbId && (
@@ -522,28 +517,23 @@ export function EntryRow({
     <>
       <div
         className={cn(
-          "mx-1.5 flex items-center gap-1 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
+          // An episode or chapter row fills its list item, so its edges meet the hover.
+          isMovieType(type) && "mx-1.5",
+          // An episode or chapter row keeps the same inset on the right as the label has on the left.
+          !isMovieType(type) && "pr-3",
+          "flex items-center gap-1 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
           // Where you are up to is tinted; finished rows are plain.
           next
             ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
             : "",
-          finishedMovie && "cursor-pointer",
         )}
-        // A finished movie's whole row unwatches on a click, but not its menu.
-        onClick={
-          finishedMovie
-            ? (event) => {
-                if (!(event.target as Element).closest("button, [role='menu']"))
-                  onToggle();
-              }
-            : undefined
-        }
       >
         <label
           className={cn(
             "flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
-            // The row's click is the click, so the label passes it on.
-            finishedMovie ? "pointer-events-none" : !next && "hover:bg-hover",
+            // A movie's row has its own Mark / Unmark button, so the label is not a click.
+            // Other rows highlight from their list item instead.
+            type === "movie" && "pointer-events-none",
           )}
         >
           {checkbox}
@@ -551,17 +541,27 @@ export function EntryRow({
           {nextPill}
         </label>
         {/* A movie is one film, so its mark sits here, left of the ⋮ menu. */}
-        {type === "movie" && !entry.watched && (
-          <button
-            type="button"
-            aria-label={`Mark ${progressWords(type).done}: ${title}`}
-            onClick={onToggle}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[12px] bg-accent px-3.5 text-[14px] font-semibold text-on-accent transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
-          >
-            <DoneIcon />
-            Mark {progressWords(type).done}
-          </button>
-        )}
+        {type === "movie" &&
+          (entry.watched ? (
+            <button
+              type="button"
+              aria-label={`Unmark ${progressWords(type).done}: ${title}`}
+              onClick={onToggle}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-[12px] bg-hover px-3.5 text-[14px] font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+            >
+              Unmark {progressWords(type).done}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label={`Mark ${progressWords(type).done}: ${title}`}
+              onClick={onToggle}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[12px] bg-accent px-3.5 text-[14px] font-semibold text-on-accent transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+            >
+              <DoneIcon />
+              Mark {progressWords(type).done}
+            </button>
+          ))}
         {menu}
       </div>
       {dialog}

@@ -58,14 +58,19 @@ export function EntryList({
   // A movie's page keeps this row only while it has a control to show.
   const showHeader =
     type !== "movie" || gridable || sortable || markable || menu.length > 0;
-  // A watched movie's card lights up as a whole, as a link would.
-  const watchedMovie = type === "movie" && complete;
+  // A movie's whole card lights up on hover, as one link to the film.
+  const movieCard = type === "movie";
 
   return (
     <section
       className={cn(
         "rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm transition-colors duration-(--dur-fast) ease-(--ease) min-[720px]:px-4 min-[720px]:pb-4",
-        watchedMovie && "group/movie cursor-pointer hover:bg-accent-soft",
+        // A watched film's card carries the hover colour all the time. An
+        // unwatched one lifts with the library list's card shadow on hover.
+        movieCard &&
+          (complete
+            ? "bg-accent-soft"
+            : "transition-shadow hover:shadow-(--shadow-category-hover)"),
       )}
     >
       {showHeader && (

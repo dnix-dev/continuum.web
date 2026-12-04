@@ -14,13 +14,14 @@ import { createPortal } from "react-dom";
 import { useWide } from "@/components/group/useWide";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { DoneIcon } from "@/components/ui/icons";
+import { DoneIcon, GlobeIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal/Modal";
 import { cn } from "@/lib/cn";
 import { defaultEntryTitle } from "@/lib/customMedia";
 import {
   entryParts,
   formatDate,
+  isMovieType,
   listHeading,
   progressWords,
 } from "@/lib/entries";
@@ -215,6 +216,12 @@ export function EntryGrid({
           const isNext = entry.id === nextId && !entry.watched;
           const { code, name } = entryParts(type, entry);
           const text = String(entry.number ?? index + 1);
+          // The same globe the list shows: a collection's films from its source,
+          // and an episode or chapter the source lists.
+          const fromSource =
+            type === "collection"
+              ? Boolean(editing?.sourced && entry.tmdbId && !entry.addedAt)
+              : !isMovieType(type) && Boolean(entry.fromSource);
           return (
             <li key={entry.id} data-entry-id={entry.id} className="min-w-0">
               <button
@@ -224,7 +231,7 @@ export function EntryGrid({
                 type="button"
                 tabIndex={index === current ? 0 : -1}
                 aria-pressed={entry.watched}
-                aria-label={`${code}, ${entry.watched ? done : `not ${done}`}${isNext ? ", next up" : ""}`}
+                aria-label={`${code}, ${entry.watched ? done : `not ${done}`}${isNext ? ", next up" : ""}${fromSource ? ", from the online source" : ""}`}
                 title={name ? `${code} · ${name}` : code}
                 onClick={() => {
                   if (pressed.current) {
@@ -298,6 +305,14 @@ export function EntryGrid({
                 )}
               >
                 <span className="truncate">{text}</span>
+                {fromSource && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 left-1.5 opacity-70 [&_svg]:size-[11px]"
+                  >
+                    <GlobeIcon />
+                  </span>
+                )}
                 {entry.watched && (
                   <span
                     aria-hidden="true"
@@ -309,7 +324,7 @@ export function EntryGrid({
                 {isNext && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 right-1.5 h-[13px] w-[9px] bg-accent [clip-path:polygon(0_0,100%_0,100%_100%,50%_72%,0_100%)]"
+                    className="absolute top-0 right-3 h-[13px] w-[9px] bg-accent [clip-path:polygon(0_0,100%_0,100%_100%,50%_72%,0_100%)]"
                   />
                 )}
                 {name && (

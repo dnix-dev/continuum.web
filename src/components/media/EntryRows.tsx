@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { isMovieType } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 import { EntryRow } from "./EntryRow";
 import { useFilmPosters } from "./useFilmPosters";
@@ -41,8 +42,19 @@ export function EntryRows({
         <li
           key={entry.id}
           data-entry-id={entry.id}
-          // A tile fills its row's height, so the cards in a row match.
-          className={tiles ? "flex" : undefined}
+          // A tile fills its row's height, so the cards in a row match. An
+          // episode or chapter list item is the hover target, in accent.
+          className={
+            tiles
+              ? "flex"
+              : cn(
+                  !isMovieType(type) && [
+                    "mx-3 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
+                    // A watched episode or chapter keeps the accent tint; others tint on hover.
+                    entry.watched ? "bg-accent-soft" : "hover:bg-accent-soft",
+                  ],
+                )
+          }
         >
           <EntryRow
             type={type}
