@@ -52,6 +52,8 @@ export function EntryGrid({
   onMark,
 }: EntriesProps & { scope: Entry[] }) {
   const editing = useEntryEditing();
+  // While entries are picked to delete, a tile toggles its pick instead.
+  const selection = editing?.selection;
   const wide = useWide();
   const { done, Done } = progressWords(type);
   const [open, setOpen] = useState<Open | null>(null);
@@ -216,6 +218,7 @@ export function EntryGrid({
           const isNext = entry.id === nextId && !entry.watched;
           const { code, name } = entryParts(type, entry);
           const text = String(entry.number ?? index + 1);
+          const picked = selection?.picked.includes(entry.id) ?? false;
           // The same globe the list shows: a collection's films from its source,
           // and an episode or chapter the source lists.
           const fromSource =
@@ -230,10 +233,14 @@ export function EntryGrid({
                 }}
                 type="button"
                 tabIndex={index === current ? 0 : -1}
-                aria-pressed={entry.watched}
+                aria-pressed={selection ? picked : entry.watched}
                 aria-label={`${code}, ${entry.watched ? done : `not ${done}`}${isNext ? ", next up" : ""}${fromSource ? ", from the online source" : ""}`}
                 title={name ? `${code} · ${name}` : code}
                 onClick={() => {
+                  if (selection) {
+                    selection.toggle(entry.id);
+                    return;
+                  }
                   if (pressed.current) {
                     pressed.current = false;
                     return;
@@ -246,7 +253,7 @@ export function EntryGrid({
                   show(entry, event.currentTarget, "menu");
                 }}
                 onPointerEnter={(event) => {
-                  if (event.pointerType !== "mouse") return;
+                  if (selection || event.pointerType !== "mouse") return;
                   const el = event.currentTarget;
                   clearTimeout(leaving.current);
                   later(() => show(entry, el, "hover"), HOVER_MS);
@@ -255,7 +262,7 @@ export function EntryGrid({
                   if (event.pointerType === "mouse") leave();
                 }}
                 onPointerDown={(event) => {
-                  if (event.pointerType === "mouse") return;
+                  if (selection || event.pointerType === "mouse") return;
                   const el = event.currentTarget;
                   origin.current = { x: event.clientX, y: event.clientY };
                   later(() => {
@@ -302,6 +309,7 @@ export function EntryGrid({
                     : isNext
                       ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-selected"
                       : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-hover",
+                  picked && "outline-2 outline-offset-2 outline-accent",
                 )}
               >
                 <span className="truncate">{text}</span>

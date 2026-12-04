@@ -9,8 +9,7 @@ import { useView } from "@/context/ViewProvider";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
-import { CheckIcon } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
+import { SelectToggle } from "@/components/ui/SelectToggle";
 import type { MediaItem } from "@/types/media";
 
 type Panel = "dissolve" | "delete";
@@ -85,21 +84,11 @@ export function GroupHeader({
             of {members.length} done
           </p>
         </div>
-        <button
-          type="button"
-          aria-pressed={selecting}
-          onClick={onToggleSelecting}
-          title="Select titles to remove"
-          className={cn(
-            "inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3.5 text-sm font-semibold transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
-            selecting
-              ? "bg-accent-soft text-accent-hover"
-              : "bg-hover text-primary hover:bg-selected",
-          )}
-        >
-          <CheckIcon />
-          {selecting ? "Done" : "Select"}
-        </button>
+        <SelectToggle
+          on={selecting}
+          onToggle={onToggleSelecting}
+          label="Select titles to remove"
+        />
         <ActionMenu
           label={`Options for ${name} group`}
           className="size-10 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"

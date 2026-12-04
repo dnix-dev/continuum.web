@@ -4,6 +4,7 @@ import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { EntriesViewToggle } from "./EntriesViewToggle";
 import { SeasonGroup } from "./SeasonGroup";
+import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
 
 /**
@@ -73,6 +74,7 @@ export function SeasonList({
           )}
         </div>
       )}
+      <SelectionBar />
       {seasons.map(([season, entries]) => (
         <SeasonGroup
           {...props}

@@ -26,6 +26,7 @@ import { SeasonList } from "@/components/media/SeasonList";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { listHeading } from "@/lib/entries";
+import { entryNoun } from "@/lib/customMedia";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { suggestGroup } from "@/lib/group";
 import type { Entry, MediaItem, FilmDetails } from "@/types/media";
@@ -92,6 +93,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
   const {
     addEntry,
     addMovie,
+    removeEntry,
     moveEntry,
     renameEntry,
     setShort,
@@ -103,6 +105,33 @@ function MediaDetails({ item }: { item: MediaItem }) {
     toggleSort,
   } = useLibrary();
   const next = getContinueFrom(item);
+  // Picking entries to delete: on for one title at a time, not for a movie.
+  const [picking, setPicking] = useState<{
+    itemId: string;
+    picked: string[];
+  } | null>(null);
+  const selecting = picking?.itemId === item.id ? picking : null;
+  const canSelect = item.type !== "movie" && item.entries.length > 1;
+  const noun = item.type === "collection" ? "film" : entryNoun(item.type);
+  const togglePick = (entryId: string) =>
+    setPicking((now) => {
+      if (!now || now.itemId !== item.id) return now;
+      const picked = now.picked.includes(entryId)
+        ? now.picked.filter((id) => id !== entryId)
+        : [...now.picked, entryId];
+      return { ...now, picked };
+    });
+  const deletePicked = () => {
+    if (!selecting) return;
+    const ids = selecting.picked;
+    ids.forEach((id) => removeEntry(item.id, id));
+    setPicking(null);
+    show({
+      variant: "success",
+      title: "Deleted",
+      description: `${ids.length} ${ids.length === 1 ? noun : `${noun}s`}`,
+    });
+  };
   // The season you're up to, or the latest when everything is done.
   const openSeason =
     next?.season ?? Math.max(1, ...item.entries.map((e) => e.season ?? 1));
@@ -134,12 +163,32 @@ function MediaDetails({ item }: { item: MediaItem }) {
     setTag: (entry: Entry, tag: string) => setEntryTag(item.id, entry.id, tag),
     newestFirst: newestFirst.has(item.id),
     toggleSort: () => toggleSort(item.id),
+    selection: selecting
+      ? {
+          picked: selecting.picked,
+          total: item.entries.length,
+          noun: `${noun}s`,
+          toggle: togglePick,
+          selectAll: () =>
+            setPicking({
+              itemId: item.id,
+              picked: item.entries.map((entry) => entry.id),
+            }),
+          cancel: () => setPicking(null),
+          remove: deletePicked,
+        }
+      : undefined,
   };
 
   return (
     <div className="flex flex-col gap-3">
       <ItemActions
         item={item}
+        canSelect={canSelect}
+        selecting={selecting !== null}
+        onToggleSelecting={() =>
+          setPicking(selecting ? null : { itemId: item.id, picked: [] })
+        }
         checkButton={
           item.type === "collection" ? (
             <CollectionCheckButton state={collection} />

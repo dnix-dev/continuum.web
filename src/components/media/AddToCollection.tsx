@@ -15,6 +15,8 @@ export function AddToCollection() {
   const { library } = useLibrary();
   const { showView } = useView();
   if (!editing) return null;
+  // While films are picked to delete, there is nothing to add.
+  if (editing.selection) return null;
 
   const name =
     library.find((item) => item.id === editing.itemId)?.title ??

@@ -98,16 +98,22 @@ export function GroupView({ id }: { id: string }) {
         <div
           role="region"
           aria-label="Selected titles"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-border bg-surface p-3 shadow-sm"
+          className="flex flex-wrap items-center justify-between gap-3 py-3"
         >
           <p className="pl-1 text-sm font-semibold text-primary">
             {count} selected
+            {everyone && (
+              <span className="font-medium text-secondary">
+                {" "}
+                · deleting them deletes the group too, so keep one title
+              </span>
+            )}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {!everyone && (
               <Button
                 variant="soft"
-                className="min-h-10 px-3.5"
+                className="min-h-10 px-3.5 text-sm"
                 onClick={() =>
                   setPicked(new Set(members.map((item) => item.id)))
                 }
@@ -117,13 +123,13 @@ export function GroupView({ id }: { id: string }) {
             )}
             <Button
               variant="soft"
-              className="min-h-10 px-3.5"
+              className="min-h-10 px-3.5 text-sm"
               onClick={stopSelecting}
             >
               Cancel
             </Button>
             <Button
-              className="min-h-10 px-3.5"
+              className="min-h-10 px-3.5 text-sm"
               disabled={!count}
               onClick={() => setConfirming(true)}
             >
@@ -131,7 +137,7 @@ export function GroupView({ id }: { id: string }) {
             </Button>
             <Button
               variant="danger"
-              className="min-h-10 px-3.5"
+              className="min-h-10 px-3.5 text-sm"
               disabled={!count}
               onClick={() => setDeleting(true)}
             >
@@ -176,7 +182,7 @@ export function GroupView({ id }: { id: string }) {
       {deleting && (
         <ConfirmDialog
           title={`Delete ${count === 1 ? "this title" : `${count} titles`} from your library?`}
-          message="Their progress and notes will be lost. This can't be undone."
+          message={`Their progress and notes will be lost. This can't be undone.${everyone ? ` Every title in ${name} is picked, so the group is deleted too.` : ""}`}
           confirmLabel="Delete"
           onConfirm={deleteTitles}
           onCancel={() => setDeleting(false)}

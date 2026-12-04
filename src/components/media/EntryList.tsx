@@ -9,6 +9,7 @@ import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
+import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
 
 /** A single list, for anything not split into seasons. */
@@ -112,6 +113,7 @@ export function EntryList({
           )}
         </div>
       )}
+      <SelectionBar />
       {newestFirst && add}
       <GroupedEntries {...props} groupName={heading} />
       {!newestFirst && add}

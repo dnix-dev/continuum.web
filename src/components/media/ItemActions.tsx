@@ -5,6 +5,7 @@ import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { SelectToggle } from "@/components/ui/SelectToggle";
 import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
@@ -17,10 +18,17 @@ type Panel = "group" | "ungroup" | "poster" | "delete";
 export function ItemActions({
   item,
   checkButton,
+  canSelect,
+  selecting,
+  onToggleSelecting,
 }: {
   item: MediaItem;
   /** The icon button that checks the source for new episodes, if it can. */
   checkButton?: ReactNode;
+  /** Whether its entries can be picked to delete: more than one, and not a movie. */
+  canSelect: boolean;
+  selecting: boolean;
+  onToggleSelecting: () => void;
 }) {
   const { library, groups, removeItems, removeFromGroup } = useLibrary();
   const { showView } = useView();
@@ -65,6 +73,20 @@ export function ItemActions({
       <MediaHeader
         item={item}
         checkButton={checkButton}
+        selectButton={
+          canSelect ? (
+            <SelectToggle
+              on={selecting}
+              onToggle={onToggleSelecting}
+              text="Select for delete"
+              label={
+                selecting
+                  ? "Stop selecting"
+                  : `Select ${item.type === "collection" ? "films" : "entries"} to delete`
+              }
+            />
+          ) : undefined
+        }
         onAddPoster={() => setOpen("poster")}
         onAddToGroup={() => show("group")}
         onRemoveFromGroup={item.groupId ? () => show("ungroup") : undefined}

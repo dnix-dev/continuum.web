@@ -101,6 +101,8 @@ export function AddEntry({
 
   if (!open) {
     if (part === "form") return null;
+    // While entries are picked to delete, there is nothing to add.
+    if (editing.selection) return null;
     const button = (
       <button
         ref={trigger}

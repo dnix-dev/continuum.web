@@ -45,6 +45,7 @@ export function MediaHeader({
   item,
   menu,
   checkButton,
+  selectButton,
   onAddPoster,
   onAddToGroup,
   onRemoveFromGroup,
@@ -54,6 +55,8 @@ export function MediaHeader({
   menu?: ReactNode;
   /** Checks the source for new episodes; only where that can be done. */
   checkButton?: ReactNode;
+  /** Picks entries to delete; beside the menu, where it can be done. */
+  selectButton?: ReactNode;
   /** Opens the poster choices, from the poster itself. */
   onAddPoster?: () => void;
   /** Shows "Add to group" beside the type, where a title isn't in a group yet. */
@@ -182,6 +185,7 @@ export function MediaHeader({
               className="line-clamp-2 text-[21px] leading-[26px] font-bold tracking-[-0.02em] break-words min-[720px]:text-[28px] min-[720px]:leading-[34px]"
             />
             <div className="flex shrink-0 items-center gap-2">
+              {selectButton}
               {checkButton}
               {menu}
             </div>

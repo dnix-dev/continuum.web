@@ -5,6 +5,8 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { DoneIcon } from "@/components/ui/icons";
 import { StatusWithPreview } from "@/components/ui/ListStatusPill";
+import { SelectMark } from "@/components/ui/SelectMark";
+import { TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/relativeTime";
 import { duration } from "@/lib/titleInfo";
@@ -253,9 +255,12 @@ export function EntryRow({
     );
   }
 
+  // While entries are picked to delete, the check is the pick instead.
+  const selection = editing?.selection;
+  const picked = selection?.picked.includes(entry.id) ?? false;
   const checkbox = (
     <Checkbox
-      checked={entry.watched}
+      checked={selection ? picked : entry.watched}
       next={showNext}
       // Round status icons: filled when done, outlined otherwise.
       markClassName={
@@ -266,8 +271,10 @@ export function EntryRow({
               ? "text-accent-hover [--status-ring:color-mix(in_srgb,var(--accent)_26%,transparent)]"
               : "text-muted [--status-ring:var(--border)]")
       }
-      onChange={onToggle}
-      aria-label={`${progressWords(type).Done}: ${title}`}
+      onChange={selection ? () => selection.toggle(entry.id) : onToggle}
+      aria-label={
+        selection ? `Select: ${title}` : `${progressWords(type).Done}: ${title}`
+      }
     />
   );
 
@@ -335,7 +342,7 @@ export function EntryRow({
   // A finished movie's row is not a control: its Unmark button, in the row, unwatches it.
   const finishedMovie = type === "movie" && entry.watched;
   // A watched movie has no ⋮ menu: its Unmark button is the only action.
-  const menu = editing && !finishedMovie && (
+  const menu = editing && !finishedMovie && !selection && (
     <ActionMenu
       label={`Options: ${title}`}
       info={finishedInfo(type, entry)}
@@ -362,6 +369,16 @@ export function EntryRow({
           : undefined
       }
     />
+  );
+
+  // Where the menu was, a picked entry shows it is for deleting.
+  const trash = selection && picked && (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-8 shrink-0 items-center justify-center text-danger [&_svg]:size-4"
+    >
+      <TrashIcon />
+    </span>
   );
 
   const dialog = showInfo && editing && entry.tmdbId && (
@@ -405,9 +422,9 @@ export function EntryRow({
           {/* The poster and details are the toggle; the footer below has its own button. */}
           <button
             type="button"
-            aria-pressed={entry.watched}
+            aria-pressed={selection ? picked : entry.watched}
             aria-label={toggleLabel}
-            onClick={onToggle}
+            onClick={selection ? () => selection.toggle(entry.id) : onToggle}
             className={cn(
               "group/toggle col-span-2 row-start-1 flex min-w-0 cursor-pointer items-start gap-3.5 rounded-[14px] pr-9 text-left",
               toggleFocus,
@@ -467,7 +484,10 @@ export function EntryRow({
               )}
             </span>
           </button>
-          <div className="absolute top-2.5 right-2.5">{menu}</div>
+          <div className="absolute top-2.5 right-2.5">
+            {trash}
+            {menu}
+          </div>
         </div>
         {dialog}
       </>
@@ -487,15 +507,16 @@ export function EntryRow({
           {/* Everything but the menu is the toggle, laid out on the row's columns. */}
           <button
             type="button"
-            aria-pressed={entry.watched}
+            aria-pressed={selection ? picked : entry.watched}
             aria-label={toggleLabel}
-            onClick={onToggle}
+            onClick={selection ? () => selection.toggle(entry.id) : onToggle}
             className={cn(
               "group/toggle col-span-2 grid w-full min-w-0 cursor-pointer grid-cols-subgrid items-center gap-x-4 rounded-md text-left min-[900px]:col-span-4",
               toggleFocus,
             )}
           >
             <span className="flex min-w-0 items-center gap-3">
+              {selection && <SelectMark checked={picked} />}
               <Poster
                 id={entry.id}
                 title={title}
@@ -513,6 +534,7 @@ export function EntryRow({
             </span>
             <StatusWithPreview status={status} preview={preview} />
           </button>
+          {trash}
           {menu}
         </div>
         {dialog}
@@ -536,6 +558,7 @@ export function EntryRow({
         )}
       >
         <label
+          onClick={selection ? () => selection.toggle(entry.id) : undefined}
           className={cn(
             "flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
             // A movie's row has its own Mark / Unmark button, so the label is not a click.
@@ -543,12 +566,13 @@ export function EntryRow({
             type === "movie" && "pointer-events-none",
           )}
         >
-          {checkbox}
+          {selection ? <SelectMark checked={picked} /> : checkbox}
           {text}
           {nextPill}
         </label>
         {/* A movie is one film, so its mark sits here, left of the ⋮ menu. */}
         {type === "movie" &&
+          !selection &&
           (entry.watched ? (
             <button
               type="button"
@@ -569,6 +593,7 @@ export function EntryRow({
               Mark {progressWords(type).done}
             </button>
           ))}
+        {trash}
         {menu}
       </div>
       {dialog}
