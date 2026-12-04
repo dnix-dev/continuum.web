@@ -256,6 +256,7 @@ export function LibraryProvider({
       ...item,
       type: "collection",
       newEntriesAt: Date.now(),
+      removedFilms: item.removedFilms?.filter((id) => id !== film?.tmdbId),
       entries: insertByYear(item.entries, {
         id: entryId,
         title,
@@ -352,10 +353,17 @@ export function LibraryProvider({
   };
 
   const removeEntry = (itemId: string, entryId: string) => {
-    updateItem(itemId, (item) => ({
-      ...item,
-      entries: item.entries.filter((entry) => entry.id !== entryId),
-    }));
+    updateItem(itemId, (item) => {
+      const tmdbId = item.entries.find((entry) => entry.id === entryId)?.tmdbId;
+      return {
+        ...item,
+        entries: item.entries.filter((entry) => entry.id !== entryId),
+        removedFilms:
+          tmdbId && !item.removedFilms?.includes(tmdbId)
+            ? [...(item.removedFilms ?? []), tmdbId]
+            : item.removedFilms,
+      };
+    });
     send({ type: "removeEntry", itemId, entryId });
   };
 

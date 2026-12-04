@@ -37,7 +37,7 @@ export function EntryRows({
     <ul
       className={cn(
         tiles
-          ? "grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-2.5 min-[720px]:gap-3"
+          ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
           : "mt-2 flex flex-col gap-1",
       )}
     >
@@ -49,7 +49,7 @@ export function EntryRows({
           // episode or chapter list item is the hover target, in accent.
           className={
             tiles
-              ? "flex"
+              ? "flex min-w-0"
               : cn(
                   !isMovieType(type) && [
                     "mx-3 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",

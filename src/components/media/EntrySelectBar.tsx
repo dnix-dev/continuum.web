@@ -34,7 +34,7 @@ export function EntrySelectBar({
     <div
       role="region"
       aria-label="Selected entries"
-      className="flex flex-wrap items-center justify-between gap-3 py-3"
+      className="flex flex-wrap items-center justify-between gap-3 pt-3 pb-6"
     >
       <p className="pl-1 text-sm font-semibold text-primary">
         {count} selected

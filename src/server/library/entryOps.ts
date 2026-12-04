@@ -127,6 +127,17 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
         watched: false,
       };
       const index = insertByYear(entries, added).indexOf(added);
+      // Adding a film that was removed replaces its hidden row.
+      if (op.tmdbId) {
+        await tx.userEntry.deleteMany({
+          where: {
+            itemId: item.id,
+            hidden: true,
+            catalogEntryId: null,
+            tmdbId: op.tmdbId,
+          },
+        });
+      }
       await tx.userEntry.create({
         data: {
           id: added.id,
@@ -219,6 +230,12 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       // Catalog entries are hidden; the user's own are really deleted.
       if (row.catalog) {
         await writeRow(tx, item.id, row, { hidden: true });
+      } else if (row.user?.tmdbId) {
+        // A film from TMDB is kept as a hidden row, so a check can offer it back.
+        await tx.userEntry.update({
+          where: { id: row.user.id },
+          data: { hidden: true },
+        });
       } else {
         await tx.userEntry.delete({ where: { id: row.user!.id } });
       }

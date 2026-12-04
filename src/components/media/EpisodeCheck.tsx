@@ -159,7 +159,7 @@ export function EpisodeCheckResults({
   if (answer === undefined || !shown) return null;
 
   return (
-    <section aria-label={`${capital(noun)} check`}>
+    <section aria-label={`${capital(noun)} check`} className="py-6">
       <div role="status" className="flex w-full flex-col gap-2">
         {answer === null && (
           <p className="text-secondary">
@@ -216,7 +216,10 @@ export function EpisodeCheckResults({
                   disabled={restoring}
                   onClick={() => void restore(answer.deleted)}
                 >
-                  Restore all {answer.deleted.length}
+                  Restore all{" "}
+                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-surface px-2 text-xs font-bold text-primary">
+                    {answer.deleted.length}
+                  </span>
                 </Button>
               )}
             </div>

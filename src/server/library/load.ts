@@ -1,6 +1,7 @@
 // Reads one user's library. Every query is filtered by that user.
 import type { Prisma } from "@/generated/prisma/client";
 import type { LibraryData } from "@/lib/libraryOps";
+import { isMovieType } from "@/lib/entries";
 import { makeCustomType } from "@/lib/mediaTypes";
 import { db } from "@/server/db";
 import type { MediaItem, MediaType, TypeAction } from "@/types/media";
@@ -35,6 +36,28 @@ export const rowsOf = (record: ItemRecord) =>
       : { limit: record.chapterLimit, of: record.chapterLimitOf },
   );
 
+/**
+ * The films a collection's user removed: their own hidden rows, and the source's
+ * films they hid. Only films have TMDB ids, so other titles have none.
+ */
+export function removedFilmsOf(record: ItemRecord): number[] | undefined {
+  if (!isMovieType(typeOf(record))) return undefined;
+  const sourceIds = new Map(
+    (record.catalogTitle?.entries ?? []).map((entry) => [
+      entry.id,
+      entry.externalId,
+    ]),
+  );
+  const ids = record.entries.flatMap((row) => {
+    if (!row.hidden) return [];
+    const tmdbId = row.catalogEntryId
+      ? Number(sourceIds.get(row.catalogEntryId))
+      : row.tmdbId;
+    return tmdbId ? [tmdbId] : [];
+  });
+  return [...new Set(ids)];
+}
+
 export function toMediaItem(record: ItemRecord): MediaItem {
   const catalog = record.catalogTitle;
   return {
@@ -58,6 +81,7 @@ export function toMediaItem(record: ItemRecord): MediaItem {
     progressAt: record.progressAt?.getTime(),
     newEntriesAt: record.entriesAddedAt?.getTime(),
     entries: rowsOf(record).map((row) => row.entry),
+    removedFilms: removedFilmsOf(record),
   };
 }
 

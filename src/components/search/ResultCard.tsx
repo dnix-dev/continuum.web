@@ -25,6 +25,7 @@ function ResultAction({
   revealOnHover = false,
   addLabel = "Add to library",
   addedLabel = "Added",
+  restore = false,
 }: {
   result: SearchResult;
   added: boolean;
@@ -38,6 +39,8 @@ function ResultAction({
   addLabel?: string;
   /** The words once it is there already, shown disabled with a tick. */
   addedLabel?: string;
+  /** Brings back something removed: the soft button a deleted item's Restore uses. */
+  restore?: boolean;
 }) {
   if (added && onOpen) {
     return (
@@ -76,6 +79,22 @@ function ResultAction({
       </Button>
     );
   }
+  if (restore) {
+    return (
+      <Button
+        variant="soft"
+        disabled={busy}
+        aria-label={`${addLabel}: ${result.title}`}
+        onClick={onAdd}
+        className={cn(
+          "min-h-10 rounded-[12px] px-3.5 text-sm font-semibold",
+          className,
+        )}
+      >
+        {addLabel}
+      </Button>
+    );
+  }
   // The same button as the top bar's Add.
   return (
     <AddButton
@@ -103,12 +122,14 @@ export function ResultRow({
   onOpen,
   addLabel,
   addedLabel,
+  restore,
   label,
   children,
 }: {
   result: SearchResult;
   addLabel?: string;
   addedLabel?: string;
+  restore?: boolean;
   /** Replaces the type, e.g. "Short film" for a movie of that length. */
   label?: string;
   runtime?: number;
@@ -166,6 +187,7 @@ export function ResultRow({
             onOpen={onOpen}
             addLabel={addLabel}
             addedLabel={addedLabel}
+            restore={restore}
             className="shrink-0"
           />
         )}
@@ -185,9 +207,9 @@ export function ResultCard({
   busy,
   onAdd,
   onOpen,
+  label,
   addLabel,
   addedLabel,
-  label,
   children,
 }: {
   result: SearchResult;

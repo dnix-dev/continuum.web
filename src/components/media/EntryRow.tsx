@@ -3,9 +3,10 @@
 import { Fragment, useRef, useState, type ReactNode } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
-import { DoneIcon } from "@/components/ui/icons";
+import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
 import { StatusWithPreview } from "@/components/ui/ListStatusPill";
 import { SelectMark } from "@/components/ui/SelectMark";
+import { Tip } from "@/components/ui/tip";
 import { StatusMark } from "@/components/ui/StatusMark";
 import { TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -19,7 +20,7 @@ import {
   isMovieType,
   canStop,
 } from "@/lib/entries";
-import { entryStatusOf } from "@/lib/status";
+import { entryStatusOf, STATUS_LABEL } from "@/lib/status";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
@@ -390,7 +391,11 @@ export function EntryRow({
   const trash = selection && picked && (
     <span
       aria-hidden="true"
-      className="inline-flex size-8 shrink-0 items-center justify-center text-danger [&_svg]:size-4"
+      className={cn(
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-danger [&_svg]:size-4",
+        // On a poster tile the trash sits on the same tint as the library's ⋯ button.
+        tile ? "bg-(--pill-bg)" : "bg-hover",
+      )}
     >
       <TrashIcon />
     </span>
@@ -419,49 +424,87 @@ export function EntryRow({
     "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 
   if (card && tile) {
-    const { done } = progressWords(type);
     // The type and the tag, as two badges with a divider between them.
     const badges = [kind, entry.tag].filter(Boolean);
     const dateLine = [entry.releaseDate && formatDate(entry.releaseDate), added]
       .filter(Boolean)
       .join(" · ");
+    const pillStatus = entry.watched ? "done" : next ? "progress" : "new";
     return (
       <>
-        <div
-          className={cn(
-            "relative grid flex-1 grid-cols-[84px_minmax(0,1fr)] gap-x-3.5 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) hover:border-accent/30 hover:shadow-(--shadow-category-hover) motion-reduce:transition-none min-[720px]:grid-cols-[92px_minmax(0,1fr)]",
-            next &&
-              "border-transparent bg-accent-soft shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent)_26%,transparent)]",
-          )}
-        >
-          {/* The poster and details are the toggle; the footer below has its own button. */}
+        {/* The same poster tile as the library grid: poster on top, details below. */}
+        <div className="group relative flex w-full min-w-0 flex-col">
           <button
             type="button"
             aria-pressed={selection ? picked : entry.watched}
             aria-label={toggleLabel}
             onClick={selection ? () => selection.toggle(entry.id) : onToggle}
             className={cn(
-              "group/toggle col-span-2 row-start-1 flex min-w-0 cursor-pointer items-start gap-3.5 rounded-[14px] pr-9 text-left",
+              "flex min-w-0 flex-1 cursor-pointer flex-col text-left",
               toggleFocus,
             )}
           >
-            <Poster
-              id={entry.id}
-              title={title}
-              src={posterUrl}
-              className="aspect-2/3 w-[84px] shrink-0 rounded-[14px] text-large-title shadow-[0_4px_14px_rgb(28_24_48/0.18)] min-[720px]:w-[92px]"
-            />
-            <span className="flex min-w-0 flex-1 flex-col self-stretch">
-              <span className="mt-2 line-clamp-2 text-base leading-[21px] font-bold break-words">
-                {title}
-              </span>
+            <span className="relative block aspect-2/3 w-full overflow-hidden rounded-md bg-hover shadow-(--shadow-media) transition-[translate,box-shadow] duration-150 ease-out group-hover:-translate-y-[3px] group-hover:shadow-(--shadow-media-hover) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0">
+              <Poster
+                id={entry.id}
+                title={title}
+                src={posterUrl}
+                className="absolute inset-0 size-full rounded-none text-large-title"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-(image:--card-scrim)"
+              />
+              {selection && (
+                <span aria-hidden="true" className="absolute top-2 left-2">
+                  <SelectMark
+                    checked={picked}
+                    className="size-8 [&_svg]:size-4"
+                  />
+                </span>
+              )}
+              {!selection && (
+                <span className="absolute bottom-2 left-2 flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "inline-flex h-6 items-center gap-1 rounded-full pr-[9px] pl-[7px] text-[0.71875rem] font-semibold whitespace-nowrap [&_svg]:size-3",
+                      pillStatus === "done"
+                        ? "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
+                        : cn(
+                            "bg-(--pill-bg)",
+                            pillStatus === "progress"
+                              ? "text-(--pill-ink)"
+                              : "text-(--pill-ink-muted)",
+                          ),
+                    )}
+                  >
+                    {pillStatus === "done" ? (
+                      <DoneIcon />
+                    ) : pillStatus === "progress" ? (
+                      <BookmarkIcon />
+                    ) : (
+                      <ClockIcon />
+                    )}
+                    {STATUS_LABEL[pillStatus]}
+                  </span>
+                  {nextPill}
+                </span>
+              )}
+            </span>
+            <span className="mt-2.5 flex min-w-0 flex-col">
+              <Tip label={title} oneLine>
+                <span className="block truncate text-[0.84375rem] leading-[1.3] font-semibold">
+                  {title}
+                </span>
+              </Tip>
               {dateLine && (
-                <span className="mt-0.5 truncate text-[12.5px] text-secondary">
+                <span className="mt-[3px] truncate text-[0.75rem] text-secondary">
                   {dateLine}
                 </span>
               )}
               {position && (
-                <span className="mt-1 text-caption font-medium">
+                <span className="mt-[3px] truncate text-[0.75rem] text-secondary">
                   {stoppedAt}
                 </span>
               )}
@@ -487,13 +530,9 @@ export function EntryRow({
                   {entry.note}
                 </span>
               )}
-              <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
-                <StatusWithPreview status={status} preview={preview} compact />
-                {nextPill}
-              </span>
             </span>
           </button>
-          <div className="absolute top-2.5 right-2.5">
+          <div className="absolute top-2 right-2">
             {trash}
             {menu}
           </div>

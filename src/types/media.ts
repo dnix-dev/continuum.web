@@ -61,6 +61,8 @@ export interface MediaItem {
   rating?: number;
   notes?: string;
   entries: Entry[]; // already in release order
+  /** TMDB ids of films you removed from a collection, so a check can offer them back. */
+  removedFilms?: number[];
 }
 
 export interface SearchResult {
