@@ -1,0 +1,110 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+import { PencilIcon } from "./icons";
+
+/**
+ * A heading you rename where it stands. A pencil appears beside it on hover
+ * (and stays visible on a touch screen, which has no hover). Enter or leaving
+ * the field saves; Escape cancels.
+ */
+export function EditableTitle({
+  name,
+  label,
+  onSave,
+  className,
+}: {
+  name: string;
+  /** What the pencil does, for screen readers. */
+  label: string;
+  /** Saves the new name. Returns a message when the name can't be used. */
+  onSave: (next: string) => string | undefined;
+  /** The heading's own classes. */
+  className?: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(name);
+  const [error, setError] = useState<string>();
+  // Escape sets this, so the blur that follows doesn't save.
+  const cancelled = useRef(false);
+
+  const start = () => {
+    cancelled.current = false;
+    setDraft(name);
+    setError(undefined);
+    setEditing(true);
+  };
+
+  const finish = () => {
+    const next = draft.trim();
+    if (next && next !== name) {
+      const message = onSave(next);
+      if (message) {
+        setError(message);
+        return;
+      }
+    }
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          finish();
+        }}
+        className="flex min-w-0 flex-1 flex-col"
+      >
+        <input
+          autoFocus
+          aria-label={label}
+          aria-invalid={Boolean(error)}
+          maxLength={120}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setError(undefined);
+          }}
+          onBlur={() => {
+            if (!cancelled.current) finish();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              cancelled.current = true;
+              setError(undefined);
+              setEditing(false);
+            }
+          }}
+          className={cn(
+            "line-clamp-none w-full min-w-0 rounded-[10px] bg-surface px-2 py-0.5 shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
+            className,
+          )}
+        />
+        {error && (
+          <p role="alert" className="mt-1 text-caption text-danger">
+            {error}
+          </p>
+        )}
+      </form>
+    );
+  }
+
+  return (
+    <div className="group/title flex min-w-0 flex-1 items-center gap-2">
+      <h1 title={name} className={cn("min-w-0", className)}>
+        {name}
+      </h1>
+      <button
+        type="button"
+        aria-label={label}
+        onClick={start}
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted opacity-0 transition-[opacity,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-hover hover:text-primary focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4 [@media(hover:hover)]:group-hover/title:opacity-100 [@media(hover:none)]:opacity-100"
+      >
+        <PencilIcon />
+      </button>
+    </div>
+  );
+}

@@ -119,6 +119,10 @@ const formatWhen = (time: number | string) =>
     timeStyle: "short",
   }).format(new Date(time));
 
+/** When a finished entry was finished, or nothing if it wasn't saved. */
+export const watchedWhen = (entry: Entry) =>
+  entry.watchedAt ? formatWhen(entry.watchedAt) : undefined;
+
 /** The same, shorter: no year while it is this one ("Dec 3, 8:21 PM"). */
 const formatWhenShort = (time: number) => {
   const date = new Date(time);

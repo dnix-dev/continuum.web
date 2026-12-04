@@ -1,82 +1,107 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type RefObject } from "react";
+import {
+  GroupPicker as TitleList,
+  type PickerRow,
+} from "@/components/group/GroupPicker";
 import { Button } from "@/components/ui/Button";
-import { Select } from "@/components/ui/Select";
+import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
-import { libraryRows, normalizeName } from "@/lib/group";
-import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 
-/** Puts a title in a group, or starts one with another title. */
+/**
+ * Puts this title in an existing group, or starts a new group with just this
+ * title. Only the existing groups are listed.
+ */
 export function GroupPicker({
   item,
   onClose,
-  onCancel,
+  returnFocus,
 }: {
   item: MediaItem;
+  /** Closes the dialog, whether it was added to or dismissed. */
   onClose: () => void;
-  onCancel: () => void;
+  /** Where focus goes once the dialog closes. */
+  returnFocus?: RefObject<HTMLElement | null>;
 }) {
   const { library, groups, addToGroup, createGroup } = useLibrary();
-  const name = normalizeName(item.title);
+  const [layout, setLayout] = useLayoutChoice("picker");
+  const [chosen, setChosen] = useState("");
 
-  // The first option is the default: a same-named group if there is one,
-  // otherwise a new group with only this title.
-  const options = libraryRows(library, groups)
-    .filter((row) => row.kind === "group" || row.item.id !== item.id)
-    .map((row) =>
-      row.kind === "group"
-        ? {
-            value: row.id,
-            label: `${row.name} group`,
-            rank: normalizeName(row.name) === name ? 0 : 2,
-            apply: () => addToGroup(row.id, [item.id]),
-          }
-        : {
-            value: row.item.id,
-            label: `New group with ${row.item.title} (${typeLabel(row.item.type)})`,
-            rank: normalizeName(row.item.title) === name ? 1 : 3,
-            apply: () => createGroup(item.title, [item.id, row.item.id]),
-          },
-    );
-  options.push({
-    value: "alone",
-    label: "New group with just this title",
-    rank: 0.5,
-    apply: () => createGroup(item.title, [item.id]),
-  });
-  options.sort((a, b) => a.rank - b.rank);
+  // Existing groups, each with its first title's cover.
+  const existing: PickerRow[] = Object.entries(groups)
+    .map(([id, name]) => ({
+      id,
+      name,
+      members: library.filter((other) => other.groupId === id),
+    }))
+    .filter((group) => group.members.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((group) => ({
+      id: group.id,
+      title: group.name,
+      meta: `Group · ${group.members.length} ${group.members.length === 1 ? "title" : "titles"}`,
+      posterUrl: group.members[0].posterUrl,
+      covers: group.members,
+      inGroup: false,
+    }));
+  const rows = existing;
 
-  const [choice, setChoice] = useState(options[0].value);
+  const submit = () => {
+    if (!chosen) return;
+    if (groups[chosen]) addToGroup(chosen, [item.id]);
+    else createGroup(item.title, [item.id, chosen]);
+    onClose();
+  };
 
   return (
-    <div
-      role="group"
-      aria-label="Add to group"
-      onKeyDown={(event) => event.key === "Escape" && onCancel()}
-      className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-sm"
-    >
-      <Select
-        label="Add to"
-        autoFocus
-        value={choice}
-        onValueChange={setChoice}
-        options={options.map(({ value, label }) => ({ value, label }))}
-      />
-      <div className="flex justify-end gap-2">
-        <Button variant="secondary" onClick={onCancel}>
-          Cancel
-        </Button>
+    <Modal
+      title="Add to group"
+      description={`Link another title to ${item.title}.`}
+      size="xl"
+      onClose={onClose}
+      finalFocus={returnFocus}
+      // A group of just this title, with no other title to pick.
+      footerStart={
         <Button
+          variant="soft"
+          className="bg-transparent px-2.5 font-semibold text-accent-hover hover:bg-accent-soft"
           onClick={() => {
-            options.find((option) => option.value === choice)?.apply();
+            createGroup(item.title, [item.id]);
             onClose();
           }}
         >
-          Add
+          New group with just this title
         </Button>
-      </div>
-    </div>
+      }
+      footer={
+        <>
+          <Button variant="soft" className={MODAL_BUTTON} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            className={`${MODAL_BUTTON} disabled:pointer-events-none`}
+            disabled={!chosen}
+            onClick={submit}
+          >
+            Add to group
+          </Button>
+        </>
+      }
+    >
+      <TitleList
+        rows={rows}
+        chosen={chosen}
+        onChoose={setChosen}
+        layout={layout}
+        onLayout={setLayout}
+        empty={<p>No groups yet. Start one with just this title.</p>}
+        // Tall enough that the list scrolls only when it has more than fits.
+        // The grid's tiles are wider here, so its covers are bigger too.
+        listClassName="max-h-[min(560px,62dvh)] grid-cols-[repeat(auto-fill,minmax(200px,1fr))]"
+      />
+    </Modal>
   );
 }

@@ -3,7 +3,12 @@ import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { Poster } from "@/components/media/Poster";
 import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { entryParts, getLastWatched, progressWords } from "@/lib/entries";
+import {
+  entryParts,
+  getLastWatched,
+  progressWords,
+  watchedWhen,
+} from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
@@ -88,6 +93,13 @@ export function GroupTitleCard({
   const detail = [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
   const total = item.entries.length;
   const watched = item.entries.filter((entry) => entry.watched).length;
+  // A movie, short film or special: one film, so no list to say what was last.
+  const film = item.type === "movie";
+  // Where a film was stopped, if it was: the time it shows as its value.
+  const stopped = film && next?.position ? duration(next.position) : undefined;
+  const watchedFilm = film
+    ? item.entries.find((entry) => entry.watched)
+    : undefined;
   const lastParts = last && entryParts(item.type, last);
   const nextParts = next && entryParts(item.type, next);
   const focus = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
@@ -136,32 +148,49 @@ export function GroupTitleCard({
           <span className="text-[13px] text-secondary">{detail}</span>
           <StatusPill status={statusOf(item.entries)} />
         </div>
-        <dl className="mt-2.5 grid gap-1.5 min-[720px]:mt-3 min-[720px]:grid-cols-2 min-[720px]:gap-2">
-          <Tile
-            label={words.last}
-            value={lastParts ? lastParts.code : "Nothing yet"}
-            sub={lastParts?.name}
-            muted={!lastParts}
-          />
-          <Tile
-            next={Boolean(nextParts)}
-            label={
-              <>
-                Continue
-                <span className="max-[719px]:hidden"> from</span>
-              </>
-            }
-            value={nextParts ? nextParts.code : "All caught up"}
-            sub={
-              nextParts
-                ? (nextParts.name ??
-                  (next?.position
-                    ? `at ${duration(next.position)}`
-                    : undefined))
-                : undefined
-            }
-            muted={!nextParts}
-          />
+        {/* A movie has one thing to pick up: no "last watched", and its
+            stopping point, when it has one, is the value. */}
+        <dl
+          className={cn(
+            "mt-2.5 grid gap-1.5 min-[720px]:mt-3 min-[720px]:gap-2",
+            !film && "min-[720px]:grid-cols-2",
+          )}
+        >
+          {!film && (
+            <Tile
+              label={words.last}
+              value={lastParts ? lastParts.code : "Nothing yet"}
+              sub={lastParts?.name}
+              muted={!lastParts}
+            />
+          )}
+          {/* A finished movie shows when it was finished, in place of "Continue". */}
+          {watchedFilm ? (
+            <Tile
+              label={words.Done}
+              value={watchedWhen(watchedFilm) ?? "Date not recorded"}
+            />
+          ) : (
+            <Tile
+              next={Boolean(nextParts)}
+              label={
+                <>
+                  Continue
+                  <span className="max-[719px]:hidden"> from</span>
+                </>
+              }
+              value={nextParts ? (stopped ?? nextParts.code) : "All caught up"}
+              sub={
+                nextParts && !film
+                  ? (nextParts.name ??
+                    (next?.position
+                      ? `at ${duration(next.position)}`
+                      : undefined))
+                  : undefined
+              }
+              muted={!nextParts}
+            />
+          )}
         </dl>
       </div>
       {total > 1 && (

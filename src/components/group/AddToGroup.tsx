@@ -7,7 +7,7 @@ import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { GroupPicker, type PickerRow } from "./GroupPicker";
+import { GroupPicker, titleMeta, type PickerRow } from "./GroupPicker";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useWide } from "./useWide";
 
@@ -38,9 +38,15 @@ export function AddToGroup({
   const rows: PickerRow[] = library
     .filter((item) => !item.groupId || item.groupId === groupId)
     .filter((item) => !term || item.title.toLowerCase().includes(term))
-    .map((item) => ({ item, inGroup: item.groupId === groupId }))
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      meta: titleMeta(item),
+      posterUrl: item.posterUrl,
+      inGroup: item.groupId === groupId,
+    }))
     .sort((a, b) => Number(a.inGroup) - Number(b.inGroup));
-  const picked = rows.find((row) => !row.inGroup && row.item.id === chosen);
+  const picked = rows.find((row) => !row.inGroup && row.id === chosen);
 
   const start = () => {
     setQuery("");
@@ -54,11 +60,11 @@ export function AddToGroup({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!picked) return;
-    addToGroup(groupId, [picked.item.id]);
+    addToGroup(groupId, [picked.id]);
     show({
       variant: "success",
       title: "Added to group",
-      description: `${picked.item.title} to ${name}`,
+      description: `${picked.title} to ${name}`,
     });
     close();
   };

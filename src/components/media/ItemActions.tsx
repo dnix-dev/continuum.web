@@ -6,13 +6,12 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import type { MediaItem } from "@/types/media";
-import { EditDetailsForm } from "./EditDetailsForm";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
 import { PosterDialog } from "./PosterDialog";
 import { TagForm } from "./TagForm";
 
-type Panel = "edit" | "tag" | "group" | "ungroup" | "poster" | "delete";
+type Panel = "tag" | "group" | "ungroup" | "poster" | "delete";
 
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
@@ -51,28 +50,20 @@ export function ItemActions({
     }
   };
 
-  const group: MenuAction = item.groupId
-    ? {
-        label: "Remove from group",
-        onSelect: () => show("ungroup"),
-      }
-    : { label: "Add to group", onSelect: () => show("group") };
-  const rename: MenuAction = { label: "Rename", onSelect: () => show("edit") };
+  // Adding to and leaving a group are beside the type in the header.
   const deleteFromLibrary: MenuAction = {
     label: "Delete from library",
     danger: true,
     onSelect: () => show("delete"),
   };
   // A collection's films are tagged one by one, so its menu has no tag item.
-  const actions: MenuAction[] =
-    item.type === "collection"
-      ? [rename, group, deleteFromLibrary]
-      : [
-          { label: "Set tag", onSelect: () => show("tag") },
-          rename,
-          group,
-          deleteFromLibrary,
-        ];
+  // Renaming is on the title itself, not in this menu.
+  const actions: MenuAction[] = [
+    ...(item.type === "collection"
+      ? []
+      : [{ label: "Set tag", onSelect: () => show("tag") }]),
+    deleteFromLibrary,
+  ];
 
   return (
     <div className="flex flex-col gap-3">
@@ -80,6 +71,8 @@ export function ItemActions({
         item={item}
         checkButton={checkButton}
         onAddPoster={() => setOpen("poster")}
+        onAddToGroup={() => show("group")}
+        onRemoveFromGroup={item.groupId ? () => show("ungroup") : undefined}
         menu={
           <ActionMenu
             label={`Options for ${item.title}`}
@@ -94,14 +87,13 @@ export function ItemActions({
           />
         }
       />
-      {open === "edit" && <EditDetailsForm item={item} onClose={close} />}
       {open === "tag" && <TagForm item={item} onClose={close} />}
       {open === "poster" && <PosterDialog item={item} onClose={close} />}
       {open === "group" && !item.groupId && (
         <GroupPicker
           item={item}
           onClose={() => setOpen(null)}
-          onCancel={close}
+          returnFocus={menuButton}
         />
       )}
       {open === "ungroup" && item.groupId && (

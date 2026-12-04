@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type KeyboardEvent } from "react";
+import { CoverStack } from "@/components/library/cover-stack";
 import { Poster } from "@/components/media/Poster";
 import { CheckIcon, SearchIcon } from "@/components/ui/icons";
 import { ViewToggle } from "@/components/ui/view-toggle";
@@ -8,21 +9,30 @@ import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 
+/** One choice in the picker: a title, or a group. */
 export interface PickerRow {
-  item: MediaItem;
+  id: string;
+  title: string;
+  /** The small line under the name. */
+  meta: string;
+  posterUrl?: string;
+  /** A group's titles, shown as a stack of covers instead of one poster. */
+  covers?: MediaItem[];
   /** Already in the group: shown, but not to be picked. */
   inGroup: boolean;
 }
 
-const meta = (item: MediaItem) =>
+/** The small line under a title's name: its type, year or count. */
+export const titleMeta = (item: MediaItem) =>
   item.type === "collection"
     ? `${typeLabel(item.type)} · ${item.entries.length} ${item.entries.length === 1 ? "title" : "titles"}`
     : [typeLabel(item.type), item.year].filter(Boolean).join(" · ");
 
 /**
- * A search field over your titles with their covers, as a list or small boxes
- * (the same switch as elsewhere), to pick one. Those already in the group are
- * dimmed and tagged. Arrow keys move the choice, as in any radio group.
+ * Titles and groups with their covers, as a list or small boxes (the same
+ * switch as elsewhere), to pick one. A search field is shown only when
+ * `onQuery` is given. Those already in the group are dimmed and tagged. Arrow
+ * keys move the choice, as in any radio group.
  */
 export function GroupPicker({
   rows,
@@ -33,23 +43,27 @@ export function GroupPicker({
   empty,
   layout,
   onLayout,
+  listClassName,
 }: {
   rows: PickerRow[];
-  query: string;
-  onQuery: (query: string) => void;
+  query?: string;
+  /** Given, a search field is shown above the titles. */
+  onQuery?: (query: string) => void;
   chosen: string;
   onChoose: (id: string) => void;
   /** What to show when nothing matches. */
   empty: React.ReactNode;
   layout: "list" | "grid";
   onLayout: (layout: "list" | "grid") => void;
+  /** Overrides the list's height, so a taller dialog can show more before it scrolls. */
+  listClassName?: string;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const pickable = rows.filter((row) => !row.inGroup);
   const grid = layout === "grid";
 
   const move = (event: KeyboardEvent, id: string) => {
-    const at = pickable.findIndex((row) => row.item.id === id);
+    const at = pickable.findIndex((row) => row.id === id);
     const step =
       event.key === "ArrowDown" || event.key === "ArrowRight"
         ? 1
@@ -59,28 +73,32 @@ export function GroupPicker({
     if (!step || !pickable.length) return;
     event.preventDefault();
     const next = pickable[(at + step + pickable.length) % pickable.length];
-    onChoose(next.item.id);
+    onChoose(next.id);
     list.current
-      ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(next.item.id)}"]`)
+      ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(next.id)}"]`)
       ?.focus();
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5">
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[12px] bg-hover px-3.5 text-muted focus-within:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] [&_svg]:size-[17px]">
-          <SearchIcon />
-          <input
-            type="search"
-            autoFocus
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            placeholder="Search your library"
-            aria-label="Search your library"
-            maxLength={100}
-            className="min-w-0 flex-1 bg-transparent text-[14.5px] text-primary outline-none placeholder:text-muted"
-          />
-        </label>
+    // Nothing in the picker may widen the dialog's body, so no bar can show
+    // under the list.
+    <div className="flex w-full min-w-0 flex-col gap-3 overflow-hidden">
+      <div className="flex items-center justify-end gap-2.5">
+        {onQuery && (
+          <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[12px] bg-hover px-3.5 text-muted focus-within:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] [&_svg]:size-[17px]">
+            <SearchIcon />
+            <input
+              type="search"
+              autoFocus
+              value={query ?? ""}
+              onChange={(event) => onQuery(event.target.value)}
+              placeholder="Search your library"
+              aria-label="Search your library"
+              maxLength={100}
+              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-primary outline-none placeholder:text-muted"
+            />
+          </label>
+        )}
         {/* No L / G keys here: they would change the layout as you type. */}
         <ViewToggle
           value={layout}
@@ -93,16 +111,18 @@ export function GroupPicker({
         <div
           ref={list}
           role="radiogroup"
-          aria-label="Titles in your library"
+          aria-label="Titles and groups"
           className={cn(
-            "[scrollbar-width:thin] overflow-y-auto overscroll-contain rounded-[16px] border border-border bg-raised",
+            // Only the list scrolls, and only up and down.
+            "[scrollbar-width:thin] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[16px] border border-border bg-raised",
             grid
               ? "grid max-h-[320px] grid-cols-[repeat(auto-fill,minmax(112px,1fr))] content-start gap-2 p-2.5"
               : "max-h-[276px]",
+            listClassName,
           )}
         >
-          {rows.map(({ item, inGroup }) => {
-            const selected = item.id === chosen;
+          {rows.map(({ id, title, meta, posterUrl, covers, inGroup }) => {
+            const selected = id === chosen;
             const mark = (
               <span
                 aria-hidden="true"
@@ -126,23 +146,45 @@ export function GroupPicker({
                 {grid ? "In group" : "In this group"}
               </span>
             );
+            // A group: up to three covers, stacked as on the group's card.
+            const cover = covers ? (
+              <CoverStack
+                items={covers}
+                className={
+                  grid
+                    ? "aspect-2/3 w-[50%] rounded-[10px] [&:not(:first-child)]:-ml-[25%]"
+                    : "h-[52px] w-9 rounded-[8px] [&:not(:first-child)]:-ml-[14px]"
+                }
+              />
+            ) : (
+              <Poster
+                id={id}
+                title={title}
+                src={posterUrl}
+                className={
+                  grid
+                    ? "aspect-2/3 w-full rounded-[10px]"
+                    : "h-[52px] w-9 rounded-[8px]"
+                }
+              />
+            );
             return (
               <button
-                key={item.id}
+                key={id}
                 type="button"
                 role="radio"
-                data-id={item.id}
+                data-id={id}
                 aria-checked={selected}
                 aria-disabled={inGroup || undefined}
                 tabIndex={
                   inGroup
                     ? -1
-                    : selected || (!chosen && item === pickable[0]?.item)
+                    : selected || (!chosen && id === pickable[0]?.id)
                       ? 0
                       : -1
                 }
-                onClick={() => !inGroup && onChoose(item.id)}
-                onKeyDown={(event) => !inGroup && move(event, item.id)}
+                onClick={() => !inGroup && onChoose(id)}
+                onKeyDown={(event) => !inGroup && move(event, id)}
                 className={cn(
                   "text-left outline-none",
                   grid
@@ -155,19 +197,18 @@ export function GroupPicker({
                     "rounded-[14px] border-transparent bg-accent-soft shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent)_26%,transparent)] hover:bg-accent-soft",
                 )}
               >
-                <Poster
-                  id={item.id}
-                  title={item.title}
-                  src={item.posterUrl}
-                  className={
-                    grid
-                      ? "aspect-2/3 w-full rounded-[10px]"
-                      : "h-[52px] w-9 rounded-[8px]"
-                  }
-                />
+                {/* In a list every row's cover sits in the same width, so the
+                    titles line up; one or two covers are centred in it. */}
+                {grid ? (
+                  cover
+                ) : (
+                  <span className="flex w-[88px] shrink-0 justify-center">
+                    {cover}
+                  </span>
+                )}
                 <span className="min-w-0 flex-1">
                   <span
-                    title={item.title}
+                    title={title}
                     className={cn(
                       "block font-semibold text-primary",
                       grid
@@ -175,7 +216,7 @@ export function GroupPicker({
                         : "truncate text-[14.5px] leading-snug",
                     )}
                   >
-                    {item.title}
+                    {title}
                   </span>
                   <span
                     className={cn(
@@ -183,7 +224,7 @@ export function GroupPicker({
                       grid ? "text-xs" : "text-[12.5px]",
                     )}
                   >
-                    {meta(item)}
+                    {meta}
                   </span>
                 </span>
                 {inGroup ? tag : mark}

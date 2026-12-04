@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import {
   BookIcon,
   ChevronRightIcon,
+  CloseIcon,
   DoneIcon,
   LayersIcon,
   PlusIcon,
@@ -21,6 +22,7 @@ import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
+import { EditableTitle } from "@/components/ui/EditableTitle";
 import { Poster } from "./Poster";
 import { PosterButton } from "./PosterButton";
 import { PosterViewer } from "./PosterViewer";
@@ -44,6 +46,8 @@ export function MediaHeader({
   menu,
   checkButton,
   onAddPoster,
+  onAddToGroup,
+  onRemoveFromGroup,
 }: {
   item: MediaItem;
   menu?: ReactNode;
@@ -51,6 +55,10 @@ export function MediaHeader({
   checkButton?: ReactNode;
   /** Opens the poster choices, from the poster itself. */
   onAddPoster?: () => void;
+  /** Shows "Add to group" beside the type, where a title isn't in a group yet. */
+  onAddToGroup?: () => void;
+  /** Shows a button beside the group's pill to leave the group. */
+  onRemoveFromGroup?: () => void;
 }) {
   const total = item.entries.length;
   const watched = item.entries.filter((entry) => entry.watched).length;
@@ -58,9 +66,24 @@ export function MediaHeader({
   const note = lastChangedInfo(item, true);
   const fullNote = lastChangedInfo(item);
   const lead = lastChangedLabel(item);
-  const { groups } = useLibrary();
+  const { groups, library, renameTitle, updateDetails } = useLibrary();
   const groupName = item.groupId ? groups[item.groupId] : undefined;
   const [enlarged, setEnlarged] = useState(false);
+
+  // Renamed where the title stands. A name another title of its type has is
+  // refused; a title you added keeps its year.
+  const rename = (next: string) => {
+    const taken = library.some(
+      (other) =>
+        other.id !== item.id &&
+        other.type === item.type &&
+        other.title.toLowerCase() === next.toLowerCase(),
+    );
+    if (taken) return "That's already in your library.";
+    if (item.custom) updateDetails(item.id, next, item.year);
+    else renameTitle(item.id, next);
+    return undefined;
+  };
 
   const groupPill = groupName && item.groupId && (
     <a
@@ -77,6 +100,36 @@ export function MediaHeader({
       <ChevronRightIcon />
     </a>
   );
+  // The same place as the group's pill, until the title is in a group.
+  const addPill = onAddToGroup && !item.groupId && (
+    <button
+      type="button"
+      onClick={onAddToGroup}
+      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2.5 pl-2 text-[13px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5"
+    >
+      <PlusIcon />
+      Add to group
+    </button>
+  );
+  // Leaving the group is a round button beside the pill, not inside it: a
+  // button can't sit inside the link.
+  const groupRow = groupPill && (
+    <span className="flex min-w-0 items-center gap-1.5">
+      {groupPill}
+      {onRemoveFromGroup && (
+        <button
+          type="button"
+          aria-label="Remove from group"
+          title="Remove from group"
+          onClick={onRemoveFromGroup}
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3"
+        >
+          <CloseIcon />
+        </button>
+      )}
+    </span>
+  );
+  const grouping = groupRow || addPill;
 
   return (
     <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-3 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
@@ -119,12 +172,12 @@ export function MediaHeader({
       <div className="contents min-[720px]:flex min-[720px]:min-w-0 min-[720px]:flex-col">
         <div className="flex min-w-0 flex-col">
           <div className="flex items-start gap-2">
-            <h1
-              title={item.title}
-              className="line-clamp-2 min-w-0 flex-1 text-[21px] leading-[26px] font-bold tracking-[-0.02em] break-words min-[720px]:text-[28px] min-[720px]:leading-[34px]"
-            >
-              {item.title}
-            </h1>
+            <EditableTitle
+              name={item.title}
+              label={`Rename ${item.title}`}
+              onSave={rename}
+              className="line-clamp-2 text-[21px] leading-[26px] font-bold tracking-[-0.02em] break-words min-[720px]:text-[28px] min-[720px]:leading-[34px]"
+            />
             <div className="flex shrink-0 items-center gap-2">
               {checkButton}
               {menu}
@@ -135,13 +188,13 @@ export function MediaHeader({
               {typeLabel(item.type)}
               {item.year && ` · ${item.year}`}
             </p>
-            {groupPill && (
+            {grouping && (
               <>
                 <span
                   aria-hidden="true"
                   className="size-1 rounded-full bg-border max-[719px]:hidden"
                 />
-                <span className="min-w-0 max-[719px]:hidden">{groupPill}</span>
+                <span className="min-w-0 max-[719px]:hidden">{grouping}</span>
               </>
             )}
           </div>
@@ -171,8 +224,8 @@ export function MediaHeader({
             {item.tag && <Badge>{item.tag}</Badge>}
             {item.custom && <Badge>Added by you</Badge>}
           </div>
-          {groupPill && (
-            <div className="mt-2 flex min-[720px]:hidden">{groupPill}</div>
+          {grouping && (
+            <div className="mt-2 flex min-[720px]:hidden">{grouping}</div>
           )}
           {/* One line of small print; left out beside a phone's poster. */}
           {(note || item.addedAt || sourceTarget(item.sourceId)) && (
@@ -218,7 +271,7 @@ export function MediaHeader({
                 {sourceTarget(item.sourceId) && (
                   <SourceLink
                     sourceId={item.sourceId}
-                    className="min-h-0 shrink-0 whitespace-nowrap text-[12.5px]"
+                    className="min-h-0 shrink-0 text-[12.5px] whitespace-nowrap"
                   />
                 )}
               </p>

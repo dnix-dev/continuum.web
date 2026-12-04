@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { ActionMenu } from "@/components/ui/ActionMenu";
-import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field } from "@/components/ui/Field";
+import { EditableTitle } from "@/components/ui/EditableTitle";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -12,9 +11,9 @@ import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
 import type { MediaItem } from "@/types/media";
 
-type Panel = "rename" | "delete";
+type Panel = "delete";
 
-/** The group heading, with rename, ungroup and delete in its ⋮ menu. */
+/** The group heading: renamed in place, with ungroup and delete in its ⋮ menu. */
 export function GroupHeader({
   id,
   name,
@@ -27,26 +26,17 @@ export function GroupHeader({
   const { library, renameGroup, dissolveGroup, removeItems } = useLibrary();
   const { showView } = useView();
   const [open, setOpen] = useState<Panel | null>(null);
-  const [draft, setDraft] = useState(name);
   const menuButton = useRef<HTMLButtonElement>(null);
   const opening = useRef(false);
-  // Save waits for a real change to a name that isn't empty.
-  const changed = draft.trim() !== "" && draft.trim() !== name;
 
   const show = (panel: Panel) => {
     opening.current = true;
-    setDraft(name);
     setOpen(panel);
   };
-  const close = () => {
-    menuButton.current?.focus();
-    setOpen(null);
-  };
 
-  const rename = (event: FormEvent) => {
-    event.preventDefault();
-    if (draft.trim()) renameGroup(id, draft.trim());
-    close();
+  const rename = (next: string) => {
+    renameGroup(id, next);
+    return undefined;
   };
 
   const ungroup = () => {
@@ -71,12 +61,12 @@ export function GroupHeader({
           <p className="text-[11.5px] font-bold tracking-[0.05em] text-muted uppercase">
             Group
           </p>
-          <h1
-            title={name}
+          <EditableTitle
+            name={name}
+            label={`Rename ${name} group`}
+            onSave={rename}
             className="truncate text-2xl font-bold tracking-tight min-[720px]:text-[30px] min-[720px]:leading-tight"
-          >
-            {name}
-          </h1>
+          />
           <p className="truncate text-[13px] text-secondary min-[720px]:text-[14.5px]">
             {members.length} {members.length === 1 ? "title" : "titles"} ·{" "}
             {[...new Set(members.map((item) => typeLabel(item.type)))].join(
@@ -97,7 +87,6 @@ export function GroupHeader({
             return keep;
           }}
           actions={[
-            { label: "Rename group", onSelect: () => show("rename") },
             { label: "Ungroup (keep titles)", onSelect: ungroup },
             {
               label: "Delete group and titles",
@@ -107,33 +96,6 @@ export function GroupHeader({
           ]}
         />
       </header>
-      {open === "rename" && (
-        <form
-          onSubmit={rename}
-          onKeyDown={(event) => event.key === "Escape" && close()}
-          aria-label="Rename group"
-          className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm min-[720px]:p-4"
-        >
-          <Field
-            label="Group name"
-            maxLength={120}
-            autoFocus
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <div className="flex items-center justify-end gap-2">
-            <p role="status" className="mr-auto text-caption text-secondary">
-              {changed ? "Not saved yet" : ""}
-            </p>
-            <Button variant="secondary" onClick={close}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!changed}>
-              Save
-            </Button>
-          </div>
-        </form>
-      )}
       {open === "delete" && (
         <ConfirmDialog
           title="Delete group?"

@@ -10,6 +10,8 @@ const WIDTH = {
   sm: "sm:w-[min(25rem,calc(100vw-2rem))]",
   md: "sm:w-[min(32.5rem,calc(100vw-2rem))]",
   lg: "sm:w-[min(47.5rem,calc(100vw-2rem))]",
+  // Four fifths of the screen, for a dialog that holds a long list.
+  xl: "sm:w-[80vw]",
 };
 
 export type ModalSize = keyof typeof WIDTH;
