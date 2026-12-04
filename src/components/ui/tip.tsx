@@ -2,6 +2,7 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import type { ReactElement } from "react";
+import { cn } from "@/lib/cn";
 
 /**
  * A short hint above an element, on hover and on keyboard focus: dark, with an
@@ -13,10 +14,13 @@ import type { ReactElement } from "react";
 export function Tip({
   label,
   side = "top",
+  oneLine = false,
   children,
 }: {
   label: string;
   side?: "top" | "bottom";
+  /** Keeps a long label on one line, cut short with an ellipsis. */
+  oneLine?: boolean;
   /** The one element the hint belongs to. */
   children: ReactElement;
 }) {
@@ -30,7 +34,13 @@ export function Tip({
           collisionPadding={8}
           className="z-60"
         >
-          <Tooltip.Popup className="pointer-events-none rounded-[9px] bg-primary px-[11px] py-[7px] text-[0.75rem] font-semibold text-bg shadow-md transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none">
+          <Tooltip.Popup
+            className={cn(
+              "pointer-events-none rounded-[9px] bg-primary px-[11px] py-[7px] text-[0.75rem] font-semibold text-bg shadow-md transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+              oneLine &&
+                "max-w-[min(18rem,calc(100vw-2rem))] truncate whitespace-nowrap",
+            )}
+          >
             {label}
             <Tooltip.Arrow className="data-[side=bottom]:-top-[3px] data-[side=top]:-bottom-[3px]">
               <span className="block size-2 rotate-45 rounded-[1px] bg-primary" />

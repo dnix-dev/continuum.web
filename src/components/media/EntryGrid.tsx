@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
   type RefObject,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -28,6 +29,7 @@ import {
 import type { Entry } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { SelectMark } from "@/components/ui/SelectMark";
+import { Tip } from "@/components/ui/tip";
 import type { EntriesProps } from "./EntryRows";
 
 type Via = "hover" | "focus" | "key" | "menu";
@@ -213,7 +215,11 @@ export function EntryGrid({
         ref={grid}
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="grid grid-cols-5 gap-1.5 min-[720px]:grid-cols-[repeat(auto-fill,minmax(max(64px,calc((100%-72px)/10)),1fr))] min-[720px]:gap-2"
+        className={cn(
+          type === "collection"
+            ? "grid grid-cols-3 gap-1.5 min-[720px]:gap-2"
+            : "grid grid-cols-5 gap-1.5 min-[720px]:grid-cols-[repeat(auto-fill,minmax(max(64px,calc((100%-72px)/10)),1fr))] min-[720px]:gap-2",
+        )}
       >
         {entries.map((entry, index) => {
           const isNext = entry.id === nextId && !entry.watched;
@@ -228,153 +234,173 @@ export function EntryGrid({
               : !isMovieType(type) && Boolean(entry.fromSource);
           return (
             <li key={entry.id} data-entry-id={entry.id} className="min-w-0">
-              <button
-                ref={(el) => {
-                  tiles.current[index] = el;
-                }}
-                type="button"
-                tabIndex={index === current ? 0 : -1}
-                aria-pressed={selection ? picked : entry.watched}
-                aria-label={`${code}, ${entry.watched ? done : `not ${done}`}${isNext ? ", next up" : ""}${fromSource ? ", from the online source" : ""}`}
-                title={name ? `${code} · ${name}` : code}
-                onClick={() => {
-                  if (selection) {
-                    selection.toggle(entry.id);
-                    return;
-                  }
-                  if (pressed.current) {
-                    pressed.current = false;
-                    return;
-                  }
-                  close();
-                  onToggle(entry.id);
-                }}
-                onContextMenu={(event) => {
-                  event.preventDefault();
-                  show(entry, event.currentTarget, "menu");
-                }}
-                onPointerEnter={(event) => {
-                  if (selection || event.pointerType !== "mouse") return;
-                  const el = event.currentTarget;
-                  clearTimeout(leaving.current);
-                  later(() => show(entry, el, "hover"), HOVER_MS);
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse") leave();
-                }}
-                onPointerDown={(event) => {
-                  if (selection || event.pointerType === "mouse") return;
-                  const el = event.currentTarget;
-                  origin.current = { x: event.clientX, y: event.clientY };
-                  later(() => {
-                    pressed.current = true;
-                    show(entry, el, "menu");
-                  }, PRESS_MS);
-                }}
-                onPointerMove={(event) => {
-                  const start = origin.current;
-                  if (
-                    start &&
-                    Math.hypot(
-                      event.clientX - start.x,
-                      event.clientY - start.y,
-                    ) > 8
-                  ) {
-                    clearTimeout(timer.current);
-                  }
-                }}
-                onPointerUp={() => clearTimeout(timer.current)}
-                onPointerCancel={() => clearTimeout(timer.current)}
-                onFocus={(event) => {
-                  setActive(index);
-                  const el = event.currentTarget;
-                  if (el.matches(":focus-visible")) {
-                    later(() => show(entry, el, "focus"), FOCUS_MS);
-                  }
-                }}
-                onBlur={(event) => {
-                  clearTimeout(timer.current);
-                  const to = event.relatedTarget;
-                  if (
-                    open?.via === "focus" &&
-                    !(to instanceof Node && popup.current?.contains(to))
-                  ) {
-                    setOpen(null);
-                  }
-                }}
-                className={cn(
-                  "relative flex h-12 w-full touch-manipulation items-center justify-center rounded-[10px] px-1 text-[14.5px] font-semibold tabular-nums outline-none select-none [-webkit-touch-callout:none] min-[720px]:h-[52px] min-[720px]:rounded-[12px]",
-                  "transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
-                  // While picking, an unpicked tile is plain, as a row is.
-                  // While picking, every tile is the plain unselected one.
-                  selection
-                    ? cn(
-                        "bg-surface text-secondary hover:bg-hover",
-                        // A picked tile's border is the accent.
-                        picked
-                          ? "shadow-[inset_0_0_0_1.5px_var(--accent)]"
-                          : "shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]",
-                      )
-                    : entry.watched
-                      ? "bg-accent text-on-accent hover:bg-accent-hover"
-                      : isNext
-                        ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-selected"
-                        : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-hover",
-                  picked && "outline-2 outline-offset-2 outline-accent",
-                )}
+              <TileTip
+                enabled={type === "collection"}
+                label={name ? `${code} · ${name}` : code}
               >
-                <span className="truncate">{text}</span>
-                {selection && (
-                  <span aria-hidden="true" className="absolute top-1 left-1">
-                    <SelectMark
-                      checked={picked}
-                      className="size-5 [&_svg]:size-3"
+                <button
+                  ref={(el) => {
+                    tiles.current[index] = el;
+                  }}
+                  type="button"
+                  tabIndex={index === current ? 0 : -1}
+                  aria-pressed={selection ? picked : entry.watched}
+                  title={
+                    type === "collection"
+                      ? undefined
+                      : name
+                        ? `${code} · ${name}`
+                        : code
+                  }
+                  aria-label={`${code}, ${entry.watched ? done : `not ${done}`}${isNext ? ", next up" : ""}${fromSource ? ", from the online source" : ""}`}
+                  onClick={() => {
+                    if (selection) {
+                      selection.toggle(entry.id);
+                      return;
+                    }
+                    if (pressed.current) {
+                      pressed.current = false;
+                      return;
+                    }
+                    close();
+                    onToggle(entry.id);
+                  }}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    show(entry, event.currentTarget, "menu");
+                  }}
+                  onPointerEnter={(event) => {
+                    if (selection || event.pointerType !== "mouse") return;
+                    const el = event.currentTarget;
+                    clearTimeout(leaving.current);
+                    later(() => show(entry, el, "hover"), HOVER_MS);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse") leave();
+                  }}
+                  onPointerDown={(event) => {
+                    if (selection || event.pointerType === "mouse") return;
+                    const el = event.currentTarget;
+                    origin.current = { x: event.clientX, y: event.clientY };
+                    later(() => {
+                      pressed.current = true;
+                      show(entry, el, "menu");
+                    }, PRESS_MS);
+                  }}
+                  onPointerMove={(event) => {
+                    const start = origin.current;
+                    if (
+                      start &&
+                      Math.hypot(
+                        event.clientX - start.x,
+                        event.clientY - start.y,
+                      ) > 8
+                    ) {
+                      clearTimeout(timer.current);
+                    }
+                  }}
+                  onPointerUp={() => clearTimeout(timer.current)}
+                  onPointerCancel={() => clearTimeout(timer.current)}
+                  onFocus={(event) => {
+                    setActive(index);
+                    const el = event.currentTarget;
+                    if (el.matches(":focus-visible")) {
+                      later(() => show(entry, el, "focus"), FOCUS_MS);
+                    }
+                  }}
+                  onBlur={(event) => {
+                    clearTimeout(timer.current);
+                    const to = event.relatedTarget;
+                    if (
+                      open?.via === "focus" &&
+                      !(to instanceof Node && popup.current?.contains(to))
+                    ) {
+                      setOpen(null);
+                    }
+                  }}
+                  className={cn(
+                    "relative flex h-12 w-full touch-manipulation items-center justify-center rounded-[10px] px-1 text-[14.5px] font-semibold tabular-nums outline-none select-none [-webkit-touch-callout:none] min-[720px]:h-[52px] min-[720px]:rounded-[12px]",
+                    "transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
+                    // While picking, an unpicked tile is plain, as a row is.
+                    // While picking, every tile is the plain unselected one.
+                    selection
+                      ? cn(
+                          "bg-surface text-secondary hover:bg-hover",
+                          // A picked tile's border is the accent.
+                          picked
+                            ? "shadow-[inset_0_0_0_1.5px_var(--accent)]"
+                            : "shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]",
+                        )
+                      : entry.watched
+                        ? "bg-accent text-on-accent hover:bg-accent-hover"
+                        : isNext
+                          ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-selected"
+                          : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-hover",
+                    picked && "outline-2 outline-offset-2 outline-accent",
+                  )}
+                >
+                  {type === "collection" && name ? (
+                    <span className="flex min-w-0 flex-col items-center leading-tight">
+                      <span>{text}</span>
+                      <span className="max-w-full truncate text-[11px] font-medium">
+                        {name}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="truncate">{text}</span>
+                  )}
+                  {selection && (
+                    <span aria-hidden="true" className="absolute top-1 left-1">
+                      <SelectMark
+                        checked={picked}
+                        className="size-5 [&_svg]:size-3"
+                      />
+                    </span>
+                  )}
+                  {fromSource && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-1.5 bottom-1.5 opacity-70 [&_svg]:size-[11px]"
+                    >
+                      <GlobeIcon />
+                    </span>
+                  )}
+                  {entry.watched && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1 right-1 opacity-85 [&_svg]:size-[11px]"
+                    >
+                      <DoneIcon />
+                    </span>
+                  )}
+                  {isNext && (
+                    <span
+                      aria-hidden="true"
+                      // While picking, it takes the border colour of the unselected tiles.
+                      className={cn(
+                        "absolute top-0 right-3 h-[13px] w-[9px] [clip-path:polygon(0_0,100%_0,100%_100%,50%_72%,0_100%)]",
+                        selection
+                          ? "bg-[color-mix(in_srgb,var(--field-border)_45%,transparent)]"
+                          : "bg-accent",
+                      )}
                     />
-                  </span>
-                )}
-                {fromSource && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute right-1.5 bottom-1.5 opacity-70 [&_svg]:size-[11px]"
-                  >
-                    <GlobeIcon />
-                  </span>
-                )}
-                {entry.watched && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-1 right-1 opacity-85 [&_svg]:size-[11px]"
-                  >
-                    <DoneIcon />
-                  </span>
-                )}
-                {isNext && (
-                  <span
-                    aria-hidden="true"
-                    // While picking, it takes the border colour of the unselected tiles.
-                    className={cn(
-                      "absolute top-0 right-3 h-[13px] w-[9px] [clip-path:polygon(0_0,100%_0,100%_100%,50%_72%,0_100%)]",
-                      selection
-                        ? "bg-[color-mix(in_srgb,var(--field-border)_45%,transparent)]"
-                        : "bg-accent",
-                    )}
-                  />
-                )}
-                {selection && picked && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-1 left-1.5 text-danger/70 [&_svg]:size-4"
-                  >
-                    <TrashIcon />
-                  </span>
-                )}
-                {name && !(selection && picked) && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-1.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-[1px] bg-current opacity-35"
-                  />
-                )}
-              </button>
+                  )}
+                  {selection && picked && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-1 left-1.5 text-danger/70 [&_svg]:size-4"
+                    >
+                      <TrashIcon />
+                    </span>
+                  )}
+                  {name && !(selection && picked) && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-1.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-[1px] bg-current opacity-35"
+                    />
+                  )}
+                </button>
+              </TileTip>
             </li>
           );
         })}
@@ -643,5 +669,24 @@ function RenameDialog({
         />
       </form>
     </Modal>
+  );
+}
+
+/** A collection's tile shows its full title in a one-line tooltip; other tiles keep their native title. */
+function TileTip({
+  enabled,
+  label,
+  children,
+}: {
+  enabled: boolean;
+  label: string;
+  children: ReactElement;
+}) {
+  return enabled ? (
+    <Tip label={label} oneLine>
+      {children}
+    </Tip>
+  ) : (
+    children
   );
 }

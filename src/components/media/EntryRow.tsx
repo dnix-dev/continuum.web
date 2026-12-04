@@ -452,10 +452,6 @@ export function EntryRow({
               className="aspect-2/3 w-[84px] shrink-0 rounded-[14px] text-large-title shadow-[0_4px_14px_rgb(28_24_48/0.18)] min-[720px]:w-[92px]"
             />
             <span className="flex min-w-0 flex-1 flex-col self-stretch">
-              <span className="flex flex-wrap items-center gap-1.5">
-                <StatusWithPreview status={status} preview={preview} compact />
-                {nextPill}
-              </span>
               <span className="mt-2 line-clamp-2 text-base leading-[21px] font-bold break-words">
                 {title}
               </span>
@@ -486,17 +482,15 @@ export function EntryRow({
                   ))}
                 </span>
               )}
-              {entry.watched && (
-                <span className="mt-auto flex items-center gap-1.5 pt-1.5 text-[12.5px] font-medium text-muted [&_svg]:size-[15px] [&_svg]:text-accent">
-                  <DoneIcon />
-                  {finishedInfo(type, entry)}
-                </span>
-              )}
               {entry.note && (
                 <span className="mt-1.5 line-clamp-1 text-caption break-words text-secondary italic">
                   {entry.note}
                 </span>
               )}
+              <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
+                <StatusWithPreview status={status} preview={preview} compact />
+                {nextPill}
+              </span>
             </span>
           </button>
           <div className="absolute top-2.5 right-2.5">
