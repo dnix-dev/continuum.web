@@ -1,4 +1,3 @@
-import { cn } from "@/lib/cn";
 import { listHeading } from "@/lib/entries";
 import { RANGE_SIZE, toRanges, watchedCount } from "@/lib/ranges";
 import { DisclosureGroup } from "./DisclosureGroup";
@@ -36,22 +35,14 @@ export function GroupedEntries(props: EntriesProps) {
 
   return (
     <ul>
-      {order.map((index, position) => {
+      {order.map((index) => {
         const range = ranges[index];
         const shown = newestFirst ? range.toReversed() : range;
         // Lowest to highest, since rows can be rearranged.
         const numbers = range.map((entry) => entry.number ?? 0);
         const title = `${unit} ${Math.min(...numbers)}–${Math.max(...numbers)}`;
         return (
-          // Newest first puts the add button above the list, so the first
-          // range has no line between them.
-          <li
-            key={index}
-            className={cn(
-              "border-border",
-              !(newestFirst && position === 0) && "border-t",
-            )}
-          >
+          <li key={index}>
             <DisclosureGroup
               title={title}
               headingLevel="h3"

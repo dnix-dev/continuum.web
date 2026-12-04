@@ -17,6 +17,7 @@ export function SeasonList({
   const editing = useEntryEditing();
   const newestFirst = editing?.newestFirst ?? false;
   const seasons = groupBySeason(props.entries);
+  const latestSeason = Math.max(...seasons.map(([season]) => season));
   if (newestFirst) seasons.reverse();
   // With one season, the order that changes is its episodes'.
   const heading = seasons.length > 1 ? "Seasons" : listHeading(props.type);
@@ -79,6 +80,7 @@ export function SeasonList({
           season={season}
           entries={entries}
           defaultOpen={season === openSeason}
+          latest={season === latestSeason}
         />
       ))}
     </section>

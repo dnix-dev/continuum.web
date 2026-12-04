@@ -343,7 +343,13 @@ export function EntryRow({
       triggerRef={menuButton}
       autoFocus={editor === "closed"}
       // The same look as the title box's ⋮ button.
-      className="ml-2 size-9 touch-none rounded-[12px] bg-hover select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]"
+      className={cn(
+        "ml-2 size-9 touch-none rounded-[12px] select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]",
+        // On an episode or chapter row tinted with the accent, the ⋮ is white.
+        !isMovieType(type) && (entry.watched || next)
+          ? "bg-surface"
+          : "bg-hover",
+      )}
       keepFocus={() => {
         const keep = renaming.current;
         renaming.current = false;
@@ -531,7 +537,7 @@ export function EntryRow({
       >
         <label
           className={cn(
-            "flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
+            "flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
             // A movie's row has its own Mark / Unmark button, so the label is not a click.
             // Other rows highlight from their list item instead.
             type === "movie" && "pointer-events-none",

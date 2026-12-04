@@ -35,7 +35,7 @@ export function EntryRows({
       className={cn(
         tiles
           ? "grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-2.5 min-[720px]:gap-3"
-          : "flex flex-col gap-1",
+          : "flex flex-col gap-1 mt-2",
       )}
     >
       {entries.map((entry, index) => (

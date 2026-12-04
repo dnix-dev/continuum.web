@@ -25,6 +25,7 @@ export function DisclosureGroup({
   status,
   defaultOpen,
   action,
+  reserve,
   stacked,
   season,
   className,
@@ -37,6 +38,8 @@ export function DisclosureGroup({
   defaultOpen: boolean;
   /** A button on the header line, shown while open. */
   action?: ReactNode;
+  /** Room the summary keeps clear for the action, when it's more than one control. */
+  reserve?: string;
   /** On phones, puts the count under the title to leave the title room. */
   stacked?: boolean;
   /** A season of a show: a taller header with its progress as a pill. */
@@ -67,7 +70,12 @@ export function DisclosureGroup({
           season ? "min-h-13 px-3 min-[720px]:min-h-15" : "min-h-14",
           // Leave room for the action, which can't sit inside a summary.
           showAction &&
-            (stacked ? "pr-28" : season ? "pr-28 min-[720px]:pr-64" : "pr-40"),
+            (reserve ??
+              (stacked
+                ? "pr-28"
+                : season
+                  ? "pr-28 min-[720px]:pr-64"
+                  : "pr-40")),
         )}
       >
         <span

@@ -26,15 +26,28 @@ export function AddEntry({
   season,
   entries,
   groupName,
+  part = "both",
+  compact = false,
+  open: openProp,
+  onOpenChange,
 }: {
   type: MediaType;
   season?: number;
   entries: Entry[];
   groupName: string;
+  /** Which piece to draw: the button, the form, or both as one. */
+  part?: "trigger" | "form" | "both";
+  /** The button drawn small, to sit in a season's header. */
+  compact?: boolean;
+  /** Controlled by a parent, which can draw the button and the form apart. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const editing = useEntryEditing();
-  const [open, setOpen] = useState(false);
-  const [number, setNumber] = useState("");
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean) => (onOpenChange ?? setOpenState)(next);
+  const [number, setNumber] = useState(() => String(nextNumber(entries)));
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   // What was added since the form opened, newest first.
@@ -87,26 +100,32 @@ export function AddEntry({
   };
 
   if (!open) {
-    return (
-      <div className="px-1.5 pt-2.5 pb-1">
-        <button
-          ref={trigger}
-          type="button"
-          aria-label={`Add ${noun}: ${groupName}`}
-          onClick={start}
-          className="flex h-14 w-full items-center justify-center gap-2.5 rounded-[16px] border-[1.5px] border-dashed border-accent/30 bg-transparent text-[14.5px] font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none"
+    if (part === "form") return null;
+    const button = (
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={`Add ${noun}: ${groupName}`}
+        onClick={start}
+        className={cn(
+          "flex items-center justify-center gap-2.5 border-[1.5px] border-dashed border-accent/30 bg-transparent font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
+          compact
+            ? "h-9 shrink-0 rounded-[12px] px-3 text-[13.5px] min-[720px]:h-12 [&_span]:size-6 [&_span_svg]:size-3.5"
+            : "h-14 w-full rounded-[16px] text-[14.5px]",
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-7 items-center justify-center rounded-[9px] bg-accent-soft [&_svg]:size-4"
         >
-          <span
-            aria-hidden="true"
-            className="flex size-7 items-center justify-center rounded-[9px] bg-accent-soft [&_svg]:size-4"
-          >
-            <PlusIcon />
-          </span>
-          Add {noun}
-        </button>
-      </div>
+          <PlusIcon />
+        </span>
+        Add {noun}
+      </button>
     );
+    return compact ? button : <div className="px-1.5 py-2.5">{button}</div>;
   }
+  if (part === "trigger") return null;
 
   const value = readEntryNumber(number);
   // What will be added, following the Number field as you change it.
