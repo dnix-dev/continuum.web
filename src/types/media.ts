@@ -28,6 +28,8 @@ export interface Entry {
   note?: string;
   tag?: string; // a collection's films only, such as Original or OVA
   addedAt?: string; // when a film was added to a collection; none if it was there from the start
+  /** Listed by the online source (an episode or chapter the source has). */
+  fromSource?: boolean;
   watched: boolean; // means "read" for comics and novels
   watchedAt?: string;
 }

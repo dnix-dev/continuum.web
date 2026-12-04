@@ -288,6 +288,10 @@ export function EntryRow({
           editing?.sourced &&
           entry.tmdbId &&
           !entry.addedAt && <SourceMark label="In the original TMDB list" />}
+        {/* An episode or chapter the source lists, as opposed to one you added. */}
+        {!isMovieType(type) && entry.fromSource && (
+          <SourceMark label="From the online source" />
+        )}
       </span>
       {details && (
         <span

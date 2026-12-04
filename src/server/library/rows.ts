@@ -53,6 +53,7 @@ function toEntry(
     note: user?.note ?? undefined,
     tag: user?.tag ?? undefined,
     addedAt: user?.addedAt?.toISOString(),
+    fromSource: catalog ? true : undefined,
     watched: user?.watched ?? false,
     watchedAt: user?.watchedAt?.toISOString(),
   };
