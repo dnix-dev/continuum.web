@@ -15,7 +15,7 @@ import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
 import { groupMembers } from "@/lib/group";
 
 export function GroupView({ id }: { id: string }) {
-  const { library, groups, removeFromGroup } = useLibrary();
+  const { library, groups, removeFromGroup, removeItems } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
   const quick = useQuickMark();
@@ -23,6 +23,7 @@ export function GroupView({ id }: { id: string }) {
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
@@ -55,6 +56,23 @@ export function GroupView({ id }: { id: string }) {
       description: `${ids.length} ${ids.length === 1 ? "title" : "titles"} from ${name}`,
     });
     // Every title gone means the group is gone too.
+    if (ids.length === members.length) {
+      showView({ name: "home" });
+    } else {
+      stopSelecting();
+    }
+  };
+
+  // Deleting takes the titles out of the library altogether: progress and notes go.
+  const deleteTitles = () => {
+    const ids = [...picked];
+    removeItems(ids);
+    setDeleting(false);
+    show({
+      variant: "success",
+      title: "Deleted from library",
+      description: `${ids.length} ${ids.length === 1 ? "title" : "titles"}`,
+    });
     if (ids.length === members.length) {
       showView({ name: "home" });
     } else {
@@ -111,6 +129,14 @@ export function GroupView({ id }: { id: string }) {
             >
               Remove from group
             </Button>
+            <Button
+              variant="danger"
+              className="min-h-10 px-3.5"
+              disabled={!count}
+              onClick={() => setDeleting(true)}
+            >
+              Delete titles
+            </Button>
           </div>
         </div>
       )}
@@ -145,6 +171,15 @@ export function GroupView({ id }: { id: string }) {
           destructive={false}
           onConfirm={remove}
           onCancel={() => setConfirming(false)}
+        />
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title={`Delete ${count === 1 ? "this title" : `${count} titles`} from your library?`}
+          message="Their progress and notes will be lost. This can't be undone."
+          confirmLabel="Delete"
+          onConfirm={deleteTitles}
+          onCancel={() => setDeleting(false)}
         />
       )}
       <NoticeToast notice={quick.toast} onDismiss={quick.dismiss} />
