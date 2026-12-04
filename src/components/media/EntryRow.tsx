@@ -6,6 +6,7 @@ import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { DoneIcon } from "@/components/ui/icons";
 import { StatusWithPreview } from "@/components/ui/ListStatusPill";
 import { SelectMark } from "@/components/ui/SelectMark";
+import { StatusMark } from "@/components/ui/StatusMark";
 import { TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/relativeTime";
@@ -278,7 +279,7 @@ export function EntryRow({
     />
   );
 
-  const nextPill = next && (
+  const nextPill = next && !selection && (
     <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface px-2.5 text-xs font-bold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]">
       Next
     </span>
@@ -552,9 +553,11 @@ export function EntryRow({
           !isMovieType(type) && "pr-3",
           "flex items-center gap-1 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
           // Where you are up to is tinted; finished rows are plain.
-          next
-            ? "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"
-            : "",
+          // While picking, the row has no tint or accent border.
+          next &&
+            (selection
+              ? ""
+              : "bg-accent-soft shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)]"),
         )}
       >
         <label
@@ -569,6 +572,14 @@ export function EntryRow({
           {selection ? <SelectMark checked={picked} /> : checkbox}
           {text}
           {nextPill}
+          {/* While picking, the status stays visible as an icon: a double check or a bookmark. */}
+          {selection && (
+            <StatusMark
+              status={entry.watched ? "done" : next ? "progress" : "new"}
+              size="sm"
+              className="bg-hover text-secondary [&>span]:size-6 [&>span>svg]:size-4"
+            />
+          )}
         </label>
         {/* A movie is one film, so its mark sits here, left of the ⋮ menu. */}
         {type === "movie" &&

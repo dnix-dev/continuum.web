@@ -2,6 +2,7 @@ import { cn } from "@/lib/cn";
 import { isMovieType } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
 import { EntryRow } from "./EntryRow";
+import { useEntryEditing } from "./EntryEditing";
 import { useFilmPosters } from "./useFilmPosters";
 
 export interface EntriesProps {
@@ -24,6 +25,8 @@ export function EntryRows({
   /** A collection's films as a grid of tiles rather than a list. */
   tiles?: boolean;
 }) {
+  // While picking to delete, a finished entry's row is not tinted.
+  const selection = useEntryEditing()?.selection;
   // A collection's films show their own posters; other rows have none.
   const posters = useFilmPosters(
     type === "collection"
@@ -35,7 +38,7 @@ export function EntryRows({
       className={cn(
         tiles
           ? "grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-2.5 min-[720px]:gap-3"
-          : "flex flex-col gap-1 mt-2",
+          : "mt-2 flex flex-col gap-1",
       )}
     >
       {entries.map((entry, index) => (
@@ -51,7 +54,12 @@ export function EntryRows({
                   !isMovieType(type) && [
                     "mx-3 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
                     // A watched episode or chapter keeps the accent tint; others tint on hover.
-                    entry.watched ? "bg-accent-soft" : "hover:bg-accent-soft",
+                    // While picking, a row lights up in the plain hover colour.
+                    selection
+                      ? "hover:bg-hover"
+                      : entry.watched
+                        ? "bg-accent-soft"
+                        : "hover:bg-accent-soft",
                   ],
                 )
           }
