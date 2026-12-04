@@ -123,7 +123,7 @@ export function AddEntry({
         Add {noun}
       </button>
     );
-    return compact ? button : <div className="px-1.5 py-2.5">{button}</div>;
+    return compact ? button : <div className="px-3 py-2.5">{button}</div>;
   }
   if (part === "trigger") return null;
 
