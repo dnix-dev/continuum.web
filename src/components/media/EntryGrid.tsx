@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { useWide } from "@/components/group/useWide";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { DoneIcon, GlobeIcon } from "@/components/ui/icons";
+import { DoneIcon, GlobeIcon, TrashIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal/Modal";
 import { cn } from "@/lib/cn";
 import { defaultEntryTitle } from "@/lib/customMedia";
@@ -27,6 +27,7 @@ import {
 } from "@/lib/entries";
 import type { Entry } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
+import { SelectMark } from "@/components/ui/SelectMark";
 import type { EntriesProps } from "./EntryRows";
 
 type Via = "hover" | "focus" | "key" | "menu";
@@ -304,19 +305,37 @@ export function EntryGrid({
                 className={cn(
                   "relative flex h-12 w-full touch-manipulation items-center justify-center rounded-[10px] px-1 text-[14.5px] font-semibold tabular-nums outline-none select-none [-webkit-touch-callout:none] min-[720px]:h-[52px] min-[720px]:rounded-[12px]",
                   "transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
-                  entry.watched
-                    ? "bg-accent text-on-accent hover:bg-accent-hover"
-                    : isNext
-                      ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-selected"
-                      : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-hover",
+                  // While picking, an unpicked tile is plain, as a row is.
+                  // While picking, every tile is the plain unselected one.
+                  selection
+                    ? cn(
+                        "bg-surface text-secondary hover:bg-hover",
+                        // A picked tile's border is the accent.
+                        picked
+                          ? "shadow-[inset_0_0_0_1.5px_var(--accent)]"
+                          : "shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]",
+                      )
+                    : entry.watched
+                      ? "bg-accent text-on-accent hover:bg-accent-hover"
+                      : isNext
+                        ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-selected"
+                        : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-hover",
                   picked && "outline-2 outline-offset-2 outline-accent",
                 )}
               >
                 <span className="truncate">{text}</span>
+                {selection && (
+                  <span aria-hidden="true" className="absolute top-1 left-1">
+                    <SelectMark
+                      checked={picked}
+                      className="size-5 [&_svg]:size-3"
+                    />
+                  </span>
+                )}
                 {fromSource && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-1.5 left-1.5 opacity-70 [&_svg]:size-[11px]"
+                    className="absolute right-1.5 bottom-1.5 opacity-70 [&_svg]:size-[11px]"
                   >
                     <GlobeIcon />
                   </span>
@@ -332,10 +351,24 @@ export function EntryGrid({
                 {isNext && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 right-3 h-[13px] w-[9px] bg-accent [clip-path:polygon(0_0,100%_0,100%_100%,50%_72%,0_100%)]"
+                    // While picking, it takes the border colour of the unselected tiles.
+                    className={cn(
+                      "absolute top-0 right-3 h-[13px] w-[9px] [clip-path:polygon(0_0,100%_0,100%_100%,50%_72%,0_100%)]",
+                      selection
+                        ? "bg-[color-mix(in_srgb,var(--field-border)_45%,transparent)]"
+                        : "bg-accent",
+                    )}
                   />
                 )}
-                {name && (
+                {selection && picked && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 left-1.5 text-danger/70 [&_svg]:size-4"
+                  >
+                    <TrashIcon />
+                  </span>
+                )}
+                {name && !(selection && picked) && (
                   <span
                     aria-hidden="true"
                     className="absolute bottom-1.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-[1px] bg-current opacity-35"
@@ -347,31 +380,34 @@ export function EntryGrid({
         })}
       </ul>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-secondary">
-        <Swatch label={Done} className="bg-accent" />
-        <Swatch
-          label="Next"
-          className="bg-accent-soft shadow-[inset_0_0_0_1.5px_var(--accent)]"
-        />
-        <Swatch
-          label={`Not ${done}`}
-          className="bg-surface shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]"
-        />
-        <Swatch
-          label="Has a title"
-          className="bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]"
-        >
-          <span className="absolute bottom-[2px] left-1/2 h-[2px] w-2 -translate-x-1/2 rounded-[1px] bg-current opacity-35" />
-        </Swatch>
-        <span className="ml-auto max-[719px]:hidden">
-          <span className="[@media(hover:none)]:hidden">
-            Tap to toggle · hold or right-click for more
+      {/* The key is for choosing and marking, so it goes while picking to delete. */}
+      {!selection && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-secondary">
+          <Swatch label={Done} className="bg-accent" />
+          <Swatch
+            label="Next"
+            className="bg-accent-soft shadow-[inset_0_0_0_1.5px_var(--accent)]"
+          />
+          <Swatch
+            label={`Not ${done}`}
+            className="bg-surface shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]"
+          />
+          <Swatch
+            label="Has a title"
+            className="bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]"
+          >
+            <span className="absolute bottom-[2px] left-1/2 h-[2px] w-2 -translate-x-1/2 rounded-[1px] bg-current opacity-35" />
+          </Swatch>
+          <span className="ml-auto max-[719px]:hidden">
+            <span className="[@media(hover:none)]:hidden">
+              Tap to toggle · hold or right-click for more
+            </span>
+            <span className="hidden [@media(hover:none)]:inline">
+              Tap to toggle · hold for more
+            </span>
           </span>
-          <span className="hidden [@media(hover:none)]:inline">
-            Tap to toggle · hold for more
-          </span>
-        </span>
-      </div>
+        </div>
+      )}
 
       {open && openEntry && wide && (
         <Popover

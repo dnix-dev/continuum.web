@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { progressWords } from "@/lib/entries";
 import type { Entry, MediaType } from "@/types/media";
+import { useEntryEditing } from "./EntryEditing";
 
 /** A single movie already has its own toggle. */
 export const canMarkAll = (entries: Entry[]) => entries.length > 1;
@@ -25,7 +26,9 @@ export function MarkAllButton({
   className?: string;
   onMark: (entries: Entry[], watched: boolean) => void;
 }) {
-  if (!canMarkAll(entries)) return null;
+  // While entries are picked to delete, there is nothing to mark.
+  const selecting = Boolean(useEntryEditing()?.selection);
+  if (!canMarkAll(entries) || selecting) return null;
 
   const complete = entries.every((entry) => entry.watched);
   const { done } = progressWords(type);

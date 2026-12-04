@@ -68,7 +68,15 @@ export function EntrySelectBar({
           disabled={!canDelete}
           onClick={() => setConfirming(true)}
         >
-          Delete {count > 0 ? count : ""}
+          Delete
+          {count > 0 && (
+            <span
+              aria-hidden="true"
+              className="inline-flex min-w-5 items-center justify-center rounded-full bg-surface px-1.5 text-xs leading-5 font-bold text-danger"
+            >
+              {count}
+            </span>
+          )}
         </Button>
       </div>
       {confirming && (
