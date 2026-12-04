@@ -25,6 +25,7 @@ import { EntryNoteEditor } from "./EntryNoteEditor";
 import { EntryTagEditor } from "./EntryTagEditor";
 import { PositionEditor } from "./PositionEditor";
 import { Poster } from "./Poster";
+import { SourceMark } from "./SourceMark";
 import { useDragSort } from "./useDragSort";
 
 // A collection's films as cards, with the same columns as All Library's rows.
@@ -280,6 +281,11 @@ export function EntryRow({
     <span className="min-w-0 flex-1">
       <span className="block text-[15px] leading-snug font-semibold break-words">
         {title}
+        {/* A collection's films the collection had from the source, not ones
+            added later. A single movie has no check to compare with. */}
+        {type === "collection" && entry.tmdbId && !entry.addedAt && (
+          <SourceMark label="In the original TMDB list" />
+        )}
       </span>
       {details && (
         <span

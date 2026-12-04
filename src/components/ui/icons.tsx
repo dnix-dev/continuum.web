@@ -167,6 +167,12 @@ export const GlobeIcon = () => (
     <path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z" />
   </Icon>
 );
+export const ExternalIcon = () => (
+  <Icon>
+    <path d="M14 4.5h5.5V10M19.5 4.5L11 13" />
+    <path d="M17.5 14v4.5a1.5 1.5 0 01-1.5 1.5H6a1.5 1.5 0 01-1.5-1.5V8A1.5 1.5 0 016 6.5h4.5" />
+  </Icon>
+);
 export const FileTextIcon = () => (
   <Icon>
     <path d="M7 3.5h7l4 4V19.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 017 19.5v-16z" />

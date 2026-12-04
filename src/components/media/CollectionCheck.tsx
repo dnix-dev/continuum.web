@@ -64,12 +64,26 @@ export function useCollectionCheck(item: MediaItem) {
     const found = await checkCollection(item.id).catch(() => null);
     setAnswer(found);
     if (found?.found) {
-      const { missing, outdated } = compareCollection(item.entries, found.films);
+      const { missing, outdated } = compareCollection(
+        item.entries,
+        found.films,
+      );
       if (!missing.length && !outdated.length) {
+        // The films the collection had from the source, marked with the globe.
+        const original = item.entries.filter(
+          (entry) => entry.tmdbId && !entry.addedAt,
+        ).length;
+        const words = filmWords(item.type);
         show({
           variant: "success",
           title: "Up to date",
-          description: `Your list matches the source (${plural(found.films.length, ...filmWords(item.type))}).`,
+          description: [
+            `Your list matches the source (${plural(found.films.length, ...words)}).`,
+            original > 0 &&
+              `${plural(original, ...words)} ${original === 1 ? "is" : "are"} marked with the globe icon, from the original list.`,
+          ]
+            .filter(Boolean)
+            .join(" "),
         });
       }
     }

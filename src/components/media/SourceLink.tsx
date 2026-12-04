@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { GlobeIcon } from "@/components/ui/icons";
+import { ExternalIcon } from "@/components/ui/icons";
 
 /** Where a title's data came from, if it has a page to go to. */
 export function sourceTarget(sourceId?: string) {
@@ -40,7 +40,7 @@ export function SourceLink({
         className,
       )}
     >
-      <GlobeIcon />
+      <ExternalIcon />
       {target.name}
     </a>
   );
