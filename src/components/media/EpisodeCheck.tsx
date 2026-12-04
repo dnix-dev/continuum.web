@@ -151,7 +151,12 @@ export function EpisodeCheckResults({
   state: EpisodeCheckState;
 }) {
   const label = labelOf(noun);
-  if (answer === undefined) return null;
+  // Nothing to show when the list matches the source, or no check has run.
+  const shown =
+    answer === null ||
+    answer?.found === false ||
+    (answer?.found && (answer.added.length > 0 || answer.deleted.length > 0));
+  if (answer === undefined || !shown) return null;
 
   return (
     <section aria-label={`${capital(noun)} check`}>
