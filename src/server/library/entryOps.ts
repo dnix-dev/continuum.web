@@ -135,7 +135,9 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           number: added.number,
           releaseYear: yearOf(op.date ?? op.year),
           releaseDate: op.date ? new Date(op.date) : null,
-          addedAt: new Date(),
+          // A film from the source's list has no added date, so it reads as
+          // one that was there from the start.
+          addedAt: op.fromSource ? null : new Date(),
           isShort: op.isShort,
           isSpecial: op.isSpecial,
           tmdbId: op.tmdbId,

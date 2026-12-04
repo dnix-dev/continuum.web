@@ -4,6 +4,8 @@ import type { Entry, FilmDetails } from "@/types/media";
 export interface EntryEditing {
   /** The title these entries belong to. */
   itemId: string;
+  /** The title comes from an online source, so its films can be marked as from it. */
+  sourced: boolean;
   /** Entries already in the title, used to stop duplicates. */
   all: Entry[];
   rename: (entry: Entry, title: string) => void;

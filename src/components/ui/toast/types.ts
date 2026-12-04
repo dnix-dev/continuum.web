@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export type ToastVariant = "success" | "undo" | "error" | "info" | "loading";
 
 export interface ToastAction {
@@ -11,7 +13,8 @@ export interface ToastInput {
   id?: string;
   variant: ToastVariant;
   title: string;
-  description?: string;
+  /** Text, or text with an icon in it. */
+  description?: ReactNode;
   /** One action only: Undo, Retry or the like. Closes the toast when pressed. */
   action?: ToastAction;
   /** Milliseconds; the variant's own time when left out. */

@@ -108,6 +108,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
     next?.season ?? Math.max(1, ...item.entries.map((e) => e.season ?? 1));
   const editing = {
     itemId: item.id,
+    sourced: Boolean(item.sourceId),
     all: item.entries,
     rename: (entry: Entry, title: string) =>
       renameEntry(item.id, entry.id, title),

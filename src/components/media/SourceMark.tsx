@@ -8,7 +8,7 @@ export function SourceMark({ label }: { label: string }) {
       <span
         role="img"
         aria-label={label}
-        className="ml-1.5 inline-flex size-4 translate-y-[2px] items-center justify-center text-muted [&_svg]:size-3.5"
+        className="ml-1.5 inline-flex size-4 translate-y-[2px] items-center justify-center text-muted [&_svg]:size-4"
       >
         <GlobeIcon />
       </span>

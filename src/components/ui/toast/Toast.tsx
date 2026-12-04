@@ -173,8 +173,8 @@ export function Toast({
         </p>
         {description && (
           <p
-            title={description}
-            className="mt-px truncate text-[0.78125rem] leading-tight text-muted"
+            title={typeof description === "string" ? description : undefined}
+            className="mt-px text-[0.78125rem] leading-tight break-words text-muted [&_svg]:mx-px [&_svg]:inline [&_svg]:size-3.5 [&_svg]:align-[-2px]"
           >
             {description}
           </p>

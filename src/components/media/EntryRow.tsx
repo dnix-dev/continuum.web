@@ -283,9 +283,11 @@ export function EntryRow({
         {title}
         {/* A collection's films the collection had from the source, not ones
             added later. A single movie has no check to compare with. */}
-        {type === "collection" && entry.tmdbId && !entry.addedAt && (
-          <SourceMark label="In the original TMDB list" />
-        )}
+        {/* Only a collection that has a source can say which films it had. */}
+        {type === "collection" &&
+          editing?.sourced &&
+          entry.tmdbId &&
+          !entry.addedAt && <SourceMark label="In the original TMDB list" />}
       </span>
       {details && (
         <span

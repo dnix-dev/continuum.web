@@ -197,6 +197,7 @@ export function parseOp(value: unknown): LibraryOp {
         isSpecial: optional(data.isSpecial, flag),
         tmdbId: optional(data.tmdbId, tmdbId),
         runtime: optional(data.runtime, minutes),
+        fromSource: optional(data.fromSource, flag),
       };
     case "setPosition":
       return {

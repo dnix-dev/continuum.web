@@ -36,7 +36,10 @@ export interface Entry {
 export type FilmDetails = Pick<
   Entry,
   "isShort" | "isSpecial" | "tmdbId" | "runtime" | "releaseDate"
->;
+> & {
+  /** From the source's own list (Check for new films), not picked by hand. */
+  fromSource?: boolean;
+};
 
 export interface MediaItem {
   id: string;

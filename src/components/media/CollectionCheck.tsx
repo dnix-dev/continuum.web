@@ -8,7 +8,7 @@ import { useRuntimes } from "@/components/search/useRuntimes";
 import { Button } from "@/components/ui/Button";
 import { Tip } from "@/components/ui/tip";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
-import { RefreshIcon } from "@/components/ui/icons";
+import { GlobeIcon, RefreshIcon } from "@/components/ui/icons";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -77,13 +77,19 @@ export function useCollectionCheck(item: MediaItem) {
         show({
           variant: "success",
           title: "Up to date",
-          description: [
-            `Your list matches the source (${plural(found.films.length, ...words)}).`,
-            original > 0 &&
-              `${plural(original, ...words)} ${original === 1 ? "is" : "are"} marked with the globe icon, from the original list.`,
-          ]
-            .filter(Boolean)
-            .join(" "),
+          description: (
+            <>
+              Your list matches the source (
+              {plural(found.films.length, ...words)}).
+              {original > 0 && (
+                <>
+                  {" "}
+                  {plural(original, ...words)} {original === 1 ? "is" : "are"}{" "}
+                  marked with <GlobeIcon /> from the original list.
+                </>
+              )}
+            </>
+          ),
         });
       }
     }
@@ -115,6 +121,8 @@ export function useCollectionCheck(item: MediaItem) {
         releaseDate: film.releaseDate,
         runtime: times[i],
         isShort: isShortRuntime(times[i]),
+        // From the source's list, so it is marked with the globe.
+        fromSource: true,
       }),
     );
     setAdding(false);
@@ -174,7 +182,13 @@ export function CollectionCheckResults({
 }) {
   const { renameEntry } = useLibrary();
   const [layout] = useLayoutChoice("collection");
-  if (answer === undefined) return null;
+  // Nothing to show when the list matches the source, or no check has run.
+  const shown =
+    answer === null ||
+    answer?.found === false ||
+    (diff?.missing.length ?? 0) > 0 ||
+    (diff?.outdated.length ?? 0) > 0;
+  if (answer === undefined || !shown) return null;
 
   const Result = layout === "grid" ? ResultCard : ResultRow;
 

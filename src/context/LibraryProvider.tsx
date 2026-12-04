@@ -263,7 +263,8 @@ export function LibraryProvider({
         // The whole date when the source gave one, else the year.
         releaseDate: film?.releaseDate ?? year,
         number: item.entries.length + 1,
-        addedAt: new Date().toISOString(),
+        // A film from the source's list has no added date (see the globe mark).
+        addedAt: film?.fromSource ? undefined : new Date().toISOString(),
         watched: false,
       }),
     }));
@@ -278,6 +279,7 @@ export function LibraryProvider({
       isSpecial: film?.isSpecial,
       tmdbId: film?.tmdbId,
       runtime: film?.runtime,
+      fromSource: film?.fromSource,
     });
   };
 

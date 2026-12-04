@@ -53,6 +53,8 @@ export type LibraryOp =
       isSpecial?: boolean;
       tmdbId?: number;
       runtime?: number;
+      /** Added from the source's list, so it counts as in the original list. */
+      fromSource?: boolean;
     }
   | { type: "moveEntry"; itemId: string; entryId: string; targetId: string }
   | { type: "renameEntry"; itemId: string; entryId: string; title: string }
