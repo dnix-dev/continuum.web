@@ -40,6 +40,20 @@ const CARD_COLUMNS =
  * An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move.
  * A collection's films are cards, in a list or, with `tile`, in a grid.
  */
+
+/** A list row's status while picking: the icon in a hover-coloured disc, like an empty select circle. */
+function ListStatus({ status }: { status: "done" | "progress" | "new" }) {
+  return (
+    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-hover text-secondary">
+      <StatusMark
+        status={status}
+        size="sm"
+        className="bg-transparent text-secondary [&>span]:size-6 [&>span>svg]:size-4"
+      />
+    </span>
+  );
+}
+
 export function EntryRow({
   type,
   entry,
@@ -500,8 +514,12 @@ export function EntryRow({
       <>
         <div
           className={cn(
-            "grid items-center gap-x-4 rounded-md border border-border bg-surface py-2 pr-2 pl-2.5 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) hover:border-accent/30",
-            next && "border-accent/30 bg-accent-soft",
+            "grid items-center gap-x-4 rounded-md border bg-surface py-2 pr-2 pl-2.5 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease)",
+            // While picking, a card has no border, shadow or background of its own; only the hover colour shows.
+            selection
+              ? "border-transparent hover:bg-hover"
+              : "border-border shadow-sm hover:border-accent/30",
+            next && !selection && "border-accent/30 bg-accent-soft",
             CARD_COLUMNS,
           )}
         >
@@ -533,10 +551,21 @@ export function EntryRow({
             <span className="hidden text-[0.84375rem] text-secondary tabular-nums min-[900px]:block">
               {year || <span className="text-border">—</span>}
             </span>
-            <StatusWithPreview status={status} preview={preview} />
+            {!selection && (
+              <StatusWithPreview status={status} preview={preview} />
+            )}
           </button>
-          {trash}
-          {menu}
+          {/* While picking, the trash and then the status disc sit at the far right, as on a list row. */}
+          {selection ? (
+            <span className="flex items-center gap-1">
+              {trash}
+              <ListStatus
+                status={entry.watched ? "done" : next ? "progress" : "new"}
+              />
+            </span>
+          ) : (
+            menu
+          )}
         </div>
         {dialog}
       </>
@@ -572,14 +601,6 @@ export function EntryRow({
           {selection ? <SelectMark checked={picked} /> : checkbox}
           {text}
           {nextPill}
-          {/* While picking, the status stays visible as an icon: a double check or a bookmark. */}
-          {selection && (
-            <StatusMark
-              status={entry.watched ? "done" : next ? "progress" : "new"}
-              size="sm"
-              className="bg-hover text-secondary [&>span]:size-6 [&>span>svg]:size-4"
-            />
-          )}
         </label>
         {/* A movie is one film, so its mark sits here, left of the ⋮ menu. */}
         {type === "movie" &&
@@ -606,6 +627,12 @@ export function EntryRow({
           ))}
         {trash}
         {menu}
+        {/* While picking, the status sits at the far right, after the trash. */}
+        {selection && (
+          <ListStatus
+            status={entry.watched ? "done" : next ? "progress" : "new"}
+          />
+        )}
       </div>
       {dialog}
     </>
