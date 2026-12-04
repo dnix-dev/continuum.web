@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import {
   BookmarkIcon,
@@ -83,6 +84,7 @@ export function MediaCard({
   title,
   meta,
   coverUrl,
+  cover,
   type,
   status,
   progressLabel,
@@ -101,6 +103,8 @@ export function MediaCard({
   /** The one line under the title, chosen by the page. */
   meta?: string;
   coverUrl?: string | null;
+  /** Artwork of its own in place of the one image, such as a group's stacked covers. */
+  cover?: ReactNode;
   type?: MediaType;
   status: CardStatus;
   /** Shown in the pill in place of "Ongoing", such as "Ch. 19" or "2 of 9". */
@@ -150,7 +154,9 @@ export function MediaCard({
             look.radius,
           )}
         >
-          {coverUrl ? (
+          {cover ? (
+            cover
+          ) : coverUrl ? (
             // The source's own artwork; sizes are theirs, so none is chosen here.
             // eslint-disable-next-line @next/next/no-img-element
             <img
