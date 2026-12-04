@@ -342,18 +342,19 @@ export function EntryRow({
       actions={actions}
       triggerRef={menuButton}
       autoFocus={editor === "closed"}
-      className={cn(
-        "touch-none select-none [-webkit-touch-callout:none] min-[720px]:size-8 min-[720px]:rounded-[10px]",
-        // On an episode or chapter row the item is accent when hovered, so the
-        // ⋮ lifts onto a surface to stand out from it.
-        !isMovieType(type) && "hover:bg-surface hover:shadow-sm",
-      )}
+      // The same look as the title box's ⋮ button.
+      className="ml-2 size-9 touch-none rounded-[12px] bg-hover select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]"
       keepFocus={() => {
         const keep = renaming.current;
         renaming.current = false;
         return keep;
       }}
-      hold={{ ...drag, description: "Hold and drag to move" }}
+      // Nothing to move past when there is only one entry, so no hold to drag.
+      hold={
+        editing.all.length > 1
+          ? { ...drag, description: "Hold and drag to move" }
+          : undefined
+      }
     />
   );
 
@@ -556,7 +557,7 @@ export function EntryRow({
               type="button"
               aria-label={`Mark ${progressWords(type).done}: ${title}`}
               onClick={onToggle}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[12px] bg-accent px-3.5 text-[14px] font-semibold text-on-accent transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-[12px] bg-accent px-3.5 text-[14px] font-semibold text-on-accent transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
             >
               <DoneIcon />
               Mark {progressWords(type).done}

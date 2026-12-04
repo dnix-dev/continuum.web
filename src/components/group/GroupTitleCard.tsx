@@ -5,6 +5,7 @@ import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import {
   entryParts,
+  formatWhen,
   getLastWatched,
   progressWords,
   watchedWhen,
@@ -23,7 +24,8 @@ function Tile({
   muted,
   next,
 }: {
-  label: React.ReactNode;
+  /** Left out when the value says it all. */
+  label?: React.ReactNode;
   value: string;
   sub?: string;
   /** Nothing to say yet ("Nothing yet", "All caught up"). */
@@ -40,14 +42,16 @@ function Tile({
           : "bg-hover",
       )}
     >
-      <dt
-        className={cn(
-          "truncate text-[10.5px] leading-[14px] font-bold tracking-[0.05em] uppercase",
-          next ? "" : "text-muted",
-        )}
-      >
-        {label}
-      </dt>
+      {label && (
+        <dt
+          className={cn(
+            "truncate text-[10.5px] leading-[14px] font-bold tracking-[0.05em] uppercase",
+            next ? "" : "text-muted",
+          )}
+        >
+          {label}
+        </dt>
+      )}
       <dd
         title={sub ? `${value} ${sub}` : value}
         className={cn(
@@ -175,6 +179,14 @@ export function GroupTitleCard({
             <Tile
               label={words.Done}
               value={watchedWhen(watchedFilm) ?? "Date not recorded"}
+            />
+          ) : film && statusOf(item.entries) === "new" ? (
+            // An unstarted film: when it was added, in the plain tile.
+            <Tile
+              label="Added on"
+              value={
+                item.addedAt ? formatWhen(item.addedAt) : "Date not recorded"
+              }
             />
           ) : (
             <Tile

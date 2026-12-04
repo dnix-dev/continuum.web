@@ -113,7 +113,7 @@ export function formatDate(iso: string) {
 }
 
 /** A moment in the reader's own time zone. */
-const formatWhen = (time: number | string) =>
+export const formatWhen = (time: number | string) =>
   new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
     timeStyle: "short",

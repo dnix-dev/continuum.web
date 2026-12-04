@@ -64,7 +64,7 @@ export function EntryList({
   return (
     <section
       className={cn(
-        "rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm transition-colors duration-(--dur-fast) ease-(--ease) min-[720px]:px-4 min-[720px]:pb-4",
+        "rounded-[20px] border border-border bg-surface px-3 pt-3.5 pb-3.5 shadow-sm transition-colors duration-(--dur-fast) ease-(--ease) min-[720px]:px-4 min-[720px]:pb-4",
         // A watched film's card carries the hover colour all the time. An
         // unwatched one lifts with the library list's card shadow on hover.
         movieCard &&

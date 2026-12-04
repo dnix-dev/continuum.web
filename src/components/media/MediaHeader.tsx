@@ -203,7 +203,8 @@ export function MediaHeader({
           </div>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <StatusPill status={statusOf(item.entries)} size="md" />
-            {total > 0 && (
+            {/* A single movie is one film, so "0 of 1" says nothing. */}
+            {total > 0 && item.type !== "movie" && (
               <div className="flex items-center gap-2.5">
                 <div
                   role="progressbar"
