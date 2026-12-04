@@ -99,6 +99,8 @@ export function joinedWords(query: string) {
 }
 
 const MAX_TRIES = 5;
+/** Letter swaps tried after the usual repairs, so a slip of two letters is found. */
+const MAX_SWAPS = 3;
 
 /**
  * A vowel dropped between two consonants is a common slip ("dinsaur" for
@@ -131,6 +133,14 @@ function missingVowel(query: string) {
  * letter undone, the words that may be right on their own, and the start of
  * long ones.
  */
+/** A word with each pair of neighbouring letters swapped: "forzen" gives "frozen". */
+function swapped(word: string) {
+  const out: string[] = [];
+  for (let at = 0; at < word.length - 1; at += 1)
+    out.push(word.slice(0, at) + word[at + 1] + word[at] + word.slice(at + 2));
+  return out;
+}
+
 export function spellingTries(query: string) {
   const words = query.trim().toLowerCase().split(/\s+/);
   const tries: string[] = [];
@@ -152,7 +162,20 @@ export function spellingTries(query: string) {
   const repaired = words.flatMap((word) =>
     word.length >= 5 ? missingVowel(word) : [],
   );
-  return [...new Set([...repaired, ...missingVowel(query), ...tries])]
+  // Two letters in the wrong order: a common slip, tried after the usual
+  // repairs, which keep their places within the limit.
+  const swaps = words.flatMap((word, index) =>
+    word.length >= 4
+      ? swapped(word).map((fixed) =>
+          words.map((other, at) => (at === index ? fixed : other)).join(" "),
+        )
+      : [],
+  );
+  const usual = [...new Set([...repaired, ...missingVowel(query), ...tries])]
     .filter((one) => one !== query.trim().toLowerCase())
     .slice(0, MAX_TRIES);
+  const extra = [...new Set(swaps)]
+    .filter((one) => !usual.includes(one) && one !== query.trim().toLowerCase())
+    .slice(0, MAX_SWAPS);
+  return [...usual, ...extra];
 }

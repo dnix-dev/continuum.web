@@ -99,8 +99,12 @@ export function SearchView({
       )}
       {collectionId && (
         <p className="text-secondary">
-          What you add joins the “{collectionName}” collection. A collection is
-          for watch materials only.
+          What you add joins the “
+          <span className="font-semibold text-accent-hover">
+            {collectionName}
+          </span>
+          ” collection. A collection holds films only, so TV series and anime
+          can&apos;t be added here.
         </p>
       )}
       {/* Chosen before typing; beside the box from 640px. */}
@@ -111,7 +115,9 @@ export function SearchView({
             value={query}
             onChange={setQuery}
             onEnter={() => setEntered(query)}
-            placeholder={SCOPE_HINTS[scope].box}
+            placeholder={
+              collectionId ? "Find movie or film" : SCOPE_HINTS[scope].box
+            }
           />
         </div>
         {!collectionId && (
@@ -137,7 +143,9 @@ export function SearchView({
         onRetry={() => setAttempt((value) => value + 1)}
       />
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-secondary">Not listed, or missing episodes?</p>
+        <p className="text-secondary">
+          {collectionId ? "Not listed?" : "Not listed, or missing episodes?"}
+        </p>
         <Button variant="secondary" onClick={() => setAdding(true)}>
           Add your own
         </Button>

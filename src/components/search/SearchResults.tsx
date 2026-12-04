@@ -104,12 +104,21 @@ export function SearchResults({
     setAdding(result.id);
     const runtime = await fetchRuntime(result.id).catch(() => undefined);
     setAdding(undefined);
-    addMovie(collectionId, title, result.year ? String(result.year) : undefined, {
-      tmdbId,
-      runtime,
-      isShort: isShortRuntime(runtime),
+    addMovie(
+      collectionId,
+      title,
+      result.year ? String(result.year) : undefined,
+      {
+        tmdbId,
+        runtime,
+        isShort: isShortRuntime(runtime),
+      },
+    );
+    show({
+      variant: "success",
+      title: "Added to collection",
+      description: title,
     });
-    show({ variant: "success", title: "Added to collection", description: title });
     showView({ name: "media", id: collectionId });
   };
 
@@ -124,7 +133,13 @@ export function SearchResults({
   };
 
   if (state.status === "idle") {
-    return (
+    // A collection holds films only, so the copy says so.
+    return collectionId ? (
+      <EmptyState
+        title="Add something new"
+        description="Type the name of a movie or film."
+      />
+    ) : (
       <EmptyState
         title="Add something new"
         description={`Type the name of ${SCOPE_HINTS[scope].kinds}. Add anything else yourself, below.`}
@@ -190,7 +205,8 @@ export function SearchResults({
         <EmptyState
           title="No results"
           description={
-            scope === "all"
+            // A collection has no switch to All, so only the spelling is left.
+            scope === "all" || collectionId
               ? "Check the spelling or try another title."
               : "Check the spelling, or switch to All."
           }
