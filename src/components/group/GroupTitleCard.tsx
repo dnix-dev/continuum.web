@@ -82,11 +82,15 @@ export function GroupTitleCard({
   item,
   onOpen,
   onMarkNext,
+  selection,
 }: {
   item: MediaItem;
   onOpen: () => void;
   onMarkNext: (entry: Entry) => void;
+  /** While titles are picked to leave the group: a checkbox, and the card toggles. */
+  selection?: { checked: boolean; onToggle: () => void };
 }) {
+  const open = selection ? selection.onToggle : onOpen;
   const last = getLastWatched(item);
   const next = getContinueFrom(item);
   const words = progressWords(item.type);
@@ -113,8 +117,9 @@ export function GroupTitleCard({
     >
       <button
         type="button"
-        onClick={onOpen}
+        onClick={open}
         aria-label={`Open ${item.title}`}
+        aria-pressed={selection ? selection.checked : undefined}
         className={cn(
           "row-span-2 min-h-[150px] w-[100px] self-stretch rounded-[14px] min-[720px]:h-[195px] min-[720px]:min-h-0 min-[720px]:w-[130px] min-[720px]:self-start",
           focus,
@@ -132,7 +137,8 @@ export function GroupTitleCard({
         <h2 className="text-[17px] leading-[22px] font-bold">
           <button
             type="button"
-            onClick={onOpen}
+            onClick={open}
+            aria-pressed={selection ? selection.checked : undefined}
             title={item.title}
             // Its `after` layer covers the whole card, so a click anywhere opens
             // the title; only the Mark button sits above it.
@@ -216,20 +222,36 @@ export function GroupTitleCard({
           </div>
         </div>
       )}
-      <div className="relative z-10 col-span-2 row-start-3 min-[720px]:col-span-1 min-[720px]:col-start-2 min-[720px]:row-start-2 min-[720px]:self-end">
-        {next ? (
-          <MarkNextButton
-            item={item}
-            onMarkNext={onMarkNext}
-            className="h-[46px] min-h-0 w-full rounded-[12px] px-4 text-sm font-semibold min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4"
-          />
-        ) : (
-          <p className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[12px] bg-accent-soft px-4 text-sm font-semibold text-accent-hover min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4">
-            <CheckIcon />
-            All done
-          </p>
-        )}
-      </div>
+      {/* While picking titles to leave the group, the card is one big toggle. */}
+      {!selection && (
+        <div className="relative z-10 col-span-2 row-start-3 min-[720px]:col-span-1 min-[720px]:col-start-2 min-[720px]:row-start-2 min-[720px]:self-end">
+          {next ? (
+            <MarkNextButton
+              item={item}
+              onMarkNext={onMarkNext}
+              className="h-[46px] min-h-0 w-full rounded-[12px] px-4 text-sm font-semibold min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4"
+            />
+          ) : (
+            <p className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[12px] bg-accent-soft px-4 text-sm font-semibold text-accent-hover min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4">
+              <CheckIcon />
+              All done
+            </p>
+          )}
+        </div>
+      )}
+      {selection && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute top-3 right-3 z-20 inline-flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none [&_svg]:size-3.5",
+            selection.checked
+              ? "border-accent bg-accent text-on-accent"
+              : "border-field bg-surface",
+          )}
+        >
+          {selection.checked && <CheckIcon />}
+        </span>
+      )}
     </article>
   );
 }

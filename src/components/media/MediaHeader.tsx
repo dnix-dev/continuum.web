@@ -48,6 +48,7 @@ export function MediaHeader({
   onAddPoster,
   onAddToGroup,
   onRemoveFromGroup,
+  tagControl,
 }: {
   item: MediaItem;
   menu?: ReactNode;
@@ -59,6 +60,8 @@ export function MediaHeader({
   onAddToGroup?: () => void;
   /** Shows a button beside the group's pill to leave the group. */
   onRemoveFromGroup?: () => void;
+  /** The title's tag, beside its status: a menu. Not for a collection's films. */
+  tagControl?: ReactNode;
 }) {
   const total = item.entries.length;
   const watched = item.entries.filter((entry) => entry.watched).length;
@@ -221,7 +224,7 @@ export function MediaHeader({
                 </span>
               </div>
             )}
-            {item.tag && <Badge>{item.tag}</Badge>}
+            {tagControl}
             {item.custom && <Badge>Added by you</Badge>}
           </div>
           {grouping && (

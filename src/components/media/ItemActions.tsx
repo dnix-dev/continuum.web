@@ -9,9 +9,9 @@ import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
 import { PosterDialog } from "./PosterDialog";
-import { TagForm } from "./TagForm";
+import { TagMenu } from "./TagMenu";
 
-type Panel = "tag" | "group" | "ungroup" | "poster" | "delete";
+type Panel = "group" | "ungroup" | "poster" | "delete";
 
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
@@ -58,12 +58,7 @@ export function ItemActions({
   };
   // A collection's films are tagged one by one, so its menu has no tag item.
   // Renaming is on the title itself, not in this menu.
-  const actions: MenuAction[] = [
-    ...(item.type === "collection"
-      ? []
-      : [{ label: "Set tag", onSelect: () => show("tag") }]),
-    deleteFromLibrary,
-  ];
+  const actions: MenuAction[] = [deleteFromLibrary];
 
   return (
     <div className="flex flex-col gap-3">
@@ -73,6 +68,7 @@ export function ItemActions({
         onAddPoster={() => setOpen("poster")}
         onAddToGroup={() => show("group")}
         onRemoveFromGroup={item.groupId ? () => show("ungroup") : undefined}
+        tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={
           <ActionMenu
             label={`Options for ${item.title}`}
@@ -87,7 +83,6 @@ export function ItemActions({
           />
         }
       />
-      {open === "tag" && <TagForm item={item} onClose={close} />}
       {open === "poster" && <PosterDialog item={item} onClose={close} />}
       {open === "group" && !item.groupId && (
         <GroupPicker

@@ -11,17 +11,22 @@ import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
 import type { MediaItem } from "@/types/media";
 
-type Panel = "delete";
+type Panel = "dissolve" | "delete";
 
-/** The group heading: renamed in place, with ungroup and delete in its ⋮ menu. */
+/** The group heading: renamed in place, with select and the two deletes in its ⋮ menu. */
 export function GroupHeader({
   id,
   name,
   members,
+  selecting,
+  onToggleSelecting,
 }: {
   id: string;
   name: string;
   members: MediaItem[];
+  /** Whether titles are being picked to leave the group. */
+  selecting: boolean;
+  onToggleSelecting: () => void;
 }) {
   const { library, renameGroup, dissolveGroup, removeItems } = useLibrary();
   const { showView } = useView();
@@ -39,7 +44,8 @@ export function GroupHeader({
     return undefined;
   };
 
-  const ungroup = () => {
+  // The group goes; its titles stay in the library, with their progress and notes.
+  const deleteGroupOnly = () => {
     dissolveGroup(id);
     showView({ name: "media", id: members[0].id });
   };
@@ -87,7 +93,16 @@ export function GroupHeader({
             return keep;
           }}
           actions={[
-            { label: "Ungroup (keep titles)", onSelect: ungroup },
+            {
+              label: selecting
+                ? "Stop selecting titles"
+                : "Select titles to remove",
+              onSelect: onToggleSelecting,
+            },
+            {
+              label: "Delete group only",
+              onSelect: () => show("dissolve"),
+            },
             {
               label: "Delete group and titles",
               danger: true,
@@ -96,6 +111,17 @@ export function GroupHeader({
           ]}
         />
       </header>
+      {open === "dissolve" && (
+        <ConfirmDialog
+          title="Delete group only?"
+          message={`“${name}” will be removed. Its ${members.length} ${members.length === 1 ? "title stays" : "titles stay"} in your library, with progress and notes kept.`}
+          confirmLabel="Delete group"
+          destructive={false}
+          onConfirm={deleteGroupOnly}
+          onCancel={() => setOpen(null)}
+          returnFocus={menuButton}
+        />
+      )}
       {open === "delete" && (
         <ConfirmDialog
           title="Delete group?"

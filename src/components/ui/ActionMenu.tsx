@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { useState, type ComponentProps, type Ref } from "react";
+import { useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/cn";
 import { MoreIcon } from "./icons";
 import { IconButton } from "./IconButton";
@@ -22,11 +22,14 @@ export function ActionMenu({
   hold,
   autoFocus,
   className,
+  trigger,
 }: {
   label: string;
   /** A line of facts shown above the actions. */
   info?: string;
   actions: MenuAction[];
+  /** What opens the menu, in place of the ⋮ button. Its className is the button's. */
+  trigger?: ReactNode;
   triggerRef?: Ref<HTMLButtonElement>;
   /** Return true when the chosen action moves focus somewhere itself. */
   keepFocus?: () => boolean;
@@ -52,7 +55,13 @@ export function ActionMenu({
     >
       <Menu.Trigger
         ref={triggerRef}
-        render={<IconButton label={label} className={className} />}
+        render={
+          trigger ? (
+            <button type="button" aria-label={label} className={className} />
+          ) : (
+            <IconButton label={label} className={className} />
+          )
+        }
         autoFocus={autoFocus}
         {...(hold && {
           "aria-description": hold.description,
@@ -66,7 +75,7 @@ export function ActionMenu({
           },
         })}
       >
-        <MoreIcon />
+        {trigger ?? <MoreIcon />}
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={6} className="z-20">
