@@ -143,9 +143,7 @@ export function SearchView({
         onRetry={() => setAttempt((value) => value + 1)}
       />
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-secondary">
-          {collectionId ? "Not listed?" : "Not listed, or missing episodes?"}
-        </p>
+        <p className="text-secondary">Not listed?</p>
         <Button variant="secondary" onClick={() => setAdding(true)}>
           Add your own
         </Button>
