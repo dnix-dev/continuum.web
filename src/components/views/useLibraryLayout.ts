@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 export type LibraryLayout = "list" | "grid";
 
 /** Which page's choice: each remembers its own list or grid. */
-export type LayoutKey = "library" | "search" | "collection" | "picker";
+export type LayoutKey = "library" | "search" | "collection" | "picker" | "home";
 
 const keyOf = (name: LayoutKey) => `continuum-${name}-layout`;
 const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
@@ -14,6 +14,7 @@ const fallback: Record<LayoutKey, LibraryLayout> = {
   search: "grid",
   collection: "list",
   picker: "grid",
+  home: "grid",
 };
 // What a page shows until a choice is made.
 const FIRST: Record<LayoutKey, LibraryLayout> = { ...fallback };

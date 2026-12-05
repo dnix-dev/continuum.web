@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuickMark } from "@/components/group/useQuickMark";
+import { ContinueList, type ContinueRow } from "@/components/home/ContinueList";
 import { TitleLink } from "@/components/home/TitleLink";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { MediaCard, toCardStatus } from "@/components/ui/media-card";
@@ -24,6 +25,8 @@ import { viewToHash } from "@/lib/viewUrl";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 import { EmptyView } from "./EmptyView";
+import { LayoutToggle } from "./LayoutToggle";
+import { useLayoutChoice } from "./useLibraryLayout";
 
 const TILES =
   "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] items-start gap-x-[18px] gap-y-[26px]";
@@ -35,6 +38,7 @@ export function HomeView() {
   const quick = useQuickMark();
   // Read once, so what counts as newly added holds still while it is open.
   const [now] = useState(() => Date.now());
+  const [layout] = useLayoutChoice("home");
   // Read by screen readers only: the sections below carry the visible headings.
   const heading = <h1 className="sr-only">Dashboard</h1>;
   if (!library.length) {
@@ -106,6 +110,42 @@ export function HomeView() {
     );
   };
 
+  // The same title as a row for the list view: its name, where it is up to,
+  // and the same "⋯" marking the next entry.
+  // A newly added title's row says what was added and when, as its card does.
+  const continueRow = (item: MediaItem, fresh = false): ContinueRow => {
+    const next = getContinueFrom(item);
+    const progress = progressLabel(item);
+    const detail = fresh
+      ? [
+          typeLabel(item.type),
+          fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0)
+            ? `film added ${timeAgo(item.newEntriesAt!)}`
+            : item.addedAt && `added ${timeAgo(item.addedAt)}`,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : [progress.text, item.progressAt && timeAgo(item.progressAt)]
+          .filter(Boolean)
+          .join(" · ");
+    return {
+      key: item.id,
+      posterUrl: item.posterUrl,
+      title: item.groupId ? groups[item.groupId] : item.title,
+      detail,
+      status: statusOf(item.entries),
+      onOpen: () => open(item.id),
+      actions: next
+        ? [
+            {
+              label: `Mark ${progressWords(item.type).done}: ${entryLabel(item.type, next)}`,
+              onSelect: () => quick.mark(item, next),
+            },
+          ]
+        : undefined,
+    };
+  };
+
   return (
     <div className="flex flex-col gap-8">
       {heading}
@@ -113,10 +153,19 @@ export function HomeView() {
           finished, there is nothing to say here: the new titles are below. */}
       {(unfinished.length > 0 || finished.length > 0) && (
         <section aria-labelledby="continue" className="flex flex-col gap-3">
-          <h2 id="continue" className="text-title font-semibold">
-            Pick up where you left off
-          </h2>
-          {unfinished.length ? (
+          <div className="flex min-h-10 items-center justify-between gap-3">
+            <h2 id="continue" className="text-title font-semibold">
+              Pick up where you left off
+            </h2>
+            {/* One choice for all three sections, so it is set here. */}
+            {unfinished.length > 0 && <LayoutToggle name="home" />}
+          </div>
+          {unfinished.length && layout === "list" ? (
+            <ContinueList
+              label="Pick up where you left off"
+              rows={unfinished.map((item) => continueRow(item))}
+            />
+          ) : unfinished.length ? (
             <ul className={TILES}>
               {unfinished.map((item) => (
                 <li key={item.groupId ?? item.id} className="min-w-0">
@@ -135,13 +184,20 @@ export function HomeView() {
           <h2 id="added" className="text-title font-semibold">
             Newly added
           </h2>
-          <ul className={TILES}>
-            {newlyAdded.map((item) => (
-              <li key={item.groupId ?? item.id} className="min-w-0">
-                {card(item, "lg", true)}
-              </li>
-            ))}
-          </ul>
+          {layout === "list" ? (
+            <ContinueList
+              label="Newly added"
+              rows={newlyAdded.map((item) => continueRow(item, true))}
+            />
+          ) : (
+            <ul className={TILES}>
+              {newlyAdded.map((item) => (
+                <li key={item.groupId ?? item.id} className="min-w-0">
+                  {card(item, "lg", true)}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
@@ -157,29 +213,39 @@ export function HomeView() {
           <h2 id="finished" className="text-title font-semibold">
             Done and caught up
           </h2>
-          <ul
-            className={cn(
-              CARD_COLUMNS,
-              "gap-x-3 rounded-lg bg-surface p-2 shadow-sm",
-            )}
-          >
-            {finished.map((item) => {
-              const count = item.entries.length;
-              return (
-                <li key={item.id}>
-                  {/* The type stays here, to say which part is finished. */}
-                  <TitleLink
-                    posterId={item.id}
-                    posterUrl={item.posterUrl}
-                    status="done"
-                    title={item.groupId ? groups[item.groupId] : item.title}
-                    detail={`${typeOf(item)} · ${count} ${unitName(item.type, count)} ${progressWords(item.type).done}`}
-                    onOpen={() => open(item.id)}
-                  />
+          {layout === "grid" ? (
+            <ul className={TILES}>
+              {finished.map((item) => (
+                <li key={item.id} className="min-w-0">
+                  {card(item, "lg")}
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          ) : (
+            <ul
+              className={cn(
+                CARD_COLUMNS,
+                "gap-x-3 rounded-lg bg-surface p-2 shadow-sm",
+              )}
+            >
+              {finished.map((item) => {
+                const count = item.entries.length;
+                return (
+                  <li key={item.id}>
+                    {/* The type stays here, to say which part is finished. */}
+                    <TitleLink
+                      posterId={item.id}
+                      posterUrl={item.posterUrl}
+                      status="done"
+                      title={item.groupId ? groups[item.groupId] : item.title}
+                      detail={`${typeOf(item)} · ${count} ${unitName(item.type, count)} ${progressWords(item.type).done}`}
+                      onOpen={() => open(item.id)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
       )}
 
