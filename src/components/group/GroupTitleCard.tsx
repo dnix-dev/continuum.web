@@ -1,3 +1,4 @@
+import { PickMark, PickStatus } from "@/components/group/PickMarks";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { Poster } from "@/components/media/Poster";
@@ -117,7 +118,10 @@ export function GroupTitleCard({
       aria-label={item.title}
       // Phone: cover and details, then the button. From 720px the cover's
       // height sets the card's, and button and progress share the last row.
-      className="relative isolate grid h-full grid-cols-[100px_minmax(0,1fr)] grid-rows-[1fr_auto_auto] gap-x-3.5 gap-y-3 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm transition-shadow duration-(--dur-fast) ease-(--ease) hover:shadow-md motion-reduce:transition-none min-[720px]:grid-cols-[130px_auto_minmax(0,1fr)] min-[720px]:grid-rows-[1fr_auto] min-[720px]:gap-x-4 min-[720px]:p-4"
+      className={cn(
+        "relative isolate grid h-full grid-cols-[100px_minmax(0,1fr)] grid-rows-[1fr_auto_auto] gap-x-3.5 gap-y-3 rounded-[20px] bg-surface p-3.5 shadow-sm transition-shadow duration-(--dur-fast) ease-(--ease) hover:shadow-md motion-reduce:transition-none min-[720px]:grid-cols-[130px_auto_minmax(0,1fr)] min-[720px]:grid-rows-[1fr_auto] min-[720px]:gap-x-4 min-[720px]:p-4",
+        selection?.checked ? "border border-accent" : "border border-border",
+      )}
     >
       <button
         type="button"
@@ -138,7 +142,13 @@ export function GroupTitleCard({
         />
       </button>
       <div className="col-start-2 flex min-w-0 flex-col min-[720px]:col-span-2">
-        <h2 className="text-[17px] leading-[22px] font-bold">
+        <h2
+          className={cn(
+            "text-[17px] leading-[22px] font-bold",
+            // Room for the pick mark, so a long title stops short of it.
+            selection && (selection.checked ? "pr-24" : "pr-10"),
+          )}
+        >
           <button
             type="button"
             onClick={open}
@@ -156,7 +166,12 @@ export function GroupTitleCard({
         </h2>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <span className="text-[13px] text-secondary">{detail}</span>
-          <StatusPill status={statusOf(item.entries)} />
+          {/* While picking, the status is an icon alone, as on the episode rows. */}
+          {selection ? (
+            <PickStatus status={statusOf(item.entries)} />
+          ) : (
+            <StatusPill status={statusOf(item.entries)} />
+          )}
         </div>
         {/* A movie has one thing to pick up: no "last watched", and its
             stopping point, when it has one, is the value. */}
@@ -252,16 +267,8 @@ export function GroupTitleCard({
         </div>
       )}
       {selection && (
-        <span
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute top-3 right-3 z-20 inline-flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none [&_svg]:size-3.5",
-            selection.checked
-              ? "border-accent bg-accent text-on-accent"
-              : "border-field bg-surface",
-          )}
-        >
-          {selection.checked && <CheckIcon />}
+        <span className="pointer-events-none absolute top-3 right-3 z-20">
+          <PickMark picked={selection.checked} large />
         </span>
       )}
     </article>

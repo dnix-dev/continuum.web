@@ -43,7 +43,12 @@ const CARD_COLUMNS =
  */
 
 /** A list row's status while picking: the icon in a hover-coloured disc, like an empty select circle. */
-function ListStatus({ status }: { status: "done" | "progress" | "new" }) {
+/** The status as an icon alone, for a row while it is being picked. */
+export function ListStatus({
+  status,
+}: {
+  status: "done" | "progress" | "new";
+}) {
   return (
     <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-hover text-secondary">
       <StatusMark

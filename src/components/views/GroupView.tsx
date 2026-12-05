@@ -4,7 +4,10 @@ import { useState } from "react";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupTitleCard } from "@/components/group/GroupTitleCard";
+import { GroupTitleRow } from "@/components/group/GroupTitleRow";
 import { useQuickMark } from "@/components/group/useQuickMark";
+import { LayoutToggle } from "@/components/views/LayoutToggle";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { NoticeToast } from "@/components/ui/toast/NoticeToast";
@@ -13,6 +16,16 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
 import { groupMembers } from "@/lib/group";
+import type { Entry } from "@/types/media";
+
+/** The number of picked titles, in a white circle like the other counts. */
+function CountBadge({ count }: { count: number }) {
+  return (
+    <span className="ml-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-surface px-2 text-xs font-bold text-primary">
+      {count}
+    </span>
+  );
+}
 
 export function GroupView({ id }: { id: string }) {
   const { library, groups, removeFromGroup, removeItems } = useLibrary();
@@ -24,6 +37,7 @@ export function GroupView({ id }: { id: string }) {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [layout] = useLayoutChoice("group");
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
@@ -134,6 +148,7 @@ export function GroupView({ id }: { id: string }) {
               onClick={() => setConfirming(true)}
             >
               Remove from group
+              {count > 0 && <CountBadge count={count} />}
             </Button>
             <Button
               variant="danger"
@@ -142,33 +157,55 @@ export function GroupView({ id }: { id: string }) {
               onClick={() => setDeleting(true)}
             >
               Delete titles
+              {count > 0 && <CountBadge count={count} />}
             </Button>
           </div>
         </div>
       )}
-      <ul
-        aria-label={`Titles in ${name}`}
-        className="grid items-stretch gap-3.5 min-[720px]:grid-cols-2 min-[720px]:gap-5"
-      >
-        {ordered.map((item) => (
-          <li key={item.id} className="min-w-0">
-            <GroupTitleCard
-              item={item}
-              onOpen={() => showView({ name: "media", id: item.id })}
-              onMarkNext={(entry) => quick.mark(item, entry)}
-              selection={
-                selecting
-                  ? {
-                      checked: picked.has(item.id),
-                      onToggle: () => toggle(item.id),
-                    }
-                  : undefined
-              }
-            />
-          </li>
-        ))}
-        {!selecting && <AddToGroup groupId={id} name={name} />}
-      </ul>
+      <div className="flex flex-col gap-3">
+        <div className="flex justify-end">
+          <LayoutToggle name="group" />
+        </div>
+        <ul
+          aria-label={`Titles in ${name}`}
+          className={
+            layout === "grid"
+              ? "grid items-stretch gap-3.5 min-[720px]:grid-cols-2 min-[720px]:gap-5"
+              : "flex flex-col gap-2.5"
+          }
+        >
+          {ordered.map((item) => {
+            const selection = selecting
+              ? {
+                  checked: picked.has(item.id),
+                  onToggle: () => toggle(item.id),
+                }
+              : undefined;
+            const onOpen = () => showView({ name: "media", id: item.id });
+            const onMarkNext = (entry: Entry) => quick.mark(item, entry);
+            return (
+              <li key={item.id} className="min-w-0">
+                {layout === "grid" ? (
+                  <GroupTitleCard
+                    item={item}
+                    onOpen={onOpen}
+                    onMarkNext={onMarkNext}
+                    selection={selection}
+                  />
+                ) : (
+                  <GroupTitleRow
+                    item={item}
+                    onOpen={onOpen}
+                    onMarkNext={onMarkNext}
+                    selection={selection}
+                  />
+                )}
+              </li>
+            );
+          })}
+          {!selecting && <AddToGroup groupId={id} name={name} />}
+        </ul>
+      </div>
       {confirming && (
         <ConfirmDialog
           title={`Remove ${count === 1 ? "this title" : `${count} titles`} from ${name}?`}

@@ -147,8 +147,8 @@ export function MediaCard({
         <span
           aria-hidden="true"
           className={cn(
-            "relative block aspect-2/3 w-full overflow-hidden bg-hover shadow-(--shadow-media) transition-[translate,box-shadow] duration-150 ease-out",
-            "group-hover:-translate-y-[3px] group-hover:shadow-(--shadow-media-hover)",
+            "relative block aspect-2/3 w-full overflow-hidden border-2 border-transparent bg-hover shadow-(--shadow-media) transition-[translate,box-shadow,border-color] duration-150 ease-out",
+            "group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover)",
             "group-has-[a:focus-visible]:shadow-(--shadow-add-focus)",
             "motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
             look.radius,

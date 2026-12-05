@@ -163,7 +163,10 @@ export function GroupPicker({
                 src={posterUrl}
                 className={
                   grid
-                    ? "aspect-2/3 w-full rounded-[10px]"
+                    ? cn(
+                        "aspect-2/3 w-full rounded-[10px] border-2",
+                        selected ? "border-accent" : "border-transparent",
+                      )
                     : "h-[52px] w-9 rounded-[8px]"
                 }
               />
