@@ -78,7 +78,7 @@ export function ItemActions({
             <SelectToggle
               on={selecting}
               onToggle={onToggleSelecting}
-              text="Select for delete"
+              text="Select to delete"
               label={
                 selecting
                   ? "Stop selecting"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   CheckIcon,
@@ -54,6 +54,13 @@ export function AddEntry({
   const [added, setAdded] = useState<string[]>([]);
   const formId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  // Picking to delete closes an open form; it opens again only when asked.
+  const selecting = Boolean(editing?.selection);
+  useEffect(() => {
+    if (selecting && open) setOpen(false);
+    // Only when picking starts, not on every change to the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selecting]);
   if (!editing) return null;
 
   const noun = entryNoun(type);
