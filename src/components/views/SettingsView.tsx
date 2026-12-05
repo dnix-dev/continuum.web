@@ -2,6 +2,7 @@ import { AccentPicker } from "@/components/settings/AccentPicker";
 import { AccountCard } from "@/components/settings/AccountCard";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
+import { InstallCard } from "@/components/settings/InstallCard";
 
 export function SettingsView() {
   return (
@@ -42,6 +43,7 @@ export function SettingsView() {
           Applies instantly and is saved on this device.
         </div>
       </section>
+      <InstallCard />
       <AccountCard />
     </div>
   );
