@@ -67,8 +67,11 @@ export function AccountCard() {
             </span>
           )}
           {form === "name" ? (
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
               <NameForm name={user.name} onClose={close} />
+              <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
+                {details}
+              </p>
             </div>
           ) : (
             <>
@@ -109,6 +112,7 @@ export function AccountCard() {
         {!demo && form === "password" && (
           <div className="border-t border-border py-3.5">
             <PasswordForm
+              email={user.email}
               onClose={close}
               onChanged={() => {
                 show({
