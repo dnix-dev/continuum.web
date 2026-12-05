@@ -28,8 +28,9 @@ import { EmptyView } from "./EmptyView";
 import { LayoutToggle } from "./LayoutToggle";
 import { useLayoutChoice } from "./useLibraryLayout";
 
+// Phones take All Library's column width, so two tiles fit a row there.
 const TILES =
-  "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] items-start gap-x-[18px] gap-y-[26px]";
+  "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px] min-[720px]:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]";
 
 /** The dashboard: where you left off, what is newly added, and what you've finished. */
 export function HomeView() {
