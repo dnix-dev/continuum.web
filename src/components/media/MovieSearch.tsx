@@ -102,7 +102,7 @@ export function MovieSearch({
                   added={isListed(result.title)}
                   adding={adding === result.id}
                   busy={adding !== undefined}
-                  addLabel="Add to collection"
+                  addLabel="Add"
                   onAdd={() => void add(result)}
                 />
               </li>

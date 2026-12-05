@@ -64,7 +64,7 @@ export function SearchView({
 
   if (adding && collectionId) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <h1 className="text-large-title font-semibold">Add your own</h1>
         <CollectionFilmForm
           collectionId={collectionId}
@@ -76,9 +76,9 @@ export function SearchView({
   }
 
   if (adding) {
-    // A form reads better narrow, unlike the results.
+    // The same width as the Add page, so the form does not jump narrower.
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <h1 className="text-large-title font-semibold">Add your own</h1>
         <CustomMediaForm
           initialTitle={query.trim()}

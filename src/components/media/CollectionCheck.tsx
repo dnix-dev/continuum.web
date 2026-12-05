@@ -310,11 +310,7 @@ export function CollectionCheckResults({
                       added={false}
                       adding={false}
                       busy={adding}
-                      addLabel={
-                        removed.has(film.tmdbId)
-                          ? "Restore"
-                          : "Add to collection"
-                      }
+                      addLabel={removed.has(film.tmdbId) ? "Restore" : "Add"}
                       restore={removed.has(film.tmdbId)}
                       onAdd={() => void add([film])}
                     />

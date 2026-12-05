@@ -6,9 +6,9 @@ import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
 import { SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
-import { CARD_COLUMNS } from "@/components/ui/cardColumns";
+import { MediaCardSkeleton } from "@/components/ui/media-card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { ResultRowSkeleton } from "@/components/search/ResultRowSkeleton";
 import { fetchRuntime } from "@/app/app/actions";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -158,11 +158,19 @@ export function SearchResults({
       <div
         role="status"
         aria-label="Searching"
-        className={cn(CARD_COLUMNS, "gap-4 lg:gap-5")}
+        className={
+          layout === "grid"
+            ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
+            : "flex flex-col gap-3"
+        }
       >
-        {[1, 2, 3, 4].map((row) => (
-          <Skeleton key={row} className="h-64 rounded-lg" />
-        ))}
+        {[1, 2, 3, 4].map((row) =>
+          layout === "grid" ? (
+            <MediaCardSkeleton key={row} />
+          ) : (
+            <ResultRowSkeleton key={row} />
+          ),
+        )}
       </div>
     );
   }
@@ -275,7 +283,7 @@ export function SearchResults({
         aria-label="Search results"
         className={
           layout === "grid"
-            ? cn(CARD_COLUMNS, "gap-4 lg:gap-5")
+            ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
             : "flex flex-col gap-2"
         }
       >
@@ -296,7 +304,7 @@ export function SearchResults({
               }
               adding={adding === result.id}
               busy={Boolean(adding)}
-              addLabel={collectionId ? "Add to collection" : undefined}
+              addLabel={collectionId ? "Add" : undefined}
               addedLabel={collectionId ? "Already added" : undefined}
               // In a collection there's no library title to open.
               onOpen={

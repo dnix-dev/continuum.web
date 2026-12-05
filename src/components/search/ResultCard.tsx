@@ -3,11 +3,11 @@ import { Poster } from "@/components/media/Poster";
 import { AddButton } from "@/components/layout/AddButton";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
+import { ResultInfo } from "@/components/search/ResultInfo";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
 import { duration } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
-import { FittedText } from "./FittedText";
 
 /**
  * The button on a result: Add to library, or while that happens or once it has,
@@ -172,11 +172,12 @@ export function ResultRow({
             </p>
           )}
           {result.overview && (
-            <p className="mt-1 line-clamp-2 text-caption text-secondary">
+            <p className="mt-1 truncate text-caption text-secondary">
               {result.overview}
             </p>
           )}
         </div>
+        <ResultInfo result={result} runtime={runtime} label={label} />
         {!children && (
           <ResultAction
             result={result}
@@ -231,78 +232,65 @@ export function ResultCard({
   /** A question to answer before it can be added; replaces the Add button. */
   children?: ReactNode;
 }) {
+  // The same tile as the library's grid: the poster on top, the name and a
+  // line of facts below, and the Add button under them.
+  const meta = [
+    label ?? typeLabel(result.type),
+    result.year,
+    runtime && duration(runtime),
+    result.rating && `★ ${result.rating.toFixed(1)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    // Every card is one height, with the poster filling the left side. Nothing
-    // scrolls: the description is cut where the room ends. Only the chapter
-    // question may make a card taller.
     <article
-      // A title already in your library: the whole card goes to its page, for a
+      // A title already in your library: the whole tile goes to its page, for a
       // mouse. The button inside does the same for keyboards and screen readers.
       onClick={added && onOpen ? onOpen : undefined}
       className={cn(
-        "group flex overflow-hidden rounded-lg bg-surface shadow-sm transition-shadow duration-(--dur-fast) ease-(--ease) hover:shadow-md",
-        children ? "min-h-64 @[26rem]:min-h-72" : "h-64 @[26rem]:h-72",
+        "group relative flex min-w-0 flex-col",
         added && onOpen && "cursor-pointer",
       )}
     >
-      <Poster
-        id={result.id}
-        title={result.title}
-        src={result.posterUrl}
-        className="aspect-auto h-auto w-32 self-stretch rounded-none text-large-title @[26rem]:w-44"
-      />
-      <div className="relative flex min-w-0 flex-1 flex-col gap-3 p-4 @[26rem]:p-5">
-        <div>
-          <h2 className="line-clamp-3 font-semibold break-words">
-            {result.title}
-          </h2>
-          <p className="mt-1 text-caption text-secondary">
-            {label ?? typeLabel(result.type)}
-            {result.year && ` · ${result.year}`}
-            {runtime && ` · ${duration(runtime)}`}
-            {result.rating && (
-              <>
-                {" "}
-                {/* Kept whole when the line wraps; `relative` holds the
-                    hidden words in place, so they don't stretch the page. */}
-                <span className="relative whitespace-nowrap">
-                  <span aria-hidden="true">· ★ {result.rating.toFixed(1)}</span>
-                  <span className="sr-only">
-                    , rated {result.rating.toFixed(1)} out of 10
-                  </span>
-                </span>
-              </>
-            )}
+      <span
+        aria-hidden="true"
+        className="relative block aspect-2/3 w-full overflow-hidden rounded-md bg-hover shadow-(--shadow-media) transition-[translate,box-shadow] duration-150 ease-out group-hover:-translate-y-[3px] group-hover:shadow-(--shadow-media-hover) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0"
+      >
+        <Poster
+          id={result.id}
+          title={result.title}
+          src={result.posterUrl}
+          className="absolute inset-0 size-full rounded-none text-large-title"
+        />
+      </span>
+      <span className="absolute top-2 right-2 z-10">
+        <ResultInfo result={result} runtime={runtime} label={label} />
+      </span>
+      <div className="mt-2.5 flex min-w-0 flex-col">
+        <h2 className="line-clamp-2 text-[0.84375rem] leading-[1.3] font-semibold break-words">
+          {result.title}
+        </h2>
+        {meta && (
+          <p className="mt-[3px] truncate text-[0.75rem] text-secondary">
+            {meta}
           </p>
-          {result.genres && result.genres.length > 0 && (
-            <p className="mt-2 line-clamp-2 text-caption text-muted">
-              {result.genres.join(", ")}
-            </p>
-          )}
-        </div>
-        {children ? (
-          <div className="border-t border-border pt-3">{children}</div>
-        ) : (
-          <FittedText text={result.overview ?? "No description."} />
-        )}
-        {!children && (
-          // Floats over the end of the text.
-          <ResultAction
-            result={result}
-            added={added}
-            adding={adding}
-            busy={busy}
-            onAdd={onAdd}
-            onOpen={onOpen}
-            addLabel={addLabel}
-            addedLabel={addedLabel}
-            className="absolute right-4 bottom-4"
-            // With a mouse, Add waits until the card is pointed at or reached by
-            // keyboard; touch screens always show it.
-            revealOnHover
-          />
         )}
       </div>
+      {children ? (
+        <div className="mt-2.5 border-t border-border pt-3">{children}</div>
+      ) : (
+        <ResultAction
+          result={result}
+          added={added}
+          adding={adding}
+          busy={busy}
+          onAdd={onAdd}
+          onOpen={onOpen}
+          addLabel={addLabel}
+          addedLabel={addedLabel}
+          className="mt-2.5 h-auto min-h-10 w-full justify-center py-2 text-sm leading-tight"
+        />
+      )}
     </article>
   );
 }
