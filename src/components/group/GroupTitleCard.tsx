@@ -1,8 +1,8 @@
 import { PickMark, PickStatus } from "@/components/group/PickMarks";
 import { StatusPill } from "@/components/ui/StatusPill";
+import { DoneBadge } from "@/components/group/DoneBadge";
 import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { Poster } from "@/components/media/Poster";
-import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import {
   entryParts,
@@ -112,14 +112,14 @@ export function GroupTitleCard({
   const lastParts = last && entryParts(item.type, last);
   const nextParts = next && entryParts(item.type, next);
   const focus = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
-
+  const done = statusOf(item.entries) === "done";
   return (
     <article
       aria-label={item.title}
       // Phone: cover and details, then the button. From 720px the cover's
       // height sets the card's, and button and progress share the last row.
       className={cn(
-        "relative isolate grid h-full grid-cols-[100px_minmax(0,1fr)] grid-rows-[1fr_auto_auto] gap-x-3.5 gap-y-3 rounded-[20px] bg-surface p-3.5 shadow-sm transition-shadow duration-(--dur-fast) ease-(--ease) hover:shadow-md motion-reduce:transition-none min-[720px]:grid-cols-[130px_auto_minmax(0,1fr)] min-[720px]:grid-rows-[1fr_auto] min-[720px]:gap-x-4 min-[720px]:p-4",
+        "relative isolate grid h-full grid-cols-[100px_minmax(0,1fr)] grid-rows-[1fr_auto_auto] gap-x-3.5 gap-y-3 rounded-[20px] bg-surface p-3.5 shadow-sm transition-shadow duration-(--dur-fast) ease-(--ease) hover:shadow-md motion-reduce:transition-none min-[720px]:grid-cols-[130px_minmax(0,1fr)_auto] min-[720px]:grid-rows-[1fr_auto] min-[720px]:gap-x-4 min-[720px]:p-4",
         selection?.checked ? "border border-accent" : "border border-border",
       )}
     >
@@ -170,64 +170,76 @@ export function GroupTitleCard({
           {selection ? (
             <PickStatus status={statusOf(item.entries)} />
           ) : (
-            <StatusPill status={statusOf(item.entries)} />
+            // A finished title says so in its mark slot, not under the title.
+            statusOf(item.entries) !== "done" && (
+              <StatusPill status={statusOf(item.entries)} />
+            )
           )}
         </div>
         {/* A movie has one thing to pick up: no "last watched", and its
             stopping point, when it has one, is the value. */}
-        <dl
-          className={cn(
-            "mt-2.5 grid gap-1.5 min-[720px]:mt-3 min-[720px]:gap-2",
-            !film && "min-[720px]:grid-cols-2",
-          )}
-        >
-          {!film && (
-            <Tile
-              label={words.last}
-              value={lastParts ? lastParts.code : "Nothing yet"}
-              sub={lastParts?.name}
-              muted={!lastParts}
-            />
-          )}
-          {/* A finished movie shows when it was finished, in place of "Continue". */}
-          {watchedFilm ? (
-            <Tile
-              label={words.Done}
-              value={watchedWhen(watchedFilm) ?? "Date not recorded"}
-            />
-          ) : film && statusOf(item.entries) === "new" ? (
-            // An unstarted film: when it was added, in the plain tile.
-            <Tile
-              label="Added on"
-              value={
-                item.addedAt ? formatWhen(item.addedAt) : "Date not recorded"
-              }
-            />
-          ) : (
-            <Tile
-              next={Boolean(nextParts)}
-              label={
-                <>
-                  Continue
-                  <span className="max-[719px]:hidden"> from</span>
-                </>
-              }
-              value={nextParts ? (stopped ?? nextParts.code) : "All caught up"}
-              sub={
-                nextParts && !film
-                  ? (nextParts.name ??
-                    (next?.position
-                      ? `at ${duration(next.position)}`
-                      : undefined))
-                  : undefined
-              }
-              muted={!nextParts}
-            />
-          )}
-        </dl>
+        {
+          <dl
+            className={cn(
+              "mt-2.5 grid gap-1.5 min-[720px]:mt-3 min-[720px]:gap-2",
+              !film && "min-[720px]:grid-cols-2",
+            )}
+          >
+            {!film && (
+              <Tile
+                label={words.last}
+                value={lastParts ? lastParts.code : "Nothing yet"}
+                sub={lastParts?.name}
+                muted={!lastParts}
+              />
+            )}
+            {/* A finished movie shows when it was finished, in place of "Continue". */}
+            {watchedFilm ? (
+              <Tile
+                label={words.Done}
+                value={watchedWhen(watchedFilm) ?? "Date not recorded"}
+              />
+            ) : film && statusOf(item.entries) === "new" ? (
+              // An unstarted film: when it was added, in the plain tile.
+              <Tile
+                label="Added on"
+                value={
+                  item.addedAt ? formatWhen(item.addedAt) : "Date not recorded"
+                }
+              />
+            ) : (
+              <Tile
+                next={Boolean(nextParts)}
+                label={
+                  <>
+                    Continue
+                    <span className="max-[719px]:hidden"> from</span>
+                  </>
+                }
+                value={
+                  nextParts ? (stopped ?? nextParts.code) : "All caught up"
+                }
+                sub={
+                  nextParts && !film
+                    ? (nextParts.name ??
+                      (next?.position
+                        ? `at ${duration(next.position)}`
+                        : undefined))
+                    : undefined
+                }
+                muted={!nextParts}
+              />
+            )}
+          </dl>
+        }
       </div>
       {total > 1 && (
-        <div className="col-start-2 row-start-2 min-w-0 self-end min-[720px]:col-start-3 min-[720px]:pb-1">
+        <div
+          className={cn(
+            "col-start-2 row-start-2 min-w-0 self-end min-[720px]:pb-1",
+            done ? "min-[720px]:col-start-3" : "min-[720px]:col-start-2",
+          )}
+        >
           <div className="mb-[5px] flex justify-between text-xs font-semibold whitespace-nowrap text-secondary">
             <span>
               <b className="text-primary">{watched}</b> of {total}
@@ -250,19 +262,22 @@ export function GroupTitleCard({
         </div>
       )}
       {/* While picking titles to leave the group, the card is one big toggle. */}
-      {!selection && (
-        <div className="relative z-10 col-span-2 row-start-3 min-[720px]:col-span-1 min-[720px]:col-start-2 min-[720px]:row-start-2 min-[720px]:self-end">
+      {!selection && (next || statusOf(item.entries) === "done") && (
+        <div
+          className={cn(
+            "relative z-10 col-span-2 row-start-3 flex flex-col items-start gap-2 min-[720px]:col-span-1 min-[720px]:row-start-2 min-[720px]:self-end",
+            // A finished title: its badge sits beside the poster, the progress after it.
+            done ? "min-[720px]:col-start-2" : "min-[720px]:col-start-3",
+          )}
+        >
           {next ? (
             <MarkNextButton
               item={item}
               onMarkNext={onMarkNext}
-              className="h-[46px] min-h-0 w-full rounded-[12px] px-4 text-sm font-semibold min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4"
+              className="h-[46px] min-h-0 w-full rounded-[12px] px-4 py-0 text-sm leading-none font-semibold whitespace-nowrap min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4"
             />
           ) : (
-            <p className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[12px] bg-accent-soft px-4 text-sm font-semibold text-accent-hover min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4">
-              <CheckIcon />
-              All done
-            </p>
+            <DoneBadge />
           )}
         </div>
       )}

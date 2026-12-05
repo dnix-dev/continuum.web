@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Drawer } from "@/components/ui/Drawer";
+import { MenuOpenProvider } from "@/context/MenuOpenContext";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { DesktopSidebar } from "./DesktopSidebar";
 import { DesktopTopBar } from "./DesktopTopBar";
@@ -66,29 +67,31 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="relative flex h-dvh overflow-hidden">
-      <SkipLink />
-      <SaveError />
-      <DesktopSidebar pinned={pinned} opening={opening} />
+    <MenuOpenProvider value={drawerOpen}>
+      <div className="relative flex h-dvh overflow-hidden">
+        <SkipLink />
+        <SaveError />
+        <DesktopSidebar pinned={pinned} opening={opening} />
 
-      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Menu">
-        <Sidebar onClose={() => setDrawerOpen(false)} />
-      </Drawer>
+        <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Menu">
+          <Sidebar onClose={() => setDrawerOpen(false)} />
+        </Drawer>
 
-      <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} />
+        <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <DesktopTopBar
-          pinned={pinned}
-          opening={opening}
-          onToggle={() => setPinned(!pinned)}
-        />
-        <MobileTopBar
-          onOpenMenu={() => setDrawerOpen(true)}
-          onOpenSearch={openSearch}
-        />
-        <MainPane />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <DesktopTopBar
+            pinned={pinned}
+            opening={opening}
+            onToggle={() => setPinned(!pinned)}
+          />
+          <MobileTopBar
+            onOpenMenu={() => setDrawerOpen(true)}
+            onOpenSearch={openSearch}
+          />
+          <MainPane />
+        </div>
       </div>
-    </div>
+    </MenuOpenProvider>
   );
 }

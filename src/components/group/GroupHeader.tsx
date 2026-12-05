@@ -59,12 +59,13 @@ export function GroupHeader({
 
   return (
     <div className="flex flex-col gap-3">
-      <header className="flex items-center gap-[18px]">
+      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3">
         <CoverStack
           items={members}
           className="h-[60px] w-11 rounded-[12px] sm:h-[76px] sm:w-14 [&:not(:first-child)]:-ml-[18px] sm:[&:not(:first-child)]:-ml-[22px]"
         />
-        <div className="min-w-0 flex-1">
+        {/* On a phone the name goes under the covers and buttons, the full width. */}
+        <div className="order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-auto">
           <p className="text-[11.5px] font-bold tracking-[0.05em] text-muted uppercase">
             Group
           </p>
@@ -84,32 +85,34 @@ export function GroupHeader({
             of {members.length} done
           </p>
         </div>
-        <SelectToggle
-          on={selecting}
-          onToggle={onToggleSelecting}
-          label="Select titles to remove"
-        />
-        <ActionMenu
-          label={`Options for ${name} group`}
-          className="size-10 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"
-          triggerRef={menuButton}
-          keepFocus={() => {
-            const keep = opening.current;
-            opening.current = false;
-            return keep;
-          }}
-          actions={[
-            {
-              label: "Delete group only",
-              onSelect: () => show("dissolve"),
-            },
-            {
-              label: "Delete group and titles",
-              danger: true,
-              onSelect: () => show("delete"),
-            },
-          ]}
-        />
+        <div className="ml-auto flex items-center gap-[18px] sm:ml-0">
+          <SelectToggle
+            on={selecting}
+            onToggle={onToggleSelecting}
+            label="Select titles to remove"
+          />
+          <ActionMenu
+            label={`Options for ${name} group`}
+            className="size-10 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"
+            triggerRef={menuButton}
+            keepFocus={() => {
+              const keep = opening.current;
+              opening.current = false;
+              return keep;
+            }}
+            actions={[
+              {
+                label: "Delete group only",
+                onSelect: () => show("dissolve"),
+              },
+              {
+                label: "Delete group and titles",
+                danger: true,
+                onSelect: () => show("delete"),
+              },
+            ]}
+          />
+        </div>
       </header>
       {open === "dissolve" && (
         <ConfirmDialog

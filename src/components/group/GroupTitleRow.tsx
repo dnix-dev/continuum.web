@@ -2,9 +2,8 @@ import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { PickMark, PickStatus } from "@/components/group/PickMarks";
 import { Poster } from "@/components/media/Poster";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { entryParts, progressWords } from "@/lib/entries";
+import { entryParts, getLastWatched, progressWords } from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
@@ -29,11 +28,39 @@ export function GroupTitleRow({
   const open = selection ? selection.onToggle : onOpen;
   const next = getContinueFrom(item);
   const nextParts = next && entryParts(item.type, next);
+  const last = getLastWatched(item);
+  const lastParts = last && entryParts(item.type, last);
   const words = progressWords(item.type);
   const total = item.entries.length;
   const watched = item.entries.filter((entry) => entry.watched).length;
+  const pct = total ? Math.round((watched / total) * 100) : 0;
+  // A film has one thing to pick up, so no last-read line.
+  const film = item.type === "movie";
   const detail = [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
   const focus = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
+
+  const ongoing = statusOf(item.entries) === "progress";
+  // The bar with its numbers, shown on the detail line or below it.
+  const progressBar = (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span
+        role="progressbar"
+        aria-label={`${watched} of ${total} ${words.done}`}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={watched}
+        className="block h-[5px] w-24 shrink-0 overflow-hidden rounded-[3px] bg-border max-[479px]:w-16"
+      >
+        <span
+          className="block h-full rounded-[3px] bg-accent"
+          style={{ width: `${pct}%` }}
+        />
+      </span>
+      <span className="text-[12.5px] font-semibold whitespace-nowrap text-primary">
+        {watched} of {total} · {pct}%
+      </span>
+    </span>
+  );
 
   return (
     <article
@@ -72,20 +99,40 @@ export function GroupTitleRow({
         >
           {item.title}
         </button>
-        <p className="mt-0.5 truncate text-[13px] text-secondary">
-          {detail}
-          {total > 1 && (
-            <>
-              {" · "}
-              {watched} of {total} {words.done}
-            </>
-          )}
-        </p>
-        <p className="mt-0.5 truncate text-[13px] text-muted">
-          {nextParts
-            ? `Next: ${nextParts.code}${nextParts.name ? ` · ${nextParts.name}` : ""}`
-            : "All caught up"}
-        </p>
+        {/* Ongoing: the bar sits after the type, on the same line. */}
+        {ongoing ? (
+          <p className="mt-0.5 flex min-w-0 items-center gap-2.5 text-[13px] text-secondary">
+            <span className="truncate">{detail}</span>
+            {total > 1 && (
+              <>
+                <span aria-hidden="true" className="text-muted">
+                  ·
+                </span>
+                {progressBar}
+              </>
+            )}
+          </p>
+        ) : (
+          <>
+            <p className="mt-0.5 truncate text-[13px] text-secondary">
+              {detail}
+            </p>
+            {total > 1 && <span className="mt-1.5 flex">{progressBar}</span>}
+          </>
+        )}
+        {!film && lastParts && (
+          <p className="mt-1 truncate text-[13px] text-muted">
+            <span>{words.last}: </span>
+            {lastParts.code}
+          </p>
+        )}
+        {nextParts ? (
+          <p className="mt-0.5 truncate text-[13px] text-muted">
+            <span>Continue from: </span>
+            {nextParts.code}
+            {nextParts.name && ` · ${nextParts.name}`}
+          </p>
+        ) : null}
       </div>
       {/* While picking, the words and buttons go: the status is an icon alone. */}
       {selection ? (
@@ -93,20 +140,17 @@ export function GroupTitleRow({
           <PickStatus status={statusOf(item.entries)} />
         </span>
       ) : (
-        <div className="relative z-10 flex shrink-0 items-center gap-2 max-[719px]:hidden">
-          <StatusPill status={statusOf(item.entries)} />
+        <div className="relative z-10 flex shrink-0 items-center gap-2">
+          <span className="max-[479px]:hidden">
+            <StatusPill status={statusOf(item.entries)} />
+          </span>
           {next ? (
             <MarkNextButton
               item={item}
               onMarkNext={onMarkNext}
-              className="h-10 min-h-0 rounded-[12px] px-3.5 text-sm font-semibold [&_svg]:size-4"
+              className="h-10 min-h-0 rounded-[12px] px-3 py-0 text-sm leading-none font-semibold whitespace-nowrap max-[479px]:px-2.5 [&_svg]:size-4"
             />
-          ) : (
-            <p className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-accent-soft px-3.5 text-sm font-semibold text-accent-hover [&_svg]:size-4">
-              <CheckIcon />
-              All done
-            </p>
-          )}
+          ) : null}
         </div>
       )}
       {selection && (

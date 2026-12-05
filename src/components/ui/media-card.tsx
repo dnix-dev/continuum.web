@@ -94,6 +94,8 @@ export function MediaCard({
   showStatus = true,
   actions,
   actionsLabel,
+  picked,
+  details,
 }: {
   /** The address of the title, so it can also open in a new tab. */
   href: string;
@@ -117,6 +119,10 @@ export function MediaCard({
   /** The "⋯" menu; no button without it. */
   actions?: MenuAction[];
   actionsLabel?: string;
+  /** Picked for an action on several titles: the poster takes the accent border. */
+  picked?: boolean;
+  /** Extra lines under the title, such as where it was left. */
+  details?: ReactNode;
 }) {
   const look = SIZES[size];
   const word =
@@ -147,7 +153,10 @@ export function MediaCard({
         <span
           aria-hidden="true"
           className={cn(
-            "relative block aspect-2/3 w-full overflow-hidden border-2 border-transparent bg-hover shadow-(--shadow-media) transition-[translate,box-shadow,border-color] duration-150 ease-out",
+            cn(
+              "relative block aspect-2/3 w-full overflow-hidden border-2 bg-hover shadow-(--shadow-media) transition-[translate,box-shadow,border-color] duration-150 ease-out",
+              picked ? "border-accent" : "border-transparent",
+            ),
             "group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover)",
             "group-has-[a:focus-visible]:shadow-(--shadow-add-focus)",
             "motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
@@ -203,7 +212,11 @@ export function MediaCard({
             </span>
           )}
           {bar && (
-            <span className="absolute inset-x-0 bottom-0 h-1 bg-(--pill-track)">
+            <span
+              className={cn(
+                "absolute inset-x-0 bottom-0 h-1 bg-(--pill-track)",
+              )}
+            >
               <span
                 className="block h-full rounded-r-full bg-accent"
                 style={{ width: `${Math.min(100, Math.max(0, progressPct))}%` }}
@@ -241,6 +254,7 @@ export function MediaCard({
               <span className="truncate">{group}</span>
             </span>
           )}
+          {details}
         </span>
       </a>
       {actions && actions.length > 0 && (
