@@ -59,7 +59,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 
 ## Accent presets (starting list, easy to change)
 
-Blue, purple, green, orange, pink. Each defines `--accent`, `--accent-hover`, `--accent-soft`, `--on-accent` for both light and dark.
+Blue, purple, green, orange, pink, maroon, teal. Each defines `--accent`, `--accent-hover`, `--accent-soft`, `--on-accent` for both light and dark.
 
 ## Apple-like rules
 

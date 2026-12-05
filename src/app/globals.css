@@ -254,6 +254,18 @@
   --accent-soft: rgb(189 31 102 / 0.12);
   --on-accent: #ffffff;
 }
+[data-accent="maroon"] {
+  --accent: #800000;
+  --accent-hover: #660000;
+  --accent-soft: rgb(128 0 0 / 0.12);
+  --on-accent: #ffffff;
+}
+[data-accent="teal"] {
+  --accent: #00777d;
+  --accent-hover: #005f64;
+  --accent-soft: rgb(0 119 125 / 0.12);
+  --on-accent: #ffffff;
+}
 
 :root[data-mode="dark"],
 :root[data-mode="dark"] [data-accent="blue"] {
@@ -289,6 +301,20 @@
   --accent-hover: #ff9cc6;
   --accent-soft: rgb(255 122 178 / 0.2);
   --on-accent: #330817;
+}
+:root[data-mode="dark"][data-accent="maroon"],
+:root[data-mode="dark"] [data-accent="maroon"] {
+  --accent: #e5737c;
+  --accent-hover: #f09aa1;
+  --accent-soft: rgb(229 115 124 / 0.2);
+  --on-accent: #2b0a0d;
+}
+:root[data-mode="dark"][data-accent="teal"],
+:root[data-mode="dark"] [data-accent="teal"] {
+  --accent: #4fd1d6;
+  --accent-hover: #7ae3e7;
+  --accent-soft: rgb(79 209 214 / 0.18);
+  --on-accent: #04272a;
 }
 
 @utility shadow-sm {

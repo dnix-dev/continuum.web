@@ -12,13 +12,13 @@ export function AccentPicker() {
       <legend className="mb-2.5 text-xs font-bold tracking-[0.05em] text-muted uppercase">
         Accent colour
       </legend>
-      <div className="grid grid-cols-3 gap-3 min-[560px]:grid-cols-5">
+      <div className="grid grid-cols-7 gap-1.5 min-[560px]:gap-3">
         {ACCENTS.map((value) => (
           // data-accent here gives each card its own colour to show.
           <label
             key={value}
             data-accent={value}
-            className="group relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-border bg-raised px-2.5 pt-3.5 pb-3 transition-colors duration-(--dur-fast) ease-(--ease) hover:border-accent/30 has-checked:border-accent/30 has-checked:bg-accent-soft has-checked:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)] has-focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none"
+            className="group relative flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-lg border border-border bg-raised px-0.5 pt-3 pb-2.5 transition-colors duration-(--dur-fast) ease-(--ease) hover:border-accent/30 has-checked:border-accent/30 has-checked:bg-accent-soft has-checked:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)] has-focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none min-[560px]:px-2.5 min-[560px]:pt-3.5 min-[560px]:pb-3"
           >
             <input
               type="radio"
@@ -29,10 +29,10 @@ export function AccentPicker() {
               aria-label={`${value.charAt(0).toUpperCase()}${value.slice(1)} accent`}
               className="peer sr-only"
             />
-            <span className="flex size-10 items-center justify-center rounded-full bg-accent text-on-accent [&>svg]:size-[18px] [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
+            <span className="flex size-8 items-center justify-center rounded-full bg-accent text-on-accent min-[560px]:size-10 [&>svg]:size-4 [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100 min-[560px]:[&>svg]:size-[18px]">
               <CheckIcon />
             </span>
-            <span className="text-[0.8125rem] font-semibold text-secondary capitalize group-has-checked:text-accent-hover">
+            <span className="w-full truncate text-center text-[0.625rem] font-semibold text-secondary capitalize group-has-checked:text-accent-hover min-[560px]:text-[0.8125rem]">
               {value}
             </span>
           </label>
