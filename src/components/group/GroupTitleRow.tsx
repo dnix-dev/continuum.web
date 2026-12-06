@@ -133,6 +133,16 @@ export function GroupTitleRow({
             {nextParts.name && ` · ${nextParts.name}`}
           </p>
         ) : null}
+        {/* Phone and tablet: the mark sits under what is next, at its own width. */}
+        {next && !selection && (
+          <div className="relative z-10 mt-2 hidden max-[1023px]:block">
+            <MarkNextButton
+              item={item}
+              onMarkNext={onMarkNext}
+              className="h-10 min-h-0 rounded-[12px] px-3 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+            />
+          </div>
+        )}
       </div>
       {/* While picking, the words and buttons go: the status is an icon alone. */}
       {selection ? (
@@ -145,11 +155,13 @@ export function GroupTitleRow({
             <StatusPill status={statusOf(item.entries)} />
           </span>
           {next ? (
-            <MarkNextButton
-              item={item}
-              onMarkNext={onMarkNext}
-              className="h-10 min-h-0 rounded-[12px] px-3 py-0 text-sm leading-none font-semibold whitespace-nowrap max-[479px]:px-2.5 [&_svg]:size-4"
-            />
+            <span className="max-[1023px]:hidden">
+              <MarkNextButton
+                item={item}
+                onMarkNext={onMarkNext}
+                className="h-10 min-h-0 rounded-[12px] px-3 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+              />
+            </span>
           ) : null}
         </div>
       )}
