@@ -8,6 +8,10 @@ import { IconButton } from "./IconButton";
 
 export interface MenuAction {
   label: string;
+  /** Shown before the label. */
+  icon?: ReactNode;
+  /** Replaces the default hover colour of the item. */
+  className?: string;
   danger?: boolean;
   onSelect: () => void;
 }
@@ -83,7 +87,7 @@ export function ActionMenu({
             finalFocus={() => !keepFocus?.()}
             className="min-w-56 rounded-[16px] border border-border bg-raised p-1.5 shadow-lg"
           >
-            <Menu.Group className="flex flex-col gap-1">
+            <Menu.Group className="flex flex-col gap-1.5">
               {info && (
                 <Menu.GroupLabel className="mb-1.5 border-b border-border px-3.5 py-2.5 text-caption text-secondary">
                   {info}
@@ -94,10 +98,14 @@ export function ActionMenu({
                   key={action.label}
                   onClick={action.onSelect}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-center rounded-[12px] px-3.5 text-[14.5px] data-highlighted:bg-hover",
+                    cn(
+                      "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
+                      action.className ?? "data-highlighted:bg-hover",
+                    ),
                     action.danger && "text-danger",
                   )}
                 >
+                  {action.icon}
                   {action.label}
                 </Menu.Item>
               ))}

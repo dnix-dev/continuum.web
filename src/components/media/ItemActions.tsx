@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { SelectToggle } from "@/components/ui/SelectToggle";
+import { TrashIcon } from "@/components/ui/icons";
 import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
@@ -94,8 +95,9 @@ export function ItemActions({
           <button
             type="button"
             onClick={() => show("delete")}
-            className="inline-flex h-10 w-full items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-danger outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+            className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-danger outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
           >
+            <TrashIcon />
             Delete from library
           </button>
         }
