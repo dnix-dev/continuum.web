@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { checkEpisodes } from "@/app/app/actions";
 import { Button } from "@/components/ui/Button";
-import { Tip } from "@/components/ui/tip";
 import { RefreshIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -123,24 +122,23 @@ export function EpisodeCheckButton({
 }) {
   const label = `Check for new ${noun}s`;
   return (
-    <Tip label={checking ? "Checking…" : label} side="bottom">
-      <button
-        type="button"
-        aria-label={label}
-        aria-busy={checking}
-        disabled={checking}
-        onClick={() => void check()}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 min-[720px]:size-10 [&_svg]:size-[18px]"
+    <button
+      type="button"
+      aria-label={label}
+      aria-busy={checking}
+      disabled={checking}
+      onClick={() => void check()}
+      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 [&_svg]:size-[18px]"
+    >
+      <span
+        className={
+          checking ? "animate-spin motion-reduce:animate-none" : undefined
+        }
       >
-        <span
-          className={
-            checking ? "animate-spin motion-reduce:animate-none" : undefined
-          }
-        >
-          <RefreshIcon />
-        </span>
-      </button>
-    </Tip>
+        <RefreshIcon />
+      </span>
+      {checking ? "Checking…" : label}
+    </button>
   );
 }
 

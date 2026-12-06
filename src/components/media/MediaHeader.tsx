@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusPill } from "@/components/ui/StatusPill";
 import {
   BookIcon,
+  ChevronDownIcon,
   ChevronRightIcon,
   CloseIcon,
   DoneIcon,
@@ -13,6 +14,7 @@ import {
   TvIcon,
 } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
+import { cn } from "@/lib/cn";
 import {
   lastChangedInfo,
   lastChangedLabel,
@@ -50,6 +52,7 @@ export function MediaHeader({
   onAddToGroup,
   onRemoveFromGroup,
   tagControl,
+  phoneAction,
 }: {
   item: MediaItem;
   menu?: ReactNode;
@@ -65,6 +68,8 @@ export function MediaHeader({
   onRemoveFromGroup?: () => void;
   /** The title's tag, beside its status: a menu. Not for a collection's films. */
   tagControl?: ReactNode;
+  /** On a phone, in place of the menu: the one action, shown outright. */
+  phoneAction?: ReactNode;
 }) {
   const total = item.entries.length;
   const watched = item.entries.filter((entry) => entry.watched).length;
@@ -75,6 +80,28 @@ export function MediaHeader({
   const { groups, library, renameTitle, updateDetails } = useLibrary();
   const groupName = item.groupId ? groups[item.groupId] : undefined;
   const [enlarged, setEnlarged] = useState(false);
+  // On a phone, the select, check and menu buttons sit in one floating panel
+  // opened by a chevron.
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const options = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!optionsOpen) return;
+    const close = (event: Event) => {
+      // A menu that opened from the panel has its own popup, which is not inside it.
+      const popup = (event.target as Element).closest?.('[role="menu"]');
+      if (
+        event instanceof KeyboardEvent ||
+        (!options.current?.contains(event.target as Node) && !popup)
+      )
+        setOptionsOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [optionsOpen]);
 
   // Renamed where the title stands. A name another title of its type has is
   // refused; a title you added keeps its year.
@@ -184,10 +211,36 @@ export function MediaHeader({
               onSave={rename}
               className="line-clamp-2 text-[21px] leading-[26px] font-bold tracking-[-0.02em] break-words min-[720px]:text-[28px] min-[720px]:leading-[34px]"
             />
-            <div className="flex shrink-0 items-center gap-2">
-              {selectButton}
-              {checkButton}
-              {menu}
+            <div
+              ref={options}
+              className="relative flex shrink-0 items-center gap-2"
+            >
+              {selectButton || checkButton || menu ? (
+                <button
+                  type="button"
+                  aria-expanded={optionsOpen}
+                  aria-label={optionsOpen ? "Hide options" : "Show options"}
+                  onClick={() => setOptionsOpen(!optionsOpen)}
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:hidden [&_svg]:size-[18px]"
+                >
+                  <ChevronDownIcon />
+                </button>
+              ) : null}
+              <div
+                className={cn(
+                  "flex items-center gap-2",
+                  // Phone: a floating panel of the three; desktop: in a row.
+                  "max-[719px]:absolute max-[719px]:top-full max-[719px]:right-0 max-[719px]:z-30 max-[719px]:mt-2 max-[719px]:w-60 max-[719px]:flex-col max-[719px]:items-stretch max-[719px]:rounded-[16px] max-[719px]:border max-[719px]:border-border max-[719px]:bg-raised max-[719px]:p-2 max-[719px]:shadow-(--shadow-lg) max-[719px]:[&>*]:w-full",
+                  !optionsOpen && "max-[719px]:hidden",
+                )}
+              >
+                {selectButton}
+                {checkButton}
+                <span className="max-[719px]:hidden">{menu}</span>
+                {phoneAction && (
+                  <span className="min-[720px]:hidden">{phoneAction}</span>
+                )}
+              </div>
             </div>
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">

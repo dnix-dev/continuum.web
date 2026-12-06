@@ -49,14 +49,19 @@ export function GroupTitleTile({
   const [more, setMore] = useState(false);
   const hasDetails = Boolean((!film && lastParts) || nextParts);
 
+  // Beside the meta line, inside the link: its click must not open the title.
   const chevron = (
     <button
       type="button"
       aria-expanded={more}
       aria-label={`${more ? "Show less" : "Show more"}: ${item.title}`}
-      onClick={() => setMore(!more)}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setMore(!more);
+      }}
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary transition-[background-color,transform] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
+        "inline-flex size-7 items-center justify-center rounded-[10px] bg-hover text-secondary transition-[transform,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
         more && "[&_svg]:rotate-180",
       )}
     >
@@ -75,21 +80,47 @@ export function GroupTitleTile({
         type={item.type}
         status={toCardStatus(statusOf(item.entries))}
         picked={selection?.checked}
+        metaAction={hasDetails ? chevron : undefined}
         details={
-          <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary">
-            {more && !film && lastParts && (
-              <span className="block truncate">
-                <span className="text-muted">{words.last}: </span>
-                {lastParts.code}
-              </span>
-            )}
-            {more && nextParts && (
-              <span className="block truncate">
-                <span className="text-muted">Continue from: </span>
-                {nextParts.code}
-              </span>
-            )}
-          </span>
+          more ? (
+            <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary">
+              {!film && lastParts && (
+                <span className="block truncate">
+                  <span className="text-muted">{words.last}: </span>
+                  {lastParts.code}
+                </span>
+              )}
+              {nextParts && (
+                <span className="block truncate">
+                  <span className="text-muted">Continue from: </span>
+                  {nextParts.code}
+                </span>
+              )}
+              {total > 1 && (
+                <span className="mt-1.5 flex items-center gap-2">
+                  <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
+                    {watched} of {total}
+                  </span>
+                  <span
+                    role="progressbar"
+                    aria-label={`${watched} of ${total} ${words.done}`}
+                    aria-valuemin={0}
+                    aria-valuemax={total}
+                    aria-valuenow={watched}
+                    className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-[3px] bg-border"
+                  >
+                    <span
+                      className="block h-full rounded-[3px] bg-accent"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </span>
+                  <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
+                    {pct}%
+                  </span>
+                </span>
+              )}
+            </span>
+          ) : undefined
         }
         actions={
           !selection && next && !ongoing
@@ -102,45 +133,13 @@ export function GroupTitleTile({
             : undefined
         }
       />
-      {!selection && (ongoing || hasDetails || total > 1) && (
-        <div className="flex flex-col gap-2">
-          {total > 1 && (
-            <div>
-              {/* The count, the bar, the percentage and the chevron: one line. */}
-              <div className="flex items-center gap-2">
-                <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
-                  {watched} of {total}
-                </span>
-                <div
-                  role="progressbar"
-                  aria-label={`${watched} of ${total} ${words.done}`}
-                  aria-valuemin={0}
-                  aria-valuemax={total}
-                  aria-valuenow={watched}
-                  className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-[3px] bg-border"
-                >
-                  <div
-                    className="h-full rounded-[3px] bg-accent"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
-                  {pct}%
-                </span>
-                {hasDetails && chevron}
-              </div>
-            </div>
-          )}
-          {total <= 1 && hasDetails && (
-            <div className="flex justify-end">{chevron}</div>
-          )}
-          {ongoing && (
-            <MarkNextButton
-              item={item}
-              onMarkNext={onMarkNext}
-              className="h-9 min-h-0 w-full rounded-[12px] px-3.5 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
-            />
-          )}
+      {!selection && ongoing && (
+        <div className="mt-2.5">
+          <MarkNextButton
+            item={item}
+            onMarkNext={onMarkNext}
+            className="h-9 min-h-0 w-full rounded-[12px] px-3.5 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+          />
         </div>
       )}
       {selection && (

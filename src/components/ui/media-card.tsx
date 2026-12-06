@@ -96,6 +96,7 @@ export function MediaCard({
   actionsLabel,
   picked,
   details,
+  metaAction,
 }: {
   /** The address of the title, so it can also open in a new tab. */
   href: string;
@@ -123,6 +124,8 @@ export function MediaCard({
   picked?: boolean;
   /** Extra lines under the title, such as where it was left. */
   details?: ReactNode;
+  /** A control beside the meta line; it must stop its own clicks. */
+  metaAction?: ReactNode;
 }) {
   const look = SIZES[size];
   const word =
@@ -233,15 +236,29 @@ export function MediaCard({
           >
             {title}
           </span>
-          {meta && (
-            <span
-              className={cn(
-                "mt-[3px] block truncate text-secondary",
-                look.meta,
-              )}
-            >
-              {meta}
+          {metaAction ? (
+            <span className="mt-[3px] flex items-center gap-2">
+              <span
+                className={cn(
+                  "block min-w-0 truncate text-secondary",
+                  look.meta,
+                )}
+              >
+                {meta}
+              </span>
+              <span className="ml-auto shrink-0">{metaAction}</span>
             </span>
+          ) : (
+            meta && (
+              <span
+                className={cn(
+                  "mt-[3px] block truncate text-secondary",
+                  look.meta,
+                )}
+              >
+                {meta}
+              </span>
+            )
           )}
           {group && (
             <span

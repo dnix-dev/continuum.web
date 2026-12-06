@@ -90,6 +90,15 @@ export function ItemActions({
         onAddPoster={() => setOpen("poster")}
         onAddToGroup={() => show("group")}
         onRemoveFromGroup={item.groupId ? () => show("ungroup") : undefined}
+        phoneAction={
+          <button
+            type="button"
+            onClick={() => show("delete")}
+            className="inline-flex h-10 w-full items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-danger outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+          >
+            Delete from library
+          </button>
+        }
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={
           <ActionMenu

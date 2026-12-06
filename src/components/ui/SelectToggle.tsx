@@ -23,7 +23,7 @@ export function SelectToggle({
       title={label}
       onClick={onToggle}
       className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3.5 text-sm font-semibold transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
+        "inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
         on
           ? "bg-accent-soft text-accent-hover"
           : "bg-hover text-primary hover:bg-selected",
