@@ -47,6 +47,8 @@ export function GroupView({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [layout] = useLayoutChoice("group");
+  // One chevron choice for every tile: open one, and they all open.
+  const [expanded, setExpanded] = useState(false);
   // The grid follows the room it has, so the sidebar opening or closing counts:
   // wide enough for the two-column cards, otherwise poster tiles.
   const listRef = useRef<HTMLUListElement>(null);
@@ -223,6 +225,8 @@ export function GroupView({ id }: { id: string }) {
                     onOpen={onOpen}
                     onMarkNext={onMarkNext}
                     selection={selection}
+                    expanded={expanded}
+                    onExpandedChange={setExpanded}
                   />
                 )}
               </li>

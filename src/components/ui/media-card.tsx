@@ -97,6 +97,7 @@ export function MediaCard({
   picked,
   details,
   metaAction,
+  compactMeta = false,
 }: {
   /** The address of the title, so it can also open in a new tab. */
   href: string;
@@ -126,6 +127,8 @@ export function MediaCard({
   details?: ReactNode;
   /** A control beside the meta line; it must stop its own clicks. */
   metaAction?: ReactNode;
+  /** The meta line hugs the title, for a tighter tile. */
+  compactMeta?: boolean;
 }) {
   const look = SIZES[size];
   const word =
@@ -237,11 +240,17 @@ export function MediaCard({
             {title}
           </span>
           {metaAction ? (
-            <span className="mt-[3px] flex items-center gap-2">
+            <span
+              className={cn(
+                "flex items-center gap-2",
+                compactMeta ? "mt-0" : "mt-[3px]",
+              )}
+            >
               <span
                 className={cn(
                   "block min-w-0 truncate text-secondary",
                   look.meta,
+                  compactMeta && "leading-[14px]",
                 )}
               >
                 {meta}
@@ -252,7 +261,8 @@ export function MediaCard({
             meta && (
               <span
                 className={cn(
-                  "mt-[3px] block truncate text-secondary",
+                  "block truncate text-secondary",
+                  compactMeta ? "mt-0 leading-[14px]" : "mt-[3px]",
                   look.meta,
                 )}
               >

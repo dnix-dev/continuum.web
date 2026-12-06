@@ -1,5 +1,4 @@
 import { PickMark } from "@/components/group/PickMarks";
-import { useState } from "react";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { MediaCard, toCardStatus } from "@/components/ui/media-card";
@@ -26,13 +25,19 @@ export function GroupTitleTile({
   onOpen,
   onMarkNext,
   selection,
+  expanded,
+  onExpandedChange,
 }: {
   item: MediaItem;
   onOpen: () => void;
   onMarkNext: (entry: Entry) => void;
   /** While titles are picked to leave the group. */
   selection?: { checked: boolean; onToggle: () => void };
+  /** Whether the details are open: one choice for every tile on the page. */
+  expanded: boolean;
+  onExpandedChange: (next: boolean) => void;
 }) {
+  const more = expanded;
   const next = getContinueFrom(item);
   const last = getLastWatched(item);
   const lastParts = last && entryParts(item.type, last);
@@ -46,7 +51,6 @@ export function GroupTitleTile({
   // Ongoing titles get the mark as a button under the tile; the rest keep it in the menu.
   const ongoing = statusOf(item.entries) === "progress" && Boolean(next);
   // The last-read and next lines are tucked away until the chevron asks for them.
-  const [more, setMore] = useState(false);
   const hasDetails = Boolean((!film && lastParts) || nextParts);
 
   // Beside the meta line, inside the link: its click must not open the title.
@@ -58,10 +62,10 @@ export function GroupTitleTile({
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        setMore(!more);
+        onExpandedChange(!more);
       }}
       className={cn(
-        "inline-flex size-7 items-center justify-center rounded-[10px] bg-hover text-secondary transition-[transform,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
+        "inline-flex size-7 -translate-y-2 items-center justify-center rounded-[10px] bg-hover text-secondary transition-[transform,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
         more && "[&_svg]:rotate-180",
       )}
     >
@@ -81,21 +85,10 @@ export function GroupTitleTile({
         status={toCardStatus(statusOf(item.entries))}
         picked={selection?.checked}
         metaAction={hasDetails ? chevron : undefined}
+        compactMeta
         details={
           more ? (
             <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary">
-              {!film && lastParts && (
-                <span className="block truncate">
-                  <span className="text-muted">{words.last}: </span>
-                  {lastParts.code}
-                </span>
-              )}
-              {nextParts && (
-                <span className="block truncate">
-                  <span className="text-muted">Continue from: </span>
-                  {nextParts.code}
-                </span>
-              )}
               {total > 1 && (
                 <span className="mt-1.5 flex items-center gap-2">
                   <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
@@ -134,7 +127,21 @@ export function GroupTitleTile({
         }
       />
       {!selection && ongoing && (
-        <div className="mt-2.5">
+        <div className="mt-0">
+          {/* Always shown: what to pick up, before the button marks it. */}
+          {/* Opened by the chevron: where it was left, just above what is next. */}
+          {more && !film && lastParts && (
+            <p className="truncate text-[12px] leading-[14px] text-secondary">
+              <span className="text-muted">{words.last}: </span>
+              {lastParts.code}
+            </p>
+          )}
+          {nextParts && (
+            <p className="mb-2.5 truncate text-[12px] leading-[14px] text-secondary">
+              <span className="text-muted">Continue from: </span>
+              {nextParts.code}
+            </p>
+          )}
           <MarkNextButton
             item={item}
             onMarkNext={onMarkNext}
