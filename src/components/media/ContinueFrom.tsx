@@ -57,7 +57,7 @@ function Tile({
     >
       <dt
         className={cn(
-          "truncate text-[10.5px] font-bold tracking-[0.05em] uppercase",
+          "truncate text-[9px] font-bold tracking-[0.05em] uppercase min-[720px]:text-[10.5px]",
           !next && "text-muted",
         )}
       >
@@ -66,7 +66,7 @@ function Tile({
       <dd
         title={value}
         className={cn(
-          "mt-0.5 truncate text-[15px] leading-snug",
+          "mt-0.5 truncate text-[13px] leading-snug min-[720px]:text-[15px]",
           muted ? "font-medium text-muted" : "font-bold",
           !next && !muted && "text-primary",
         )}

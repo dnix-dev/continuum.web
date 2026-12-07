@@ -6,7 +6,7 @@ export function NotesStrip({ onAdd }: { onAdd: () => void }) {
     <button
       type="button"
       onClick={onAdd}
-      className="flex h-14 w-full items-center justify-center gap-2.5 rounded-[16px] border-[1.5px] border-dashed border-accent/30 bg-transparent px-3 text-[14.5px] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none"
+      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[16px] border-[1.5px] border-dashed border-accent/30 bg-transparent px-2 text-[12px] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:h-14 min-[720px]:px-3 min-[720px]:text-[14.5px]"
     >
       <span
         aria-hidden="true"
@@ -16,7 +16,7 @@ export function NotesStrip({ onAdd }: { onAdd: () => void }) {
       </span>
       <span className="font-semibold text-accent-hover">Add a note</span>
       <span className="hidden text-[13px] font-medium text-muted min-[720px]:inline">
-        · reminders, thoughts or save a related link 
+        · reminders, thoughts or save a related link
       </span>
     </button>
   );

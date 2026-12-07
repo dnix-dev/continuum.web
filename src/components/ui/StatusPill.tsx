@@ -18,10 +18,13 @@ const PILL = {
 export function StatusPill({
   status,
   size = "sm",
+  className,
 }: {
   status: Status;
   /** "sm" is 24px high, "md" 28px. */
   size?: "sm" | "md";
+  /** Extra classes, such as a smaller size at one breakpoint. */
+  className?: string;
 }) {
   const { icon, style } = PILL[status];
   return (
@@ -32,6 +35,7 @@ export function StatusPill({
           ? "h-7 gap-1.5 px-[11px] text-[13px] [&_svg]:size-3.5"
           : "h-6 gap-1.5 px-[9px] text-xs [&_svg]:size-3",
         style,
+        className,
       )}
     >
       <span aria-hidden="true">{icon}</span>

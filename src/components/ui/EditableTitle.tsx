@@ -17,6 +17,7 @@ export function EditableTitle({
   className,
   pencilClassName,
   marquee = false,
+  pencilOnDoubleTap = false,
 }: {
   name: string;
   /** What the pencil does, for screen readers. */
@@ -29,8 +30,11 @@ export function EditableTitle({
   pencilClassName?: string;
   /** Below 720px a name too long for its space slides instead of ending in "…". */
   marquee?: boolean;
+  /** Below 720px the pencil stays hidden until the heading is tapped. */
+  pencilOnDoubleTap?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
+  const [pencilShown, setPencilShown] = useState(false);
   const [draft, setDraft] = useState(name);
   const [error, setError] = useState<string>();
   // Escape sets this, so the blur that follows doesn't save.
@@ -101,7 +105,13 @@ export function EditableTitle({
 
   return (
     <div className="group/title flex min-w-0 flex-1 items-center gap-2">
-      <h1 title={name} className={cn("min-w-0", className)}>
+      <h1
+        title={name}
+        onClick={
+          pencilOnDoubleTap ? () => setPencilShown((on) => !on) : undefined
+        }
+        className={cn("min-w-0", className)}
+      >
         {marquee ? (
           <>
             <span className="block min-[720px]:hidden">
@@ -119,6 +129,10 @@ export function EditableTitle({
         onClick={start}
         className={cn(
           "inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted opacity-0 transition-[opacity,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-hover hover:text-primary focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4 [@media(hover:hover)]:group-hover/title:opacity-100 [@media(hover:none)]:opacity-100",
+          // Hidden, not removed: its space stays, so the title doesn't move when it shows.
+          pencilOnDoubleTap &&
+            !pencilShown &&
+            "max-[720px]:pointer-events-none max-[720px]:invisible",
           pencilClassName,
         )}
       >

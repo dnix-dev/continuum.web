@@ -48,6 +48,7 @@
   --color-border: var(--border);
   --color-field: var(--field-border);
   --color-hover: var(--hover);
+  --color-tint: var(--tint);
   --color-selected: var(--selected);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
@@ -104,6 +105,8 @@
   /* The edge of something to type in: 3:1 on every surface. */
   --field-border: #85858a;
   --hover: rgb(0 0 0 / 0.05);
+  /* A lighter wash than hover, for tiles of facts. */
+  --tint: rgb(0 0 0 / 0.03);
   --selected: rgb(0 0 0 / 0.07);
   --danger: #b3261e;
   --on-danger: #ffffff;
@@ -198,6 +201,7 @@
   --border: rgb(255 255 255 / 0.1);
   --field-border: #76767b;
   --hover: rgb(255 255 255 / 0.07);
+  --tint: rgb(255 255 255 / 0.04);
   --selected: rgb(255 255 255 / 0.1);
   --danger: #ff8a80;
   --on-danger: #330806;

@@ -30,13 +30,13 @@ export function Overview({
   // The clip is a height, so "Show more" can sit over the end of the last
   // line, as it would inline.
   return (
-    <div className="relative mt-2">
+    <div className="relative mt-2 max-[720px]:mt-1">
       <p
         ref={measure}
         data-open={expanded}
         className={cn(
-          "text-sm leading-[21px] break-words text-secondary",
-          !expanded && "max-h-[63px] overflow-hidden min-[720px]:max-h-[42px]",
+          "text-[12px] leading-[18px] break-words text-secondary min-[720px]:text-sm min-[720px]:leading-[21px]",
+          !expanded && "max-h-[18px] overflow-hidden min-[720px]:max-h-[42px]",
         )}
       >
         {text}
@@ -47,7 +47,7 @@ export function Overview({
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
           className={cn(
-            "min-h-[21px] rounded-sm text-sm font-semibold text-accent-hover outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+            "min-h-[18px] rounded-sm text-[12px] font-semibold text-accent-hover outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:min-h-[21px] min-[720px]:text-sm",
             expanded
               ? "block"
               : "absolute right-0 bottom-0 bg-surface pl-6 shadow-[-12px_0_10px_var(--surface)]",

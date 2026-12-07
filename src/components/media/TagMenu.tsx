@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import type { MediaItem } from "@/types/media";
 
 const PILL =
-  "inline-flex h-7 items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap outline-none transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)]";
+  "inline-flex h-7 items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap max-[720px]:h-[18px] max-[720px]:px-1.5 max-[720px]:text-[10px] outline-none transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 
 /**
  * A title's tag, beside its status. With no tag it reads "Set tag"; with one,

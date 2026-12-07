@@ -123,7 +123,7 @@ export function MediaHeader({
       href={viewToHash({ name: "group", id: item.groupId })}
       aria-label={`Open group: ${groupName}`}
       title={groupName}
-      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2 pl-[9px] text-[13px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5"
+      className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2 pl-[9px] text-xs font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-7 min-[720px]:text-[13px] [&_svg]:size-3.5"
     >
       <LayersIcon />
       <span className="max-w-[260px] truncate max-[720px]:hidden">
@@ -138,7 +138,7 @@ export function MediaHeader({
     <button
       type="button"
       onClick={onAddToGroup}
-      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2.5 pl-2 text-[13px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5"
+      className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2.5 pl-2 text-xs font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-7 min-[720px]:text-[13px] [&_svg]:size-3.5"
     >
       <PlusIcon />
       Add to group
@@ -165,8 +165,16 @@ export function MediaHeader({
   const grouping = groupRow || addPill;
 
   return (
-    <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-[20px] border border-border bg-surface px-3.5 py-2.5 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:px-4 min-[720px]:py-3">
-      <div className="relative self-start min-[720px]:max-h-[320px] min-[720px]:min-h-[252px] min-[720px]:self-stretch">
+    <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-1 rounded-[20px] border border-border bg-surface p-3 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
+      <div
+        className={cn(
+          "relative self-start min-[720px]:max-h-[320px]",
+          // On a phone the poster is the only thing on the left: it spans the
+          // title, the description and the tiles, which all sit to its right.
+          item.sourceId && "max-[720px]:row-span-3",
+          "min-[720px]:min-h-[252px] min-[720px]:self-stretch",
+        )}
+      >
         <Poster
           id={item.id}
           title={item.title}
@@ -209,7 +217,9 @@ export function MediaHeader({
               name={item.title}
               label={`Rename ${item.title}`}
               onSave={rename}
-              className="line-clamp-2 text-base leading-4 font-bold tracking-tight break-words min-[720px]:max-[1024px]:text-[26px] min-[720px]:max-[1024px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
+              marquee
+              pencilOnDoubleTap
+              className="text-base leading-4 font-bold tracking-tight min-[720px]:max-[1024px]:text-[26px] min-[720px]:max-[1024px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
             />
             <div
               ref={options}
@@ -221,7 +231,7 @@ export function MediaHeader({
                   aria-expanded={optionsOpen}
                   aria-label={optionsOpen ? "Hide options" : "Show options"}
                   onClick={() => setOptionsOpen(!optionsOpen)}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 min-[1025px]:hidden [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px]"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[720px]:translate-x-0.5 max-[720px]:-translate-y-0.5 min-[720px]:size-10 min-[1025px]:hidden [&_svg]:size-3.5 min-[720px]:[&_svg]:size-[18px]"
                 >
                   <ChevronDownIcon />
                 </button>
@@ -244,7 +254,7 @@ export function MediaHeader({
             </div>
           </div>
           <div className="mt-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <p className="text-[14.5px] text-secondary">
+            <p className="text-[12px] text-secondary min-[720px]:text-[14.5px]">
               {typeLabel(item.type)}
               {item.year && ` · ${item.year}`}
             </p>
@@ -252,14 +262,18 @@ export function MediaHeader({
               <>
                 <span
                   aria-hidden="true"
-                  className="size-1 rounded-full bg-border max-[720px]:hidden"
+                  className="size-1 rounded-full bg-border"
                 />
-                <span className="min-w-0 max-[720px]:hidden">{grouping}</span>
+                <span className="min-w-0">{grouping}</span>
               </>
             )}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <StatusPill status={statusOf(item.entries)} size="md" />
+            <StatusPill
+              status={statusOf(item.entries)}
+              size="md"
+              className="max-[720px]:h-[18px] max-[720px]:px-1.5 max-[720px]:text-[10px] max-[720px]:[&_svg]:size-2"
+            />
             {/* A single movie is one film, so "0 of 1" says nothing. */}
             {total > 0 && item.type !== "movie" && (
               <div className="flex items-center gap-2.5">
@@ -276,7 +290,7 @@ export function MediaHeader({
                     style={{ width: `${(watched / total) * 100}%` }}
                   />
                 </div>
-                <span className="text-[13px] font-semibold whitespace-nowrap text-secondary">
+                <span className="text-[11px] font-semibold whitespace-nowrap text-secondary min-[720px]:text-[13px]">
                   {watched} of {total}
                   <span className="max-[720px]:hidden"> {words.done}</span>
                 </span>
@@ -285,9 +299,6 @@ export function MediaHeader({
             {tagControl}
             {item.custom && <Badge>Added by you</Badge>}
           </div>
-          {grouping && (
-            <div className="mt-1 flex min-[720px]:hidden">{grouping}</div>
-          )}
           {/* One line of small print; left out beside a phone's poster. */}
           {(note || item.addedAt || sourceTarget(item.sourceId)) && (
             <div className="mt-1.5 flex items-baseline gap-4 text-[12.5px] text-secondary max-[720px]:hidden">
@@ -341,7 +352,7 @@ export function MediaHeader({
         </div>
 
         {item.sourceId && (
-          <div className="col-span-2 flex min-w-0 flex-col min-[720px]:flex-1">
+          <div className="col-span-2 flex min-w-0 flex-col max-[720px]:contents min-[720px]:flex-1">
             <TitleDetails key={item.id} itemId={item.id} />
           </div>
         )}

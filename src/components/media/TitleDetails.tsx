@@ -36,7 +36,7 @@ export function TitleDetails({ itemId }: { itemId: string }) {
       <div
         role="status"
         aria-label="Loading"
-        className="mt-3 flex flex-col gap-2"
+        className="mt-3 flex flex-col gap-2 max-[720px]:col-start-2"
       >
         {[1, 2, 3].map((row) => (
           <Skeleton key={row} className="h-5 rounded-sm" />
@@ -46,7 +46,10 @@ export function TitleDetails({ itemId }: { itemId: string }) {
   }
   if (info === null) {
     return (
-      <div role="alert" className="mt-3 flex flex-col items-start gap-2">
+      <div
+        role="alert"
+        className="mt-3 flex flex-col items-start gap-2 max-[720px]:col-start-2"
+      >
         <p className="text-secondary">
           Couldn&apos;t get the details. Check your connection.
         </p>
@@ -72,11 +75,15 @@ export function TitleDetails({ itemId }: { itemId: string }) {
   const facts = info.facts.filter((fact) => fact.label !== "Genres");
 
   return (
-    <div className="flex flex-col pt-1 min-[720px]:flex-1">
-      <Overview text={info.overview ?? "No description yet"} compact />
+    // On a phone this box is dissolved into the header's grid: the description
+    // and the tiles and genres all sit to the right of the poster.
+    <div className="flex flex-col pt-1 max-[720px]:contents min-[720px]:flex-1">
+      <div className="max-[720px]:col-start-2 max-[720px]:row-start-2 max-[720px]:min-w-0">
+        <Overview text={info.overview ?? "No description yet"} compact />
+      </div>
       {/* The tiles and genres are pinned to the card's foot, level with the
           poster's bottom edge. */}
-      <div className="mt-3 min-[720px]:mt-auto min-[720px]:pt-3">
+      <div className="mt-3 max-[720px]:col-start-2 max-[720px]:row-start-3 max-[720px]:mt-1 min-[720px]:mt-auto min-[720px]:pt-3">
         <FactGrid facts={facts} />
         {genres && genres.length > 0 && (
           <GenreChips key={genres.join("|")} genres={genres} />
