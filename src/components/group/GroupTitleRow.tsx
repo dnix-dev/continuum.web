@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { MarkNextButton } from "@/components/media/ContinueFrom";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { PickMark, PickStatus } from "@/components/group/PickMarks";
 import { Poster } from "@/components/media/Poster";
+import { Marquee } from "@/components/ui/Marquee";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { cn } from "@/lib/cn";
 import { entryParts, getLastWatched, progressWords } from "@/lib/entries";
@@ -26,6 +29,8 @@ export function GroupTitleRow({
   selection?: { checked: boolean; onToggle: () => void };
 }) {
   const open = selection ? selection.onToggle : onOpen;
+  // Below 1024px the progress and last-read lines can be tucked away.
+  const [shown, setShown] = useState(false);
   const next = getContinueFrom(item);
   const nextParts = next && entryParts(item.type, next);
   const last = getLastWatched(item);
@@ -36,13 +41,27 @@ export function GroupTitleRow({
   const pct = total ? Math.round((watched / total) * 100) : 0;
   // A film has one thing to pick up, so no last-read line.
   const film = item.type === "movie";
+  // A finished film has no mark, so no chevron: its type sits beside the name, as tucked.
+  const doneFilm = film && !next;
+  const tucked = !shown;
+  const tuck = tucked ? "max-[1023px]:hidden" : undefined;
   const detail = [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
+  const continueText = nextParts && (
+    <>
+      <span>Continue from: </span>
+      {nextParts.code}
+      {nextParts.name && ` · ${nextParts.name}`}
+    </>
+  );
   const focus = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 
   const ongoing = statusOf(item.entries) === "progress";
   // The bar with its numbers, shown on the detail line or below it.
   const progressBar = (
     <span className="flex min-w-0 items-center gap-2.5">
+      <span className="text-[12.5px] font-semibold whitespace-nowrap text-primary">
+        {watched} of {total}
+      </span>
       <span
         role="progressbar"
         aria-label={`${watched} of ${total} ${words.done}`}
@@ -57,7 +76,7 @@ export function GroupTitleRow({
         />
       </span>
       <span className="text-[12.5px] font-semibold whitespace-nowrap text-primary">
-        {watched} of {total} · {pct}%
+        {pct}%
       </span>
     </span>
   );
@@ -65,7 +84,7 @@ export function GroupTitleRow({
   return (
     <article
       aria-label={item.title}
-      className="relative isolate flex items-center gap-3.5 rounded-[16px] border border-border bg-surface p-2.5 shadow-sm min-[720px]:p-3"
+      className="relative isolate flex items-center gap-3.5 rounded-[16px] border border-border bg-surface p-2.5 shadow-sm max-[1023px]:grid max-[1023px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[1023px]:items-start max-[1023px]:gap-x-2 max-[1023px]:gap-y-0 min-[720px]:p-3"
     >
       <button
         type="button"
@@ -73,7 +92,7 @@ export function GroupTitleRow({
         aria-label={`Open ${item.title}`}
         aria-pressed={selection ? selection.checked : undefined}
         className={cn(
-          "h-16 w-11 shrink-0 rounded-[10px] min-[720px]:h-[72px] min-[720px]:w-12",
+          "h-16 w-11 shrink-0 rounded-[10px] max-[1023px]:row-span-2 min-[720px]:h-[72px] min-[720px]:w-12",
           focus,
         )}
       >
@@ -85,64 +104,100 @@ export function GroupTitleRow({
           className="aspect-auto size-full rounded-[10px]"
         />
       </button>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <button
-          type="button"
-          onClick={open}
-          aria-pressed={selection ? selection.checked : undefined}
-          title={item.title}
-          // Its `after` layer covers the row, so a click anywhere opens it.
+      <div className="flex min-w-0 flex-1 flex-col max-[1023px]:col-start-2 max-[1023px]:row-start-1">
+        {/* With the progress tucked away, the type sits beside the name. */}
+        <div
           className={cn(
-            "block w-full cursor-pointer truncate rounded-sm text-left text-[15px] font-bold after:absolute after:inset-0 after:rounded-[16px]",
-            focus,
+            "flex min-w-0 flex-col",
+            tucked &&
+              "max-[1023px]:flex-row max-[1023px]:items-baseline max-[1023px]:gap-1.5",
           )}
         >
-          {item.title}
-        </button>
-        {/* Ongoing: the bar sits after the type, on the same line. */}
-        {ongoing ? (
-          <p className="mt-0.5 flex min-w-0 items-center gap-2.5 text-[13px] text-secondary">
-            <span className="truncate">{detail}</span>
-            {total > 1 && (
-              <>
-                <span aria-hidden="true" className="text-muted">
-                  ·
-                </span>
-                {progressBar}
-              </>
+          <button
+            type="button"
+            onClick={open}
+            aria-pressed={selection ? selection.checked : undefined}
+            title={item.title}
+            // Its `after` layer covers the row, so a click anywhere opens it.
+            className={cn(
+              "block w-full cursor-pointer truncate rounded-sm text-left text-[15px] font-bold after:absolute after:inset-0 after:rounded-[16px]",
+              // Beside the type, the name takes only the room it needs.
+              tucked &&
+                "max-[1023px]:w-auto max-[1023px]:min-w-0 max-[1023px]:shrink",
+              focus,
             )}
-          </p>
-        ) : (
-          <>
-            <p className="mt-0.5 truncate text-[13px] text-secondary">
-              {detail}
+          >
+            {item.title}
+          </button>
+          {/* Beside the name, with the progress tucked away: a separator between them. */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "hidden text-[13px] text-muted",
+              tucked && "max-[1023px]:inline",
+            )}
+          >
+            ·
+          </span>
+          {/* Ongoing: the bar sits after the type, on the same line. */}
+          {ongoing ? (
+            <p
+              className={cn(
+                "mt-0.5 flex min-w-0 items-center gap-2.5 text-[13px] text-secondary",
+                tucked &&
+                  "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
+              )}
+            >
+              <span className="truncate">{detail}</span>
+              {total > 1 && (
+                <span className={cn("flex min-w-0 items-center gap-2.5", tuck)}>
+                  <span aria-hidden="true" className="text-muted">
+                    ·
+                  </span>
+                  {progressBar}
+                </span>
+              )}
             </p>
-            {total > 1 && <span className="mt-1.5 flex">{progressBar}</span>}
-          </>
-        )}
+          ) : (
+            <>
+              <p
+                className={cn(
+                  "mt-0.5 truncate text-[13px] text-secondary",
+                  tucked &&
+                    "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
+                )}
+              >
+                {detail}
+              </p>
+              {total > 1 && (
+                <span className={cn("mt-1.5 flex", tuck)}>{progressBar}</span>
+              )}
+            </>
+          )}
+        </div>
         {!film && lastParts && (
-          <p className="mt-1 truncate text-[13px] text-muted">
+          <p className={cn("mt-1 truncate text-[13px] text-muted", tuck)}>
             <span>{words.last}: </span>
             {lastParts.code}
           </p>
         )}
         {nextParts ? (
-          <p className="mt-0.5 truncate text-[13px] text-muted">
-            <span>Continue from: </span>
-            {nextParts.code}
-            {nextParts.name && ` · ${nextParts.name}`}
-          </p>
+          <>
+            {/* Below 1024px a long line slides; on desktop it is cut short. */}
+            <p
+              className={cn(
+                "-mt-0.5 pr-28 text-muted min-[1024px]:hidden",
+                // Open, it matches the last-read line; tucked, it is smaller.
+                shown ? "text-[13px]" : "text-[11px]",
+              )}
+            >
+              <Marquee>{continueText}</Marquee>
+            </p>
+            <p className="mt-0.5 hidden truncate text-[13px] text-muted min-[1024px]:block">
+              {continueText}
+            </p>
+          </>
         ) : null}
-        {/* Phone and tablet: the mark sits under what is next, at its own width. */}
-        {next && !selection && (
-          <div className="relative z-10 mt-2 hidden max-[1023px]:block">
-            <MarkNextButton
-              item={item}
-              onMarkNext={onMarkNext}
-              className="h-10 min-h-0 rounded-[12px] px-3 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
-            />
-          </div>
-        )}
       </div>
       {/* While picking, the words and buttons go: the status is an icon alone. */}
       {selection ? (
@@ -150,10 +205,25 @@ export function GroupTitleRow({
           <PickStatus status={statusOf(item.entries)} />
         </span>
       ) : (
-        <div className="relative z-10 flex shrink-0 items-center gap-2">
-          <span className="max-[479px]:hidden">
+        <div className="relative z-10 flex shrink-0 items-center gap-2 max-[1023px]:col-start-3 max-[1023px]:row-start-1 max-[1023px]:self-start">
+          <span className="max-[1023px]:hidden">
             <StatusPill status={statusOf(item.entries)} />
           </span>
+          {/* Below 1024px: tucks the progress and the last-read line away. */}
+          {!doneFilm && (
+            <button
+              type="button"
+              aria-expanded={shown}
+              aria-label={`${shown ? "Hide" : "Show"} progress: ${item.title}`}
+              onClick={() => setShown(!shown)}
+              className={cn(
+                "inline-flex size-7 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary transition-transform duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none max-[1023px]:-translate-y-[3px] min-[1024px]:hidden [&_svg]:size-4",
+                shown && "[&_svg]:rotate-180",
+              )}
+            >
+              <ChevronDownIcon />
+            </button>
+          )}
           {next ? (
             <span className="max-[1023px]:hidden">
               <MarkNextButton
@@ -163,6 +233,32 @@ export function GroupTitleRow({
               />
             </span>
           ) : null}
+        </div>
+      )}
+      {/* Phone and tablet: a full-width row under the cover and text, its mark at the right edge. */}
+      {(next || doneFilm) && !selection && (
+        <div
+          className={cn(
+            "relative z-10 hidden items-end justify-between gap-2 max-[1023px]:col-span-2 max-[1023px]:col-start-2 max-[1023px]:row-start-2 max-[1023px]:flex",
+            // A finished film's badge sits level with the bottom of the poster.
+            doneFilm ? "max-[1023px]:mt-[18px]" : "max-[1023px]:-mt-1",
+          )}
+        >
+          {next ? (
+            <>
+              <StatusPill status={statusOf(item.entries)} />
+              <MarkNextButton
+                item={item}
+                onMarkNext={onMarkNext}
+                className="ml-auto h-8 min-h-0 shrink-0 rounded-[12px] px-3 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+              />
+            </>
+          ) : (
+            // A finished film: its badge at the bottom right, where the mark would be.
+            <span>
+              <StatusPill status="done" />
+            </span>
+          )}
         </div>
       )}
       {selection && (
