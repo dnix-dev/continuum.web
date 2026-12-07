@@ -1,4 +1,5 @@
 // Saving added, edited, deleted and grouped titles.
+import { randomBytes } from "node:crypto";
 import type {
   MediaType as DbType,
   TypeAction,
@@ -216,6 +217,29 @@ export async function applyTitleOp(
         data: { name: op.name },
       });
       await touch(tx, { groupId: op.groupId, userId });
+      return;
+
+    case "shareGroup": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      // Already shared: the same link stays.
+      if (group.shareToken) return;
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: {
+          shareToken: randomBytes(24).toString("base64url"),
+          sharedAt: new Date(),
+        },
+      });
+      return;
+    }
+
+    case "unshareGroup":
+      // Clearing the token kills the link; copies people made stay.
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { shareToken: null, sharedAt: null },
+      });
       return;
   }
 }

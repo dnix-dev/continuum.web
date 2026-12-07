@@ -39,20 +39,22 @@ enum Source {
 }
 
 model User {
-  id              String   @id @default(cuid())
-  email           String   @unique
-  emailVerified   Boolean  @default(false)
-  name            String
-  image           String?
+  id               String   @id @default(cuid())
+  email            String   @unique
+  emailVerified    Boolean  @default(false)
+  name             String
+  image            String?
   /// Not used any more; kept so no data is lost.
-  username        String?  @unique @db.VarChar(30)
+  username         String?  @unique @db.VarChar(30)
   /// The username as it was typed.
-  displayUsername String?  @db.VarChar(30)
+  displayUsername  String?  @db.VarChar(30)
   /// light, dark or system.
-  themeMode       String?
-  accent          String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @default(now()) @updatedAt
+  themeMode        String?
+  accent           String?
+  /// Whether shared groups show under "Group" when adding from search.
+  showSharedGroups Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now()) @updatedAt
 
   sessions    Session[]
   accounts    Account[]
@@ -253,9 +255,14 @@ model UserEntry {
 }
 
 model Group {
-  id     String @id @default(cuid())
-  userId String
-  name   String @db.VarChar(120)
+  id          String    @id @default(cuid())
+  userId      String
+  name        String    @db.VarChar(120)
+  /// Set while the group is shared; clearing it kills the link.
+  shareToken  String?   @unique
+  sharedAt    DateTime?
+  /// How many times a copy was made by importing. Anonymous.
+  importCount Int       @default(0)
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]

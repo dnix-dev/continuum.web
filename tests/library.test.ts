@@ -551,6 +551,44 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.deepEqual(await item(alice, show), mine);
   });
 
+  test("sharing a group gives a link; stopping kills it and keeps the titles", async () => {
+    const groupId = `sg-${run}`;
+    await save(alice, {
+      type: "createGroup",
+      groupId,
+      name: "Shared list",
+      itemIds: [show],
+    });
+    const before = await item(alice, show);
+    const row = () => db.group.findUniqueOrThrow({ where: { id: groupId } });
+
+    assert.equal((await row()).shareToken, null);
+    await save(alice, { type: "shareGroup", groupId });
+    const first = (await row()).shareToken;
+    assert.ok(first && first.length >= 30, "a link token is made");
+    assert.ok((await row()).sharedAt, "the share time is kept");
+
+    // Sharing again keeps the same link.
+    await save(alice, { type: "shareGroup", groupId });
+    assert.equal((await row()).shareToken, first);
+
+    // Someone else cannot share or stop it.
+    await assert.rejects(save(bob, { type: "shareGroup", groupId }));
+    await assert.rejects(save(bob, { type: "unshareGroup", groupId }));
+    assert.equal((await row()).shareToken, first);
+
+    await save(alice, { type: "unshareGroup", groupId });
+    const stopped = await row();
+    assert.equal(stopped.shareToken, null);
+    assert.equal(stopped.sharedAt, null);
+    // The title, its progress and its place in the group are untouched.
+    assert.deepEqual(await item(alice, show), before);
+
+    // Sharing again makes a new link; the old one does not come back.
+    await save(alice, { type: "shareGroup", groupId });
+    assert.notEqual((await row()).shareToken, first);
+  });
+
   test("bad data is refused before it reaches the database", () => {
     const bad: unknown[] = [
       null,

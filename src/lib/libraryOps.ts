@@ -87,7 +87,9 @@ export type LibraryOp =
   | { type: "createGroup"; groupId: string; name: string; itemIds: string[] }
   | { type: "addToGroup"; groupId: string; itemIds: string[] }
   | { type: "removeFromGroup"; groupId: string; itemIds: string[] }
-  | { type: "renameGroup"; groupId: string; name: string };
+  | { type: "renameGroup"; groupId: string; name: string }
+  | { type: "shareGroup"; groupId: string }
+  | { type: "unshareGroup"; groupId: string };
 
 export type SaveResult =
   /** `item` is returned when the server built it (adding from search). */
