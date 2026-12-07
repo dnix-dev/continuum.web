@@ -62,7 +62,7 @@ export function PosterButton({
           aria-label={label}
           title={label}
           onClick={onOpen}
-          className="absolute right-1.5 bottom-1.5 rounded-sm bg-raised p-2 text-primary opacity-0 shadow-sm transition-opacity duration-(--dur-fast) ease-(--ease) group-hover:opacity-100 focus-visible:opacity-100 max-[1023px]:hidden [@media(hover:none)]:opacity-100"
+          className="absolute right-1.5 bottom-1.5 rounded-sm bg-raised p-2 text-primary opacity-0 shadow-sm transition-opacity duration-(--dur-fast) ease-(--ease) group-hover:opacity-100 focus-visible:opacity-100 max-[1024px]:hidden [@media(hover:none)]:opacity-100"
         >
           <PencilIcon />
         </button>
@@ -84,7 +84,7 @@ export function PosterButton({
       {hasPoster ? (
         <span
           className={cn(
-            "ml-auto rounded-sm bg-raised p-1 text-primary shadow-sm transition-opacity duration-(--dur-fast) ease-(--ease) group-hover:opacity-100 group-focus-visible:opacity-100 max-[1023px]:hidden",
+            "ml-auto rounded-sm bg-raised p-1 text-primary shadow-sm transition-opacity duration-(--dur-fast) ease-(--ease) group-hover:opacity-100 group-focus-visible:opacity-100 max-[1024px]:hidden",
             revealed ? "opacity-100" : "opacity-0",
           )}
         >

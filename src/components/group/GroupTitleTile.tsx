@@ -88,7 +88,7 @@ export function GroupTitleTile({
         compactMeta
         details={
           more ? (
-            <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary max-[1023px]:mt-0">
+            <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary max-[1024px]:mt-0">
               {total > 1 && (
                 <span className="mt-1.5 flex items-center gap-2">
                   <span className="text-[12px] font-semibold whitespace-nowrap text-primary">

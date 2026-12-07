@@ -46,7 +46,7 @@ export function GroupTitleRow({
   const tucked = !shown;
   // Tucked, the type sits beside the name, except on a finished entry: it stays under the name.
   const beside = tucked && statusOf(item.entries) !== "done";
-  const tuck = tucked ? "max-[1023px]:hidden" : undefined;
+  const tuck = tucked ? "max-[1024px]:hidden" : undefined;
   const detail = [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
   const continueText = nextParts && (
     <>
@@ -70,7 +70,7 @@ export function GroupTitleRow({
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={watched}
-        className="block h-[5px] w-24 shrink-0 overflow-hidden rounded-[3px] bg-border max-[479px]:w-16"
+        className="block h-[5px] w-24 shrink-0 overflow-hidden rounded-[3px] bg-border max-[480px]:w-16"
       >
         <span
           className="block h-full rounded-[3px] bg-accent"
@@ -86,7 +86,7 @@ export function GroupTitleRow({
   return (
     <article
       aria-label={item.title}
-      className="relative isolate flex items-center gap-3.5 rounded-[16px] border border-border bg-surface p-2.5 shadow-sm max-[1023px]:grid max-[1023px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[1023px]:items-start max-[1023px]:gap-x-2 max-[1023px]:gap-y-0 min-[720px]:p-3"
+      className="relative isolate flex items-center gap-3.5 rounded-[16px] border border-border bg-surface p-2.5 shadow-sm max-[1024px]:grid max-[1024px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[1024px]:items-start max-[1024px]:gap-x-2 max-[1024px]:gap-y-0 min-[720px]:p-3"
     >
       <button
         type="button"
@@ -94,7 +94,7 @@ export function GroupTitleRow({
         aria-label={`Open ${item.title}`}
         aria-pressed={selection ? selection.checked : undefined}
         className={cn(
-          "h-16 w-11 shrink-0 rounded-[10px] max-[1023px]:row-span-2 min-[720px]:h-[72px] min-[720px]:w-12",
+          "h-16 w-11 shrink-0 rounded-[10px] max-[1024px]:row-span-2 min-[720px]:h-[72px] min-[720px]:w-12",
           focus,
         )}
       >
@@ -106,13 +106,13 @@ export function GroupTitleRow({
           className="aspect-auto size-full rounded-[10px]"
         />
       </button>
-      <div className="flex min-w-0 flex-1 flex-col max-[1023px]:col-start-2 max-[1023px]:row-start-1 max-[1023px]:pr-8">
+      <div className="flex min-w-0 flex-1 flex-col max-[1024px]:col-start-2 max-[1024px]:row-start-1 max-[1024px]:pr-8">
         {/* With the progress tucked away, the type sits beside the name. */}
         <div
           className={cn(
             "flex min-w-0 flex-col",
             beside &&
-              "max-[1023px]:flex-row max-[1023px]:items-baseline max-[1023px]:gap-1.5",
+              "max-[1024px]:flex-row max-[1024px]:items-baseline max-[1024px]:gap-1.5",
           )}
         >
           <button
@@ -125,7 +125,7 @@ export function GroupTitleRow({
               "block w-full cursor-pointer truncate rounded-sm text-left text-[13px] leading-4 font-bold after:absolute after:inset-0 after:rounded-[16px] min-[720px]:text-[15px] min-[720px]:leading-normal",
               // Beside the type, the name takes only the room it needs.
               beside &&
-                "max-[1023px]:w-auto max-[1023px]:min-w-0 max-[1023px]:shrink",
+                "max-[1024px]:w-auto max-[1024px]:min-w-0 max-[1024px]:shrink",
               focus,
             )}
           >
@@ -136,7 +136,7 @@ export function GroupTitleRow({
             aria-hidden="true"
             className={cn(
               "hidden text-[13px] text-muted",
-              beside && "max-[1023px]:inline",
+              beside && "max-[1024px]:inline",
             )}
           >
             ·
@@ -145,9 +145,9 @@ export function GroupTitleRow({
           {ongoing ? (
             <p
               className={cn(
-                "mt-0.5 flex min-w-0 items-center gap-2.5 text-[12px] leading-4 text-secondary max-[1023px]:mt-0 min-[720px]:text-[13px] min-[720px]:leading-normal",
+                "mt-0.5 flex min-w-0 items-center gap-2.5 text-[12px] leading-4 text-secondary max-[1024px]:mt-0 min-[720px]:text-[13px] min-[720px]:leading-normal",
                 beside &&
-                  "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
+                  "max-[1024px]:mt-0 max-[1024px]:min-w-fit max-[1024px]:shrink-0",
               )}
             >
               <span className="truncate">{detail}</span>
@@ -166,7 +166,7 @@ export function GroupTitleRow({
                 className={cn(
                   "mt-0 truncate text-[12px] leading-4 text-secondary min-[720px]:mt-0.5 min-[720px]:text-[13px] min-[720px]:leading-normal",
                   beside &&
-                    "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
+                    "max-[1024px]:mt-0 max-[1024px]:min-w-fit max-[1024px]:shrink-0",
                 )}
               >
                 {detail}
@@ -183,7 +183,7 @@ export function GroupTitleRow({
               "mt-0.5 truncate text-[13px] text-muted",
               tuck,
               // With a Continue from line, the last-read sits on its line below 1024px.
-              nextParts && "max-[1023px]:hidden",
+              nextParts && "max-[1024px]:hidden",
             )}
           >
             <span>{words.last}: </span>
@@ -229,8 +229,8 @@ export function GroupTitleRow({
           <PickStatus status={statusOf(item.entries)} />
         </span>
       ) : (
-        <div className="relative z-10 flex shrink-0 items-center gap-2 max-[1023px]:absolute max-[1023px]:top-2.5 max-[1023px]:right-2.5">
-          <span className="max-[1023px]:hidden">
+        <div className="relative z-10 flex shrink-0 items-center gap-2 max-[1024px]:absolute max-[1024px]:top-2.5 max-[1024px]:right-2.5">
+          <span className="max-[1024px]:hidden">
             <StatusPill status={statusOf(item.entries)} />
           </span>
           {/* Below 1024px: tucks the progress and the last-read line away. */}
@@ -241,7 +241,7 @@ export function GroupTitleRow({
               aria-label={`${shown ? "Hide" : "Show"} progress: ${item.title}`}
               onClick={() => setShown(!shown)}
               className={cn(
-                "inline-flex size-7 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary transition-transform duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none max-[1023px]:-translate-y-[3px] min-[1024px]:hidden [&_svg]:size-4",
+                "inline-flex size-7 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary transition-transform duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none max-[1024px]:-translate-y-[3px] min-[1024px]:hidden [&_svg]:size-4",
                 shown && "[&_svg]:rotate-180",
               )}
             >
@@ -249,7 +249,7 @@ export function GroupTitleRow({
             </button>
           )}
           {next ? (
-            <span className="max-[1023px]:hidden">
+            <span className="max-[1024px]:hidden">
               <MarkNextButton
                 item={item}
                 onMarkNext={onMarkNext}
@@ -263,8 +263,8 @@ export function GroupTitleRow({
       {(next || doneFilm) && !selection && (
         <div
           className={cn(
-            "relative z-10 hidden items-end justify-between gap-2 max-[1023px]:col-span-2 max-[1023px]:col-start-2 max-[1023px]:row-start-2 max-[1023px]:flex",
-            "max-[1023px]:-mt-1",
+            "relative z-10 hidden items-end justify-between gap-2 max-[1024px]:col-span-2 max-[1024px]:col-start-2 max-[1024px]:row-start-2 max-[1024px]:flex",
+            "max-[1024px]:-mt-1",
           )}
         >
           {next ? (

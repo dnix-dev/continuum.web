@@ -36,7 +36,7 @@ function Choice({
     <label className="group/box flex min-h-11 shrink-0 cursor-pointer items-center has-disabled:cursor-not-allowed">
       <span
         className={cn(
-          "flex h-10 items-center gap-2 rounded-[12px] pr-3 pl-2.5 text-[14px] font-semibold whitespace-nowrap text-secondary transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none max-[719px]:h-11",
+          "flex h-10 items-center gap-2 rounded-[12px] pr-3 pl-2.5 text-[14px] font-semibold whitespace-nowrap text-secondary transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none max-[720px]:h-11",
           "bg-hover group-hover/box:bg-selected",
           "group-has-checked/box:bg-accent-soft group-has-checked/box:text-accent-hover group-has-checked/box:shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent)_26%,transparent)]",
           "group-has-focus-visible/box:shadow-[0_0_0_3px_var(--ring)]",

@@ -398,7 +398,7 @@ export function EntryGrid({
           >
             <span className="absolute bottom-[2px] left-1/2 h-[2px] w-2 -translate-x-1/2 rounded-[1px] bg-current opacity-35" />
           </Swatch>
-          <span className="ml-auto max-[719px]:hidden">
+          <span className="ml-auto max-[720px]:hidden">
             <span className="[@media(hover:none)]:hidden">
               Tap to toggle · hold or right-click for more
             </span>

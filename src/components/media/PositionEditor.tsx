@@ -148,9 +148,9 @@ export function PositionEditor({
       <div className="mt-3.5 flex flex-col-reverse gap-3 min-[720px]:flex-row min-[720px]:items-center">
         <p
           aria-live="polite"
-          className="flex min-w-0 flex-1 items-start gap-1.5 text-[12.5px] text-secondary max-[719px]:justify-center max-[719px]:text-center [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
+          className="flex min-w-0 flex-1 items-start gap-1.5 text-[12.5px] text-secondary max-[720px]:justify-center max-[720px]:text-center [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
         >
-          <span aria-hidden="true" className="max-[719px]:hidden">
+          <span aria-hidden="true" className="max-[720px]:hidden">
             <InfoIcon />
           </span>
           <span>{info}</span>

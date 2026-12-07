@@ -16,7 +16,7 @@ export function FactGrid({ facts }: { facts: TitleInfo["facts"] }) {
           // A phone has room for three.
           className={cn(
             "min-w-0 rounded-[12px] bg-hover px-3 py-1.5",
-            index > 2 && "max-[719px]:hidden",
+            index > 2 && "max-[720px]:hidden",
           )}
         >
           <dt className="truncate text-[10.5px] font-bold tracking-[0.05em] text-muted uppercase">

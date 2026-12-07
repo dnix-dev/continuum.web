@@ -18,7 +18,7 @@ type Panel = "dissolve" | "delete";
 
 /** Below 1024px the item with an icon is a filled button; desktop keeps its hover. */
 const MENU_TILE =
-  "max-[1023px]:bg-hover max-[1023px]:data-highlighted:bg-selected min-[1024px]:data-highlighted:bg-hover";
+  "max-[1024px]:bg-hover max-[1024px]:data-highlighted:bg-selected min-[1024px]:data-highlighted:bg-hover";
 
 /** The group heading: renamed in place, with select and the two deletes in its ⋮ menu. */
 export function GroupHeader({
@@ -84,14 +84,14 @@ export function GroupHeader({
 
   return (
     <div className="flex flex-col gap-3">
-      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3 max-[719px]:items-stretch max-[719px]:gap-x-3.5">
+      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3 max-[720px]:items-stretch max-[720px]:gap-x-3.5">
         <CoverStack
           items={members}
-          edgeClassName="max-[719px]:pl-0 min-[720px]:pl-1"
+          edgeClassName="max-[720px]:pl-0 min-[720px]:pl-1"
           className="h-[52px] w-9 rounded-[12px] min-[720px]:h-[76px] min-[720px]:w-14 [&:not(:first-child)]:-ml-[24px] min-[720px]:[&:not(:first-child)]:-ml-[22px]"
         />
         {/* On a phone the name goes under the covers and buttons, the full width. */}
-        <div className="flex min-w-0 flex-1 flex-col max-[719px]:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between">
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             Group
           </p>
@@ -101,7 +101,7 @@ export function GroupHeader({
             onSave={rename}
             className="truncate text-base leading-4 font-bold tracking-tight min-[720px]:text-[30px] min-[720px]:leading-tight"
             marquee
-            pencilClassName="max-[719px]:-my-1 max-[719px]:size-6 max-[719px]:[&_svg]:size-3.5"
+            pencilClassName="max-[720px]:-my-1 max-[720px]:size-6 max-[720px]:[&_svg]:size-3.5"
           />
           {/* Below 720px a long summary slides; wider, it is cut short. */}
           <p className="text-[11px] leading-3 text-secondary min-[720px]:hidden">
@@ -113,7 +113,7 @@ export function GroupHeader({
         </div>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
           {/* Up to 1024px the select choice is the first item in the ⋯ menu. */}
-          <span className="max-[1024px]:hidden">
+          <span className="max-[1025px]:hidden">
             <SelectToggle
               on={selecting}
               onToggle={onToggleSelecting}

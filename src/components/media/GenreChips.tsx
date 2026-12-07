@@ -54,7 +54,7 @@ export function GenreChips({ genres }: { genres: string[] }) {
       ref={row}
       aria-label="Genres"
       className={cn(
-        "mt-2.5 flex gap-1.5 max-[719px]:hidden",
+        "mt-2.5 flex gap-1.5 max-[720px]:hidden",
         expanded ? "flex-wrap" : "h-7 overflow-hidden",
       )}
     >

@@ -267,9 +267,9 @@ export function AddEntry({
       <div className="mt-3.5 flex flex-col-reverse gap-3 min-[720px]:flex-row min-[720px]:items-center">
         <p
           aria-live="polite"
-          className="flex min-w-0 flex-1 items-start gap-1.5 text-[12.5px] text-secondary max-[719px]:justify-center max-[719px]:text-center [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
+          className="flex min-w-0 flex-1 items-start gap-1.5 text-[12.5px] text-secondary max-[720px]:justify-center max-[720px]:text-center [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
         >
-          <span aria-hidden="true" className="max-[719px]:hidden">
+          <span aria-hidden="true" className="max-[720px]:hidden">
             <InfoIcon />
           </span>
           <span>
@@ -281,7 +281,7 @@ export function AddEntry({
             ) : (
               <>Enter a number such as 12 or 12.1.</>
             )}
-            <span className="max-[719px]:hidden">
+            <span className="max-[720px]:hidden">
               {" "}
               The form stays open for the next one.
             </span>
@@ -299,7 +299,7 @@ export function AddEntry({
           disabled={value === undefined}
           className="h-[46px] min-h-0 w-full rounded-[12px] px-[18px] text-sm font-semibold focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4"
         >
-          <span aria-hidden="true" className="max-[719px]:hidden">
+          <span aria-hidden="true" className="max-[720px]:hidden">
             <PlusIcon />
           </span>
           Add {noun}

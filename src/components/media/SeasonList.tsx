@@ -58,7 +58,7 @@ export function SeasonList({
           <div className="ml-auto flex items-center gap-2">
             {/* One choice for every season, so it sits once, beside the sort. */}
             <EntriesViewToggle total={props.entries.length} />
-            <div className="max-[719px]:hidden">
+            <div className="max-[720px]:hidden">
               {/* As tall as the list / grid switch and the season buttons. */}
               <SortButton groupName={heading} className="min-h-12" />
             </div>

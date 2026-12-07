@@ -213,7 +213,7 @@ export function GroupTitleCard({
                 label={
                   <>
                     Continue
-                    <span className="max-[719px]:hidden"> from</span>
+                    <span className="max-[720px]:hidden"> from</span>
                   </>
                 }
                 value={

@@ -139,7 +139,7 @@ export function LibraryList({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="justify-self-start max-[899px]:justify-self-end"
+                  className="justify-self-start max-[900px]:justify-self-end"
                 >
                   <ListStatusPill status={status} />
                 </span>

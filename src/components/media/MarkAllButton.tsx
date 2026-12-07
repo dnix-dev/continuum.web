@@ -46,7 +46,7 @@ export function MarkAllButton({
     >
       {responsive ? (
         <>
-          <span className="max-[719px]:hidden">{label}</span>
+          <span className="max-[720px]:hidden">{label}</span>
           <span className="min-[720px]:hidden">
             {complete ? "Unmark all" : "Mark all"}
           </span>

@@ -88,7 +88,7 @@ export function EntryList({
           <div className="ml-auto flex items-center gap-2">
             {gridable && <EntriesViewToggle total={entries.length} />}
             {type === "collection" && <FilmsViewToggle />}
-            <div className="flex items-center gap-2 max-[719px]:hidden">
+            <div className="flex items-center gap-2 max-[720px]:hidden">
               {/* As tall as the list / grid switch beside them. */}
               {sortable && (
                 <SortButton groupName={heading} className="min-h-12" />

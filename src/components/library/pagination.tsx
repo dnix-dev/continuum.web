@@ -30,7 +30,7 @@ const NAV =
   "flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-hover text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-hover motion-reduce:transition-none min-[720px]:size-10 [&_svg]:size-4";
 
 const NUMBER =
-  "flex h-11 min-w-11 items-center justify-center rounded-[12px] px-2 text-[14px] font-semibold tabular-nums outline-none transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none max-[719px]:hidden min-[720px]:h-10 min-[720px]:min-w-10";
+  "flex h-11 min-w-11 items-center justify-center rounded-[12px] px-2 text-[14px] font-semibold tabular-nums outline-none transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none max-[720px]:hidden min-[720px]:h-10 min-[720px]:min-w-10";
 
 /**
  * Under a long list: what is showing, the pages to move between, and how many
@@ -66,7 +66,7 @@ export function Pagination({
     >
       <p
         aria-live="polite"
-        className="text-center text-[13.5px] text-muted max-[719px]:col-start-2 max-[719px]:row-start-1 min-[720px]:min-w-[150px] min-[720px]:text-left"
+        className="text-center text-[13.5px] text-muted max-[720px]:col-start-2 max-[720px]:row-start-1 min-[720px]:min-w-[150px] min-[720px]:text-left"
       >
         <span className="block text-[14px] font-semibold text-primary min-[720px]:hidden">
           Page {page} of {pages}
@@ -85,7 +85,7 @@ export function Pagination({
           onClick={() => onPage(page - 1)}
           className={cn(
             NAV,
-            "max-[719px]:col-start-1 max-[719px]:row-start-1 [&_svg]:rotate-180",
+            "max-[720px]:col-start-1 max-[720px]:row-start-1 [&_svg]:rotate-180",
           )}
         >
           <ChevronIcon />
@@ -95,7 +95,7 @@ export function Pagination({
             <span
               key={`gap-${index}`}
               aria-hidden="true"
-              className="w-7 text-center text-muted max-[719px]:hidden"
+              className="w-7 text-center text-muted max-[720px]:hidden"
             >
               …
             </span>
@@ -122,12 +122,12 @@ export function Pagination({
           aria-label="Next page"
           disabled={page >= pages}
           onClick={() => onPage(page + 1)}
-          className={cn(NAV, "max-[719px]:col-start-3 max-[719px]:row-start-1")}
+          className={cn(NAV, "max-[720px]:col-start-3 max-[720px]:row-start-1")}
         >
           <ChevronIcon />
         </button>
       </div>
-      <div className="max-[719px]:col-span-3 max-[719px]:row-start-2 min-[720px]:flex min-[720px]:min-w-[150px] min-[720px]:justify-end">
+      <div className="max-[720px]:col-span-3 max-[720px]:row-start-2 min-[720px]:flex min-[720px]:min-w-[150px] min-[720px]:justify-end">
         <PageSizeControl
           value={size}
           onChange={onSize}

@@ -126,7 +126,7 @@ export function MediaHeader({
       className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2 pl-[9px] text-[13px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5"
     >
       <LayersIcon />
-      <span className="max-w-[260px] truncate max-[719px]:hidden">
+      <span className="max-w-[260px] truncate max-[720px]:hidden">
         Group: {groupName}
       </span>
       <span className="min-[720px]:hidden">Group</span>
@@ -209,7 +209,7 @@ export function MediaHeader({
               name={item.title}
               label={`Rename ${item.title}`}
               onSave={rename}
-              className="line-clamp-2 text-base leading-4 font-bold tracking-tight break-words min-[720px]:max-[1023px]:text-[30px] min-[720px]:max-[1023px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
+              className="line-clamp-2 text-base leading-4 font-bold tracking-tight break-words min-[720px]:max-[1024px]:text-[30px] min-[720px]:max-[1024px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
             />
             <div
               ref={options}
@@ -230,13 +230,13 @@ export function MediaHeader({
                 className={cn(
                   "flex items-center gap-2",
                   // Up to 1024px: a floating panel of the three; desktop: in a row.
-                  "max-[1024px]:absolute max-[1024px]:top-full max-[1024px]:right-0 max-[1024px]:z-30 max-[1024px]:mt-2 max-[1024px]:w-60 max-[1024px]:flex-col max-[1024px]:items-stretch max-[1024px]:rounded-[16px] max-[1024px]:border max-[1024px]:border-border max-[1024px]:bg-raised max-[1024px]:p-2 max-[1024px]:shadow-(--shadow-lg) max-[1024px]:[&>*]:w-full",
-                  !optionsOpen && "max-[1024px]:hidden",
+                  "max-[1025px]:absolute max-[1025px]:top-full max-[1025px]:right-0 max-[1025px]:z-30 max-[1025px]:mt-2 max-[1025px]:w-60 max-[1025px]:flex-col max-[1025px]:items-stretch max-[1025px]:rounded-[16px] max-[1025px]:border max-[1025px]:border-border max-[1025px]:bg-raised max-[1025px]:p-2 max-[1025px]:shadow-(--shadow-lg) max-[1025px]:[&>*]:w-full",
+                  !optionsOpen && "max-[1025px]:hidden",
                 )}
               >
                 {selectButton}
                 {checkButton}
-                <span className="max-[1024px]:hidden">{menu}</span>
+                <span className="max-[1025px]:hidden">{menu}</span>
                 {phoneAction && (
                   <span className="min-[1025px]:hidden">{phoneAction}</span>
                 )}
@@ -252,9 +252,9 @@ export function MediaHeader({
               <>
                 <span
                   aria-hidden="true"
-                  className="size-1 rounded-full bg-border max-[719px]:hidden"
+                  className="size-1 rounded-full bg-border max-[720px]:hidden"
                 />
-                <span className="min-w-0 max-[719px]:hidden">{grouping}</span>
+                <span className="min-w-0 max-[720px]:hidden">{grouping}</span>
               </>
             )}
           </div>
@@ -278,7 +278,7 @@ export function MediaHeader({
                 </div>
                 <span className="text-[13px] font-semibold whitespace-nowrap text-secondary">
                   {watched} of {total}
-                  <span className="max-[719px]:hidden"> {words.done}</span>
+                  <span className="max-[720px]:hidden"> {words.done}</span>
                 </span>
               </div>
             )}
@@ -290,7 +290,7 @@ export function MediaHeader({
           )}
           {/* One line of small print; left out beside a phone's poster. */}
           {(note || item.addedAt || sourceTarget(item.sourceId)) && (
-            <div className="mt-2 flex items-baseline gap-4 text-[12.5px] text-secondary max-[719px]:hidden">
+            <div className="mt-2 flex items-baseline gap-4 text-[12.5px] text-secondary max-[720px]:hidden">
               <p
                 title={[
                   fullNote,
