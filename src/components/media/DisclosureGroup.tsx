@@ -49,6 +49,20 @@ export function DisclosureGroup({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const showAction = open && Boolean(action);
+  // A season's progress as a pill. Closed, it sits at the right; open, it sits
+  // beside the action's buttons.
+  const pill = season && (
+    <span
+      className={cn(
+        "inline-flex h-[26px] items-center gap-1.5 rounded-full bg-hover px-2.5 text-[12.5px] font-semibold [&_svg]:size-3.5",
+        status === "new" ? "text-secondary" : "text-accent-hover",
+      )}
+    >
+      {PILL_ICON[status]}
+      <span className="sr-only">{STATUS_LABEL[status]}</span>
+      {summary}
+    </span>
+  );
 
   return (
     <details
@@ -74,7 +88,7 @@ export function DisclosureGroup({
               (stacked
                 ? "pr-32"
                 : season
-                  ? "pr-28 min-[720px]:pr-64"
+                  ? "pr-48 min-[720px]:pr-64"
                   : "pr-40")),
         )}
       >
@@ -94,16 +108,7 @@ export function DisclosureGroup({
             {title}
           </Heading>
           {season ? (
-            <span
-              className={cn(
-                "inline-flex h-[26px] items-center gap-1.5 rounded-full bg-hover px-2.5 text-[12.5px] font-semibold [&_svg]:size-3.5",
-                status === "new" ? "text-secondary" : "text-accent-hover",
-              )}
-            >
-              {PILL_ICON[status]}
-              <span className="sr-only">{STATUS_LABEL[status]}</span>
-              {summary}
-            </span>
+            !showAction && <span className="ml-auto">{pill}</span>
           ) : (
             <span className="flex items-center gap-1.5 text-caption text-secondary">
               <StatusMark status={status} size="sm" />
@@ -116,12 +121,13 @@ export function DisclosureGroup({
       {showAction && (
         <div
           className={cn(
-            "absolute top-0 flex items-center",
+            "absolute top-0 flex items-center gap-2",
             season
               ? "right-3 h-13 min-[720px]:top-1 min-[720px]:right-4 min-[720px]:h-15"
               : "right-2 h-14",
           )}
         >
+          {pill}
           {action}
         </div>
       )}

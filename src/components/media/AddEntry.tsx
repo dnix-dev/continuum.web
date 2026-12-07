@@ -119,7 +119,7 @@ export function AddEntry({
         className={cn(
           "flex items-center justify-center gap-2.5 border-[1.5px] border-dashed border-accent/30 bg-transparent font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
           compact
-            ? "h-8 shrink-0 justify-start rounded-[12px] px-1.5 text-[13px] min-[720px]:h-12 min-[720px]:text-[13.5px] [&_span]:size-6 [&_span_svg]:size-3.5"
+            ? "h-8 shrink-0 justify-center rounded-[12px] px-6 text-[13px] min-[720px]:h-12 min-[720px]:px-8 min-[720px]:text-[13.5px] [&_span]:size-6 [&_span_svg]:size-3.5"
             : "h-11 w-full rounded-[16px] text-[12px] min-[720px]:h-14 min-[720px]:text-[14.5px]",
         )}
       >
