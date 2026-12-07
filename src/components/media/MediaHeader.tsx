@@ -165,7 +165,7 @@ export function MediaHeader({
   const grouping = groupRow || addPill;
 
   return (
-    <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-3 rounded-[20px] border border-border bg-surface p-3.5 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
+    <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-[20px] border border-border bg-surface px-3.5 py-2.5 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:px-4 min-[720px]:py-3">
       <div className="relative self-start min-[720px]:max-h-[320px] min-[720px]:min-h-[252px] min-[720px]:self-stretch">
         <Poster
           id={item.id}
@@ -209,7 +209,7 @@ export function MediaHeader({
               name={item.title}
               label={`Rename ${item.title}`}
               onSave={rename}
-              className="line-clamp-2 text-base leading-4 font-bold tracking-tight break-words min-[720px]:max-[1024px]:text-[30px] min-[720px]:max-[1024px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
+              className="line-clamp-2 text-base leading-4 font-bold tracking-tight break-words min-[720px]:max-[1024px]:text-[26px] min-[720px]:max-[1024px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
             />
             <div
               ref={options}
@@ -243,7 +243,7 @@ export function MediaHeader({
               </div>
             </div>
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <div className="mt-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <p className="text-[14.5px] text-secondary">
               {typeLabel(item.type)}
               {item.year && ` · ${item.year}`}
@@ -258,7 +258,7 @@ export function MediaHeader({
               </>
             )}
           </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <StatusPill status={statusOf(item.entries)} size="md" />
             {/* A single movie is one film, so "0 of 1" says nothing. */}
             {total > 0 && item.type !== "movie" && (
@@ -286,11 +286,11 @@ export function MediaHeader({
             {item.custom && <Badge>Added by you</Badge>}
           </div>
           {grouping && (
-            <div className="mt-2 flex min-[720px]:hidden">{grouping}</div>
+            <div className="mt-1 flex min-[720px]:hidden">{grouping}</div>
           )}
           {/* One line of small print; left out beside a phone's poster. */}
           {(note || item.addedAt || sourceTarget(item.sourceId)) && (
-            <div className="mt-2 flex items-baseline gap-4 text-[12.5px] text-secondary max-[720px]:hidden">
+            <div className="mt-1.5 flex items-baseline gap-4 text-[12.5px] text-secondary max-[720px]:hidden">
               <p
                 title={[
                   fullNote,

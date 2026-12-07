@@ -89,7 +89,7 @@ export function MainPane() {
           "mx-auto w-full p-4 lg:p-8",
           // Only the dashboard fills the screen with columns of cards; the rest
           // read as one.
-          view.name !== "home" && "max-w-3xl",
+          view.name !== "home" && "min-[1025px]:max-w-3xl",
           // On desktop every other page takes 90% of the space,
           // and never less than the narrow ones get.
           (view.name === "search" ||

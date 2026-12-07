@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
+import { Marquee } from "@/components/ui/Marquee";
 import type { TitleInfo } from "@/lib/titleInfo";
 
 /** Facts as small tiles, each label above its value. */
@@ -22,11 +23,12 @@ export function FactGrid({ facts }: { facts: TitleInfo["facts"] }) {
           <dt className="truncate text-[10.5px] font-bold tracking-[0.05em] text-muted uppercase">
             {label}
           </dt>
-          <dd
-            title={value}
-            className="truncate text-sm font-semibold text-primary"
-          >
-            {value}
+          <dd title={value} className="text-sm font-semibold text-primary">
+            {/* Up to 1024px a long value, such as the authors, slides; wider, it is cut short. */}
+            <span className="block min-[1025px]:hidden">
+              <Marquee>{value}</Marquee>
+            </span>
+            <span className="hidden truncate min-[1025px]:block">{value}</span>
           </dd>
         </div>
       ))}
