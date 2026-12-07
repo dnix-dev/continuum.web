@@ -40,7 +40,7 @@ export function DisclosureGroup({
   action?: ReactNode;
   /** Room the summary keeps clear for the action, when it's more than one control. */
   reserve?: string;
-  /** On phones, puts the count under the title to leave the title room. */
+  /** The header is narrow, so the action keeps a smaller room clear. */
   stacked?: boolean;
   /** A season of a show: a taller header with its progress as a pill. */
   season?: boolean;
@@ -72,7 +72,7 @@ export function DisclosureGroup({
           showAction &&
             (reserve ??
               (stacked
-                ? "pr-28"
+                ? "pr-32"
                 : season
                   ? "pr-28 min-[720px]:pr-64"
                   : "pr-40")),
@@ -84,15 +84,7 @@ export function DisclosureGroup({
         >
           <ChevronIcon />
         </span>
-        <span
-          className={cn(
-            "min-w-0 flex-1",
-            "flex",
-            stacked
-              ? "flex-col sm:flex-row sm:items-center sm:gap-2"
-              : "items-center gap-2",
-          )}
-        >
+        <span className={cn("min-w-0 flex-1", "flex items-center gap-2")}>
           <Heading
             className={cn(
               "min-w-0 font-semibold",
