@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { SharedGroup } from "@/server/sharing/shared";
+import { ImportGroup } from "@/components/share/ImportGroup";
 
 /** A shared group as a signed-in visitor sees it: titles only, no progress. */
-export function SharedGroupView({ group }: { group: SharedGroup }) {
+export function SharedGroupView({
+  token,
+  group,
+}: {
+  token: string;
+  group: SharedGroup;
+}) {
   const { sharer, titles } = group;
   const count = `${titles.length} ${titles.length === 1 ? "title" : "titles"}`;
   return (
@@ -29,6 +36,9 @@ export function SharedGroupView({ group }: { group: SharedGroup }) {
           {group.name}
         </h1>
         <p className="text-sm text-secondary">{count}</p>
+        {titles.length > 0 && (
+          <ImportGroup token={token} name={group.name} count={titles.length} />
+        )}
       </header>
 
       {titles.length === 0 ? (

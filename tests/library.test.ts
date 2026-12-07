@@ -13,6 +13,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   let applyOp: typeof import("@/server/library/apply").applyOp;
   let load: typeof import("@/server/library/load").loadLibrary;
   let loadShared: typeof import("@/server/sharing/shared").loadSharedGroup;
+  let importGroup: typeof import("@/server/sharing/importGroup").importSharedGroup;
   let parse: typeof import("@/server/library/validate").parseOp;
   // A made-up show stored as if just fetched, so no source is called.
   const externalId = `tv:9${String(Date.now()).slice(-9)}`;
@@ -49,6 +50,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     ({ applyOp } = await import("@/server/library/apply"));
     ({ loadLibrary: load } = await import("@/server/library/load"));
     ({ loadSharedGroup: loadShared } = await import("@/server/sharing/shared"));
+    ({ importSharedGroup: importGroup } =
+      await import("@/server/sharing/importGroup"));
     ({ parseOp: parse } = await import("@/server/library/validate"));
     const { storeCatalog } = await import("@/server/search/catalog");
     await storeCatalog({
@@ -628,6 +631,67 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.equal(await loadShared("no-such-link"), null);
     await save(alice, { type: "unshareGroup", groupId });
     assert.equal(await loadShared(token), null, "the old link is dead");
+  });
+
+  test("importing a shared group keeps titles the viewer has, adds the rest, and counts the copy", async () => {
+    const groupId = `sg-${run}`;
+    await save(alice, { type: "shareGroup", groupId });
+    const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+      .shareToken!;
+    const searched = await db.libraryItem.findFirstOrThrow({
+      where: { userId: alice, catalogTitleId: { not: null } },
+      include: { catalogTitle: true },
+    });
+    await save(alice, { type: "addToGroup", groupId, itemIds: [searched.id] });
+    const { source, externalId, id: catalogId } = searched.catalogTitle!;
+    const sourceId = `${source.toLowerCase()}:${externalId}`;
+
+    // Bob already has this title, with his own place for it.
+    let bobHas = (
+      await db.libraryItem.findFirst({
+        where: { userId: bob, catalogTitleId: catalogId },
+      })
+    )?.id;
+    if (!bobHas) {
+      bobHas = `bob-has-${run}`;
+      await save(bob, {
+        type: "addFromSearch",
+        itemId: bobHas,
+        resultId: sourceId,
+      });
+    }
+
+    const bobResult = await importGroup(bob, token);
+    assert.ok(bobResult.ok, "bob can add the group");
+    const bobItems = (await load(bob)).items.filter(
+      (entry) => entry.sourceId === sourceId,
+    );
+    assert.equal(bobItems.length, 1, "no second copy of the title");
+    assert.equal(bobItems[0].id, bobHas, "his own title is the one kept");
+    assert.ok(bobItems[0].groupIds?.includes(bobResult.groupId));
+    assert.equal((await load(bob)).groups[bobResult.groupId], "Shared list");
+
+    // Carol has nothing: the title is added from the catalogue.
+    const carol = await newUser("carol");
+    const carolResult = await importGroup(carol, token);
+    assert.ok(carolResult.ok, "carol can add the group");
+    const carolItems = (await load(carol)).items;
+    assert.equal(carolItems.length, 1);
+    assert.equal(carolItems[0].sourceId, sourceId);
+    assert.ok(carolItems[0].groupIds?.includes(carolResult.groupId));
+
+    assert.equal(
+      (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+        .importCount,
+      2,
+    );
+
+    // Once stopped, the link brings nothing.
+    await save(alice, { type: "unshareGroup", groupId });
+    assert.deepEqual(await importGroup(carol, token), {
+      ok: false,
+      reason: "gone",
+    });
   });
 
   test("bad data is refused before it reaches the database", () => {

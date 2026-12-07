@@ -18,8 +18,9 @@ export default async function SharePage({
   // Only people who are signed in can open a shared group.
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/");
-  const group = await loadSharedGroup((await params).token);
+  const { token } = await params;
+  const group = await loadSharedGroup(token);
   // Unknown, or stopped by its owner: the same answer for both.
   if (!group) notFound();
-  return <SharedGroupView group={group} />;
+  return <SharedGroupView token={token} group={group} />;
 }
