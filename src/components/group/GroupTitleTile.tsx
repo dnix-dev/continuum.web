@@ -27,9 +27,12 @@ export function GroupTitleTile({
   selection,
   expanded,
   onExpandedChange,
+  from,
 }: {
   item: MediaItem;
   onOpen: () => void;
+  /** The group the title is opened from; the back link returns there. */
+  from: string;
   onMarkNext: (entry: Entry) => void;
   /** While titles are picked to leave the group. */
   selection?: { checked: boolean; onToggle: () => void };
@@ -76,7 +79,7 @@ export function GroupTitleTile({
   return (
     <div className="relative min-w-0">
       <MediaCard
-        href={viewToHash({ name: "media", id: item.id })}
+        href={viewToHash({ name: "media", id: item.id, from })}
         onOpen={selection ? selection.onToggle : onOpen}
         title={item.title}
         meta={[typeLabel(item.type), item.year].filter(Boolean).join(" · ")}

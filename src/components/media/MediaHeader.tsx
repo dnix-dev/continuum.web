@@ -6,15 +6,17 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import {
   BookIcon,
   ChevronDownIcon,
-  ChevronRightIcon,
-  CloseIcon,
+  ChevronLeftIcon,
   DoneIcon,
   LayersIcon,
   PlusIcon,
   TvIcon,
 } from "@/components/ui/icons";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { useLibrary } from "@/context/LibraryProvider";
+import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
+import { groupsOf } from "@/lib/membership";
 import {
   lastChangedInfo,
   lastChangedLabel,
@@ -51,6 +53,7 @@ export function MediaHeader({
   onAddPoster,
   onAddToGroup,
   onRemoveFromGroup,
+  from,
   tagControl,
   phoneAction,
 }: {
@@ -62,10 +65,12 @@ export function MediaHeader({
   selectButton?: ReactNode;
   /** Opens the poster choices, from the poster itself. */
   onAddPoster?: () => void;
-  /** Shows "Add to group" beside the type, where a title isn't in a group yet. */
+  /** Adds the title to a group: from the groups pill, or "Add to group" when it has none. */
   onAddToGroup?: () => void;
-  /** Shows a button beside the group's pill to leave the group. */
-  onRemoveFromGroup?: () => void;
+  /** Takes the title out of one of its groups, from the groups pill. */
+  onRemoveFromGroup?: (groupId: string) => void;
+  /** The group the title was opened from: the back pill goes there. */
+  from?: string;
   /** The title's tag, beside its status: a menu. Not for a collection's films. */
   tagControl?: ReactNode;
   /** On a phone, in place of the menu: the one action, shown outright. */
@@ -78,7 +83,6 @@ export function MediaHeader({
   const fullNote = lastChangedInfo(item);
   const lead = lastChangedLabel(item);
   const { groups, library, renameTitle, updateDetails } = useLibrary();
-  const groupName = item.groupId ? groups[item.groupId] : undefined;
   const [enlarged, setEnlarged] = useState(false);
   // On a phone, the select, check and menu buttons sit in one floating panel
   // opened by a chevron.
@@ -118,51 +122,82 @@ export function MediaHeader({
     return undefined;
   };
 
-  const groupPill = groupName && item.groupId && (
+  const { showView } = useView();
+  // The groups the title is in, by name; a group that no longer exists is left out.
+  const memberGroups = groupsOf(item).flatMap((id) =>
+    groups[id] ? [{ id, name: groups[id] }] : [],
+  );
+  const backGroup =
+    from && groups[from] ? { id: from, name: groups[from] } : undefined;
+  const pillClass =
+    "inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2.5 pl-2 text-xs font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-7 min-[720px]:text-[13px] [&_svg]:size-3.5";
+  // Back to the group the title was opened from, and only then.
+  const backPill = backGroup && (
     <a
-      href={viewToHash({ name: "group", id: item.groupId })}
-      aria-label={`Open group: ${groupName}`}
-      title={groupName}
-      className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2 pl-[9px] text-xs font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-7 min-[720px]:text-[13px] [&_svg]:size-3.5"
+      href={viewToHash({ name: "group", id: backGroup.id })}
+      aria-label={`Back to ${backGroup.name}`}
+      title={backGroup.name}
+      className={pillClass}
     >
-      <LayersIcon />
-      <span className="max-w-[260px] truncate max-[720px]:hidden">
-        Group: {groupName}
-      </span>
-      <span className="min-[720px]:hidden">Group</span>
-      <ChevronRightIcon />
+      <ChevronLeftIcon />
+      <span className="max-w-[180px] truncate">{backGroup.name}</span>
     </a>
   );
-  // The same place as the group's pill, until the title is in a group.
-  const addPill = onAddToGroup && !item.groupId && (
-    <button
-      type="button"
-      onClick={onAddToGroup}
-      className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-accent-soft pr-2.5 pl-2 text-xs font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-7 min-[720px]:text-[13px] [&_svg]:size-3.5"
-    >
+  // One pill for every group the title is in. Its menu opens each one, adds a
+  // group, or takes the title out of one.
+  const groupsPill = memberGroups.length > 0 && (
+    <ActionMenu
+      label={`Groups of ${item.title}`}
+      className={pillClass}
+      trigger={
+        <>
+          <LayersIcon />
+          <span className="truncate">
+            {memberGroups.length === 1
+              ? memberGroups[0].name
+              : `In ${memberGroups.length} groups`}
+          </span>
+          <ChevronDownIcon />
+        </>
+      }
+      actions={[
+        ...memberGroups.map((group) => ({
+          label: `Open ${group.name}`,
+          onSelect: () => showView({ name: "group", id: group.id }),
+        })),
+        ...(onAddToGroup
+          ? [
+              {
+                label: "Add to another group",
+                icon: <PlusIcon />,
+                onSelect: onAddToGroup,
+              },
+            ]
+          : []),
+        ...(onRemoveFromGroup
+          ? memberGroups.map((group) => ({
+              label: `Leave ${group.name}`,
+              danger: true,
+              onSelect: () => onRemoveFromGroup(group.id),
+            }))
+          : []),
+      ]}
+    />
+  );
+  // Until the title is in a group, the same place offers to add it.
+  const addPill = onAddToGroup && memberGroups.length === 0 && (
+    <button type="button" onClick={onAddToGroup} className={pillClass}>
       <PlusIcon />
       Add to group
     </button>
   );
-  // Leaving the group is a round button beside the pill, not inside it: a
-  // button can't sit inside the link.
-  const groupRow = groupPill && (
-    <span className="flex min-w-0 items-center gap-1.5">
-      {groupPill}
-      {onRemoveFromGroup && (
-        <button
-          type="button"
-          aria-label="Remove from group"
-          title="Remove from group"
-          onClick={onRemoveFromGroup}
-          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3"
-        >
-          <CloseIcon />
-        </button>
-      )}
-    </span>
-  );
-  const grouping = groupRow || addPill;
+  const grouping =
+    backPill || groupsPill || addPill ? (
+      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {backPill}
+        {groupsPill || addPill}
+      </span>
+    ) : undefined;
 
   return (
     <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-1 rounded-[20px] border border-border bg-surface p-3 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">

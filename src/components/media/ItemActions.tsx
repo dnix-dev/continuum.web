@@ -7,6 +7,7 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { SelectToggle } from "@/components/ui/SelectToggle";
 import { TrashIcon } from "@/components/ui/icons";
+import { groupsOf, inGroup, listNames } from "@/lib/membership";
 import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
@@ -32,8 +33,12 @@ export function ItemActions({
   onToggleSelecting: () => void;
 }) {
   const { library, groups, removeItems, removeFromGroup } = useLibrary();
-  const { showView } = useView();
+  const { view, showView } = useView();
+  // The group this title was opened from, if it came from one.
+  const from = view.name === "media" ? view.from : undefined;
   const [open, setOpen] = useState<Panel | null>(null);
+  // The group a "Leave" was asked for.
+  const [leaving, setLeaving] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   // A panel takes focus itself, so the menu must not pull it back.
   const opening = useRef(false);
@@ -52,8 +57,8 @@ export function ItemActions({
     removeItems([item.id]);
     // Stay in the group if it still has titles.
     const rest = library.filter((other) => other.id !== item.id);
-    if (rest.some((other) => other.groupId === item.groupId) && item.groupId) {
-      showView({ name: "group", id: item.groupId });
+    if (from && rest.some((other) => inGroup(other, from))) {
+      showView({ name: "group", id: from });
     } else {
       showView(rest[0] ? { name: "media", id: rest[0].id } : { name: "home" });
     }
@@ -91,7 +96,11 @@ export function ItemActions({
         }
         onAddPoster={() => setOpen("poster")}
         onAddToGroup={() => show("group")}
-        onRemoveFromGroup={item.groupId ? () => show("ungroup") : undefined}
+        onRemoveFromGroup={(groupId) => {
+          setLeaving(groupId);
+          show("ungroup");
+        }}
+        from={from}
         phoneAction={
           <button
             type="button"
@@ -118,20 +127,20 @@ export function ItemActions({
         }
       />
       {open === "poster" && <PosterDialog item={item} onClose={close} />}
-      {open === "group" && !item.groupId && (
+      {open === "group" && (
         <GroupPicker
           item={item}
           onClose={() => setOpen(null)}
           returnFocus={menuButton}
         />
       )}
-      {open === "ungroup" && item.groupId && (
+      {open === "ungroup" && leaving && groups[leaving] && (
         <ConfirmDialog
           title="Remove from group?"
-          message={`“${item.title}” will leave “${groups[item.groupId]}”. Its progress and notes stay.`}
+          message={`“${item.title}” will leave “${groups[leaving]}”. Its progress and notes stay, and it stays in its other groups.`}
           confirmLabel="Remove"
           onConfirm={() => {
-            removeFromGroup(item.groupId ?? "", item.id);
+            removeFromGroup(leaving, item.id);
             setOpen(null);
           }}
           onCancel={() => setOpen(null)}
@@ -141,7 +150,11 @@ export function ItemActions({
       {open === "delete" && (
         <ConfirmDialog
           title="Delete from library?"
-          message={`“${item.title}” will be removed. Your progress and notes for it will be lost.`}
+          message={`“${item.title}” will be removed. Your progress and notes for it will be lost${
+            groupsOf(item).some((id) => groups[id])
+              ? `, and it leaves ${listNames(groupsOf(item).flatMap((id) => (groups[id] ? [groups[id]] : [])))}`
+              : ""
+          }.`}
           confirmLabel="Delete"
           onConfirm={remove}
           onCancel={() => setOpen(null)}

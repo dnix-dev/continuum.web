@@ -34,8 +34,10 @@ export function viewToHash(view: View): string {
     }
     case "group":
       return `#/group/${encodeURIComponent(view.id)}`;
-    case "media":
-      return `#/title/${encodeURIComponent(view.id)}`;
+    case "media": {
+      const path = `#/title/${encodeURIComponent(view.id)}`;
+      return view.from ? `${path}?from=${encodeURIComponent(view.from)}` : path;
+    }
   }
 }
 
@@ -82,7 +84,9 @@ export function hashToView(hash: string): View {
     case "title": {
       const id = decode(rest);
       if (!id) return { name: "home" };
-      return first === "group" ? { name: "group", id } : { name: "media", id };
+      if (first === "group") return { name: "group", id };
+      const from = new URLSearchParams(query).get("from");
+      return { name: "media", id, ...(from ? { from } : {}) };
     }
     default:
       return { name: "home" };

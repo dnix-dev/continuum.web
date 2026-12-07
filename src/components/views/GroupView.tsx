@@ -1,5 +1,6 @@
 "use client";
 
+import { groupsOf, listNames } from "@/lib/membership";
 import { useRef, useState } from "react";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupHeader } from "@/components/group/GroupHeader";
@@ -113,6 +114,16 @@ export function GroupView({ id }: { id: string }) {
 
   const count = picked.size;
   const everyone = count === members.length;
+  // The other groups the picked titles are in: deleting them leaves those too.
+  const elsewhere = [
+    ...new Set(
+      library
+        .filter((item) => picked.has(item.id))
+        .flatMap((item) => groupsOf(item))
+        .filter((gid) => gid !== id && groups[gid])
+        .map((gid) => groups[gid]),
+    ),
+  ];
 
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-3 min-[720px]:gap-4">
@@ -201,7 +212,8 @@ export function GroupView({ id }: { id: string }) {
                   onToggle: () => toggle(item.id),
                 }
               : undefined;
-            const onOpen = () => showView({ name: "media", id: item.id });
+            const onOpen = () =>
+              showView({ name: "media", id: item.id, from: id });
             const onMarkNext = (entry: Entry) => quick.mark(item, entry);
             return (
               <li key={item.id} className="min-w-0">
@@ -222,6 +234,7 @@ export function GroupView({ id }: { id: string }) {
                 ) : (
                   <GroupTitleTile
                     item={item}
+                    from={id}
                     onOpen={onOpen}
                     onMarkNext={onMarkNext}
                     selection={selection}
@@ -248,7 +261,7 @@ export function GroupView({ id }: { id: string }) {
       {deleting && (
         <ConfirmDialog
           title={`Delete ${count === 1 ? "this title" : `${count} titles`} from your library?`}
-          message={`Their progress and notes will be lost. This can't be undone.${everyone ? ` Every title in ${name} is picked, so the group is deleted too.` : ""}`}
+          message={`Their progress and notes will be lost. This can't be undone.${everyone ? ` Every title in ${name} is picked, so the group is deleted too.` : ""}${elsewhere.length ? ` They also leave ${listNames(elsewhere)}.` : ""}`}
           confirmLabel="Delete"
           onConfirm={deleteTitles}
           onCancel={() => setDeleting(false)}

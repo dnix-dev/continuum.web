@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { inGroup } from "@/lib/membership";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
@@ -68,7 +69,7 @@ export function GroupHeader({
   };
 
   const deleteAll = () => {
-    const next = library.find((item) => item.groupId !== id);
+    const next = library.find((item) => !inGroup(item, id));
     removeItems(members.map((item) => item.id));
     showView(next ? { name: "media", id: next.id } : { name: "home" });
   };

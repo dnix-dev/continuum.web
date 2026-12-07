@@ -32,7 +32,8 @@ export type View =
    */
   | { name: "search"; groupId?: string; collectionId?: string; query?: string }
   | { name: "group"; id: string }
-  | { name: "media"; id: string }
+  /** The group the title was opened from, if any: the screen Back goes to. */
+  | { name: "media"; id: string; from?: string }
   | { name: "settings" };
 
 interface ViewContextValue {
