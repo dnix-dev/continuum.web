@@ -1,4 +1,6 @@
-import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import type { MenuAction } from "@/components/ui/ActionMenu";
+import { IconActions } from "@/components/ui/IconActions";
+import { DoneIcon, SortIcon } from "@/components/ui/icons";
 import { groupBySeason, listHeading, progressWords } from "@/lib/entries";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
@@ -33,6 +35,7 @@ export function SeasonList({
       ? [
           {
             label: newestFirst ? "Show oldest first" : "Show newest first",
+            icon: <SortIcon />,
             onSelect: editing.toggleSort,
           },
         ]
@@ -41,6 +44,7 @@ export function SeasonList({
       ? [
           {
             label: `Mark all ${complete ? `un${done}` : done}`,
+            icon: <DoneIcon />,
             onSelect: () => props.onMark(props.entries, !complete),
           },
         ]
@@ -65,11 +69,7 @@ export function SeasonList({
           </div>
           {menu.length > 0 && (
             <div className="min-[720px]:hidden">
-              <ActionMenu
-                label={`List options: ${heading}`}
-                actions={menu}
-                className="size-8 rounded-[10px] bg-hover"
-              />
+              <IconActions actions={menu} />
             </div>
           )}
         </div>

@@ -20,6 +20,7 @@ import { NotesCard } from "@/components/media/NotesCard";
 import { NotesStrip } from "@/components/media/NotesStrip";
 import { ItemActions } from "@/components/media/ItemActions";
 import { MarkingBar } from "@/components/media/MarkingBar";
+import { useConfirmedMark } from "@/components/media/useConfirmedMark";
 import { useMarking } from "@/components/media/useMarking";
 import { EntryList } from "@/components/media/EntryList";
 import { SeasonList } from "@/components/media/SeasonList";
@@ -84,6 +85,7 @@ export function MediaView({ id }: { id: string }) {
 
 function MediaDetails({ item }: { item: MediaItem }) {
   const marking = useMarking(item);
+  const bulk = useConfirmedMark(item, marking.mark);
   const check = useEpisodeCheck(item);
   const collection = useCollectionCheck(item);
   const { show } = useToast();
@@ -223,7 +225,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
             openSeason={openSeason}
             nextId={next?.id}
             onToggle={marking.toggle}
-            onMark={marking.mark}
+            onMark={bulk.request}
           />
         ) : (
           <EntryList
@@ -232,11 +234,12 @@ function MediaDetails({ item }: { item: MediaItem }) {
             entries={item.entries}
             nextId={next?.id}
             onToggle={marking.toggle}
-            onMark={marking.mark}
+            onMark={bulk.request}
           />
         )}
       </EntryEditingContext>
       <MarkingBar type={item.type} marking={marking} />
+      {bulk.dialog}
     </div>
   );
 }

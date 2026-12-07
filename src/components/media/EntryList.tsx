@@ -1,4 +1,6 @@
-import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import type { MenuAction } from "@/components/ui/ActionMenu";
+import { IconActions } from "@/components/ui/IconActions";
+import { DoneIcon, SortIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { isMovieType, progressWords } from "@/lib/entries";
 import { RANGE_SIZE } from "@/lib/ranges";
@@ -42,6 +44,7 @@ export function EntryList({
       ? [
           {
             label: newestFirst ? "Show oldest first" : "Show newest first",
+            icon: <SortIcon />,
             onSelect: editing.toggleSort,
           },
         ]
@@ -50,6 +53,7 @@ export function EntryList({
       ? [
           {
             label: `Mark all ${complete ? `un${done}` : done}`,
+            icon: <DoneIcon />,
             onSelect: () => onMark(entries, !complete),
           },
         ]
@@ -104,11 +108,7 @@ export function EntryList({
           </div>
           {menu.length > 0 && (
             <div className="min-[720px]:hidden">
-              <ActionMenu
-                label={`List options: ${heading}`}
-                actions={menu}
-                className="size-8 rounded-[10px] bg-hover"
-              />
+              <IconActions actions={menu} />
             </div>
           )}
         </div>
