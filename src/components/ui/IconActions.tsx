@@ -13,9 +13,14 @@ export function IconActions({ actions }: { actions: MenuAction[] }) {
           key={action.label}
           label={action.label}
           onClick={action.onSelect}
-          className="size-8 rounded-[10px] bg-hover text-secondary hover:bg-selected hover:text-primary [&_svg]:size-4"
+          className={
+            action.short
+              ? "h-8 w-auto gap-1.5 rounded-[10px] bg-hover px-2.5 text-xs font-semibold text-primary hover:bg-selected [&_svg]:size-3.5"
+              : "size-8 rounded-[10px] bg-hover text-secondary hover:bg-selected hover:text-primary [&_svg]:size-4"
+          }
         >
           {action.icon}
+          {action.short}
         </IconButton>
       ))}
     </div>

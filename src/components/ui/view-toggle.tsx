@@ -81,7 +81,9 @@ export function ViewToggle({
       aria-label="View"
       onKeyDown={onKeyDown}
       className={cn(
-        "relative inline-flex gap-1 rounded-md bg-hover p-1",
+        "relative inline-flex gap-1 rounded-md bg-hover",
+        // Small: the track is as tall as the buttons beside it (32px).
+        sm ? "p-0.5" : "p-1",
         className,
       )}
     >
@@ -90,7 +92,8 @@ export function ViewToggle({
           aria-hidden="true"
           style={{ width: box.w, transform: `translateX(${box.x}px)` }}
           className={cn(
-            "pointer-events-none absolute top-1 bottom-1 left-0 rounded-sm bg-surface shadow-(--shadow-tab)",
+            "pointer-events-none absolute left-0 rounded-sm bg-surface shadow-(--shadow-tab)",
+            sm ? "top-0.5 bottom-0.5" : "top-1 bottom-1",
             animate &&
               "transition-[transform,width] duration-150 ease-out motion-reduce:transition-none",
           )}
@@ -119,7 +122,7 @@ export function ViewToggle({
                 "relative z-10 flex items-center justify-center rounded-sm text-secondary outline-none",
                 "transition-colors duration-150 ease-out motion-reduce:transition-none",
                 sm
-                  ? "size-8 rounded-[calc(var(--radius-sm)-1px)] [&_svg]:size-4"
+                  ? "size-7 rounded-[calc(var(--radius-sm)-1px)] [&_svg]:size-4"
                   : "max-[720px]:size-7 min-[720px]:max-[1024px]:size-9 min-[1024px]:size-10 [&_svg]:size-[18px] max-[720px]:[&_svg]:size-3.5",
                 "focus-visible:shadow-(--shadow-add-focus)",
                 selected

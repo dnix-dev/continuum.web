@@ -1,6 +1,6 @@
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
-import { DoneIcon, SortIcon } from "@/components/ui/icons";
+import { CheckIcon, SortIcon } from "@/components/ui/icons";
 import { groupBySeason, listHeading, progressWords } from "@/lib/entries";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
@@ -44,7 +44,8 @@ export function SeasonList({
       ? [
           {
             label: `Mark all ${complete ? `un${done}` : done}`,
-            icon: <DoneIcon />,
+            icon: <CheckIcon />,
+            short: complete ? "Unwatch" : "Watched",
             onSelect: () => props.onMark(props.entries, !complete),
           },
         ]

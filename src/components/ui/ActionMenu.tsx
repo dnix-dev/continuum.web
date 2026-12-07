@@ -10,6 +10,8 @@ export interface MenuAction {
   label: string;
   /** Shown before the label. */
   icon?: ReactNode;
+  /** Words shown beside the icon in an icon row, in place of the label alone. */
+  short?: string;
   /** Replaces the default hover colour of the item. */
   className?: string;
   danger?: boolean;

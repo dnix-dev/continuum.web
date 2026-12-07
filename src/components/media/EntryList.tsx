@@ -1,6 +1,6 @@
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
-import { DoneIcon, SortIcon } from "@/components/ui/icons";
+import { CheckIcon, SortIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { isMovieType, progressWords } from "@/lib/entries";
 import { RANGE_SIZE } from "@/lib/ranges";
@@ -53,7 +53,8 @@ export function EntryList({
       ? [
           {
             label: `Mark all ${complete ? `un${done}` : done}`,
-            icon: <DoneIcon />,
+            icon: <CheckIcon />,
+            short: complete ? "Unwatch" : "Watched",
             onSelect: () => onMark(entries, !complete),
           },
         ]
