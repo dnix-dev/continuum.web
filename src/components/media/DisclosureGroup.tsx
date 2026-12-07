@@ -31,7 +31,7 @@ export function DisclosureGroup({
   className,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   headingLevel: "h2" | "h3";
   summary: string;
   status: Status;
@@ -75,6 +75,8 @@ export function DisclosureGroup({
       }}
       className={cn(
         "relative [&[open]>summary>[data-chevron]]:rotate-90",
+        // An open season keeps room under its episodes, however many are marked.
+        season && open && "pb-3",
         className,
       )}
     >

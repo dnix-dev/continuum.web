@@ -42,6 +42,10 @@ export function SeasonGroup({
       onOpenChange={openForm}
     />
   );
+  // The open form is inset from the season's edges; the button already is.
+  // Its own 12px above, and the form's 8px below is taken back, so the season's
+  // 12px under it is the one gap at the foot.
+  const addRow = adding ? <div className="-mb-2 px-3 pt-3">{add}</div> : add;
   const markAll = canMarkAll(props.entries) && (
     <MarkAllButton
       {...props}
@@ -54,7 +58,15 @@ export function SeasonGroup({
 
   return (
     <DisclosureGroup
-      title={name}
+      title={
+        <>
+          <span className="max-[640px]:hidden">{name}</span>
+          <span aria-hidden="true" className="min-[640px]:hidden">
+            S{season}
+          </span>
+          <span className="sr-only min-[640px]:hidden">{name}</span>
+        </>
+      }
       headingLevel="h2"
       summary={watchedCount(props.entries)}
       status={statusOf(props.entries)}
@@ -83,9 +95,9 @@ export function SeasonGroup({
       reserve={latest ? undefined : "pr-56 min-[720px]:pr-[26rem]"}
       className="mt-1.5 rounded-[14px] border border-border bg-surface"
     >
-      {newestFirst && add}
+      {newestFirst && addRow}
       <GroupedEntries {...props} groupName={name} />
-      {!newestFirst && add}
+      {!newestFirst && addRow}
     </DisclosureGroup>
   );
 }
