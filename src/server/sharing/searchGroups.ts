@@ -45,11 +45,24 @@ export async function searchSharedGroups(
     },
   });
 
-  const groups = found.flatMap((group): SharedGroupHit[] => {
+  return { status: "ok", groups: toHits(found) };
+}
+
+type Found = {
+  name: string;
+  shareToken: string | null;
+  user: { name: string; image: string | null };
+  memberships: {
+    item: { catalogTitleId: string | null; customTypeId: string | null };
+  }[];
+}[];
+
+// A group with nothing from search has nothing to add, so it is left out.
+function toHits(found: Found): SharedGroupHit[] {
+  return found.flatMap((group): SharedGroupHit[] => {
     const count = group.memberships.filter(
       ({ item }) => item.catalogTitleId && !item.customTypeId,
     ).length;
-    // A group with nothing from search has nothing to add.
     if (!group.shareToken || count === 0) return [];
     return [
       {
@@ -63,7 +76,43 @@ export async function searchSharedGroups(
       },
     ];
   });
-  return { status: "ok", groups };
+}
+
+/**
+ * The presets on an empty dashboard: the most-imported groups shared right now.
+ * No minimum count, so a new group can show; only groups with titles from
+ * search are offered.
+ */
+export async function topSharedGroups(
+  viewerId: string,
+  limit = 10,
+): Promise<GroupAnswer> {
+  const viewer = await db.user.findUniqueOrThrow({
+    where: { id: viewerId },
+    select: { showSharedGroups: true },
+  });
+  if (!viewer.showSharedGroups) return { status: "off" };
+
+  const found = await db.group.findMany({
+    where: {
+      shareToken: { not: null },
+      userId: { not: viewerId },
+      memberships: {
+        some: { item: { catalogTitleId: { not: null }, customTypeId: null } },
+      },
+    },
+    orderBy: [{ importCount: "desc" }, { sharedAt: "desc" }],
+    take: limit,
+    include: {
+      user: { select: { name: true, image: true } },
+      memberships: {
+        select: {
+          item: { select: { catalogTitleId: true, customTypeId: true } },
+        },
+      },
+    },
+  });
+  return { status: "ok", groups: toHits(found) };
 }
 
 /** The viewer's setting: whether shared groups show when they add titles. */

@@ -96,7 +96,8 @@ export function SharedGroupSearch({
   );
 }
 
-function GroupRow({ group }: { group: SharedGroupHit }) {
+/** One shared group: opens its page, where adding is confirmed. */
+export function GroupRow({ group }: { group: SharedGroupHit }) {
   const count = `${group.count} ${group.count === 1 ? "title" : "titles"}`;
   return (
     <li>

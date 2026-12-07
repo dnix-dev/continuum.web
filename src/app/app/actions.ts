@@ -9,6 +9,7 @@ import { allowed } from "@/server/allowed";
 import { applyOp } from "@/server/library/apply";
 import {
   searchSharedGroups as findSharedGroups,
+  topSharedGroups,
   type GroupAnswer,
 } from "@/server/sharing/searchGroups";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
@@ -72,6 +73,18 @@ export async function searchSharedGroups(
     return await findSharedGroups(userId, term);
   } catch (error) {
     console.error("Shared group search failed:", error);
+    return null;
+  }
+}
+
+/** The most-added shared groups, for an empty dashboard. `null` if it could not run. */
+export async function loadSharedPresets(): Promise<GroupAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId) return null;
+  try {
+    return await topSharedGroups(userId);
+  } catch (error) {
+    console.error("Loading shared presets failed:", error);
     return null;
   }
 }

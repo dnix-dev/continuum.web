@@ -16,6 +16,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   let importGroup: typeof import("@/server/sharing/importGroup").importSharedGroup;
   let searchGroups: typeof import("@/server/sharing/searchGroups").searchSharedGroups;
   let setSharing: typeof import("@/server/sharing/searchGroups").setShowSharedGroups;
+  let presets: typeof import("@/server/sharing/searchGroups").topSharedGroups;
   let parse: typeof import("@/server/library/validate").parseOp;
   // A made-up show stored as if just fetched, so no source is called.
   const externalId = `tv:9${String(Date.now()).slice(-9)}`;
@@ -54,8 +55,11 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     ({ loadSharedGroup: loadShared } = await import("@/server/sharing/shared"));
     ({ importSharedGroup: importGroup } =
       await import("@/server/sharing/importGroup"));
-    ({ searchSharedGroups: searchGroups, setShowSharedGroups: setSharing } =
-      await import("@/server/sharing/searchGroups"));
+    ({
+      searchSharedGroups: searchGroups,
+      setShowSharedGroups: setSharing,
+      topSharedGroups: presets,
+    } = await import("@/server/sharing/searchGroups"));
     ({ parseOp: parse } = await import("@/server/library/validate"));
     const { storeCatalog } = await import("@/server/search/catalog");
     await storeCatalog({
@@ -731,6 +735,55 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
         after.groups.every((group) => group.token !== token),
       "a stopped group is not found",
     );
+  });
+
+  test("presets: most-imported shared groups first, none of your own, none when turned off", async () => {
+    const one = `sg-${run}`;
+    const two = `sg2-${run}`;
+    const searched = (
+      await db.libraryItem.findFirstOrThrow({
+        where: { userId: alice, catalogTitleId: { not: null } },
+      })
+    ).id;
+    await save(alice, {
+      type: "createGroup",
+      groupId: two,
+      name: "Second list",
+      itemIds: [searched],
+    });
+    await save(alice, { type: "shareGroup", groupId: one });
+    await save(alice, { type: "shareGroup", groupId: two });
+    const tokenOf = async (id: string) =>
+      (await db.group.findUniqueOrThrow({ where: { id } })).shareToken!;
+    const tokenOne = await tokenOf(one);
+    const tokenTwo = await tokenOf(two);
+    // The first has no imports, which still shows; the second is more imported.
+    await db.group.update({ where: { id: one }, data: { importCount: 0 } });
+    await db.group.update({ where: { id: two }, data: { importCount: 5 } });
+
+    const dan = await newUser("dan");
+    const list = await presets(dan);
+    assert.equal(list.status, "ok");
+    if (list.status !== "ok") return;
+    const tokens = list.groups.map((group) => group.token);
+    assert.ok(tokens.includes(tokenOne), "a group with no imports still shows");
+    assert.ok(
+      tokens.indexOf(tokenTwo) < tokens.indexOf(tokenOne),
+      "the more imported group comes first",
+    );
+
+    const own = await presets(alice);
+    assert.ok(
+      own.status === "ok" &&
+        own.groups.every((group) => group.token !== tokenOne),
+    );
+
+    await setSharing(dan, false);
+    assert.deepEqual(await presets(dan), { status: "off" });
+    await setSharing(dan, true);
+
+    await save(alice, { type: "unshareGroup", groupId: one });
+    await save(alice, { type: "unshareGroup", groupId: two });
   });
 
   test("bad data is refused before it reaches the database", () => {
