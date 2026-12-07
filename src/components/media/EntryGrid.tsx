@@ -208,7 +208,7 @@ export function EntryGrid({
       .join(" · ");
 
   return (
-    <div className="px-1.5 pt-1.5 pb-3 min-[720px]:px-3 min-[720px]:pb-3.5">
+    <div className="px-1.5 pt-4 pb-10 min-[720px]:px-3 min-[720px]:pt-1.5 min-[720px]:pb-3.5">
       <ul
         ref={grid}
         aria-label={label}

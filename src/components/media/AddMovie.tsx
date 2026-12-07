@@ -101,7 +101,7 @@ export function AddMovie({
           type="button"
           aria-label={`Add missing or unlisted: ${groupName}`}
           onClick={start}
-          className="flex h-14 w-full items-center justify-center gap-2.5 rounded-[16px] border-[1.5px] border-dashed border-accent/30 bg-transparent text-[14.5px] font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none"
+          className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[16px] border-[1.5px] border-dashed border-accent/30 bg-transparent text-[12px] font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:h-14 min-[720px]:text-[14.5px]"
         >
           <span
             aria-hidden="true"
