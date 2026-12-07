@@ -24,6 +24,16 @@ export type SharedGroup = {
 
 const PRIVATE_AVATAR = "/api/avatar";
 
+/** Where a sharer's picture comes from: a drawing, a Google photo, or the upload. */
+export function pictureOf(image: string | null, token: string) {
+  if (image === null) return undefined;
+  return {
+    src: image.startsWith(PRIVATE_AVATAR)
+      ? `/api/share/${token}/picture`
+      : image,
+  };
+}
+
 /** `null` when the link is unknown or has been stopped. */
 export async function loadSharedGroup(
   token: string,
@@ -47,15 +57,7 @@ export async function loadSharedGroup(
   });
   if (!group) return null;
 
-  const { image } = group.user;
-  const picture =
-    image === null
-      ? undefined
-      : {
-          src: image.startsWith(PRIVATE_AVATAR)
-            ? `/api/share/${token}/picture`
-            : image,
-        };
+  const picture = pictureOf(group.user.image, token);
 
   const titles = group.memberships.flatMap(({ item }): SharedTitle[] => {
     // Only titles that came from search; "Add your own" titles stay private.

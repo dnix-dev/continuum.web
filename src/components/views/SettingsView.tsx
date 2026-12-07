@@ -3,6 +3,7 @@ import { AccountCard } from "@/components/settings/AccountCard";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
 import { InstallCard } from "@/components/settings/InstallCard";
+import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
 
 export function SettingsView() {
   return (
@@ -43,6 +44,7 @@ export function SettingsView() {
           Applies instantly and is saved on this device.
         </div>
       </section>
+      <SharedGroupsCard />
       <InstallCard />
       <AccountCard />
     </div>

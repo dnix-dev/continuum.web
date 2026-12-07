@@ -7,6 +7,10 @@ import { parseScope } from "@/lib/searchScope";
 import { auth } from "@/server/auth";
 import { allowed } from "@/server/allowed";
 import { applyOp } from "@/server/library/apply";
+import {
+  searchSharedGroups as findSharedGroups,
+  type GroupAnswer,
+} from "@/server/sharing/searchGroups";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { db } from "@/server/db";
@@ -52,6 +56,23 @@ export async function saveLibrary(change: unknown): Promise<SaveResult> {
     // Details stay in the server log.
     console.error("Library change rejected:", error);
     return { ok: false, reason: "failed" };
+  }
+}
+
+/** Shared groups by name, for the Group tab. `null` when it could not run. */
+export async function searchSharedGroups(
+  query: unknown,
+): Promise<GroupAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return { status: "ok", groups: [] };
+  if (!(await allowed(userId, "search"))) return null;
+  try {
+    return await findSharedGroups(userId, term);
+  } catch (error) {
+    console.error("Shared group search failed:", error);
+    return null;
   }
 }
 

@@ -1,21 +1,21 @@
 import { useState } from "react";
-import { parseScope, type SearchScope } from "@/lib/searchScope";
+import { parseTab, type SearchTab } from "@/lib/searchScope";
 
 const KEY = "continuum.search-scope";
 
 // Storage can be missing or blocked; the choice then lasts only this visit.
 function stored() {
   try {
-    return parseScope(window.localStorage.getItem(KEY));
+    return parseTab(window.localStorage.getItem(KEY));
   } catch {
     return "all";
   }
 }
 
-/** The All / Watch / Read choice, remembered on this device. */
+/** The All / Watch / Read / Group choice, remembered on this device. */
 export function useSearchScope() {
-  const [scope, setScope] = useState<SearchScope>(stored);
-  const choose = (next: SearchScope) => {
+  const [scope, setScope] = useState<SearchTab>(stored);
+  const choose = (next: SearchTab) => {
     setScope(next);
     try {
       window.localStorage.setItem(KEY, next);

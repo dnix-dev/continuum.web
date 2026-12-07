@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchResults } from "@/components/search/SearchResults";
+import { SharedGroupSearch } from "@/components/search/SharedGroupSearch";
 import { SourceCredits } from "@/components/search/SourceCredits";
 import { useSearchScope } from "@/components/search/useSearchScope";
 import {
@@ -11,12 +12,17 @@ import {
   type SearchState,
 } from "@/components/search/useTitleSearch";
 import { Button } from "@/components/ui/Button";
-import { BookIcon, GridIcon, TvIcon } from "@/components/ui/icons";
+import { BookIcon, GridIcon, LayersIcon, TvIcon } from "@/components/ui/icons";
 import { CollectionFilmForm } from "@/components/media/CollectionFilmForm";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { SCOPE_HINTS, SEARCH_SCOPES } from "@/lib/searchScope";
+import {
+  SCOPE_HINTS,
+  SEARCH_SCOPES,
+  SEARCH_TABS,
+  titleScopeOf,
+} from "@/lib/searchScope";
 
 /** A collection holds films only: the results keep just those. */
 const filmsOnly = (state: SearchState): SearchState =>
@@ -31,6 +37,7 @@ const SCOPE_ICONS = {
   all: <GridIcon />,
   watch: <TvIcon />,
   read: <BookIcon />,
+  group: <LayersIcon />,
 };
 
 export function SearchView({
@@ -52,10 +59,16 @@ export function SearchView({
   const [adding, setAdding] = useState(false);
   // Words carried here from the library search count as entered.
   const [entered, setEntered] = useState(initialQuery);
-  const [chosenScope, setScope] = useSearchScope();
-  // A collection is for watching only, so the search is held to that.
-  const scope = collectionId ? "watch" : chosenScope;
-  const state = useTitleSearch(query, attempt, entered, scope);
+  const [chosenTab, setTab] = useSearchScope();
+  // A collection is for watching only, so the search is held to that. A group
+  // is being added to, so shared groups (which would make a new one) are not offered.
+  const tab = collectionId
+    ? "watch"
+    : groupId && chosenTab === "group"
+      ? "all"
+      : chosenTab;
+  const scope = titleScopeOf(tab);
+  const state = useTitleSearch(query, attempt, entered, scope, tab !== "group");
   const { view } = useView();
   const searchBox = useRef<HTMLInputElement>(null);
 
@@ -116,7 +129,11 @@ export function SearchView({
             onChange={setQuery}
             onEnter={() => setEntered(query)}
             placeholder={
-              collectionId ? "Find movie or film" : SCOPE_HINTS[scope].box
+              collectionId
+                ? "Find movie or film"
+                : tab === "group"
+                  ? "Find a shared group by name"
+                  : SCOPE_HINTS[scope].box
             }
           />
         </div>
@@ -124,31 +141,37 @@ export function SearchView({
           <div className="sm:w-80 sm:shrink-0">
             <SegmentedTabs
               aria-label="Search in"
-              items={SEARCH_SCOPES.map((one) => ({
+              items={(groupId ? SEARCH_SCOPES : SEARCH_TABS).map((one) => ({
                 ...one,
                 icon: SCOPE_ICONS[one.value],
               }))}
-              value={scope}
-              onValueChange={setScope}
+              value={tab}
+              onValueChange={setTab}
             />
           </div>
         )}
       </div>
-      <SearchResults
-        // A collection holds films only, so TV and reading are left out.
-        state={collectionId ? filmsOnly(state) : state}
-        scope={scope}
-        groupId={groupId}
-        collectionId={collectionId}
-        onRetry={() => setAttempt((value) => value + 1)}
-      />
-      <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-secondary">Not listed?</p>
-        <Button variant="secondary" onClick={() => setAdding(true)}>
-          Add your own
-        </Button>
-      </div>
-      <SourceCredits />
+      {tab === "group" ? (
+        <SharedGroupSearch term={query} entered={entered} />
+      ) : (
+        <>
+          <SearchResults
+            // A collection holds films only, so TV and reading are left out.
+            state={collectionId ? filmsOnly(state) : state}
+            scope={scope}
+            groupId={groupId}
+            collectionId={collectionId}
+            onRetry={() => setAttempt((value) => value + 1)}
+          />
+          <div className="flex flex-col items-center gap-2 text-center">
+            <p className="text-secondary">Not listed?</p>
+            <Button variant="secondary" onClick={() => setAdding(true)}>
+              Add your own
+            </Button>
+          </div>
+          <SourceCredits />
+        </>
+      )}
     </div>
   );
 }

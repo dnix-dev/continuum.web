@@ -42,6 +42,22 @@ export const SCOPE_HINTS = {
 
 export type SearchScope = (typeof SEARCH_SCOPES)[number]["value"];
 
+// The tabs above the results: the three scopes, and Group, which looks for
+// shared groups instead of asking the sources.
+export const SEARCH_TABS = [
+  ...SEARCH_SCOPES,
+  { value: "group", label: "Group" },
+] as const;
+
+export type SearchTab = (typeof SEARCH_TABS)[number]["value"];
+
+export const parseTab = (value: unknown): SearchTab =>
+  SEARCH_TABS.find((tab) => tab.value === value)?.value ?? "all";
+
+/** The title scope a tab searches. Group asks no sources, so it is "all". */
+export const titleScopeOf = (tab: SearchTab): SearchScope =>
+  tab === "group" ? "all" : tab;
+
 /** Anything unrecognised means everything. */
 export const parseScope = (value: unknown): SearchScope =>
   SEARCH_SCOPES.find((scope) => scope.value === value)?.value ?? "all";

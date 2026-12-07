@@ -45,10 +45,13 @@ export function useTitleSearch(
   /** The words Enter was last pressed on; searched at once. */
   entered: string,
   scope: SearchScope,
+  /** Off while another tab is showing: no source is asked. */
+  enabled = true,
 ): SearchState {
   const term = query.trim();
   const asked = term === entered.trim();
-  const wanted = Boolean(term) && (asked || term.length >= MIN_LENGTH);
+  const wanted =
+    enabled && Boolean(term) && (asked || term.length >= MIN_LENGTH);
   const key = keyOf(scope, term);
   const request = `${attempt}:${key}`;
   const [answer, setAnswer] = useState<{

@@ -7,6 +7,10 @@ import { isDemoEmail } from "@/lib/demo";
 import { auth } from "@/server/auth";
 import { readLook, renameUser, saveLook } from "@/server/account";
 import { choosePreset, uploadAvatar } from "@/server/avatars";
+import {
+  readShowSharedGroups,
+  setShowSharedGroups,
+} from "@/server/sharing/searchGroups";
 
 // These can be called by anyone with any data, so each checks both.
 async function attempt(
@@ -34,6 +38,18 @@ export async function saveAvatarUpload(form: FormData) {
   if (!(file instanceof Blob) || file.size > MAX_AVATAR_BYTES) return false;
   const data = new Uint8Array(await file.arrayBuffer());
   return attempt((userId) => uploadAvatar(userId, data), { forDemo: false });
+}
+
+/** Whether shared groups show when adding titles. */
+export async function loadShowSharedGroups() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  return readShowSharedGroups(session.user.id);
+}
+
+export async function saveShowSharedGroups(on: unknown) {
+  if (typeof on !== "boolean") return false;
+  return attempt((userId) => setShowSharedGroups(userId, on));
 }
 
 export async function saveDisplayName(name: unknown) {

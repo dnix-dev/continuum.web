@@ -14,6 +14,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   let load: typeof import("@/server/library/load").loadLibrary;
   let loadShared: typeof import("@/server/sharing/shared").loadSharedGroup;
   let importGroup: typeof import("@/server/sharing/importGroup").importSharedGroup;
+  let searchGroups: typeof import("@/server/sharing/searchGroups").searchSharedGroups;
+  let setSharing: typeof import("@/server/sharing/searchGroups").setShowSharedGroups;
   let parse: typeof import("@/server/library/validate").parseOp;
   // A made-up show stored as if just fetched, so no source is called.
   const externalId = `tv:9${String(Date.now()).slice(-9)}`;
@@ -52,6 +54,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     ({ loadSharedGroup: loadShared } = await import("@/server/sharing/shared"));
     ({ importSharedGroup: importGroup } =
       await import("@/server/sharing/importGroup"));
+    ({ searchSharedGroups: searchGroups, setShowSharedGroups: setSharing } =
+      await import("@/server/sharing/searchGroups"));
     ({ parseOp: parse } = await import("@/server/library/validate"));
     const { storeCatalog } = await import("@/server/search/catalog");
     await storeCatalog({
@@ -692,6 +696,41 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       ok: false,
       reason: "gone",
     });
+  });
+
+  test("shared groups turn up by name for others, not for their owner, and not once the viewer turns them off", async () => {
+    const groupId = `sg-${run}`;
+    await save(alice, { type: "shareGroup", groupId });
+    const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+      .shareToken!;
+
+    const found = await searchGroups(bob, "shared LIST");
+    assert.equal(found.status, "ok");
+    const hit =
+      found.status === "ok"
+        ? found.groups.find((group) => group.token === token)
+        : undefined;
+    assert.ok(hit, "bob finds alice's group, ignoring case");
+    assert.equal(hit.name, "Shared list");
+    assert.equal(hit.count, 1, "only titles from search are counted");
+
+    const own = await searchGroups(alice, "shared list");
+    assert.ok(
+      own.status === "ok" && own.groups.every((group) => group.token !== token),
+      "her own group is not offered back to her",
+    );
+
+    await setSharing(bob, false);
+    assert.deepEqual(await searchGroups(bob, "shared list"), { status: "off" });
+    await setSharing(bob, true);
+
+    await save(alice, { type: "unshareGroup", groupId });
+    const after = await searchGroups(bob, "shared list");
+    assert.ok(
+      after.status === "ok" &&
+        after.groups.every((group) => group.token !== token),
+      "a stopped group is not found",
+    );
   });
 
   test("bad data is refused before it reaches the database", () => {
