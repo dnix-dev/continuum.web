@@ -41,9 +41,11 @@ export function GroupTitleRow({
   const pct = total ? Math.round((watched / total) * 100) : 0;
   // A film has one thing to pick up, so no last-read line.
   const film = item.type === "movie";
-  // A finished film has no mark, so no chevron: its type sits beside the name, as tucked.
+  // A finished film has no mark, so no chevron.
   const doneFilm = film && !next;
   const tucked = !shown;
+  // Tucked, the type sits beside the name, except on a finished entry: it stays under the name.
+  const beside = tucked && statusOf(item.entries) !== "done";
   const tuck = tucked ? "max-[1023px]:hidden" : undefined;
   const detail = [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
   const continueText = nextParts && (
@@ -109,7 +111,7 @@ export function GroupTitleRow({
         <div
           className={cn(
             "flex min-w-0 flex-col",
-            tucked &&
+            beside &&
               "max-[1023px]:flex-row max-[1023px]:items-baseline max-[1023px]:gap-1.5",
           )}
         >
@@ -120,9 +122,9 @@ export function GroupTitleRow({
             title={item.title}
             // Its `after` layer covers the row, so a click anywhere opens it.
             className={cn(
-              "block w-full cursor-pointer truncate rounded-sm text-left text-[15px] font-bold after:absolute after:inset-0 after:rounded-[16px]",
+              "block w-full cursor-pointer truncate rounded-sm text-left text-[13px] font-bold after:absolute after:inset-0 after:rounded-[16px] min-[720px]:text-[15px]",
               // Beside the type, the name takes only the room it needs.
-              tucked &&
+              beside &&
                 "max-[1023px]:w-auto max-[1023px]:min-w-0 max-[1023px]:shrink",
               focus,
             )}
@@ -134,7 +136,7 @@ export function GroupTitleRow({
             aria-hidden="true"
             className={cn(
               "hidden text-[13px] text-muted",
-              tucked && "max-[1023px]:inline",
+              beside && "max-[1023px]:inline",
             )}
           >
             ·
@@ -143,8 +145,8 @@ export function GroupTitleRow({
           {ongoing ? (
             <p
               className={cn(
-                "mt-0.5 flex min-w-0 items-center gap-2.5 text-[13px] text-secondary",
-                tucked &&
+                "mt-0.5 flex min-w-0 items-center gap-2.5 text-[12px] text-secondary min-[720px]:text-[13px]",
+                beside &&
                   "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
               )}
             >
@@ -162,8 +164,8 @@ export function GroupTitleRow({
             <>
               <p
                 className={cn(
-                  "mt-0.5 truncate text-[13px] text-secondary",
-                  tucked &&
+                  "-mt-0.5 truncate text-[12px] text-secondary min-[720px]:mt-0.5 min-[720px]:text-[13px]",
+                  beside &&
                     "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
                 )}
               >
@@ -176,7 +178,14 @@ export function GroupTitleRow({
           )}
         </div>
         {!film && lastParts && (
-          <p className={cn("mt-1 truncate text-[13px] text-muted", tuck)}>
+          <p
+            className={cn(
+              "mt-0.5 truncate text-[13px] text-muted",
+              tuck,
+              // With a Continue from line, the last-read sits on its line below 1024px.
+              nextParts && "max-[1023px]:hidden",
+            )}
+          >
             <span>{words.last}: </span>
             {lastParts.code}
           </p>
@@ -186,12 +195,27 @@ export function GroupTitleRow({
             {/* Below 1024px a long line slides; on desktop it is cut short. */}
             <p
               className={cn(
-                "-mt-0.5 pr-28 text-muted min-[1024px]:hidden",
-                // Open, it matches the last-read line; tucked, it is smaller.
-                shown ? "text-[13px]" : "text-[11px]",
+                "pr-32 text-muted min-[1024px]:hidden",
+                // Open, it matches the last-read line; tucked, it is smaller and closer to the title.
+                shown
+                  ? "mt-0.5 text-[13px]"
+                  : "mt-0 text-[11px] leading-[14px]",
               )}
             >
-              <Marquee>{continueText}</Marquee>
+              <Marquee>
+                {continueText}
+                {/* Open: the last read follows on the same line, after a separator. */}
+                {shown && lastParts && !film && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="mx-2 inline-block h-3 w-px bg-border align-[-2px]"
+                    />
+                    <span>{words.last}: </span>
+                    {lastParts.code}
+                  </>
+                )}
+              </Marquee>
             </p>
             <p className="mt-0.5 hidden truncate text-[13px] text-muted min-[1024px]:block">
               {continueText}
@@ -240,8 +264,7 @@ export function GroupTitleRow({
         <div
           className={cn(
             "relative z-10 hidden items-end justify-between gap-2 max-[1023px]:col-span-2 max-[1023px]:col-start-2 max-[1023px]:row-start-2 max-[1023px]:flex",
-            // A finished film's badge sits level with the bottom of the poster.
-            doneFilm ? "max-[1023px]:mt-[18px]" : "max-[1023px]:-mt-1",
+            "max-[1023px]:-mt-1",
           )}
         >
           {next ? (
@@ -255,9 +278,7 @@ export function GroupTitleRow({
             </>
           ) : (
             // A finished film: its badge at the bottom right, where the mark would be.
-            <span>
-              <StatusPill status="done" />
-            </span>
+            <StatusPill status="done" />
           )}
         </div>
       )}
