@@ -524,12 +524,10 @@ li[data-settling] {
 }
 /* A line too long for its space slides to its end and back; see Marquee. */
 @keyframes marquee {
-  0%,
-  20% {
+  from {
     transform: translateX(0);
   }
-  80%,
-  100% {
+  to {
     transform: translateX(var(--marquee-shift));
   }
 }

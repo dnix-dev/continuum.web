@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { PencilIcon } from "./icons";
+import { Marquee } from "./Marquee";
 
 /**
  * A heading you rename where it stands. A pencil appears beside it on hover
@@ -15,6 +16,7 @@ export function EditableTitle({
   onSave,
   className,
   pencilClassName,
+  marquee = false,
 }: {
   name: string;
   /** What the pencil does, for screen readers. */
@@ -25,6 +27,8 @@ export function EditableTitle({
   className?: string;
   /** The pencil button's own classes. */
   pencilClassName?: string;
+  /** Below 720px a name too long for its space slides instead of ending in "…". */
+  marquee?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -98,7 +102,16 @@ export function EditableTitle({
   return (
     <div className="group/title flex min-w-0 flex-1 items-center gap-2">
       <h1 title={name} className={cn("min-w-0", className)}>
-        {name}
+        {marquee ? (
+          <>
+            <span className="block min-[720px]:hidden">
+              <Marquee>{name}</Marquee>
+            </span>
+            <span className="hidden truncate min-[720px]:block">{name}</span>
+          </>
+        ) : (
+          name
+        )}
       </h1>
       <button
         type="button"
