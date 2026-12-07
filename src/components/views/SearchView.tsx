@@ -138,7 +138,7 @@ export function SearchView({
           />
         </div>
         {!collectionId && (
-          <div className="sm:w-80 sm:shrink-0">
+          <div className="sm:w-96 sm:shrink-0">
             <SegmentedTabs
               aria-label="Search in"
               items={(groupId ? SEARCH_SCOPES : SEARCH_TABS).map((one) => ({

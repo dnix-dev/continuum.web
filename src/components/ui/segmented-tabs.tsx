@@ -125,7 +125,8 @@ export function SegmentedTabs<T extends string>({
             className={cn(
               "relative z-10 flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap text-secondary outline-none",
               // Tabs as wide as their words need room either side to stay apart.
-              fullWidth ? "px-3" : "px-4",
+              // Four tabs share a phone's width, so they keep less either side.
+              fullWidth ? (items.length > 3 ? "px-1.5" : "px-3") : "px-4",
               // Equal shares of the width, or each as wide as its words.
               fullWidth ? "min-w-0 flex-1" : "shrink-0",
               "transition-[color,background-color,font-weight] duration-150 ease-out motion-reduce:transition-none",
