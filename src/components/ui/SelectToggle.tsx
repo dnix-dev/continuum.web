@@ -7,6 +7,7 @@ export function SelectToggle({
   onToggle,
   label,
   text = "Select",
+  compact = false,
 }: {
   on: boolean;
   onToggle: () => void;
@@ -14,6 +15,8 @@ export function SelectToggle({
   label: string;
   /** The words shown while off; "Done" is shown while on. */
   text?: string;
+  /** From 1400px up, only the icon. */
+  compact?: boolean;
 }) {
   return (
     <button
@@ -24,13 +27,19 @@ export function SelectToggle({
       onClick={onToggle}
       className={cn(
         "inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
+        compact &&
+          "min-[1025px]:max-[1401px]:w-10 min-[1025px]:max-[1401px]:justify-center min-[1025px]:max-[1401px]:px-0",
         on
           ? "bg-accent-soft text-accent-hover"
           : "bg-hover text-primary hover:bg-selected",
       )}
     >
       <CheckIcon />
-      {on ? "Done" : text}
+      <span
+        className={compact ? "min-[1025px]:max-[1401px]:sr-only" : undefined}
+      >
+        {on ? "Done" : text}
+      </span>
     </button>
   );
 }

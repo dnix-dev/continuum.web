@@ -80,6 +80,7 @@ export function ItemActions({
               on={selecting}
               onToggle={onToggleSelecting}
               text="Select to delete"
+              compact
               label={
                 selecting
                   ? "Stop selecting"

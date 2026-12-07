@@ -209,7 +209,7 @@ export function MediaHeader({
               name={item.title}
               label={`Rename ${item.title}`}
               onSave={rename}
-              className="line-clamp-2 text-base leading-5 font-bold tracking-tight break-words min-[720px]:max-[1023px]:text-[30px] min-[720px]:max-[1023px]:leading-tight min-[1024px]:text-[28px] min-[1024px]:leading-[34px]"
+              className="line-clamp-2 text-base leading-4 font-bold tracking-tight break-words min-[720px]:max-[1023px]:text-[30px] min-[720px]:max-[1023px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
             />
             <div
               ref={options}
@@ -221,7 +221,7 @@ export function MediaHeader({
                   aria-expanded={optionsOpen}
                   aria-label={optionsOpen ? "Hide options" : "Show options"}
                   onClick={() => setOptionsOpen(!optionsOpen)}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[1024px]:hidden [&_svg]:size-[18px]"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 min-[1025px]:hidden [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px]"
                 >
                   <ChevronDownIcon />
                 </button>
@@ -229,16 +229,16 @@ export function MediaHeader({
               <div
                 className={cn(
                   "flex items-center gap-2",
-                  // Below 1024px: a floating panel of the three; desktop: in a row.
-                  "max-[1023px]:absolute max-[1023px]:top-full max-[1023px]:right-0 max-[1023px]:z-30 max-[1023px]:mt-2 max-[1023px]:w-60 max-[1023px]:flex-col max-[1023px]:items-stretch max-[1023px]:rounded-[16px] max-[1023px]:border max-[1023px]:border-border max-[1023px]:bg-raised max-[1023px]:p-2 max-[1023px]:shadow-(--shadow-lg) max-[1023px]:[&>*]:w-full",
-                  !optionsOpen && "max-[1023px]:hidden",
+                  // Up to 1024px: a floating panel of the three; desktop: in a row.
+                  "max-[1024px]:absolute max-[1024px]:top-full max-[1024px]:right-0 max-[1024px]:z-30 max-[1024px]:mt-2 max-[1024px]:w-60 max-[1024px]:flex-col max-[1024px]:items-stretch max-[1024px]:rounded-[16px] max-[1024px]:border max-[1024px]:border-border max-[1024px]:bg-raised max-[1024px]:p-2 max-[1024px]:shadow-(--shadow-lg) max-[1024px]:[&>*]:w-full",
+                  !optionsOpen && "max-[1024px]:hidden",
                 )}
               >
                 {selectButton}
                 {checkButton}
-                <span className="max-[1023px]:hidden">{menu}</span>
+                <span className="max-[1024px]:hidden">{menu}</span>
                 {phoneAction && (
-                  <span className="min-[1024px]:hidden">{phoneAction}</span>
+                  <span className="min-[1025px]:hidden">{phoneAction}</span>
                 )}
               </div>
             </div>

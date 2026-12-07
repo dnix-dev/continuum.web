@@ -39,14 +39,14 @@ export function GroupHeader({
   const { showView } = useView();
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  // From 1024px the select button is in the header; below, it is in the menu.
+  // Above 1024px the select button is in the header; up to 1024px, it is in the menu.
   const wide = useSyncExternalStore(
     (onChange) => {
-      const query = window.matchMedia("(min-width: 1024px)");
+      const query = window.matchMedia("(min-width: 1025px)");
       query.addEventListener("change", onChange);
       return () => query.removeEventListener("change", onChange);
     },
-    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => window.matchMedia("(min-width: 1025px)").matches,
     () => true,
   );
   const opening = useRef(false);
@@ -111,13 +111,14 @@ export function GroupHeader({
             {summary}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-[18px] sm:ml-0">
-          {/* Below 1024px the select choice is the first item in the ⋯ menu. */}
-          <span className="max-[1023px]:hidden">
+        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          {/* Up to 1024px the select choice is the first item in the ⋯ menu. */}
+          <span className="max-[1024px]:hidden">
             <SelectToggle
               on={selecting}
               onToggle={onToggleSelecting}
               label="Select titles to remove"
+              compact
             />
           </span>
           <ActionMenu
@@ -131,7 +132,7 @@ export function GroupHeader({
               return keep;
             }}
             actions={[
-              // Below 1024px only: from there the button sits in the header.
+              // Up to 1024px only: above it the button sits in the header.
               ...(wide
                 ? []
                 : [

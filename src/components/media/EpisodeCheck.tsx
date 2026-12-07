@@ -128,7 +128,7 @@ export function EpisodeCheckButton({
       aria-busy={checking}
       disabled={checking}
       onClick={() => void check()}
-      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 [&_svg]:size-[18px]"
+      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 min-[1025px]:max-[1401px]:w-10 min-[1025px]:max-[1401px]:justify-center min-[1025px]:max-[1401px]:px-0 [&_svg]:size-[18px]"
     >
       <span
         className={
@@ -137,7 +137,9 @@ export function EpisodeCheckButton({
       >
         <RefreshIcon />
       </span>
-      {checking ? "Checking…" : label}
+      <span className="min-[1025px]:max-[1401px]:sr-only">
+        {checking ? "Checking…" : label}
+      </span>
     </button>
   );
 }
