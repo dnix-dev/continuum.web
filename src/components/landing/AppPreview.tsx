@@ -40,7 +40,13 @@ export function AppPreview({ titles }: { titles: TrendingTitle[] }) {
       <ViewProvider>
         <LibraryProvider
           readOnly
-          initial={{ items, groups: {}, newestFirst: [], dismissed: [] }}
+          initial={{
+            items,
+            groups: {},
+            newestFirst: [],
+            dismissed: [],
+            shares: {},
+          }}
         >
           <div
             role="img"

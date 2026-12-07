@@ -37,7 +37,16 @@ export async function saveLibrary(change: unknown): Promise<SaveResult> {
   const userId = await currentUserId();
   if (!userId) return { ok: false, reason: "signed-out" };
   try {
-    const item = await applyOp(userId, parseOp(change));
+    const op = parseOp(change);
+    const item = await applyOp(userId, op);
+    // The link is made on the server; the owner's page needs it back.
+    if (op.type === "shareGroup" || op.type === "unshareGroup") {
+      const group = await db.group.findFirst({
+        where: { id: op.groupId, userId },
+        select: { shareToken: true },
+      });
+      return { ok: true, shareToken: group?.shareToken ?? undefined };
+    }
     return { ok: true, item: item ?? undefined };
   } catch (error) {
     // Details stay in the server log.

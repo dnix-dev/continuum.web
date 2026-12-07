@@ -81,6 +81,12 @@ interface LibraryContextValue {
   renameGroup: (groupId: string, name: string) => void;
   /** Keeps every title, without the group. */
   dissolveGroup: (groupId: string) => void;
+  /** Link token of each shared group, for the owner. */
+  shares: Record<string, string>;
+  /** Makes the group's link; the link shows once the server has it. */
+  shareGroup: (groupId: string) => void;
+  /** Kills the group's link; copies people made are not affected. */
+  unshareGroup: (groupId: string) => void;
   setTag: (itemId: string, tag?: string) => void;
   /** Titles whose group suggestion was turned down. */
   dismissedSuggestions: Set<string>;
@@ -125,6 +131,7 @@ export function LibraryProvider({
 }) {
   const [library, setLibrary] = useState(initial.items);
   const [groups, setGroups] = useState(initial.groups);
+  const [shares, setShares] = useState(initial.shares);
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -135,6 +142,7 @@ export function LibraryProvider({
   const apply = (data: LibraryData) => {
     setLibrary(data.items);
     setGroups(data.groups);
+    setShares(data.shares);
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
   };
@@ -542,6 +550,25 @@ export function LibraryProvider({
     send({ type: "removeFromGroup", groupId, itemIds });
   };
 
+  const shareGroup = (groupId: string) => {
+    if (readOnly) return;
+    void save({ type: "shareGroup", groupId }).then((outcome) => {
+      if (outcome.ok && outcome.shareToken) {
+        const token = outcome.shareToken;
+        setShares((current) => ({ ...current, [groupId]: token }));
+      }
+    });
+  };
+
+  const unshareGroup = (groupId: string) => {
+    setShares((current) => {
+      const next = { ...current };
+      delete next[groupId];
+      return next;
+    });
+    send({ type: "unshareGroup", groupId });
+  };
+
   const renameGroup = (groupId: string, name: string) => {
     setGroups((current) => ({ ...current, [groupId]: name }));
     setLibrary((items) =>
@@ -598,6 +625,9 @@ export function LibraryProvider({
         removeFromGroup,
         renameGroup,
         dissolveGroup,
+        shares,
+        shareGroup,
+        unshareGroup,
         setTag,
         dismissedSuggestions,
         dismissSuggestion,

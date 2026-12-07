@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
+import { GroupShare } from "@/components/group/GroupShare";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { inGroup } from "@/lib/membership";
@@ -163,6 +164,7 @@ export function GroupHeader({
           />
         </div>
       </header>
+      <GroupShare groupId={id} name={name} />
       {open === "dissolve" && (
         <ConfirmDialog
           title="Delete group only?"

@@ -12,6 +12,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   let db: typeof import("@/server/db").db;
   let applyOp: typeof import("@/server/library/apply").applyOp;
   let load: typeof import("@/server/library/load").loadLibrary;
+  let loadShared: typeof import("@/server/sharing/shared").loadSharedGroup;
   let parse: typeof import("@/server/library/validate").parseOp;
   // A made-up show stored as if just fetched, so no source is called.
   const externalId = `tv:9${String(Date.now()).slice(-9)}`;
@@ -47,6 +48,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     ({ db } = await import("@/server/db"));
     ({ applyOp } = await import("@/server/library/apply"));
     ({ loadLibrary: load } = await import("@/server/library/load"));
+    ({ loadSharedGroup: loadShared } = await import("@/server/sharing/shared"));
     ({ parseOp: parse } = await import("@/server/library/validate"));
     const { storeCatalog } = await import("@/server/search/catalog");
     await storeCatalog({
@@ -587,6 +589,45 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     // Sharing again makes a new link; the old one does not come back.
     await save(alice, { type: "shareGroup", groupId });
     assert.notEqual((await row()).shareToken, first);
+  });
+
+  test("a shared group shows only titles from search; a stopped link shows nothing", async () => {
+    const groupId = `sg-${run}`;
+    const custom = `cust-${run}`;
+    // A title from search that Alice already has (her library holds one).
+    const searched = (
+      await db.libraryItem.findFirstOrThrow({
+        where: { userId: alice, catalogTitleId: { not: null } },
+      })
+    ).id;
+    await save(alice, {
+      type: "addCustom",
+      itemId: custom,
+      input: { title: "Mine", type: "series", count: 1, done: 0 },
+    });
+    await save(alice, {
+      type: "addToGroup",
+      groupId,
+      itemIds: [searched, custom],
+    });
+    const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+      .shareToken;
+    assert.ok(token);
+
+    const shared = await loadShared(token);
+    assert.ok(shared);
+    assert.equal(shared.name, "Shared list");
+    assert.deepEqual(
+      shared.titles.map((title) => title.id),
+      [searched],
+      "the title the user made is left out",
+    );
+    const sharer = await db.user.findUniqueOrThrow({ where: { id: alice } });
+    assert.equal(shared.sharer.name, sharer.name);
+
+    assert.equal(await loadShared("no-such-link"), null);
+    await save(alice, { type: "unshareGroup", groupId });
+    assert.equal(await loadShared(token), null, "the old link is dead");
   });
 
   test("bad data is refused before it reaches the database", () => {

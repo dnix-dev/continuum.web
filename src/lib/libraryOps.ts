@@ -10,6 +10,8 @@ export interface LibraryData {
   newestFirst: string[];
   /** Titles whose group suggestion was turned down. */
   dismissed: string[];
+  /** Link token of each shared group, by group id. Only the owner sees these. */
+  shares: Record<string, string>;
 }
 
 export type WatchedState = Pick<
@@ -93,5 +95,5 @@ export type LibraryOp =
 
 export type SaveResult =
   /** `item` is returned when the server built it (adding from search). */
-  | { ok: true; item?: MediaItem }
+  | { ok: true; item?: MediaItem; shareToken?: string }
   | { ok: false; reason: "signed-out" | "failed" };

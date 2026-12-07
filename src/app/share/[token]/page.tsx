@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { SharedGroupView } from "@/components/share/SharedGroupView";
+import { auth } from "@/server/auth";
+import { loadSharedGroup } from "@/server/sharing/shared";
+
+export const metadata: Metadata = {
+  title: "Shared group · Continuum",
+  robots: { index: false, follow: false },
+};
+
+export default async function SharePage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  // Only people who are signed in can open a shared group.
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/");
+  const group = await loadSharedGroup((await params).token);
+  // Unknown, or stopped by its owner: the same answer for both.
+  if (!group) notFound();
+  return <SharedGroupView group={group} />;
+}

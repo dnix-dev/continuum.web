@@ -100,6 +100,11 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
   return {
     items: records.map(toMediaItem),
     groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),
+    shares: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.shareToken ? [[group.id, group.shareToken]] : [],
+      ),
+    ),
     newestFirst: records.filter((r) => r.newestFirst).map((r) => r.id),
     dismissed: records.filter((r) => r.suggestionDismissed).map((r) => r.id),
   };

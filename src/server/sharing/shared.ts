@@ -1,0 +1,92 @@
+// A shared group as someone else may see it: its titles and who shared it.
+// Only titles from search go out. Progress, notes, custom titles and the
+// sharer's own uploads are never read here.
+import type { MediaType } from "@/types/media";
+import { db } from "@/server/db";
+
+export type SharedTitle = {
+  id: string;
+  title: string;
+  type: MediaType;
+  year?: number;
+  posterUrl?: string;
+};
+
+export type SharedGroup = {
+  name: string;
+  sharer: {
+    name: string;
+    /** Where the picture is: a drawing, a Google photo, or the sharer's upload. */
+    picture?: { src: string };
+  };
+  titles: SharedTitle[];
+};
+
+const PRIVATE_AVATAR = "/api/avatar";
+
+/** `null` when the link is unknown or has been stopped. */
+export async function loadSharedGroup(
+  token: string,
+): Promise<SharedGroup | null> {
+  if (!token) return null;
+  const group = await db.group.findUnique({
+    where: { shareToken: token },
+    include: {
+      user: { select: { name: true, image: true } },
+      memberships: {
+        orderBy: { addedAt: "asc" },
+        include: {
+          item: {
+            include: {
+              catalogTitle: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!group) return null;
+
+  const { image } = group.user;
+  const picture =
+    image === null
+      ? undefined
+      : {
+          src: image.startsWith(PRIVATE_AVATAR)
+            ? `/api/share/${token}/picture`
+            : image,
+        };
+
+  const titles = group.memberships.flatMap(({ item }): SharedTitle[] => {
+    // Only titles that came from search; "Add your own" titles stay private.
+    const catalog = item.catalogTitle;
+    // A type the user made is theirs, so it stays private too.
+    if (!catalog || item.customTypeId) return [];
+    return [
+      {
+        id: item.id,
+        title: catalog.title,
+        type: (item.type ?? catalog.type).toLowerCase() as MediaType,
+        year: catalog.year ?? undefined,
+        // The catalog's poster, never the sharer's own choice of picture.
+        posterUrl: catalog.posterUrl ?? undefined,
+      },
+    ];
+  });
+
+  return {
+    name: group.name,
+    sharer: { name: group.user.name, picture },
+    titles,
+  };
+}
+
+/** The sharer's own uploaded picture, while the group is shared. */
+export async function sharedPicture(token: string) {
+  if (!token) return null;
+  const group = await db.group.findUnique({
+    where: { shareToken: token },
+    select: { user: { select: { avatar: { select: { data: true } } } } },
+  });
+  return group?.user.avatar?.data ?? null;
+}
