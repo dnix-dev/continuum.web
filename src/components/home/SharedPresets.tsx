@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { loadSharedPresets } from "@/app/app/actions";
-import { GroupRow } from "@/components/search/SharedGroupSearch";
+import { GroupTile } from "@/components/search/SharedGroupSearch";
 import type { GroupAnswer } from "@/server/sharing/searchGroups";
 
 /**
@@ -43,9 +43,11 @@ export function SharedPresets() {
         Groups other people share, the most added first. Open one to add its
         titles.
       </p>
-      <ul className="mt-4 flex flex-col gap-2">
+      <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
         {reply.groups.map((group) => (
-          <GroupRow key={group.token} group={group} />
+          <li key={group.token} className="min-w-0">
+            <GroupTile group={group} />
+          </li>
         ))}
       </ul>
     </section>

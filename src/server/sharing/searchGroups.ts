@@ -9,6 +9,8 @@ export type SharedGroupHit = {
   name: string;
   /** Titles from search, as the shared page lists them. */
   count: number;
+  /** The first three titles from search, for the stacked covers. */
+  covers: { id: string; title: string; posterUrl?: string }[];
   sharer: { name: string; picture?: { src: string } };
 };
 
@@ -37,38 +39,58 @@ export async function searchSharedGroups(
     take: LIMIT,
     include: {
       user: { select: { name: true, image: true } },
-      memberships: {
-        select: {
-          item: { select: { catalogTitleId: true, customTypeId: true } },
-        },
-      },
+      memberships: { select: MEMBERSHIP_SELECT },
     },
   });
 
   return { status: "ok", groups: toHits(found) };
 }
 
+// The fields a hit needs: whether a title is from search, and its cover.
+const MEMBERSHIP_SELECT = {
+  item: {
+    select: {
+      id: true,
+      catalogTitleId: true,
+      customTypeId: true,
+      catalogTitle: { select: { title: true, posterUrl: true } },
+    },
+  },
+} as const;
+
 type Found = {
   name: string;
   shareToken: string | null;
   user: { name: string; image: string | null };
   memberships: {
-    item: { catalogTitleId: string | null; customTypeId: string | null };
+    item: {
+      id: string;
+      catalogTitleId: string | null;
+      customTypeId: string | null;
+      catalogTitle: { title: string; posterUrl: string | null } | null;
+    };
   }[];
 }[];
 
 // A group with nothing from search has nothing to add, so it is left out.
 function toHits(found: Found): SharedGroupHit[] {
   return found.flatMap((group): SharedGroupHit[] => {
-    const count = group.memberships.filter(
-      ({ item }) => item.catalogTitleId && !item.customTypeId,
-    ).length;
-    if (!group.shareToken || count === 0) return [];
+    const shareable = group.memberships.flatMap(({ item }) =>
+      item.catalogTitleId && !item.customTypeId && item.catalogTitle
+        ? [{ id: item.id, catalog: item.catalogTitle }]
+        : [],
+    );
+    if (!group.shareToken || shareable.length === 0) return [];
     return [
       {
         token: group.shareToken,
         name: group.name,
-        count,
+        count: shareable.length,
+        covers: shareable.slice(0, 3).map(({ id, catalog }) => ({
+          id,
+          title: catalog.title,
+          posterUrl: catalog.posterUrl ?? undefined,
+        })),
         sharer: {
           name: group.user.name,
           picture: pictureOf(group.user.image, group.shareToken),
@@ -105,11 +127,7 @@ export async function topSharedGroups(
     take: limit,
     include: {
       user: { select: { name: true, image: true } },
-      memberships: {
-        select: {
-          item: { select: { catalogTitleId: true, customTypeId: true } },
-        },
-      },
+      memberships: { select: MEMBERSHIP_SELECT },
     },
   });
   return { status: "ok", groups: toHits(found) };

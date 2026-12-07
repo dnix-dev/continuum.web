@@ -47,6 +47,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   let alice: string;
   let bob: string;
   const show = `show-${run}`;
+  // One title from search that Alice has, the same in every test.
+  const searchTitle = `search-${run}`;
 
   before(async () => {
     ({ db } = await import("@/server/db"));
@@ -76,6 +78,11 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     });
     alice = await newUser("alice");
     bob = await newUser("bob");
+    await save(alice, {
+      type: "addFromSearch",
+      itemId: searchTitle,
+      resultId,
+    });
     await save(alice, {
       type: "addCustom",
       itemId: show,
@@ -379,18 +386,16 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   });
 
   test("a title from search is shared, but each user's changes are not", async () => {
-    const [a, b] = [`dune-a-${run}`, `dune-b-${run}`];
-    const first = await save(alice, {
-      type: "addFromSearch",
-      itemId: a,
-      resultId: resultId,
-    });
+    // Alice's copy is the one from setup; Bob adds his own.
+    const a = searchTitle;
+    const b = `dune-b-${run}`;
     await save(bob, {
       type: "addFromSearch",
       itemId: b,
       resultId: resultId,
     });
-    const [one] = first!.entries;
+    const original = (await item(alice, a)).entries;
+    const [one] = original;
     await save(alice, {
       type: "renameEntry",
       itemId: a,
@@ -400,12 +405,12 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     await save(alice, {
       type: "removeEntry",
       itemId: a,
-      entryId: first!.entries[1].id,
+      entryId: original[1].id,
     });
     assert.equal((await item(bob, b)).entries[0].id, one.id);
     assert.deepEqual(
       await titles(bob, b),
-      first!.entries.map((e) => e.title),
+      original.map((e) => e.title),
     );
     assert.equal((await titles(alice, a))[0], "Mine");
   });
@@ -608,7 +613,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     // A title from search that Alice already has (her library holds one).
     const searched = (
       await db.libraryItem.findFirstOrThrow({
-        where: { userId: alice, catalogTitleId: { not: null } },
+        where: { id: searchTitle },
       })
     ).id;
     await save(alice, {
@@ -647,7 +652,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
     const searched = await db.libraryItem.findFirstOrThrow({
-      where: { userId: alice, catalogTitleId: { not: null } },
+      where: { id: searchTitle },
       include: { catalogTitle: true },
     });
     await save(alice, { type: "addToGroup", groupId, itemIds: [searched.id] });
@@ -742,7 +747,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     const two = `sg2-${run}`;
     const searched = (
       await db.libraryItem.findFirstOrThrow({
-        where: { userId: alice, catalogTitleId: { not: null } },
+        where: { id: searchTitle },
       })
     ).id;
     await save(alice, {
@@ -790,7 +795,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     const groupId = `own-${run}`;
     const searched = (
       await db.libraryItem.findFirstOrThrow({
-        where: { userId: alice, catalogTitleId: { not: null } },
+        where: { id: searchTitle },
       })
     ).id;
     await save(alice, {

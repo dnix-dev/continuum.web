@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { searchSharedGroups } from "@/app/app/actions";
 import { MIN_LENGTH } from "@/components/search/useTitleSearch";
+import { CoverStack } from "@/components/library/cover-stack";
 import type {
   GroupAnswer,
   SharedGroupHit,
@@ -97,7 +98,32 @@ export function SharedGroupSearch({
 }
 
 /** One shared group: opens its page, where adding is confirmed. */
-export function GroupRow({ group }: { group: SharedGroupHit }) {
+export /** One shared group as a tile, for the grid on an empty dashboard. */
+function GroupTile({ group }: { group: SharedGroupHit }) {
+  const count = `${group.count} ${group.count === 1 ? "title" : "titles"}`;
+  return (
+    <Link
+      href={`/share/${group.token}`}
+      className="flex h-full flex-col gap-3 rounded-[14px] bg-tint p-3 transition-colors outline-none hover:bg-hover focus-visible:shadow-(--shadow-add-focus)"
+    >
+      <CoverStack
+        items={group.covers}
+        edgeClassName="pl-1"
+        className="h-24 w-16 rounded-[10px] min-[720px]:h-28 min-[720px]:w-[4.5rem] [&:not(:first-child)]:-ml-[26px] min-[720px]:[&:not(:first-child)]:-ml-[24px]"
+      />
+      <div className="min-w-0">
+        <p className="truncate text-[15px] font-semibold text-primary">
+          {group.name}
+        </p>
+        <p className="truncate text-[12.5px] text-secondary">
+          {count} · shared by {group.sharer.name}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+function GroupRow({ group }: { group: SharedGroupHit }) {
   const count = `${group.count} ${group.count === 1 ? "title" : "titles"}`;
   return (
     <li>
@@ -105,17 +131,11 @@ export function GroupRow({ group }: { group: SharedGroupHit }) {
         href={`/share/${group.token}`}
         className="flex items-center gap-3 rounded-[14px] bg-tint p-3 transition-colors outline-none hover:bg-hover focus-visible:shadow-(--shadow-add-focus)"
       >
-        {group.sharer.picture ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={group.sharer.picture.src}
-            alt=""
-            className="size-9 flex-none rounded-full bg-hover object-cover"
-          />
-        ) : (
-          <span
-            className="size-9 flex-none rounded-full bg-hover"
-            aria-hidden
+        {group.covers.length > 0 && (
+          <CoverStack
+            items={group.covers}
+            edgeClassName="pl-1"
+            className="h-12 w-8 rounded-[8px] [&:not(:first-child)]:-ml-[16px] min-[720px]:[&:not(:first-child)]:-ml-[14px]"
           />
         )}
         <div className="min-w-0 flex-1">
