@@ -61,7 +61,7 @@ export function GroupTitleRow({
   // The bar with its numbers, shown on the detail line or below it.
   const progressBar = (
     <span className="flex min-w-0 items-center gap-2.5">
-      <span className="text-[12.5px] font-semibold whitespace-nowrap text-primary">
+      <span className="text-[12px] font-semibold whitespace-nowrap text-primary min-[720px]:text-[13px]">
         {watched} of {total}
       </span>
       <span
@@ -77,7 +77,7 @@ export function GroupTitleRow({
           style={{ width: `${pct}%` }}
         />
       </span>
-      <span className="text-[12.5px] font-semibold whitespace-nowrap text-primary">
+      <span className="text-[12px] font-semibold whitespace-nowrap text-primary min-[720px]:text-[13px]">
         {pct}%
       </span>
     </span>
@@ -198,7 +198,7 @@ export function GroupTitleRow({
                 "pr-32 text-muted min-[1024px]:hidden",
                 // Open, it matches the last-read line; tucked, it is smaller and closer to the title.
                 shown
-                  ? "mt-0.5 text-[13px]"
+                  ? "mt-0.5 text-[12px] min-[720px]:text-[13px]"
                   : "mt-0 text-[11px] leading-[14px]",
               )}
             >
