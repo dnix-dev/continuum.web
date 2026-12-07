@@ -786,6 +786,40 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     await save(alice, { type: "unshareGroup", groupId: two });
   });
 
+  test("the owner cannot copy their own shared group, and the page says it is theirs", async () => {
+    const groupId = `own-${run}`;
+    const searched = (
+      await db.libraryItem.findFirstOrThrow({
+        where: { userId: alice, catalogTitleId: { not: null } },
+      })
+    ).id;
+    await save(alice, {
+      type: "createGroup",
+      groupId,
+      name: "Only mine",
+      itemIds: [searched],
+    });
+    await save(alice, { type: "shareGroup", groupId });
+    const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+      .shareToken!;
+
+    const groupsBefore = await db.group.count({ where: { userId: alice } });
+    assert.deepEqual(await importGroup(alice, token), {
+      ok: false,
+      reason: "own",
+    });
+    assert.equal(
+      await db.group.count({ where: { userId: alice } }),
+      groupsBefore,
+      "no copy is made",
+    );
+
+    assert.equal((await loadShared(token, alice))?.mine, true);
+    assert.equal((await loadShared(token, bob))?.mine, false);
+
+    await save(alice, { type: "unshareGroup", groupId });
+  });
+
   test("bad data is refused before it reaches the database", () => {
     const bad: unknown[] = [
       null,

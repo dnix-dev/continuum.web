@@ -8,7 +8,7 @@ import { parseOp } from "@/server/library/validate";
 
 export type ImportResult =
   | { ok: true; groupId: string }
-  | { ok: false; reason: "gone" | "empty" | "failed" };
+  | { ok: false; reason: "gone" | "empty" | "own" | "failed" };
 
 export async function importSharedGroup(
   userId: string,
@@ -25,6 +25,8 @@ export async function importSharedGroup(
   });
   // Unknown, or stopped by its owner since the page was opened.
   if (!group) return { ok: false, reason: "gone" };
+  // Your own group is already yours; a copy would only duplicate it.
+  if (group.userId === userId) return { ok: false, reason: "own" };
 
   // Only titles from search are shared; the same check as the shared page.
   const titles = new Map(

@@ -36,8 +36,18 @@ export function SharedGroupView({
           {group.name}
         </h1>
         <p className="text-sm text-secondary">{count}</p>
-        {titles.length > 0 && (
-          <ImportGroup token={token} name={group.name} count={titles.length} />
+        {group.mine ? (
+          <p className="text-sm text-secondary">
+            You shared this group, so it is already in your library.
+          </p>
+        ) : (
+          titles.length > 0 && (
+            <ImportGroup
+              token={token}
+              name={group.name}
+              count={titles.length}
+            />
+          )
         )}
       </header>
 

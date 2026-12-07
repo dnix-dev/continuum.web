@@ -19,7 +19,7 @@ export default async function SharePage({
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/");
   const { token } = await params;
-  const group = await loadSharedGroup(token);
+  const group = await loadSharedGroup(token, session.user.id);
   // Unknown, or stopped by its owner: the same answer for both.
   if (!group) notFound();
   return <SharedGroupView token={token} group={group} />;

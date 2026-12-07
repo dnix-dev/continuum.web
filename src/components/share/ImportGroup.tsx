@@ -36,9 +36,11 @@ export function ImportGroup({
     setError(
       result.reason === "gone"
         ? "This group is no longer shared."
-        : result.reason === "empty"
-          ? "There is nothing in this group to add."
-          : "Couldn't add the group. Try again.",
+        : result.reason === "own"
+          ? "This is your own group, so it is already in your library."
+          : result.reason === "empty"
+            ? "There is nothing in this group to add."
+            : "Couldn't add the group. Try again.",
     );
   };
 

@@ -20,6 +20,8 @@ export type SharedGroup = {
     picture?: { src: string };
   };
   titles: SharedTitle[];
+  /** The viewer is the one who shared it: there is nothing to add. */
+  mine: boolean;
 };
 
 const PRIVATE_AVATAR = "/api/avatar";
@@ -37,6 +39,7 @@ export function pictureOf(image: string | null, token: string) {
 /** `null` when the link is unknown or has been stopped. */
 export async function loadSharedGroup(
   token: string,
+  viewerId?: string,
 ): Promise<SharedGroup | null> {
   if (!token) return null;
   const group = await db.group.findUnique({
@@ -80,6 +83,7 @@ export async function loadSharedGroup(
     name: group.name,
     sharer: { name: group.user.name, picture },
     titles,
+    mine: group.userId === viewerId,
   };
 }
 
