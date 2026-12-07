@@ -59,7 +59,7 @@ model User {
   items       LibraryItem[]
   groups      Group[]
   customTypes CustomType[]
-  avatar          UserAvatar?
+  avatar      UserAvatar?
 }
 
 // ---- Sign-in (tables Better Auth reads and writes). ----
@@ -191,11 +191,12 @@ model LibraryItem {
   posterUrl String?     @db.VarChar(500)
   poster    ItemPoster?
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   // NoAction is checked after cascades, so deleting an account still works.
-  catalogTitle CatalogTitle? @relation(fields: [catalogTitleId], references: [id], onDelete: NoAction)
-  customType   CustomType?   @relation(fields: [customTypeId], references: [id], onDelete: NoAction)
-  group        Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  catalogTitle CatalogTitle?     @relation(fields: [catalogTitleId], references: [id], onDelete: NoAction)
+  customType   CustomType?       @relation(fields: [customTypeId], references: [id], onDelete: NoAction)
+  group        Group?            @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  memberships  GroupMembership[]
   entries      UserEntry[]
 
   @@unique([userId, catalogTitleId])
@@ -219,25 +220,25 @@ model UserEntry {
   keepSeparate Boolean   @default(false)
 
   // Empty means "use the catalog value".
-  title   String? @db.VarChar(160)
-  sortKey Float?
-  isShort Boolean?
+  title           String?   @db.VarChar(160)
+  sortKey         Float?
+  isShort         Boolean?
   /// A special typed in by hand: not a feature film or a short.
-  isSpecial Boolean?
+  isSpecial       Boolean?
   /// A film added by search, so its details can be asked for later.
-  tmdbId  Int?
-  runtime Int?
+  tmdbId          Int?
+  runtime         Int?
   /// Minutes into a film; empty once it is marked watched.
   positionMinutes Int?
   /// When the stopping time was set.
   positionAt      DateTime?
-  note            String? @db.VarChar(1000)
+  note            String?   @db.VarChar(1000)
   /// A film's tag in a collection, such as Original or OVA.
-  tag             String? @db.VarChar(40)
+  tag             String?   @db.VarChar(40)
 
   // Always kept, so progress survives if catalog data is cleared.
   season      Int?
-  number      Decimal? @db.Decimal(7, 2)
+  number      Decimal?  @db.Decimal(7, 2)
   releaseYear Int?
   /// The full date, for a film added from TMDB; the year alone otherwise.
   releaseDate DateTime? @db.Date
@@ -256,10 +257,25 @@ model Group {
   userId String
   name   String @db.VarChar(120)
 
-  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items LibraryItem[]
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       LibraryItem[]
+  memberships GroupMembership[]
 
   @@index([userId])
+}
+
+/// A title in a group. A title can be in several groups; the group field on the
+/// title is the one from before, kept until the app reads these rows.
+model GroupMembership {
+  groupId String
+  itemId  String
+  addedAt DateTime @default(now())
+
+  group Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  item  LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, itemId])
+  @@index([itemId])
 }
 
 model CustomType {
