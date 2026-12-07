@@ -9,6 +9,7 @@ import { useView } from "@/context/ViewProvider";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
+import { Marquee } from "@/components/ui/Marquee";
 import { SelectToggle } from "@/components/ui/SelectToggle";
 import { CheckIcon, ChevronDownIcon, TrashIcon } from "@/components/ui/icons";
 import type { MediaItem } from "@/types/media";
@@ -72,35 +73,44 @@ export function GroupHeader({
     showView(next ? { name: "media", id: next.id } : { name: "home" });
   };
 
+  const summary = (
+    <>
+      {members.length} {members.length === 1 ? "title" : "titles"} ·{" "}
+      {[...new Set(members.map((item) => typeLabel(item.type)))].join(", ")} ·{" "}
+      {members.filter((item) => statusOf(item.entries) === "done").length} of{" "}
+      {members.length} done
+    </>
+  );
+
   return (
     <div className="flex flex-col gap-3">
-      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3">
+      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3 max-[719px]:items-start max-[719px]:gap-x-3.5">
         <CoverStack
           items={members}
-          className="h-[60px] w-11 rounded-[12px] sm:h-[76px] sm:w-14 [&:not(:first-child)]:-ml-[18px] sm:[&:not(:first-child)]:-ml-[22px]"
+          edgeClassName="max-[719px]:pl-0 sm:pl-1"
+          className="h-[52px] w-9 rounded-[12px] sm:h-[76px] sm:w-14 [&:not(:first-child)]:-ml-[24px] sm:[&:not(:first-child)]:-ml-[22px]"
         />
         {/* On a phone the name goes under the covers and buttons, the full width. */}
-        <div className="order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-auto">
-          <p className="text-[11.5px] font-bold tracking-[0.05em] text-muted uppercase">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             Group
           </p>
           <EditableTitle
             name={name}
             label={`Rename ${name} group`}
             onSave={rename}
-            className="truncate text-2xl font-bold tracking-tight min-[720px]:text-[30px] min-[720px]:leading-tight"
+            className="truncate text-base leading-4 font-bold tracking-tight min-[720px]:text-[30px] min-[720px]:leading-tight"
+            pencilClassName="max-[719px]:size-6 max-[719px]:[&_svg]:size-3.5"
           />
-          <p className="truncate text-[13px] text-secondary min-[720px]:text-[14.5px]">
-            {members.length} {members.length === 1 ? "title" : "titles"} ·{" "}
-            {[...new Set(members.map((item) => typeLabel(item.type)))].join(
-              ", ",
-            )}{" "}
-            ·{" "}
-            {members.filter((item) => statusOf(item.entries) === "done").length}{" "}
-            of {members.length} done
+          {/* Below 720px a long summary slides; wider, it is cut short. */}
+          <p className="text-[11px] leading-3 text-secondary min-[720px]:hidden">
+            <Marquee>{summary}</Marquee>
+          </p>
+          <p className="hidden truncate text-[14.5px] text-secondary min-[720px]:block">
+            {summary}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-[18px] sm:ml-0">
+        <div className="ml-auto flex items-center gap-[18px] max-[719px]:self-start sm:ml-0">
           {/* Below 1024px the select choice is the first item in the ⋯ menu. */}
           <span className="max-[1023px]:hidden">
             <SelectToggle
@@ -112,7 +122,7 @@ export function GroupHeader({
           <ActionMenu
             trigger={<ChevronDownIcon />}
             label={`Options for ${name} group`}
-            className="inline-flex size-10 items-center justify-center rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"
+            className="inline-flex size-10 items-center justify-center rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[719px]:size-8 [&_svg]:size-[18px] max-[719px]:[&_svg]:size-4"
             triggerRef={menuButton}
             keepFocus={() => {
               const keep = opening.current;

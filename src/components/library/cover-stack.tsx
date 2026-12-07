@@ -10,12 +10,15 @@ import type { MediaItem } from "@/types/media";
 export function CoverStack({
   items,
   className,
+  edgeClassName = "pl-1",
 }: {
   items: MediaItem[];
   className: string;
+  /** Space around the stack; the padding on its left by default. */
+  edgeClassName?: string;
 }) {
   return (
-    <div aria-hidden="true" className="flex shrink-0 pl-1">
+    <div aria-hidden="true" className={cn("flex shrink-0", edgeClassName)}>
       {items.slice(0, 3).map((item) => (
         <Poster
           key={item.id}

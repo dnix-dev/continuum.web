@@ -86,7 +86,7 @@ export function MainPane() {
     >
       <div
         className={cn(
-          "mx-auto w-full px-4 py-6 lg:px-8 lg:py-10",
+          "mx-auto w-full p-4 lg:p-8",
           // Only the dashboard fills the screen with columns of cards; the rest
           // read as one.
           view.name !== "home" && "max-w-3xl",

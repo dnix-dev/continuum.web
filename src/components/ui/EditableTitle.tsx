@@ -14,6 +14,7 @@ export function EditableTitle({
   label,
   onSave,
   className,
+  pencilClassName,
 }: {
   name: string;
   /** What the pencil does, for screen readers. */
@@ -22,6 +23,8 @@ export function EditableTitle({
   onSave: (next: string) => string | undefined;
   /** The heading's own classes. */
   className?: string;
+  /** The pencil button's own classes. */
+  pencilClassName?: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -101,7 +104,10 @@ export function EditableTitle({
         type="button"
         aria-label={label}
         onClick={start}
-        className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted opacity-0 transition-[opacity,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-hover hover:text-primary focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4 [@media(hover:hover)]:group-hover/title:opacity-100 [@media(hover:none)]:opacity-100"
+        className={cn(
+          "inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted opacity-0 transition-[opacity,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-hover hover:text-primary focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4 [@media(hover:hover)]:group-hover/title:opacity-100 [@media(hover:none)]:opacity-100",
+          pencilClassName,
+        )}
       >
         <PencilIcon />
       </button>

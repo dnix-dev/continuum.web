@@ -120,7 +120,7 @@ export function ViewToggle({
                 "transition-colors duration-150 ease-out motion-reduce:transition-none",
                 sm
                   ? "size-8 rounded-[calc(var(--radius-sm)-1px)] [&_svg]:size-4"
-                  : "size-10 [&_svg]:size-[18px]",
+                  : "max-[719px]:size-7 min-[720px]:max-[1023px]:size-8 min-[1024px]:size-10 [&_svg]:size-[18px] max-[719px]:[&_svg]:size-3.5 min-[720px]:max-[1023px]:[&_svg]:size-4",
                 "focus-visible:shadow-(--shadow-add-focus)",
                 selected
                   ? "text-accent"
