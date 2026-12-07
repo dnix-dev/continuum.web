@@ -65,7 +65,7 @@ export function GroupTitleTile({
         onExpandedChange(!more);
       }}
       className={cn(
-        "inline-flex size-7 -translate-y-2 items-center justify-center rounded-[10px] bg-hover text-secondary transition-[transform,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
+        "absolute top-1/2 right-0 inline-flex size-7 -translate-y-[calc(50%+10px)] items-center justify-center rounded-[10px] bg-hover text-secondary transition-[transform,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4",
         more && "[&_svg]:rotate-180",
       )}
     >
@@ -88,7 +88,7 @@ export function GroupTitleTile({
         compactMeta
         details={
           more ? (
-            <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary">
+            <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary max-[1023px]:mt-0">
               {total > 1 && (
                 <span className="mt-1.5 flex items-center gap-2">
                   <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
@@ -137,7 +137,7 @@ export function GroupTitleTile({
             </p>
           )}
           {nextParts && (
-            <p className="mb-2.5 truncate text-[12px] leading-[14px] text-secondary">
+            <p className="mb-1 truncate text-[12px] leading-[14px] text-secondary">
               <span className="text-muted">Continue from: </span>
               {nextParts.code}
             </p>

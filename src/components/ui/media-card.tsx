@@ -242,13 +242,13 @@ export function MediaCard({
           {metaAction ? (
             <span
               className={cn(
-                "flex items-center gap-2",
+                "relative flex items-center gap-2",
                 compactMeta ? "mt-0" : "mt-[3px]",
               )}
             >
               <span
                 className={cn(
-                  "block min-w-0 truncate text-secondary",
+                  "block min-w-0 truncate pr-8 text-secondary",
                   look.meta,
                   compactMeta && "leading-[14px]",
                 )}

@@ -106,7 +106,7 @@ export function GroupTitleRow({
           className="aspect-auto size-full rounded-[10px]"
         />
       </button>
-      <div className="flex min-w-0 flex-1 flex-col max-[1023px]:col-start-2 max-[1023px]:row-start-1">
+      <div className="flex min-w-0 flex-1 flex-col max-[1023px]:col-start-2 max-[1023px]:row-start-1 max-[1023px]:pr-8">
         {/* With the progress tucked away, the type sits beside the name. */}
         <div
           className={cn(
@@ -122,7 +122,7 @@ export function GroupTitleRow({
             title={item.title}
             // Its `after` layer covers the row, so a click anywhere opens it.
             className={cn(
-              "block w-full cursor-pointer truncate rounded-sm text-left text-[13px] font-bold after:absolute after:inset-0 after:rounded-[16px] min-[720px]:text-[15px]",
+              "block w-full cursor-pointer truncate rounded-sm text-left text-[13px] leading-4 font-bold after:absolute after:inset-0 after:rounded-[16px] min-[720px]:text-[15px] min-[720px]:leading-normal",
               // Beside the type, the name takes only the room it needs.
               beside &&
                 "max-[1023px]:w-auto max-[1023px]:min-w-0 max-[1023px]:shrink",
@@ -145,7 +145,7 @@ export function GroupTitleRow({
           {ongoing ? (
             <p
               className={cn(
-                "mt-0.5 flex min-w-0 items-center gap-2.5 text-[12px] text-secondary min-[720px]:text-[13px]",
+                "mt-0.5 flex min-w-0 items-center gap-2.5 text-[12px] leading-4 text-secondary max-[1023px]:mt-0 min-[720px]:text-[13px] min-[720px]:leading-normal",
                 beside &&
                   "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
               )}
@@ -164,7 +164,7 @@ export function GroupTitleRow({
             <>
               <p
                 className={cn(
-                  "-mt-0.5 truncate text-[12px] text-secondary min-[720px]:mt-0.5 min-[720px]:text-[13px]",
+                  "mt-0 truncate text-[12px] leading-4 text-secondary min-[720px]:mt-0.5 min-[720px]:text-[13px] min-[720px]:leading-normal",
                   beside &&
                     "max-[1023px]:mt-0 max-[1023px]:min-w-fit max-[1023px]:shrink-0",
                 )}
@@ -196,10 +196,10 @@ export function GroupTitleRow({
             <p
               className={cn(
                 "pr-32 text-muted min-[1024px]:hidden",
-                // Open, it matches the last-read line; tucked, it is smaller and closer to the title.
+                // Open, it matches the last-read line; closed, it is smaller. The gap above is the same either way.
                 shown
-                  ? "mt-0.5 text-[12px] min-[720px]:text-[13px]"
-                  : "mt-0 text-[11px] leading-[14px]",
+                  ? "text-[12px] leading-4 min-[720px]:text-[13px]"
+                  : "text-[11px] leading-4",
               )}
             >
               <Marquee>
@@ -229,7 +229,7 @@ export function GroupTitleRow({
           <PickStatus status={statusOf(item.entries)} />
         </span>
       ) : (
-        <div className="relative z-10 flex shrink-0 items-center gap-2 max-[1023px]:col-start-3 max-[1023px]:row-start-1 max-[1023px]:self-start">
+        <div className="relative z-10 flex shrink-0 items-center gap-2 max-[1023px]:absolute max-[1023px]:top-2.5 max-[1023px]:right-2.5">
           <span className="max-[1023px]:hidden">
             <StatusPill status={statusOf(item.entries)} />
           </span>
