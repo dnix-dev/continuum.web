@@ -1,5 +1,6 @@
 "use client";
 
+import { inGroup } from "@/lib/membership";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { CloseIcon, PlusIcon } from "@/components/ui/icons";
@@ -36,14 +37,14 @@ export function AddToGroup({
   // Titles with no group, and this group's own (shown, but not to be picked).
   const term = query.trim().toLowerCase();
   const rows: PickerRow[] = library
-    .filter((item) => !item.groupId || item.groupId === groupId)
+    .filter((item) => !inGroup(item, groupId))
     .filter((item) => !term || item.title.toLowerCase().includes(term))
     .map((item) => ({
       id: item.id,
       title: item.title,
       meta: titleMeta(item),
       posterUrl: item.posterUrl,
-      inGroup: item.groupId === groupId,
+      inGroup: inGroup(item, groupId),
     }))
     .sort((a, b) => Number(a.inGroup) - Number(b.inGroup));
   const picked = rows.find((row) => !row.inGroup && row.id === chosen);

@@ -131,7 +131,7 @@ export function ItemActions({
           message={`“${item.title}” will leave “${groups[item.groupId]}”. Its progress and notes stay.`}
           confirmLabel="Remove"
           onConfirm={() => {
-            removeFromGroup(item.id);
+            removeFromGroup(item.groupId ?? "", item.id);
             setOpen(null);
           }}
           onCancel={() => setOpen(null)}

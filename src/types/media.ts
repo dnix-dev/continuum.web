@@ -49,7 +49,8 @@ export interface MediaItem {
   title: string;
   year?: number; // may be unknown for your own titles
   custom?: boolean; // added by hand, not from search
-  groupId?: string; // titles that belong together
+  groupId?: string; // the first group the title is in
+  groupIds?: string[]; // every group the title is in
   tag?: string; // "Live action", "Fan-made" and so on
   addedAt?: number; // when it was added to the library, in ms
   updatedAt?: number; // last change, in ms; the sidebar sorts by it

@@ -10,6 +10,7 @@ import { mergeRows } from "./rows";
 export const ITEM_INCLUDE = {
   customType: true,
   entries: true,
+  memberships: { orderBy: { addedAt: "asc" } },
   catalogTitle: { include: { entries: true } },
 } satisfies Prisma.LibraryItemInclude;
 
@@ -60,6 +61,7 @@ export function removedFilmsOf(record: ItemRecord): number[] | undefined {
 
 export function toMediaItem(record: ItemRecord): MediaItem {
   const catalog = record.catalogTitle;
+  const groupIds = record.memberships.map((membership) => membership.groupId);
   return {
     id: record.id,
     type: typeOf(record),
@@ -72,7 +74,8 @@ export function toMediaItem(record: ItemRecord): MediaItem {
     sourceId: catalog
       ? `${catalog.source.toLowerCase()}:${catalog.externalId}`
       : undefined,
-    groupId: record.groupId ?? undefined,
+    groupId: groupIds[0],
+    groupIds,
     tag: record.tag ?? undefined,
     notes: record.notes ?? undefined,
     rating: record.rating ?? undefined,

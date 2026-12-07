@@ -1,3 +1,4 @@
+import { groupsOf, inGroup } from "@/lib/membership";
 import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import type { MediaItem, MediaType } from "@/types/media";
@@ -78,7 +79,7 @@ export function filterLibrary(library: MediaItem[], filter: LibraryFilter) {
         (filter.group === "all" ||
           (filter.group === "any"
             ? Boolean(item.groupId)
-            : item.groupId === filter.group)) &&
+            : inGroup(item, filter.group))) &&
         (!filter.tag ||
           filter.tag === "all" ||
           item.entries.some((entry) => entry.tag === filter.tag)),
@@ -160,8 +161,8 @@ export function categoriesIn(library: MediaItem[]): Category[] {
 export function groupsIn(library: MediaItem[], groups: Record<string, string>) {
   const counts = new Map<string, number>();
   for (const item of library)
-    if (item.groupId && groups[item.groupId])
-      counts.set(item.groupId, (counts.get(item.groupId) ?? 0) + 1);
+    for (const id of groupsOf(item))
+      if (groups[id]) counts.set(id, (counts.get(id) ?? 0) + 1);
   return [...counts]
     .map(([id, count]) => ({ id, name: groups[id], count }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));

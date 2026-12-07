@@ -1,5 +1,6 @@
 "use client";
 
+import { groupsOf, inGroup } from "@/lib/membership";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClearFiltersButton } from "@/components/library/clear-filters-button";
 import { LibraryList } from "@/components/library/library-list";
@@ -106,13 +107,13 @@ export function LibraryView({
   const tagList = tagsIn(library);
   // The groups that have a title in what is shown, in the order they first appear.
   const groupTiles = groupList.length
-    ? [...new Set(shown.flatMap((item) => item.groupId ?? []))].flatMap((id) =>
+    ? [...new Set(shown.flatMap((item) => groupsOf(item)))].flatMap((id) =>
         groups[id]
           ? [
               {
                 id,
                 name: groups[id],
-                items: library.filter((item) => item.groupId === id),
+                items: library.filter((item) => inGroup(item, id)),
               },
             ]
           : [],
@@ -380,7 +381,7 @@ export function LibraryView({
       {groups[filter.group] && (
         <GroupBanner
           name={groups[filter.group]}
-          items={library.filter((item) => item.groupId === filter.group)}
+          items={library.filter((item) => inGroup(item, filter.group))}
           onOpen={() => showView({ name: "group", id: filter.group })}
         />
       )}

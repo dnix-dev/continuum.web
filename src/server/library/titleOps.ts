@@ -50,7 +50,7 @@ async function customTypeId(tx: Tx, userId: string, type: MediaType) {
 
 /** Groups and custom types exist only while a title uses them. */
 async function tidy(tx: Tx, userId: string) {
-  await tx.group.deleteMany({ where: { userId, items: { none: {} } } });
+  await tx.group.deleteMany({ where: { userId, memberships: { none: {} } } });
   await tx.customType.deleteMany({ where: { userId, items: { none: {} } } });
 }
 
@@ -171,19 +171,40 @@ export async function applyTitleOp(
       await tx.group.create({
         data: { id: op.groupId, userId, name: op.name },
       });
+      await tx.groupMembership.createMany({
+        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
+        skipDuplicates: true,
+      });
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
-        data: { groupId: op.groupId, updatedAt: new Date() },
+        data: { updatedAt: new Date() },
       });
       await tidy(tx, userId);
       return;
 
-    case "setGroup":
+    case "addToGroup":
       await ownItems(tx, userId, op.itemIds);
-      if (op.groupId) await ownGroup(tx, userId, op.groupId);
+      await ownGroup(tx, userId, op.groupId);
+      await tx.groupMembership.createMany({
+        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
+        skipDuplicates: true,
+      });
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
-        data: { groupId: op.groupId, updatedAt: new Date() },
+        data: { updatedAt: new Date() },
+      });
+      return;
+
+    case "removeFromGroup":
+      await ownItems(tx, userId, op.itemIds);
+      await ownGroup(tx, userId, op.groupId);
+      // Only this group's place goes; the title stays in any other group.
+      await tx.groupMembership.deleteMany({
+        where: { groupId: op.groupId, itemId: { in: op.itemIds } },
+      });
+      await tx.libraryItem.updateMany({
+        where: { id: { in: op.itemIds }, userId },
+        data: { updatedAt: new Date() },
       });
       await tidy(tx, userId);
       return;

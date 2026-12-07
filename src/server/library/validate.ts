@@ -276,11 +276,12 @@ export function parseOp(value: unknown): LibraryOp {
         name: text(data.name, 120, "name"),
         itemIds: itemIds(),
       };
-    case "setGroup":
+    case "addToGroup":
+    case "removeFromGroup":
       return {
         type: data.type,
+        groupId: id(data.groupId),
         itemIds: itemIds(),
-        groupId: data.groupId === null ? null : id(data.groupId),
       };
     case "renameGroup":
       return {

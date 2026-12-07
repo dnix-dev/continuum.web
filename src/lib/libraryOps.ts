@@ -85,7 +85,8 @@ export type LibraryOp =
     }
   | { type: "removeItems"; itemIds: string[] }
   | { type: "createGroup"; groupId: string; name: string; itemIds: string[] }
-  | { type: "setGroup"; itemIds: string[]; groupId: string | null }
+  | { type: "addToGroup"; groupId: string; itemIds: string[] }
+  | { type: "removeFromGroup"; groupId: string; itemIds: string[] }
   | { type: "renameGroup"; groupId: string; name: string };
 
 export type SaveResult =

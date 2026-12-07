@@ -1,3 +1,4 @@
+import { inGroup } from "@/lib/membership";
 import { lastProgress, titleLastInfo } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem, MediaType } from "@/types/media";
@@ -41,7 +42,7 @@ export const normalizeName = (name: string) => name.trim().toLowerCase();
 
 export const groupMembers = (library: MediaItem[], id: string) =>
   library
-    .filter((item) => item.groupId === id)
+    .filter((item) => inGroup(item, id))
     .sort((a, b) => tagRank(a) - tagRank(b) || typeRank(a) - typeRank(b));
 
 export type LibraryRow =

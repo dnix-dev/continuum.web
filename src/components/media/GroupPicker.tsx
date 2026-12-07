@@ -1,5 +1,6 @@
 "use client";
 
+import { inGroup } from "@/lib/membership";
 import { useState, type RefObject } from "react";
 import {
   GroupPicker as TitleList,
@@ -35,7 +36,7 @@ export function GroupPicker({
     .map(([id, name]) => ({
       id,
       name,
-      members: library.filter((other) => other.groupId === id),
+      members: library.filter((other) => inGroup(other, id)),
     }))
     .filter((group) => group.members.length > 0)
     .sort((a, b) => a.name.localeCompare(b.name))

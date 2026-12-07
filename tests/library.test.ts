@@ -441,14 +441,49 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       "custom:listen:episode:Podcast",
     );
     await save(alice, {
-      type: "setGroup",
+      type: "removeFromGroup",
+      groupId: `g-${run}`,
       itemIds: [pod, show],
-      groupId: null,
     });
     await save(alice, { type: "removeItems", itemIds: [pod] });
     data = await load(alice);
     assert.deepEqual(data.groups, {});
     assert.equal(await db.customType.count({ where: { userId: alice } }), 0);
+  });
+
+  test("a title can be in two groups, and leaving one keeps the other", async () => {
+    const one = `m1-${run}`;
+    const two = `m2-${run}`;
+    await save(alice, {
+      type: "createGroup",
+      groupId: two,
+      name: "Two",
+      itemIds: [show],
+    });
+    await save(alice, {
+      type: "createGroup",
+      groupId: one,
+      name: "One",
+      itemIds: [show],
+    });
+    assert.deepEqual(
+      [...(await item(alice, show)).groupIds!].sort(),
+      [one, two].sort(),
+    );
+    await save(alice, {
+      type: "removeFromGroup",
+      groupId: one,
+      itemIds: [show],
+    });
+    assert.deepEqual((await item(alice, show)).groupIds, [two]);
+    // Tidy up, so the group tests after this start from no groups.
+    await save(alice, {
+      type: "removeFromGroup",
+      groupId: two,
+      itemIds: [show],
+    });
+    assert.equal((await load(alice)).groups[one], undefined);
+    assert.equal((await load(alice)).groups[two], undefined);
   });
 
   test("view choices don't count as edits", async () => {
@@ -488,7 +523,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       { type: "removeEntry", itemId: show, entryId: `${show}-1` },
       { type: "updateItem", itemId: show, notes: "Hacked" },
       { type: "removeItems", itemIds: [show] },
-      { type: "setGroup", itemIds: [show], groupId: null },
+      { type: "removeFromGroup", groupId: `bg-${run}`, itemIds: [show] },
       { type: "createGroup", groupId: `x-${run}`, name: "x", itemIds: [show] },
       {
         type: "addCustom",
@@ -499,7 +534,11 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     for (const op of attempts) await assert.rejects(save(bob, op), op.type);
     // Nor put their own title into Bob's group, or an entry from elsewhere.
     await assert.rejects(
-      save(alice, { type: "setGroup", itemIds: [show], groupId: `bg-${run}` }),
+      save(alice, {
+        type: "addToGroup",
+        itemIds: [show],
+        groupId: `bg-${run}`,
+      }),
     );
     await assert.rejects(
       save(alice, {

@@ -19,6 +19,7 @@ import {
 import type { Groups } from "@/lib/group";
 import { newId } from "@/lib/ids";
 import type { LibraryData, LibraryOp } from "@/lib/libraryOps";
+import { groupsOf, inGroup, withGroups } from "@/lib/membership";
 import type {
   Entry,
   MediaItem,
@@ -76,7 +77,7 @@ interface LibraryContextValue {
   groups: Groups;
   createGroup: (name: string, itemIds: string[]) => void;
   addToGroup: (groupId: string, itemIds: string[]) => void;
-  removeFromGroup: (itemId: string) => void;
+  removeFromGroup: (groupId: string, itemId: string) => void;
   renameGroup: (groupId: string, name: string) => void;
   /** Keeps every title, without the group. */
   dissolveGroup: (groupId: string) => void;
@@ -490,43 +491,61 @@ export function LibraryProvider({
     send({ type: "removeItems", itemIds });
   };
 
-  const setGroup = (itemIds: string[], groupId: string | undefined) => {
+  // Adds the group to each title's groups; a title keeps the others it is in.
+  const joinGroup = (groupId: string, itemIds: string[]) => {
     setLibrary((items) =>
       items.map((item) =>
-        itemIds.includes(item.id) ? touch({ ...item, groupId }) : item,
+        itemIds.includes(item.id) && !inGroup(item, groupId)
+          ? touch(withGroups(item, [...groupsOf(item), groupId]))
+          : item,
       ),
     );
   };
 
   const addToGroup = (groupId: string, itemIds: string[]) => {
-    setGroup(itemIds, groupId);
-    send({ type: "setGroup", itemIds, groupId });
+    joinGroup(groupId, itemIds);
+    send({ type: "addToGroup", groupId, itemIds });
   };
 
   const createGroup = (name: string, itemIds: string[]) => {
     const groupId = newId();
     setGroups((current) => ({ ...current, [groupId]: name }));
-    setGroup(itemIds, groupId);
+    joinGroup(groupId, itemIds);
     send({ type: "createGroup", groupId, name, itemIds });
   };
 
-  const removeFromGroup = (itemId: string) => {
-    setGroup([itemId], undefined);
-    send({ type: "setGroup", itemIds: [itemId], groupId: null });
+  // Takes the title out of this group only.
+  const leaveGroup = (groupId: string, itemIds: string[]) =>
+    setLibrary((items) =>
+      items.map((item) =>
+        itemIds.includes(item.id) && inGroup(item, groupId)
+          ? touch(
+              withGroups(
+                item,
+                groupsOf(item).filter((id) => id !== groupId),
+              ),
+            )
+          : item,
+      ),
+    );
+
+  const removeFromGroup = (groupId: string, itemId: string) => {
+    leaveGroup(groupId, [itemId]);
+    send({ type: "removeFromGroup", groupId, itemIds: [itemId] });
   };
 
   const dissolveGroup = (groupId: string) => {
     const itemIds = library
-      .filter((item) => item.groupId === groupId)
+      .filter((item) => inGroup(item, groupId))
       .map((item) => item.id);
-    setGroup(itemIds, undefined);
-    send({ type: "setGroup", itemIds, groupId: null });
+    leaveGroup(groupId, itemIds);
+    send({ type: "removeFromGroup", groupId, itemIds });
   };
 
   const renameGroup = (groupId: string, name: string) => {
     setGroups((current) => ({ ...current, [groupId]: name }));
     setLibrary((items) =>
-      items.map((item) => (item.groupId === groupId ? touch(item) : item)),
+      items.map((item) => (inGroup(item, groupId) ? touch(item) : item)),
     );
     send({ type: "renameGroup", groupId, name });
   };

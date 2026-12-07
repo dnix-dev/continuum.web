@@ -79,7 +79,7 @@ export function GroupView({ id }: { id: string }) {
 
   const remove = () => {
     const ids = [...picked];
-    ids.forEach((itemId) => removeFromGroup(itemId));
+    ids.forEach((itemId) => removeFromGroup(id, itemId));
     setConfirming(false);
     show({
       variant: "success",
