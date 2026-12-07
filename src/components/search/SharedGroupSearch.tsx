@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { searchSharedGroups } from "@/app/app/actions";
 import { MIN_LENGTH } from "@/components/search/useTitleSearch";
 import { CoverStack } from "@/components/library/cover-stack";
+import { kindsLine } from "@/lib/kindsLine";
 import type {
   GroupAnswer,
   SharedGroupHit,
@@ -97,10 +98,13 @@ export function SharedGroupSearch({
   );
 }
 
-/** One shared group: opens its page, where adding is confirmed. */
-export /** One shared group as a tile, for the grid on an empty dashboard. */
-function GroupTile({ group }: { group: SharedGroupHit }) {
-  const count = `${group.count} ${group.count === 1 ? "title" : "titles"}`;
+/** "Imported 1 time", "Imported 12 times". */
+const importedWords = (times: number) =>
+  `Imported ${times} ${times === 1 ? "time" : "times"}`;
+
+/** One shared group as a tile, for the grid on an empty dashboard. */
+export function GroupTile({ group }: { group: SharedGroupHit }) {
+  const kinds = kindsLine(group.kinds);
   return (
     <Link
       href={`/share/${group.token}`}
@@ -115,16 +119,20 @@ function GroupTile({ group }: { group: SharedGroupHit }) {
         <p className="truncate text-[15px] font-semibold text-primary">
           {group.name}
         </p>
-        <p className="truncate text-[12.5px] text-secondary">
-          {count} · shared by {group.sharer.name}
+        <p className="text-[12.5px] leading-4 text-secondary">
+          {kinds} · shared by {group.sharer.name}
+        </p>
+        <p className="text-[12.5px] leading-4 text-secondary">
+          {importedWords(group.imports)}
         </p>
       </div>
     </Link>
   );
 }
 
+/** One shared group: opens its page, where adding is confirmed. */
 function GroupRow({ group }: { group: SharedGroupHit }) {
-  const count = `${group.count} ${group.count === 1 ? "title" : "titles"}`;
+  const kinds = kindsLine(group.kinds);
   return (
     <li>
       <Link
@@ -143,7 +151,10 @@ function GroupRow({ group }: { group: SharedGroupHit }) {
             {group.name}
           </p>
           <p className="truncate text-[12.5px] text-secondary">
-            {count} · shared by {group.sharer.name}
+            {kinds} · shared by {group.sharer.name}
+          </p>
+          <p className="truncate text-[12.5px] text-secondary">
+            {importedWords(group.imports)}
           </p>
         </div>
       </Link>

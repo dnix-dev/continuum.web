@@ -1,6 +1,8 @@
 // Shared groups that others made, found by name when adding titles. A
 // person's own groups never show to them here, and nothing shows at all when
 // they have turned the setting off.
+import type { MediaType as DbType } from "@/generated/prisma/client";
+import type { MediaType } from "@/types/media";
 import { db } from "@/server/db";
 import { pictureOf } from "@/server/sharing/shared";
 
@@ -9,6 +11,10 @@ export type SharedGroupHit = {
   name: string;
   /** Titles from search, as the shared page lists them. */
   count: number;
+  /** How many times it has been copied: anonymous, shown as a number. */
+  imports: number;
+  /** How many of each kind of title, from search only. */
+  kinds: { type: MediaType; count: number }[];
   /** The first three titles from search, for the stacked covers. */
   covers: { id: string; title: string; posterUrl?: string }[];
   sharer: { name: string; picture?: { src: string } };
@@ -51,9 +57,10 @@ const MEMBERSHIP_SELECT = {
   item: {
     select: {
       id: true,
+      type: true,
       catalogTitleId: true,
       customTypeId: true,
-      catalogTitle: { select: { title: true, posterUrl: true } },
+      catalogTitle: { select: { title: true, posterUrl: true, type: true } },
     },
   },
 } as const;
@@ -61,23 +68,47 @@ const MEMBERSHIP_SELECT = {
 type Found = {
   name: string;
   shareToken: string | null;
+  importCount: number;
   user: { name: string; image: string | null };
   memberships: {
     item: {
       id: string;
+      type: DbType | null;
       catalogTitleId: string | null;
       customTypeId: string | null;
-      catalogTitle: { title: string; posterUrl: string | null } | null;
+      catalogTitle: {
+        title: string;
+        posterUrl: string | null;
+        type: DbType;
+      } | null;
     };
   }[];
 }[];
+
+/** Counts of each kind, from the titles a group has from search. */
+function kindsOf(
+  shareable: { type: MediaType }[],
+): { type: MediaType; count: number }[] {
+  const counts = new Map<MediaType, number>();
+  for (const { type } of shareable)
+    counts.set(type, (counts.get(type) ?? 0) + 1);
+  return [...counts].map(([type, count]) => ({ type, count }));
+}
 
 // A group with nothing from search has nothing to add, so it is left out.
 function toHits(found: Found): SharedGroupHit[] {
   return found.flatMap((group): SharedGroupHit[] => {
     const shareable = group.memberships.flatMap(({ item }) =>
       item.catalogTitleId && !item.customTypeId && item.catalogTitle
-        ? [{ id: item.id, catalog: item.catalogTitle }]
+        ? [
+            {
+              id: item.id,
+              type: (
+                item.type ?? item.catalogTitle.type
+              ).toLowerCase() as MediaType,
+              catalog: item.catalogTitle,
+            },
+          ]
         : [],
     );
     if (!group.shareToken || shareable.length === 0) return [];
@@ -86,6 +117,8 @@ function toHits(found: Found): SharedGroupHit[] {
         token: group.shareToken,
         name: group.name,
         count: shareable.length,
+        imports: group.importCount,
+        kinds: kindsOf(shareable),
         covers: shareable.slice(0, 3).map(({ id, catalog }) => ({
           id,
           title: catalog.title,
