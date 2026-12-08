@@ -66,8 +66,8 @@ export function GroupUpdates({
         ref={button}
         type="button"
         onClick={check}
-        aria-label="Check for new titles"
-        title="Check for new titles"
+        aria-label="Check updates"
+        title="Check updates"
         aria-haspopup="dialog"
         className={cn(
           "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px]",

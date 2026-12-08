@@ -147,7 +147,7 @@ export function CollectionCheckButton({
   return (
     <button
       type="button"
-      aria-label="Check for new films"
+      aria-label="Check updates"
       aria-busy={checking}
       disabled={checking}
       onClick={() => void check()}
@@ -161,7 +161,7 @@ export function CollectionCheckButton({
         <RefreshIcon />
       </span>
       <span className="min-[1025px]:max-[1401px]:sr-only">
-        {checking ? "Checking TMDB…" : "Check for new films"}
+        {checking ? "Checking…" : "Check updates"}
       </span>
     </button>
   );

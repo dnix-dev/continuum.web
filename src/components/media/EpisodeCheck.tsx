@@ -116,11 +116,11 @@ export type EpisodeCheckState = ReturnType<typeof useEpisodeCheck>;
 
 /** The icon button for the title's header; its words are the tooltip. */
 export function EpisodeCheckButton({
-  state: { noun, checking, check },
+  state: { checking, check },
 }: {
   state: EpisodeCheckState;
 }) {
-  const label = `Check for new ${noun}s`;
+  const label = "Check updates";
   return (
     <button
       type="button"
