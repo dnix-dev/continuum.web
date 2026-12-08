@@ -91,8 +91,11 @@ export function PosterButton({
           <PencilIcon />
         </span>
       ) : (
-        <span className="rounded-sm bg-raised px-2 py-1 text-caption font-medium text-primary shadow-sm">
-          Add poster
+        // A solid raised base under the hover tint, so the label reads on any poster.
+        <span className="w-full rounded-sm bg-raised">
+          <span className="block rounded-sm bg-hover px-2 py-1 text-center text-caption font-medium text-primary">
+            Add poster
+          </span>
         </span>
       )}
     </button>
