@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { Button } from "./Button";
 import { Modal, MODAL_BUTTON } from "./modal/Modal";
 
@@ -19,7 +19,8 @@ export function ConfirmDialog({
   destructive = true,
 }: {
   title: string;
-  message: string;
+  /** Plain words, or marked-up ones such as a name in bold. */
+  message: ReactNode;
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -59,7 +60,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="break-words">{message}</p>
+      <div className="break-words">{message}</div>
     </Modal>
   );
 }

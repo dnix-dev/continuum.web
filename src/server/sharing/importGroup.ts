@@ -4,6 +4,9 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
 import { applyOp } from "@/server/library/apply";
+import { typeLabel } from "@/lib/mediaTypes";
+import { statusOf, type Status } from "@/lib/status";
+import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 
 export type ImportResult =
@@ -65,16 +68,30 @@ export async function importSharedGroup(
       itemIds.push(added.id);
     }
 
-    const groupId = randomUUID();
-    await applyOp(
-      userId,
-      parseOp({
-        type: "createGroup",
-        groupId,
-        name: group.name,
-        itemIds: [...new Set(itemIds)],
-      }),
-    );
+    // A group already called the same (ignoring case) takes the titles, so the
+    // library does not end up with two groups of one name.
+    const sameName = await sameNamedGroup(userId, group.name);
+    const groupId = sameName?.id ?? randomUUID();
+    if (sameName) {
+      await applyOp(
+        userId,
+        parseOp({
+          type: "addToGroup",
+          groupId,
+          itemIds: [...new Set(itemIds)],
+        }),
+      );
+    } else {
+      await applyOp(
+        userId,
+        parseOp({
+          type: "createGroup",
+          groupId,
+          name: group.name,
+          itemIds: [...new Set(itemIds)],
+        }),
+      );
+    }
     // Counted anonymously, for the presets on the dashboard.
     await db.group.updateMany({
       where: { shareToken: token },
@@ -85,4 +102,91 @@ export async function importSharedGroup(
     console.error("Importing a shared group failed:", error);
     return { ok: false, reason: "failed" };
   }
+}
+
+/** A title the viewer already has, as the confirm lists it. */
+export type KeptTitle = {
+  name: string;
+  /** The type's label, e.g. "TV Series". */
+  type: string;
+  year?: number;
+  posterUrl?: string;
+  /** Done, ongoing (progress) or not started, from the viewer's own rows. */
+  status: Status;
+  /** Entries watched, and entries in all, as the title's own row counts them. */
+  watched: number;
+  total: number;
+};
+
+export type ImportPreview =
+  | {
+      ok: true;
+      name: string;
+      count: number;
+      /** Titles the viewer already has: these keep their progress and notes. */
+      keptTitles: KeptTitle[];
+      mergeInto?: string;
+    }
+  | { ok: false; reason: "gone" | "empty" | "own" };
+
+/**
+ * What adding would do, shown before the viewer confirms: how many titles
+ * they already have (kept with their progress), and whether the group will
+ * join one they already have of the same name.
+ */
+export async function previewSharedGroup(
+  userId: string,
+  token: string,
+): Promise<ImportPreview> {
+  const group = await db.group.findUnique({
+    where: { shareToken: token },
+    include: {
+      memberships: {
+        include: { item: { include: { catalogTitle: true } } },
+      },
+    },
+  });
+  if (!group) return { ok: false, reason: "gone" };
+  if (group.userId === userId) return { ok: false, reason: "own" };
+  const catalogIds = group.memberships.flatMap(({ item }) =>
+    item.catalogTitle && !item.customTypeId ? [item.catalogTitle.id] : [],
+  );
+  const count = new Set(catalogIds).size;
+  if (count === 0) return { ok: false, reason: "empty" };
+  const owned = await db.libraryItem.findMany({
+    where: { userId, catalogTitleId: { in: catalogIds } },
+    include: ITEM_INCLUDE,
+    orderBy: { id: "asc" },
+  });
+  // Name, kind, year, poster and progress, as the viewer sees them.
+  const keptTitles: KeptTitle[] = owned.map((item) => {
+    const catalog = item.catalogTitle;
+    const entries = rowsOf(item).map((row) => row.entry);
+    return {
+      name: item.title ?? catalog?.title ?? "Untitled",
+      type: typeLabel(typeOf(item)),
+      year: item.year ?? catalog?.year ?? undefined,
+      posterUrl: item.posterUrl ?? catalog?.posterUrl ?? undefined,
+      status: statusOf(entries),
+      watched: entries.filter((entry) => entry.watched).length,
+      total: entries.length,
+    };
+  });
+  const same = await sameNamedGroup(userId, group.name);
+  return {
+    ok: true,
+    name: group.name,
+    count,
+    keptTitles,
+    mergeInto: same?.name,
+  };
+}
+
+/** A group the viewer already has with this name, ignoring case. */
+function sameNamedGroup(userId: string, name: string) {
+  return db.group.findFirst({
+    where: { userId, name: { equals: name, mode: "insensitive" } },
+    orderBy: { id: "asc" },
+    select: { id: true, name: true },
+  });
 }

@@ -41,13 +41,7 @@ export function SharedGroupView({
             You shared this group, so it is already in your library.
           </p>
         ) : (
-          titles.length > 0 && (
-            <ImportGroup
-              token={token}
-              name={group.name}
-              count={titles.length}
-            />
-          )
+          titles.length > 0 && <ImportGroup token={token} />
         )}
       </header>
 

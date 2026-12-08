@@ -128,7 +128,16 @@ export function SearchResults({
     const id = await addItem(result, chapters);
     setAdding(undefined);
     if (!id) return; // The save error is already on screen.
-    if (groupId) addToGroup(groupId, [id]);
+    if (groupId) {
+      addToGroup(groupId, [id]);
+      // Adding to a group is often several in a row, so the page stays put.
+      show({
+        variant: "success",
+        title: "Added to group",
+        description: result.title,
+      });
+      return;
+    }
     showView({ name: "media", id });
   };
 

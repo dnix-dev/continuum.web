@@ -14,6 +14,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   let load: typeof import("@/server/library/load").loadLibrary;
   let loadShared: typeof import("@/server/sharing/shared").loadSharedGroup;
   let importGroup: typeof import("@/server/sharing/importGroup").importSharedGroup;
+  let previewGroup: typeof import("@/server/sharing/importGroup").previewSharedGroup;
   let searchGroups: typeof import("@/server/sharing/searchGroups").searchSharedGroups;
   let setSharing: typeof import("@/server/sharing/searchGroups").setShowSharedGroups;
   let presets: typeof import("@/server/sharing/searchGroups").topSharedGroups;
@@ -55,7 +56,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     ({ applyOp } = await import("@/server/library/apply"));
     ({ loadLibrary: load } = await import("@/server/library/load"));
     ({ loadSharedGroup: loadShared } = await import("@/server/sharing/shared"));
-    ({ importSharedGroup: importGroup } =
+    ({ importSharedGroup: importGroup, previewSharedGroup: previewGroup } =
       await import("@/server/sharing/importGroup"));
     ({
       searchSharedGroups: searchGroups,
@@ -821,6 +822,52 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
 
     assert.equal((await loadShared(token, alice))?.mine, true);
     assert.equal((await loadShared(token, bob))?.mine, false);
+
+    await save(alice, { type: "unshareGroup", groupId });
+  });
+
+  test("importing joins a group you already have with the same name, not a second one", async () => {
+    const groupId = `sg-${run}`;
+    await save(alice, { type: "shareGroup", groupId });
+    const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+      .shareToken!;
+
+    const erin = await newUser("erin");
+    const own = `erin-own-${run}`;
+    await save(erin, {
+      type: "addCustom",
+      itemId: own,
+      input: { title: "Own", type: "series", count: 1, done: 0 },
+    });
+    const erinGroup = `erin-g-${run}`;
+    await save(erin, {
+      type: "createGroup",
+      groupId: erinGroup,
+      name: "SHARED list",
+      itemIds: [own],
+    });
+    const groupsBefore = await db.group.count({ where: { userId: erin } });
+
+    // The confirm is told it will join her group, and that none are kept yet.
+    const preview = await previewGroup(erin, token);
+    assert.ok(preview.ok);
+    if (!preview.ok) return;
+    assert.equal(preview.mergeInto, "SHARED list");
+    assert.deepEqual(preview.keptTitles, []);
+    assert.equal(preview.count, 1);
+
+    const result = await importGroup(erin, token);
+    assert.ok(result.ok, "erin can add the group");
+    assert.equal(result.groupId, erinGroup, "it joins her group of that name");
+    assert.equal(
+      await db.group.count({ where: { userId: erin } }),
+      groupsBefore,
+      "no second group of that name",
+    );
+    const members = (await load(erin)).items.filter((entry) =>
+      entry.groupIds?.includes(erinGroup),
+    );
+    assert.equal(members.length, 2, "her own title and the copied one");
 
     await save(alice, { type: "unshareGroup", groupId });
   });

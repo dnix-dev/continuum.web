@@ -12,9 +12,16 @@ import {
   type SearchState,
 } from "@/components/search/useTitleSearch";
 import { Button } from "@/components/ui/Button";
-import { BookIcon, GridIcon, LayersIcon, TvIcon } from "@/components/ui/icons";
+import {
+  BookIcon,
+  ChevronLeftIcon,
+  GridIcon,
+  LayersIcon,
+  TvIcon,
+} from "@/components/ui/icons";
 import { CollectionFilmForm } from "@/components/media/CollectionFilmForm";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { groupPill } from "@/components/group/groupPill";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import {
@@ -69,7 +76,7 @@ export function SearchView({
       : chosenTab;
   const scope = titleScopeOf(tab);
   const state = useTitleSearch(query, attempt, entered, scope, tab !== "group");
-  const { view } = useView();
+  const { view, showView } = useView();
   const searchBox = useRef<HTMLInputElement>(null);
 
   // Ready to type on arrival, and again each time ＋ is chosen.
@@ -104,10 +111,28 @@ export function SearchView({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-large-title font-semibold">Add</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-large-title font-semibold">Add</h1>
+        {groupId && (
+          <button
+            type="button"
+            aria-label={`Back to ${groups[groupId]}`}
+            title={groups[groupId]}
+            onClick={() => showView({ name: "group", id: groupId })}
+            className={groupPill}
+          >
+            <ChevronLeftIcon />
+            <span className="max-w-[180px] truncate">{groups[groupId]}</span>
+          </button>
+        )}
+      </div>
       {groupId && (
         <p className="text-secondary">
-          What you add joins the “{groups[groupId]}” group.
+          What you add joins the “
+          <span className="font-semibold text-accent-hover">
+            {groups[groupId]}
+          </span>
+          ” group.
         </p>
       )}
       {collectionId && (
