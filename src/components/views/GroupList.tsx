@@ -75,7 +75,7 @@ export function GroupList({ groups }: { groups: GroupEntry[] }) {
                   <span className="flex w-[96px] shrink-0 justify-center">
                     <CoverStack
                       items={items}
-                      className="h-14 w-10 rounded-sm [&:not(:first-child)]:-ml-[14px]"
+                      className="h-14 w-10 rounded-sm [&:not(:first-child)]:-ml-[27px]"
                     />
                   </span>
                   <span className="min-w-0">

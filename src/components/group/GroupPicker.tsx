@@ -152,8 +152,8 @@ export function GroupPicker({
                 items={covers}
                 className={
                   grid
-                    ? "aspect-2/3 w-[50%] rounded-[10px] [&:not(:first-child)]:-ml-[25%]"
-                    : "h-[52px] w-9 rounded-[8px] [&:not(:first-child)]:-ml-[14px]"
+                    ? "aspect-2/3 w-[50%] rounded-[10px] [&:not(:first-child)]:-ml-[37.5%]"
+                    : "h-[52px] w-9 rounded-[8px] [&:not(:first-child)]:-ml-[25px]"
                 }
               />
             ) : (

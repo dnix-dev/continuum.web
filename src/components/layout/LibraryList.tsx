@@ -101,6 +101,16 @@ export function LibraryList({
                   ? row.item.posterUrl
                   : row.members.find((m) => m.posterUrl)?.posterUrl
               }
+              covers={
+                row.kind === "item"
+                  ? undefined
+                  : row.members.slice(0, 3).map((member) => ({
+                      // Three at most in the sidebar; the group's own page shows more.
+                      id: member.id,
+                      title: member.title,
+                      posterUrl: member.posterUrl,
+                    }))
+              }
               title={title}
               detail={detail}
               status={statusOf(

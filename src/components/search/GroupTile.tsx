@@ -20,7 +20,7 @@ export function GroupTile({ group }: { group: SharedGroupHit }) {
       <CoverStack
         items={group.covers}
         edgeClassName="pl-1"
-        className="h-24 w-16 rounded-[10px] min-[720px]:h-28 min-[720px]:w-[4.5rem] [&:not(:first-child)]:-ml-[26px] min-[720px]:[&:not(:first-child)]:-ml-[24px]"
+        className="h-24 w-16 rounded-[10px] min-[720px]:h-28 min-[720px]:w-[4.5rem] [&:not(:first-child)]:-ml-[45px] min-[720px]:[&:not(:first-child)]:-ml-[48px]"
       />
       <div className="min-w-0">
         <p className="truncate text-[15px] font-semibold text-primary">

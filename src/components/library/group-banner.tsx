@@ -29,7 +29,7 @@ export function GroupBanner({
       <div className="flex min-w-0 flex-1 items-center gap-4 max-sm:basis-full">
         <CoverStack
           items={items}
-          className="h-[50px] w-9 rounded-[10px] border-surface sm:h-[60px] sm:w-11 [&:not(:first-child)]:-ml-[18px]"
+          className="h-[50px] w-9 rounded-[10px] border-surface sm:h-[60px] sm:w-11 [&:not(:first-child)]:-ml-[27px] sm:[&:not(:first-child)]:-ml-[31px]"
         />
         <div className="min-w-0 flex-1">
           <p className="text-[11.5px] font-bold tracking-[0.05em] text-muted uppercase">

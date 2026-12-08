@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverStack } from "@/components/library/cover-stack";
 import { Poster } from "@/components/media/Poster";
 import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
 import { Tip } from "@/components/ui/tip";
@@ -47,13 +48,34 @@ function StatusChip({ status }: { status: Status }) {
 }
 
 /**
+ * A group's covers in the sidebar's 40px square: up to three, stacked as on the
+ * group's card.
+ */
+function GroupCovers({
+  covers,
+}: {
+  covers: { id: string; title: string; posterUrl?: string }[];
+}) {
+  return (
+    <CoverStack
+      items={covers}
+      // Three covers at 24px, each 8px further on: together they fill the 40px slot.
+      className="aspect-2/3 w-[24px] rounded-[5px] [&:not(:first-child)]:-ml-[16px]"
+      edgeClassName="flex size-10 shrink-0 items-center justify-center overflow-hidden"
+    />
+  );
+}
+
+/**
  * One title or group in the sidebar. Opened: a rounded-square cover, its name
  * and a line under it, and the stage as a chip. In the rail: the cover alone,
  * with a small dot for the stage, and everything it says in its name.
+ * A group shows its first three titles' covers, stacked.
  */
 export function SidebarRow({
   posterId,
   posterUrl,
+  covers,
   title,
   detail,
   status,
@@ -63,6 +85,8 @@ export function SidebarRow({
 }: {
   posterId: string;
   posterUrl?: string;
+  /** A group's titles: shown as a stack of covers instead of one poster. */
+  covers?: { id: string; title: string; posterUrl?: string }[];
   title: string;
   detail: string;
   status: Status;
@@ -88,12 +112,16 @@ export function SidebarRow({
           />
         )}
         <span className="relative">
-          <Poster
-            id={posterId}
-            title={title}
-            src={posterUrl}
-            className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
-          />
+          {covers ? (
+            <GroupCovers covers={covers} />
+          ) : (
+            <Poster
+              id={posterId}
+              title={title}
+              src={posterUrl}
+              className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
+            />
+          )}
           <span
             aria-hidden="true"
             className={cn(
@@ -125,12 +153,16 @@ export function SidebarRow({
           active ? "bg-accent/10" : "hover:bg-hover",
         )}
       >
-        <Poster
-          id={posterId}
-          title={title}
-          src={posterUrl}
-          className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
-        />
+        {covers ? (
+          <GroupCovers covers={covers} />
+        ) : (
+          <Poster
+            id={posterId}
+            title={title}
+            src={posterUrl}
+            className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
+          />
+        )}
         <span aria-hidden="true" className="min-w-0 flex-1">
           <span
             className={cn(

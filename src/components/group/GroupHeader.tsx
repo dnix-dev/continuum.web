@@ -90,7 +90,7 @@ export function GroupHeader({
         <CoverStack
           items={members}
           edgeClassName="max-[720px]:pl-0 min-[720px]:pl-1"
-          className="h-[52px] w-9 rounded-[12px] min-[720px]:h-[76px] min-[720px]:w-14 [&:not(:first-child)]:-ml-[24px] min-[720px]:[&:not(:first-child)]:-ml-[22px]"
+          className="h-[52px] w-9 rounded-[12px] min-[720px]:h-[76px] min-[720px]:w-14 [&:not(:first-child)]:-ml-[30px] min-[720px]:[&:not(:first-child)]:-ml-[39px]"
         />
         {/* On a phone the name goes under the covers and buttons, the full width. */}
         <div className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between">
