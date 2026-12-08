@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import {
   BookmarkIcon,
@@ -100,7 +100,8 @@ export function MediaCard({
   metaAction,
   compactMeta = false,
   marqueeTitle = false,
-  marqueeMeta = false,
+  metaParts,
+  footer,
 }: {
   /** The address of the title, so it can also open in a new tab. */
   href: string;
@@ -134,14 +135,29 @@ export function MediaCard({
   compactMeta?: boolean;
   /** The title keeps to one line, sliding when it is too long for it. */
   marqueeTitle?: boolean;
-  /** The meta line slides too, in place of being cut off. */
-  marqueeMeta?: boolean;
+  /**
+   * The meta line as parts with a dot between them, in place of `meta`; the
+   * title then keeps to one line, ending with an ellipsis.
+   */
+  metaParts?: string[];
+  /**
+   * A row under the words, beside the link and never inside it. Pointing at it
+   * or the card rings the poster softly.
+   */
+  footer?: ReactNode;
 }) {
   const look = SIZES[size];
   const word =
     status === "ongoing" && progressLabel ? progressLabel : WORDS[status];
   const bar = progressPct !== undefined;
-  const name = [title, type && typeLabel(type), meta, WORDS[status]]
+  const name = [
+    title,
+    // The parts may already name the type.
+    !metaParts && type && typeLabel(type),
+    meta,
+    ...(metaParts ?? []),
+    WORDS[status],
+  ]
     .filter(Boolean)
     .join(", ");
 
@@ -170,9 +186,9 @@ export function MediaCard({
               "relative block aspect-2/3 w-full overflow-hidden border-2 bg-hover shadow-(--shadow-media) transition-[translate,box-shadow,border-color] duration-150 ease-out",
               picked ? "border-accent" : "border-transparent",
             ),
-            "group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover)",
-            "group-has-[a:focus-visible]:shadow-(--shadow-add-focus)",
-            "motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
+            metaParts
+              ? "group-focus-within:shadow-(--shadow-entry-hover) group-hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none"
+              : "group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover) group-has-[a:focus-visible]:shadow-(--shadow-add-focus) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
             look.radius,
           )}
         >
@@ -238,7 +254,28 @@ export function MediaCard({
           )}
         </span>
         <span aria-hidden="true" className="mt-2.5 block">
-          {marqueeTitle ? (
+          {metaParts ? (
+            <span className="block px-0.5">
+              <span
+                title={title}
+                className="block truncate text-[14.5px] leading-5 font-semibold"
+              >
+                {title}
+              </span>
+              <span className="mt-px flex items-center gap-1.5 text-[12.5px] leading-[18px] whitespace-nowrap text-muted">
+                {metaParts.map((part, index) => (
+                  <Fragment key={part}>
+                    {index > 0 && (
+                      <span className="size-[3px] shrink-0 rounded-full bg-muted/50" />
+                    )}
+                    <span className={cn(index > 0 && "min-w-0 truncate")}>
+                      {part}
+                    </span>
+                  </Fragment>
+                ))}
+              </span>
+            </span>
+          ) : marqueeTitle ? (
             // Stops short of the control on the right, which spans both lines.
             <span className={cn("block", metaAction && "pr-9")}>
               <Marquee
@@ -275,16 +312,6 @@ export function MediaCard({
               </span>
               <span className="ml-auto shrink-0">{metaAction}</span>
             </span>
-          ) : meta && marqueeMeta ? (
-            <Marquee
-              className={cn(
-                "text-secondary",
-                compactMeta ? "mt-0 leading-[14px]" : "mt-[3px]",
-                look.meta,
-              )}
-            >
-              {meta}
-            </Marquee>
           ) : (
             meta && (
               <span
@@ -312,6 +339,7 @@ export function MediaCard({
           {details}
         </span>
       </a>
+      {footer && <div className="mt-2.5 flex h-11 gap-2">{footer}</div>}
       {actions && actions.length > 0 && (
         // Beside the link, not inside it, so it never opens the title.
         <ActionMenu
