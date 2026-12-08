@@ -230,14 +230,14 @@ export function LibraryView({
         className={cn(
           "flex flex-col gap-1.5",
           // Nothing shows here then, so it takes no room either.
-          !group && "max-lg:sr-only",
+          (!group || groupsPage) && "max-lg:sr-only",
         )}
       >
         <h1
           className={cn(
             "text-[1.875rem] leading-tight font-bold tracking-tight",
-            // Below 1024px the top bar names All Library and categories.
-            !group && "max-lg:sr-only",
+            // Below 1024px the top bar names All Library, categories and Groups.
+            (!group || groupsPage) && "max-lg:sr-only",
           )}
         >
           {heading.title}
@@ -245,7 +245,7 @@ export function LibraryView({
         <p
           className={cn(
             "text-[0.9375rem] text-secondary",
-            !group && "max-lg:sr-only",
+            (!group || groupsPage) && "max-lg:sr-only",
           )}
         >
           {heading.subtitle}

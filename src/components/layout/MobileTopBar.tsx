@@ -28,15 +28,19 @@ export function MobileTopBar({
   const { view, showView } = useView();
 
   // Pages named here, in the middle; their own headings are hidden.
-  // All Library and a category's page; a group's page names itself.
-  const library = view.name === "library" && !view.group ? view : undefined;
+  // All Library, a category and Groups; one group's page names itself.
+  const library =
+    view.name === "library" && (!view.group || view.group === "any")
+      ? view
+      : undefined;
   const type = library?.type && typeLabel(library.type);
-  const centred = library ? (type ?? "All Library") : CENTRED[view.name];
-  const subtitle = library
-    ? type
-      ? `Your ${type} titles`
-      : "Everything in your library"
-    : undefined;
+  const [centred, subtitle] = !library
+    ? [CENTRED[view.name]]
+    : library.group
+      ? ["Groups", "Every group in your library"]
+      : type
+        ? [type, `Your ${type} titles`]
+        : ["All Library", "Everything in your library"];
 
   return (
     <header className="flex items-center gap-2 border-b border-border bg-glass px-2 pt-[env(safe-area-inset-top)] backdrop-blur-glass lg:hidden">
