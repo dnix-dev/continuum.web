@@ -126,7 +126,7 @@ export function GroupView({ id }: { id: string }) {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-3 min-[720px]:gap-4">
+    <div className="flex w-full flex-col gap-3 min-[720px]:gap-4">
       <GroupHeader
         id={id}
         name={name}
