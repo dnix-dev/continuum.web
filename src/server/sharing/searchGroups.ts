@@ -140,7 +140,7 @@ function toHits(found: Found): SharedGroupHit[] {
  */
 export async function topSharedGroups(
   viewerId: string,
-  limit = 10,
+  limit = 20,
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },

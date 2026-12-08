@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { loadSharedPresets } from "@/app/app/actions";
-import { GroupTile } from "@/components/search/SharedGroupSearch";
+import { GroupTile } from "@/components/search/GroupTile";
 import type { GroupAnswer } from "@/server/sharing/searchGroups";
 
 /**

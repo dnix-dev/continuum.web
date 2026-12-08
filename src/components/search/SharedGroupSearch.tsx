@@ -1,15 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { searchSharedGroups } from "@/app/app/actions";
 import { MIN_LENGTH } from "@/components/search/useTitleSearch";
-import { CoverStack } from "@/components/library/cover-stack";
-import { kindsLine } from "@/lib/kindsLine";
-import type {
-  GroupAnswer,
-  SharedGroupHit,
-} from "@/server/sharing/searchGroups";
+import { GroupTile } from "@/components/search/GroupTile";
+import { SharedPresets } from "@/components/home/SharedPresets";
+import type { GroupAnswer } from "@/server/sharing/searchGroups";
 
 // Waits a moment after typing, as the title search does.
 const DELAY_MS = 500;
@@ -51,14 +47,8 @@ export function SharedGroupSearch({
     };
   }, [trimmed, wanted, asked]);
 
-  if (!trimmed) {
-    return (
-      <p className="text-secondary">
-        Type part of a group&apos;s name to find groups other people have
-        shared.
-      </p>
-    );
-  }
+  // Nothing typed: the same list as on an empty dashboard.
+  if (!trimmed) return <SharedPresets />;
   if (!wanted) {
     return (
       <p className="text-secondary">
@@ -90,74 +80,12 @@ export function SharedGroupSearch({
     );
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
       {reply.groups.map((group) => (
-        <GroupRow key={group.token} group={group} />
+        <li key={group.token} className="min-w-0">
+          <GroupTile group={group} />
+        </li>
       ))}
     </ul>
-  );
-}
-
-/** "Imported 1 time", "Imported 12 times". */
-const importedWords = (times: number) =>
-  `Imported ${times} ${times === 1 ? "time" : "times"}`;
-
-/** One shared group as a tile, for the grid on an empty dashboard. */
-export function GroupTile({ group }: { group: SharedGroupHit }) {
-  const kinds = kindsLine(group.kinds);
-  return (
-    <Link
-      href={`/share/${group.token}`}
-      className="flex h-full flex-col gap-3 rounded-[14px] bg-tint p-3 transition-colors outline-none hover:bg-hover focus-visible:shadow-(--shadow-add-focus)"
-    >
-      <CoverStack
-        items={group.covers}
-        edgeClassName="pl-1"
-        className="h-24 w-16 rounded-[10px] min-[720px]:h-28 min-[720px]:w-[4.5rem] [&:not(:first-child)]:-ml-[26px] min-[720px]:[&:not(:first-child)]:-ml-[24px]"
-      />
-      <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold text-primary">
-          {group.name}
-        </p>
-        <p className="text-[12.5px] leading-4 text-secondary">
-          {kinds} · shared by {group.sharer.name}
-        </p>
-        <p className="text-[12.5px] leading-4 text-secondary">
-          {importedWords(group.imports)}
-        </p>
-      </div>
-    </Link>
-  );
-}
-
-/** One shared group: opens its page, where adding is confirmed. */
-function GroupRow({ group }: { group: SharedGroupHit }) {
-  const kinds = kindsLine(group.kinds);
-  return (
-    <li>
-      <Link
-        href={`/share/${group.token}`}
-        className="flex items-center gap-3 rounded-[14px] bg-tint p-3 transition-colors outline-none hover:bg-hover focus-visible:shadow-(--shadow-add-focus)"
-      >
-        {group.covers.length > 0 && (
-          <CoverStack
-            items={group.covers}
-            edgeClassName="pl-1"
-            className="h-12 w-8 rounded-[8px] [&:not(:first-child)]:-ml-[16px] min-[720px]:[&:not(:first-child)]:-ml-[14px]"
-          />
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold text-primary">
-            {group.name}
-          </p>
-          <p className="truncate text-[12.5px] text-secondary">
-            {kinds} · shared by {group.sharer.name}
-          </p>
-          <p className="truncate text-[12.5px] text-secondary">
-            {importedWords(group.imports)}
-          </p>
-        </div>
-      </Link>
-    </li>
   );
 }
