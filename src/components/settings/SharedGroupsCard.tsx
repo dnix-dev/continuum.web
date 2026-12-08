@@ -49,11 +49,11 @@ export function SharedGroupsCard() {
           aria-labelledby="shared-groups"
           disabled={on === null}
           onClick={toggle}
-          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-(--dur-fast) ease-(--ease) outline-none focus-visible:shadow-(--shadow-add-focus) disabled:opacity-50 motion-reduce:transition-none ${on ? "bg-accent" : "bg-hover"}`}
+          className={`relative inline-flex h-7 w-12 max-lg:h-6 max-lg:w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-(--dur-fast) ease-(--ease) outline-none focus-visible:shadow-(--shadow-add-focus) disabled:opacity-50 motion-reduce:transition-none ${on ? "bg-accent" : "bg-hover"}`}
         >
           <span
             aria-hidden
-            className={`size-6 rounded-full bg-surface shadow-card transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none ${on ? "translate-x-5" : "translate-x-0"}`}
+            className={`size-6 max-lg:size-5 rounded-full bg-surface shadow-card transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none ${on ? "translate-x-5 max-lg:translate-x-4" : "translate-x-0"}`}
           />
         </button>
       </div>

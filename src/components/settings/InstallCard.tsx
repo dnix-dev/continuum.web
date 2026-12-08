@@ -51,7 +51,10 @@ export function InstallCard() {
           <p className="text-[0.84375rem] text-secondary">
             Open Continuum from your home screen, full screen like an app.
           </p>
-          <Button onClick={() => void install()}>Install app</Button>
+          <Button
+            className="max-lg:min-h-8 max-lg:text-[12.5px]"
+            onClick={() => void install()}
+          >Install app</Button>
         </div>
       ) : ios ? (
         <p className="mt-[3px] text-[0.84375rem] text-secondary">

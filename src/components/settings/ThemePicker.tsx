@@ -34,8 +34,8 @@ export function ThemePicker() {
         options={OPTIONS}
         value={mode}
         onChange={setMode}
-        className="w-fit auto-cols-auto"
-        itemClassName="min-h-10 px-[18px] text-sm font-semibold"
+        className="w-fit auto-cols-auto max-lg:w-full max-lg:auto-cols-fr"
+        itemClassName="min-h-10 px-[18px] text-sm font-semibold max-lg:min-h-8 max-lg:px-2 max-lg:text-[13px] max-lg:[&_svg]:size-3.5"
       />
     </fieldset>
   );

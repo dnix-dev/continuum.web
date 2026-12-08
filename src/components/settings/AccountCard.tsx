@@ -56,12 +56,12 @@ export function AccountCard() {
             <Avatar
               name={user.name}
               image={user.image}
-              className="size-[52px] rounded-[14px]"
+              className="size-[52px] rounded-[14px] max-lg:size-11"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-base font-bold text-accent-hover"
+              className="flex size-[52px] max-lg:size-11 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-base font-bold text-accent-hover"
             >
               {initials(user.name)}
             </span>
@@ -126,7 +126,7 @@ export function AccountCard() {
           </div>
         )}
         {!demo && form !== "password" && hasPassword && (
-          <div className="flex min-h-14 items-center gap-3.5 border-t border-border">
+          <div className="flex min-h-14 max-lg:min-h-12 items-center gap-3.5 border-t border-border">
             <span className="w-[110px] shrink-0 text-[0.8125rem] font-semibold text-muted max-sm:w-auto">
               Password
             </span>
@@ -170,7 +170,7 @@ export function AccountCard() {
           <button
             type="button"
             onClick={() => setDeleting(true)}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-md border border-danger/40 bg-raised px-4 text-sm font-semibold text-danger transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-danger/10 focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--danger)_20%,transparent)] motion-reduce:transition-none"
+            className="inline-flex min-h-10 max-lg:min-h-8 max-lg:text-[12.5px] shrink-0 items-center justify-center rounded-md border border-danger/40 bg-raised px-4 text-sm font-semibold text-danger transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-danger/10 focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--danger)_20%,transparent)] motion-reduce:transition-none"
           >
             Delete account
           </button>

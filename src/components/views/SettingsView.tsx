@@ -7,7 +7,7 @@ import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
 
 export function SettingsView() {
   return (
-    <div className="flex w-full flex-col gap-5">
+    <div className="flex w-full flex-col gap-5 max-lg:gap-3">
       <header className="max-lg:sr-only">
         <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight max-lg:sr-only">
           Settings
@@ -23,16 +23,16 @@ export function SettingsView() {
         <p className="mt-[3px] text-[0.84375rem] text-secondary">
           Choose how Continuum looks on this device.
         </p>
-        <div className="mt-5">
+        <div className="mt-5 max-lg:mt-3.5">
           <ThemePicker />
         </div>
-        <div className="mt-6">
+        <div className="mt-6 max-lg:mt-4">
           <AccentPicker />
         </div>
         {/* Only to show the chosen accent; nothing here can be pressed. */}
         <div
           aria-hidden="true"
-          className="mt-[18px] flex flex-wrap items-center gap-3 rounded-md bg-bg px-4 py-3.5 text-[0.8125rem] text-secondary"
+          className="mt-[18px] flex flex-wrap items-center gap-3 rounded-md bg-bg px-4 py-3.5 text-[0.8125rem] text-secondary max-lg:mt-3.5 max-lg:gap-2 max-lg:px-3 max-lg:py-2.5 max-lg:text-[12px] max-lg:[&>span]:h-7 max-lg:[&>span]:px-3"
         >
           Preview
           <span className="flex h-8 items-center rounded-[10px] bg-accent px-3.5 font-semibold text-on-accent">
