@@ -853,8 +853,11 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.ok(preview.ok);
     if (!preview.ok) return;
     assert.equal(preview.mergeInto, "SHARED list");
-    assert.deepEqual(preview.keptTitles, []);
-    assert.equal(preview.count, 1);
+    assert.deepEqual(
+      preview.titles.filter((title) => title.owned),
+      [],
+    );
+    assert.equal(preview.titles.length, 1);
 
     const result = await importGroup(erin, token);
     assert.ok(result.ok, "erin can add the group");

@@ -4,6 +4,7 @@
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { db } from "@/server/db";
+import { posterFor } from "@/server/sharing/posters";
 import { pictureOf } from "@/server/sharing/shared";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
 
@@ -61,6 +62,7 @@ const MEMBERSHIP_SELECT = {
     select: {
       id: true,
       type: true,
+      posterUrl: true,
       catalogTitleId: true,
       customTypeId: true,
       catalogTitle: { select: { title: true, posterUrl: true, type: true } },
@@ -77,6 +79,7 @@ type Found = {
     item: {
       id: string;
       type: DbType | null;
+      posterUrl: string | null;
       catalogTitleId: string | null;
       customTypeId: string | null;
       catalogTitle: {
@@ -114,6 +117,7 @@ function toHits(
                 item.type ?? item.catalogTitle.type
               ).toLowerCase() as MediaType,
               catalog: item.catalogTitle,
+              item,
             },
           ]
         : [],
@@ -130,10 +134,10 @@ function toHits(
           shareable.map((title) => title.catalogId),
         ),
         kinds: kindsOf(shareable),
-        covers: shareable.slice(0, 5).map(({ id, catalog }) => ({
+        covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({
           id,
           title: catalog.title,
-          posterUrl: catalog.posterUrl ?? undefined,
+          posterUrl: posterFor(item, group.shareToken!),
         })),
         sharer: {
           name: group.user.name,

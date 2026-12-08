@@ -5,10 +5,12 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
 import { applyOp } from "@/server/library/apply";
 import { typeLabel } from "@/lib/mediaTypes";
+import type { MediaType } from "@/types/media";
 import { statusOf, type Status } from "@/lib/status";
 import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { alreadyAdded } from "@/server/sharing/alreadyAdded";
+import { posterFor } from "@/server/sharing/posters";
 import { itemsFor } from "@/server/sharing/titleItems";
 
 export type ImportResult =
@@ -37,7 +39,12 @@ export async function importSharedGroup(
   const titles = new Map(
     group.memberships.flatMap(({ item }) =>
       item.catalogTitle && !item.customTypeId
-        ? [[item.catalogTitle.id, item.catalogTitle] as const]
+        ? [
+            [
+              item.catalogTitle.id,
+              { ...item.catalogTitle, from: item },
+            ] as const,
+          ]
         : [],
     ),
   );
@@ -89,14 +96,17 @@ export async function importSharedGroup(
   }
 }
 
-/** A title the viewer already has, as the confirm lists it. */
-export type KeptTitle = {
+/** One title of the group, as the confirm lists it. */
+export type PreviewTitle = {
+  id: string;
+  /** The viewer has it: its name, progress and status are their own. */
+  owned: boolean;
   name: string;
   /** The type's label, e.g. "TV Series". */
   type: string;
   year?: number;
   posterUrl?: string;
-  /** Done, ongoing (progress) or not started, from the viewer's own rows. */
+  /** Done, ongoing (progress) or not started. */
   status: Status;
   /** Entries watched, and entries in all, as the title's own row counts them. */
   watched: number;
@@ -107,9 +117,8 @@ export type ImportPreview =
   | {
       ok: true;
       name: string;
-      count: number;
-      /** Titles the viewer already has: these keep their progress and notes. */
-      keptTitles: KeptTitle[];
+      /** The viewer's own titles first, then the new ones. */
+      titles: PreviewTitle[];
       mergeInto?: string;
     }
   | { ok: false; reason: "gone" | "empty" | "own" | "added" };
@@ -133,12 +142,16 @@ export async function previewSharedGroup(
   });
   if (!group) return { ok: false, reason: "gone" };
   if (group.userId === userId) return { ok: false, reason: "own" };
-  const catalogIds = group.memberships.flatMap(({ item }) =>
-    item.catalogTitle && !item.customTypeId ? [item.catalogTitle.id] : [],
+  const shared = new Map(
+    group.memberships.flatMap(({ item }) =>
+      item.catalogTitle && !item.customTypeId
+        ? [[item.catalogTitle.id, item] as const]
+        : [],
+    ),
   );
-  const count = new Set(catalogIds).size;
-  if (count === 0) return { ok: false, reason: "empty" };
-  if (await alreadyAdded(userId, group.name, [...new Set(catalogIds)])) {
+  const catalogIds = [...shared.keys()];
+  if (catalogIds.length === 0) return { ok: false, reason: "empty" };
+  if (await alreadyAdded(userId, group.name, catalogIds)) {
     return { ok: false, reason: "added" };
   }
   const owned = await db.libraryItem.findMany({
@@ -147,10 +160,12 @@ export async function previewSharedGroup(
     orderBy: { id: "asc" },
   });
   // Name, kind, year, poster and progress, as the viewer sees them.
-  const keptTitles: KeptTitle[] = owned.map((item) => {
+  const kept: PreviewTitle[] = owned.map((item) => {
     const catalog = item.catalogTitle;
     const entries = rowsOf(item).map((row) => row.entry);
     return {
+      id: item.id,
+      owned: true,
       name: item.title ?? catalog?.title ?? "Untitled",
       type: typeLabel(typeOf(item)),
       year: item.year ?? catalog?.year ?? undefined,
@@ -160,12 +175,32 @@ export async function previewSharedGroup(
       total: entries.length,
     };
   });
+  // The rest come from the catalogue, never the sharer's own copy.
+  const have = new Set(owned.map((item) => item.catalogTitleId));
+  const fresh = [...shared].flatMap(([id, item]): PreviewTitle[] => {
+    const catalog = item.catalogTitle!;
+    if (have.has(id)) return [];
+    return [
+      {
+        id,
+        owned: false,
+        name: catalog.title,
+        type: typeLabel(
+          (item.type ?? catalog.type).toLowerCase() as MediaType,
+        ),
+        year: catalog.year ?? undefined,
+        posterUrl: posterFor(item, token),
+        status: "new",
+        watched: 0,
+        total: 0,
+      },
+    ];
+  });
   const same = await sameNamedGroup(userId, group.name);
   return {
     ok: true,
     name: group.name,
-    count,
-    keptTitles,
+    titles: [...kept, ...fresh],
     mergeInto: same?.name,
   };
 }

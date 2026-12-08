@@ -1,0 +1,114 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+import { CheckIcon } from "@/components/ui/icons";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { cn } from "@/lib/cn";
+import type { PreviewTitle } from "@/server/sharing/importGroup";
+
+const pill = "shrink-0";
+
+function Row({ title }: { title: PreviewTitle }) {
+  const { owned, watched, total, status } = title;
+  const image = cn(
+    "h-[58px] w-10 rounded-[10px] bg-hover object-cover shadow-(--shadow-poster-row) sm:h-16 sm:w-11",
+    !owned && "outline-[1.5px] outline-offset-2 outline-(--accent-line) outline-dashed",
+  );
+  return (
+    <li className="flex h-[68px] items-center gap-3 border-t border-border first:border-t-0 sm:h-[72px]">
+      <span className="relative shrink-0">
+        {title.posterUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={title.posterUrl} alt="" loading="lazy" className={image} />
+        ) : (
+          <span aria-hidden="true" className={cn("block", image)} />
+        )}
+        {owned && (
+          <span
+            role="img"
+            aria-label="In your library"
+            className="absolute -right-[5px] -bottom-[5px] flex size-[18px] items-center justify-center rounded-full bg-accent text-on-accent ring-2 ring-raised [&_svg]:size-[11px]"
+          >
+            <CheckIcon />
+          </span>
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[14.5px] leading-[18px] font-semibold text-primary">
+          {title.name}
+        </p>
+        <p className="truncate text-[12.5px] leading-4 text-muted">
+          {[title.type, title.year].filter(Boolean).join(" · ")}
+        </p>
+        {!owned ? (
+          <p className="mt-[3px] truncate text-[12.5px] leading-4 text-secondary">
+            Added as Not started
+          </p>
+        ) : (
+          total > 0 && (
+            <div className="mt-[5px] flex items-center gap-2">
+              {/* The words beside it say the same, so it is for the eyes. */}
+              <span
+                aria-hidden="true"
+                className="block h-1.5 max-w-[84px] min-w-0 flex-1 overflow-hidden rounded-full bg-selected sm:w-24 sm:max-w-24 sm:flex-none"
+              >
+                <span
+                  className="block h-full rounded-full bg-accent"
+                  style={{ width: `${(watched / total) * 100}%` }}
+                />
+              </span>
+              <span className="text-[12.5px] leading-4 font-semibold whitespace-nowrap text-secondary tabular-nums">
+                {watched} of {total}
+              </span>
+            </div>
+          )
+        )}
+      </div>
+      {owned ? (
+        <StatusPill status={status} className={pill} />
+      ) : (
+        <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-(--cover-wash) px-[9px] text-xs font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)]">
+          New
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** The titles a shared group would bring: four rows, then it scrolls. */
+export function ImportList({ titles }: { titles: PreviewTitle[] }) {
+  const list = useRef<HTMLUListElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  const [more, setMore] = useState(false);
+
+  const measure = () => {
+    const element = list.current;
+    if (!element) return;
+    const hidden = element.scrollHeight - element.clientHeight;
+    setScrolls(hidden > 1);
+    setMore(hidden - element.scrollTop > 1);
+  };
+  useLayoutEffect(measure, [titles]);
+
+  return (
+    <div className="relative">
+      <ul
+        ref={list}
+        onScroll={measure}
+        tabIndex={scrolls ? 0 : undefined}
+        aria-label="Titles in this group"
+        className="-mx-1.5 max-h-[228px] overflow-y-auto rounded-[10px] px-1.5 pb-1.5 outline-none [scrollbar-width:thin] focus-visible:shadow-[0_0_0_3px_var(--ring)] sm:max-h-[294px]"
+      >
+        {titles.map((title) => (
+          <Row key={title.id} title={title} />
+        ))}
+      </ul>
+      {more && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-raised to-transparent"
+        />
+      )}
+    </div>
+  );
+}

@@ -1,114 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { importShared, previewImport } from "@/app/share/[token]/actions";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ImportConfirm } from "@/components/share/ImportConfirm";
 import { CheckIcon, ChevronLeftIcon, PlusIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { leaveImportNotice } from "@/lib/importNotice";
-import { STATUS_LABEL } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
-import type { ImportPreview, KeptTitle } from "@/server/sharing/importGroup";
-
-/** A group's name in the confirm: bold, in the accent colour. */
-const Name = ({ children }: { children: ReactNode }) => (
-  <span className="font-semibold text-accent-hover">{children}</span>
-);
-
-/** A kept title's progress: "3 of 12", a bar, and the percentage. */
-function Progress({ watched, total }: KeptTitle) {
-  const pct = Math.round((watched / total) * 100);
-  return (
-    <div className="flex h-4 items-center gap-2.5">
-      <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
-        {watched} of {total}
-      </span>
-      <span
-        role="progressbar"
-        aria-label={`${watched} of ${total} watched`}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={watched}
-        className="block h-[5px] w-24 shrink-0 overflow-hidden rounded-[3px] bg-border"
-      >
-        <span
-          className="block h-full rounded-[3px] bg-accent"
-          style={{ width: `${pct}%` }}
-        />
-      </span>
-      <span className="text-[12px] font-semibold whitespace-nowrap text-primary">
-        {pct}%
-      </span>
-    </div>
-  );
-}
-
-/** What the confirm says about titles already in the library, as a list. */
-function keptLine(titles: KeptTitle[], count: number): ReactNode {
-  if (titles.length === 0) return "None of them are in your library yet.";
-  const all = titles.length === count;
-  const intro = all
-    ? "All of them are already in your library. They keep their progress and notes:"
-    : titles.length === 1
-      ? "1 of them is already in your library. It keeps its progress and notes:"
-      : `${titles.length} of them are already in your library. They keep their progress and notes:`;
-  return (
-    <>
-      {intro}
-      <ul className="mt-3 flex flex-col gap-4">
-        {titles.map((title, index) => (
-          <li key={index} className="flex items-center gap-3">
-            {title.posterUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={title.posterUrl}
-                alt=""
-                loading="lazy"
-                className="h-12 w-8 flex-none rounded-[6px] bg-hover object-cover"
-              />
-            ) : (
-              <span
-                className="h-12 w-8 flex-none rounded-[6px] bg-hover"
-                aria-hidden
-              />
-            )}
-            <div className="min-w-0">
-              <p className="truncate text-[13px] leading-4 font-semibold text-primary">
-                {title.name}
-              </p>
-              <p className="text-[12.5px] leading-4 text-secondary">
-                {[title.type, title.year, STATUS_LABEL[title.status]]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {title.total > 0 && <Progress {...title} />}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-/** The confirm's words: a merge into a group they have, or a new group. */
-function messageOf(preview: Extract<ImportPreview, { ok: true }>): ReactNode {
-  const { name, count, keptTitles, mergeInto } = preview;
-  const titles = `${count} ${count === 1 ? "title" : "titles"}`;
-  if (mergeInto) {
-    return (
-      <>
-        You already have a group called <Name>{mergeInto}</Name>. {titles} from{" "}
-        <Name>{name}</Name> will join it. {keptLine(keptTitles, count)}
-      </>
-    );
-  }
-  return (
-    <>
-      {titles} from <Name>{name}</Name> will go into a new group in your
-      library. {keptLine(keptTitles, count)}
-    </>
-  );
-}
+import type { ImportPreview } from "@/server/sharing/importGroup";
 
 /** Why a group cannot be added, in words for the viewer. */
 function refusal(reason: "gone" | "own" | "empty" | "added" | "failed") {
@@ -154,6 +53,8 @@ export function ImportGroup({
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(alreadyAdded);
   const [error, setError] = useState<string | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const confirming = asking && Boolean(preview?.ok);
 
   const ask = async () => {
     setError(null);
@@ -166,14 +67,16 @@ export function ImportGroup({
       return;
     }
     // Nothing of theirs is involved, so there is nothing to ask about.
-    if (!answer.keptTitles.length && !answer.mergeInto) return add();
+    if (!answer.titles.some((title) => title.owned) && !answer.mergeInto) return add();
     setPreview(answer);
   };
 
   const add = async () => {
     setBusy(true);
     setError(null);
-    const result = await importShared(token);
+    const result = await importShared(token).catch(
+      () => ({ ok: false, reason: "failed" }) as const,
+    );
     if (result.ok) {
       setAdded(true);
       leaveImportNotice({ group, sharer });
@@ -184,9 +87,10 @@ export function ImportGroup({
       );
       return;
     }
+    // A confirm that is open stays, and says what went wrong.
     setBusy(false);
-    setAsking(false);
-    setError(refusal(result.ok ? "failed" : result.reason));
+    if (!confirming) setAsking(false);
+    setError(refusal(result.reason));
   };
 
   const working = !added && (busy || (asking && !preview));
@@ -194,7 +98,7 @@ export function ImportGroup({
     <>
       {/* In the card beside the group's name; on a phone, a bar at the foot. */}
       <div className="flex flex-col gap-2 max-[720px]:fixed max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:z-30 max-[720px]:border-t max-[720px]:border-border max-[720px]:bg-glass max-[720px]:px-3.5 max-[720px]:pt-3 max-[720px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[720px]:backdrop-blur-sm min-[720px]:mt-auto min-[720px]:items-start min-[720px]:pt-3.5">
-        {error && (
+        {error && !confirming && (
           <p role="alert" className="text-[13px] text-danger">
             {error}
           </p>
@@ -211,9 +115,11 @@ export function ImportGroup({
             </button>
           )}
           <button
+            ref={trigger}
             type="button"
             onClick={ask}
-            disabled={added || busy || asking}
+            // Not while the confirm is open: focus has to come back here.
+            disabled={added || busy || (asking && !preview)}
             aria-busy={working}
             className={cn(
               "flex h-[50px] flex-1 items-center justify-center gap-[9px] rounded-[14px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-12 min-[720px]:flex-none [&_svg]:size-[18px]",
@@ -239,18 +145,18 @@ export function ImportGroup({
           {added ? "Added to your library" : ""}
         </span>
       </div>
-      {asking && preview?.ok && (
-        <ConfirmDialog
-          title={
-            preview.mergeInto
-              ? "Join your group?"
-              : "Add this group to your library?"
-          }
-          message={messageOf(preview)}
-          confirmLabel={busy ? "Adding…" : "Add to library"}
-          destructive={false}
+      {confirming && preview?.ok && (
+        <ImportConfirm
+          preview={preview}
+          sharer={sharer}
+          busy={busy}
+          error={error}
           onConfirm={add}
-          onCancel={() => setAsking(false)}
+          onCancel={() => {
+            setError(null);
+            setAsking(false);
+          }}
+          returnFocus={trigger}
         />
       )}
     </>

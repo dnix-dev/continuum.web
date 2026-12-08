@@ -1,8 +1,9 @@
 // A shared group as someone else may see it: its titles and who shared it.
-// Only titles from search go out. Progress, notes, custom titles and the
-// sharer's own uploads are never read here.
+// Only titles from search go out, with the posters the sharer set for them.
+// Progress, notes and custom titles are never read here.
 import type { MediaType } from "@/types/media";
 import { db } from "@/server/db";
+import { posterFor } from "@/server/sharing/posters";
 import { alreadyAdded } from "@/server/sharing/alreadyAdded";
 
 export type SharedTitle = {
@@ -99,8 +100,8 @@ export async function loadSharedGroup(
         title: catalog.title,
         type: (item.type ?? catalog.type).toLowerCase() as MediaType,
         year: catalog.year ?? undefined,
-        // The catalog's poster, never the sharer's own choice of picture.
-        posterUrl: catalog.posterUrl ?? undefined,
+        // The sharer's poster if they set one, else the source's.
+        posterUrl: posterFor(item, token),
         owned: have.has(item.catalogTitleId),
       },
     ];

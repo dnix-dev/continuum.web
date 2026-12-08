@@ -19,9 +19,12 @@ const primary = cn(
 
 function Privacy() {
   return (
-    <p className="mt-3 flex items-center gap-2 text-[12.5px] text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
+    <p className="mt-3 flex items-start gap-2 text-[12.5px] text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
       <LockIcon />
-      Your progress and notes stay private.
+      <span>
+        Your progress and notes stay private. Posters you uploaded or chose are
+        shared with the titles.
+      </span>
     </p>
   );
 }

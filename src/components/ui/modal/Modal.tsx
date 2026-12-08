@@ -77,6 +77,7 @@ export function Modal({
           <Dialog.Popup
             ref={popup}
             role={alert ? "alertdialog" : undefined}
+            aria-busy={!dismissible || undefined}
             initialFocus={initialFocus ?? popup}
             finalFocus={finalFocus}
             className={cn(
@@ -94,7 +95,7 @@ export function Modal({
           >
             {media && (
               <div
-                {...drag}
+                {...(dismissible ? drag : {})}
                 className="relative h-[200px] shrink-0 touch-none overflow-hidden sm:h-auto sm:w-[250px] [&>*]:size-full"
               >
                 {media}
@@ -106,7 +107,7 @@ export function Modal({
             )}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {/* The handle and the header are what a phone's sheet is pulled by. */}
-              <div {...drag} className="touch-none">
+              <div {...(dismissible ? drag : {})} className="touch-none">
                 <span
                   aria-hidden="true"
                   className={cn(

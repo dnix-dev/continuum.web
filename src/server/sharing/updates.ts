@@ -8,6 +8,7 @@ import { applyOp } from "@/server/library/apply";
 import { ITEM_INCLUDE, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { pictureOf } from "@/server/sharing/shared";
+import { posterFor } from "@/server/sharing/posters";
 import { itemsFor } from "@/server/sharing/titleItems";
 
 /** What the source has that this group of the viewer's does not. */
@@ -44,7 +45,12 @@ async function missing(userId: string, groupId: string) {
         ? [
             [
               item.catalogTitle.id,
-              { ...item.catalogTitle, kind: typeLabel(typeOf(item)) },
+              {
+                ...item.catalogTitle,
+                kind: typeLabel(typeOf(item)),
+                from: item,
+                poster: posterFor(item, mine.sourceToken!),
+              },
             ] as const,
           ]
         : [],
@@ -67,7 +73,7 @@ export async function sourceUpdates(
       name: catalog.title,
       type: catalog.kind,
       year: catalog.year ?? undefined,
-      posterUrl: catalog.posterUrl ?? undefined,
+      posterUrl: catalog.poster,
     })),
   };
 }
@@ -90,4 +96,12 @@ export async function addSourceTitles(
     console.error("Adding new titles from a shared group failed:", error);
     return { ok: false };
   }
+}
+
+/** Forgets where the group came from. Its titles stay as they are. */
+export async function unlinkSource(userId: string, groupId: string) {
+  await db.group.updateMany({
+    where: { id: groupId, userId },
+    data: { sourceToken: null },
+  });
 }

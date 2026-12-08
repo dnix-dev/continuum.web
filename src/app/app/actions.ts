@@ -12,7 +12,11 @@ import {
   topSharedGroups,
   type GroupAnswer,
 } from "@/server/sharing/searchGroups";
-import { addSourceTitles, sourceUpdates } from "@/server/sharing/updates";
+import {
+  addSourceTitles,
+  sourceUpdates,
+  unlinkSource,
+} from "@/server/sharing/updates";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
@@ -387,4 +391,10 @@ export async function addNewTitles(groupId: unknown): Promise<{ ok: boolean }> {
   const userId = await currentUserId();
   if (!userId || typeof groupId !== "string") return { ok: false };
   return addSourceTitles(userId, groupId);
+}
+
+export async function unlinkCreator(groupId: unknown): Promise<void> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return;
+  await unlinkSource(userId, groupId);
 }

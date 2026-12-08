@@ -16,7 +16,14 @@ type Found = SourceUpdates | { ok: false; reason: "failed" };
  * On a group imported from someone's shared one: looks for titles they added
  * since, and adds them once confirmed. Gone when they stop sharing.
  */
-export function GroupUpdates({ groupId }: { groupId: string }) {
+export function GroupUpdates({
+  groupId,
+  onUnlink,
+}: {
+  groupId: string;
+  /** Asks before cutting the link to the creator. */
+  onUnlink: () => void;
+}) {
   const { updatable, reload } = useLibrary();
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState<Found>();
@@ -77,6 +84,21 @@ export function GroupUpdates({ groupId }: { groupId: string }) {
           onClose={close}
           dismissible={!adding}
           finalFocus={button}
+          footerStart={
+            found?.ok && (
+              <Button
+                variant="soft"
+                className={MODAL_BUTTON}
+                disabled={adding}
+                onClick={() => {
+                  setOpen(false);
+                  onUnlink();
+                }}
+              >
+                Unlink from creator
+              </Button>
+            )
+          }
           footer={
             titles.length > 0 && (
               <Button

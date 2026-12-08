@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import { unlinkCreator } from "@/app/app/actions";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
@@ -14,10 +15,15 @@ import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
 import { Marquee } from "@/components/ui/Marquee";
 import { SelectToggle } from "@/components/ui/SelectToggle";
-import { CheckIcon, ChevronDownIcon, TrashIcon } from "@/components/ui/icons";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  TrashIcon,
+  UnlinkIcon,
+} from "@/components/ui/icons";
 import type { MediaItem } from "@/types/media";
 
-type Panel = "dissolve" | "delete";
+type Panel = "dissolve" | "delete" | "unlink";
 
 /** Below 1024px the item with an icon is a filled button; desktop keeps its hover. */
 const MENU_TILE =
@@ -38,7 +44,14 @@ export function GroupHeader({
   selecting: boolean;
   onToggleSelecting: () => void;
 }) {
-  const { library, renameGroup, dissolveGroup, removeItems } = useLibrary();
+  const {
+    library,
+    renameGroup,
+    dissolveGroup,
+    removeItems,
+    updatable,
+    reload,
+  } = useLibrary();
   const { showView } = useView();
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -68,6 +81,16 @@ export function GroupHeader({
   const deleteGroupOnly = () => {
     dissolveGroup(id);
     showView({ name: "media", id: members[0].id });
+  };
+
+  const unlink = async () => {
+    setOpen(null);
+    try {
+      await unlinkCreator(id);
+    } finally {
+      // The button and menu item show whether it worked.
+      await reload();
+    }
   };
 
   const deleteAll = () => {
@@ -115,7 +138,7 @@ export function GroupHeader({
           </p>
         </div>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
-          <GroupUpdates groupId={id} />
+          <GroupUpdates groupId={id} onUnlink={() => setOpen("unlink")} />
           <GroupShare groupId={id} name={name} />
           {/* Up to 1024px the select choice is the first item in the ⋯ menu. */}
           <span className="max-[1025px]:hidden">
@@ -150,6 +173,16 @@ export function GroupHeader({
                       onSelect: onToggleSelecting,
                     },
                   ]),
+              ...(updatable.has(id)
+                ? [
+                    {
+                      icon: <UnlinkIcon />,
+                      className: MENU_TILE,
+                      label: "Unlink from creator",
+                      onSelect: () => show("unlink"),
+                    },
+                  ]
+                : []),
               {
                 icon: <TrashIcon />,
                 className: MENU_TILE,
@@ -167,6 +200,17 @@ export function GroupHeader({
           />
         </div>
       </header>
+      {open === "unlink" && (
+        <ConfirmDialog
+          title="Unlink from creator?"
+          message="You’ll stop getting new titles from this group’s creator. Your titles and progress stay."
+          confirmLabel="Unlink"
+          destructive={false}
+          onConfirm={unlink}
+          onCancel={() => setOpen(null)}
+          returnFocus={menuButton}
+        />
+      )}
       {open === "dissolve" && (
         <ConfirmDialog
           title="Delete group only?"
