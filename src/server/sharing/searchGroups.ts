@@ -5,6 +5,7 @@ import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { db } from "@/server/db";
 import { pictureOf } from "@/server/sharing/shared";
+import { addedCheck } from "@/server/sharing/alreadyAdded";
 
 export type SharedGroupHit = {
   token: string;
@@ -13,6 +14,8 @@ export type SharedGroupHit = {
   count: number;
   /** How many times it has been copied: anonymous, shown as a number. */
   imports: number;
+  /** The viewer has it already, so it can't be added again. */
+  added: boolean;
   /** How many of each kind of title, from search only. */
   kinds: { type: MediaType; count: number }[];
   /** The first five titles from search, for the stacked covers. */
@@ -49,7 +52,7 @@ export async function searchSharedGroups(
     },
   });
 
-  return { status: "ok", groups: toHits(found) };
+  return { status: "ok", groups: toHits(found, await addedCheck(viewerId)) };
 }
 
 // The fields a hit needs: whether a title is from search, and its cover.
@@ -96,13 +99,17 @@ function kindsOf(
 }
 
 // A group with nothing from search has nothing to add, so it is left out.
-function toHits(found: Found): SharedGroupHit[] {
+function toHits(
+  found: Found,
+  has: Awaited<ReturnType<typeof addedCheck>>,
+): SharedGroupHit[] {
   return found.flatMap((group): SharedGroupHit[] => {
     const shareable = group.memberships.flatMap(({ item }) =>
       item.catalogTitleId && !item.customTypeId && item.catalogTitle
         ? [
             {
               id: item.id,
+              catalogId: item.catalogTitleId,
               type: (
                 item.type ?? item.catalogTitle.type
               ).toLowerCase() as MediaType,
@@ -118,6 +125,10 @@ function toHits(found: Found): SharedGroupHit[] {
         name: group.name,
         count: shareable.length,
         imports: group.importCount,
+        added: has(
+          group.name,
+          shareable.map((title) => title.catalogId),
+        ),
         kinds: kindsOf(shareable),
         covers: shareable.slice(0, 5).map(({ id, catalog }) => ({
           id,
@@ -163,7 +174,7 @@ export async function topSharedGroups(
       memberships: { select: MEMBERSHIP_SELECT },
     },
   });
-  return { status: "ok", groups: toHits(found) };
+  return { status: "ok", groups: toHits(found, await addedCheck(viewerId)) };
 }
 
 /** The viewer's setting: whether shared groups show when they add titles. */

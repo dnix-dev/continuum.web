@@ -42,26 +42,27 @@ const LAYOUTS: Slot[][] = [
 // to 1.05px, on a phone it is larger, as only three show; a row's is fixed.
 const PANEL = {
   grid: "@container h-[110px] w-full rounded-[14px] [--u:min(0.7px,calc(100cqw/215))] min-[720px]:h-[150px] min-[720px]:[--u:min(1.05px,calc(100cqw/340))]",
+  hero: "@container h-[150px] w-full rounded-[14px] [--u:min(1.05px,calc(100cqw/315))] min-[720px]:h-[172px] min-[720px]:w-[260px]",
   list: "h-[62px] w-[86px] rounded-[12px] [--u:0.36px] min-[720px]:h-[68px] min-[720px]:w-28 min-[720px]:[--u:0.44px]",
 };
 
 const units = (n: number) => `calc(${n} * var(--u))`;
 
-/** A group's posters fanned out on a tinted panel: up to five on a wide card,
- * three in a row or on a phone. */
+/** A group's posters fanned out on a tinted panel: up to five on a wide card
+ * or the shared page, three in a row or on a phone's card. */
 export function FanCover({
   covers,
   view,
 }: {
   covers: Cover[];
-  view: "grid" | "list";
+  view: keyof typeof PANEL;
 }) {
   const narrow = useNarrow();
   // Titles with a picture first; with none at all, placeholders.
   const withPicture = covers.filter((cover) => cover.posterUrl);
   const shown = (withPicture.length ? withPicture : covers).slice(
     0,
-    view === "list" || narrow ? 3 : 5,
+    view === "list" || (view === "grid" && narrow) ? 3 : 5,
   );
   const layout = LAYOUTS[shown.length - 1];
 

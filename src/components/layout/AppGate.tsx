@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { ImportedNotice } from "@/components/share/ImportedNotice";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthProvider";
@@ -73,6 +74,7 @@ export function AppGate({
     <LibraryProvider key={userId} initial={library}>
       <ViewProvider syncUrl>
         <AppShell />
+        <ImportedNotice />
       </ViewProvider>
     </LibraryProvider>
   );

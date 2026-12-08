@@ -869,6 +869,18 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     );
     assert.equal(members.length, 2, "her own title and the copied one");
 
+    // She has it now, so it can't be added again until that group is gone.
+    const refused = { ok: false, reason: "added" };
+    assert.deepEqual(await importGroup(erin, token), refused);
+    assert.deepEqual(await previewGroup(erin, token), refused);
+    assert.equal((await loadShared(token, erin))?.added, true);
+    await save(erin, {
+      type: "removeFromGroup",
+      groupId: erinGroup,
+      itemIds: members.map((entry) => entry.id),
+    });
+    assert.equal((await loadShared(token, erin))?.added, false);
+
     await save(alice, { type: "unshareGroup", groupId });
   });
 

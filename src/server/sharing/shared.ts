@@ -3,6 +3,7 @@
 // sharer's own uploads are never read here.
 import type { MediaType } from "@/types/media";
 import { db } from "@/server/db";
+import { alreadyAdded } from "@/server/sharing/alreadyAdded";
 
 export type SharedTitle = {
   id: string;
@@ -10,6 +11,8 @@ export type SharedTitle = {
   type: MediaType;
   year?: number;
   posterUrl?: string;
+  /** The viewer already tracks this title. */
+  owned: boolean;
 };
 
 export type SharedGroup = {
@@ -20,6 +23,10 @@ export type SharedGroup = {
     picture?: { src: string };
   };
   titles: SharedTitle[];
+  /** How many times it has been copied. */
+  imports: number;
+  /** The viewer has it already, so it can't be added again. */
+  added: boolean;
   /** The viewer is the one who shared it: there is nothing to add. */
   mine: boolean;
 };
@@ -62,6 +69,25 @@ export async function loadSharedGroup(
 
   const picture = pictureOf(group.user.image, token);
 
+  // The viewer's own titles among these, to say which they already have.
+  const have = new Set(
+    viewerId
+      ? (
+          await db.libraryItem.findMany({
+            where: {
+              userId: viewerId,
+              catalogTitleId: {
+                in: group.memberships.flatMap(
+                  ({ item }) => item.catalogTitleId ?? [],
+                ),
+              },
+            },
+            select: { catalogTitleId: true },
+          })
+        ).map((row) => row.catalogTitleId)
+      : [],
+  );
+
   const titles = group.memberships.flatMap(({ item }): SharedTitle[] => {
     // Only titles that came from search; "Add your own" titles stay private.
     const catalog = item.catalogTitle;
@@ -75,6 +101,7 @@ export async function loadSharedGroup(
         year: catalog.year ?? undefined,
         // The catalog's poster, never the sharer's own choice of picture.
         posterUrl: catalog.posterUrl ?? undefined,
+        owned: have.has(item.catalogTitleId),
       },
     ];
   });
@@ -83,6 +110,17 @@ export async function loadSharedGroup(
     name: group.name,
     sharer: { name: group.user.name, picture },
     titles,
+    imports: group.importCount,
+    added:
+      Boolean(viewerId) &&
+      group.userId !== viewerId &&
+      (await alreadyAdded(
+        viewerId!,
+        group.name,
+        group.memberships.flatMap(({ item }) =>
+          item.catalogTitleId && !item.customTypeId ? item.catalogTitleId : [],
+        ),
+      )),
     mine: group.userId === viewerId,
   };
 }

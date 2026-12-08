@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { typeLabel } from "@/lib/mediaTypes";
-import type { SharedGroup } from "@/server/sharing/shared";
 import { ImportGroup } from "@/components/share/ImportGroup";
+import { SharedTitles } from "@/components/share/SharedTitles";
+import { FanCover } from "@/components/shared-groups/FanCover";
+import { DownloadIcon, LayersIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+import { kindParts } from "@/lib/kindsLine";
+import type { SharedGroup } from "@/server/sharing/shared";
+
+const count = (n: number, word: string) =>
+  `${n} ${n === 1 ? word : `${word}s`}`;
 
 /** A shared group as a signed-in visitor sees it: titles only, no progress. */
 export function SharedGroupView({
@@ -11,86 +18,113 @@ export function SharedGroupView({
   token: string;
   group: SharedGroup;
 }) {
-  const { sharer, titles } = group;
-  const count = `${titles.length} ${titles.length === 1 ? "title" : "titles"}`;
+  const { sharer, titles, imports } = group;
+  const kinds = kindParts(
+    [...new Set(titles.map((title) => title.type))].map((type) => ({
+      type,
+      count: titles.filter((title) => title.type === type).length,
+    })),
+  );
+  // On a phone the button is a bar along the bottom, so the page makes room.
+  const canAdd = !group.mine && titles.length > 0;
+
   return (
-    <main className="mx-auto flex w-full max-w-[720px] flex-col gap-5 px-4 pt-6 pb-16 min-[720px]:pt-10">
-      <header className="flex flex-col gap-3">
-        <div className="flex items-center gap-2.5 text-[13px] text-secondary">
-          {sharer.picture ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={sharer.picture.src}
-              alt=""
-              className="size-7 rounded-full bg-hover object-cover"
-            />
-          ) : (
-            <span className="size-7 rounded-full bg-hover" aria-hidden />
-          )}
-          <span>
-            Shared by{" "}
-            <span className="font-semibold text-primary">{sharer.name}</span>
-          </span>
-        </div>
-        <h1 className="text-2xl leading-tight font-bold tracking-tight text-primary min-[720px]:text-[30px]">
-          {group.name}
-        </h1>
-        <p className="text-sm text-secondary">{count}</p>
-        {group.mine ? (
-          <p className="text-sm text-secondary">
-            You shared this group, so it is already in your library.
-          </p>
+    <main
+      className={cn(
+        "mx-auto flex w-full flex-col px-3.5 pt-5 min-[720px]:w-[90%] min-[720px]:px-0 min-[720px]:pt-9 min-[720px]:pb-8",
+        canAdd ? "pb-24" : "pb-5",
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-[9px] text-[13.5px] text-muted">
+        {sharer.picture ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={sharer.picture.src}
+            alt=""
+            className="size-7 shrink-0 rounded-full bg-hover object-cover"
+          />
         ) : (
-          titles.length > 0 && <ImportGroup token={token} />
+          <span
+            aria-hidden="true"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--cover-glow) text-[12px] font-bold text-accent-hover"
+          >
+            {sharer.name.charAt(0).toUpperCase()}
+          </span>
         )}
+        <span className="truncate">
+          Shared by <b className="font-semibold text-primary">{sharer.name}</b>
+        </span>
+      </div>
+
+      <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
+        {titles.length > 0 && <FanCover covers={titles} view="hero" />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 className="line-clamp-2 text-[24px] leading-[30px] font-bold tracking-[-0.02em] break-words text-primary min-[720px]:text-[28px] min-[720px]:leading-[34px]">
+            {group.name}
+          </h1>
+          <p className="mt-[3px] flex flex-wrap items-center gap-2 text-[14px] text-muted">
+            {count(titles.length, "title")}
+            <span
+              aria-hidden="true"
+              className="size-1 rounded-full bg-border"
+            />
+            <span className="inline-flex items-center gap-1 [&_svg]:size-3.5">
+              <DownloadIcon />
+              Imported {count(imports, "time")}
+            </span>
+          </p>
+          <ul className="mt-2.5 flex flex-wrap gap-[5px]">
+            {kinds.map((kind) => (
+              <li
+                key={kind.type}
+                className="flex h-6 items-center gap-1 rounded-sm bg-hover px-[9px] text-[12.5px] font-semibold text-secondary"
+              >
+                <b className="font-bold text-primary">{kind.count}</b>
+                {kind.word}
+              </li>
+            ))}
+          </ul>
+          {group.mine && (
+            <p className="mt-auto pt-3.5 text-sm text-secondary">
+              You shared this group, so it is already in your library.
+            </p>
+          )}
+          {canAdd && (
+            <ImportGroup
+              token={token}
+              group={group.name}
+              sharer={sharer.name}
+              alreadyAdded={group.added}
+            />
+          )}
+        </div>
       </header>
 
       {titles.length === 0 ? (
-        <p className="rounded-[14px] bg-tint p-4 text-sm text-secondary">
+        <p className="mt-[18px] rounded-[14px] bg-tint p-4 text-sm text-secondary">
           Nothing is shared in this group.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {titles.map((title) => (
-            <li
-              key={title.id}
-              className="flex items-center gap-3 rounded-[14px] bg-tint p-2.5"
-            >
-              {title.posterUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={title.posterUrl}
-                  alt=""
-                  loading="lazy"
-                  className="h-16 w-11 flex-none rounded-[8px] bg-hover object-cover"
-                />
-              ) : (
-                <span
-                  className="h-16 w-11 flex-none rounded-[8px] bg-hover"
-                  aria-hidden
-                />
-              )}
-              <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold text-primary">
-                  {title.title}
-                </p>
-                <p className="text-[12.5px] text-secondary">
-                  {[typeLabel(title.type), title.year]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <SharedTitles titles={titles} mine={group.mine} />
       )}
 
-      <p className="text-[12.5px] text-muted">
-        <Link href="/app" className="underline underline-offset-2">
-          Open Continuum
-        </Link>{" "}
-        to track these titles yourself.
-      </p>
+      <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-(--cover-wash) px-3.5 py-3 text-[13.5px] text-secondary shadow-[inset_0_0_0_1px_var(--accent-line)]">
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-surface text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] [&_svg]:size-4"
+        >
+          <LayersIcon />
+        </span>
+        <p>
+          <Link
+            href="/app"
+            className="font-semibold text-accent-hover underline underline-offset-2"
+          >
+            Open Continuum
+          </Link>{" "}
+          to track these titles yourself.
+        </p>
+      </div>
     </main>
   );
 }

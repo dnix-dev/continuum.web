@@ -8,10 +8,11 @@ import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf, type Status } from "@/lib/status";
 import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
+import { alreadyAdded } from "@/server/sharing/alreadyAdded";
 
 export type ImportResult =
   | { ok: true; groupId: string }
-  | { ok: false; reason: "gone" | "empty" | "own" | "failed" };
+  | { ok: false; reason: "gone" | "empty" | "own" | "added" | "failed" };
 
 export async function importSharedGroup(
   userId: string,
@@ -40,6 +41,9 @@ export async function importSharedGroup(
     ),
   );
   if (titles.size === 0) return { ok: false, reason: "empty" };
+  if (await alreadyAdded(userId, group.name, [...titles.keys()])) {
+    return { ok: false, reason: "added" };
+  }
 
   try {
     const owned = await db.libraryItem.findMany({
@@ -127,7 +131,7 @@ export type ImportPreview =
       keptTitles: KeptTitle[];
       mergeInto?: string;
     }
-  | { ok: false; reason: "gone" | "empty" | "own" };
+  | { ok: false; reason: "gone" | "empty" | "own" | "added" };
 
 /**
  * What adding would do, shown before the viewer confirms: how many titles
@@ -153,6 +157,9 @@ export async function previewSharedGroup(
   );
   const count = new Set(catalogIds).size;
   if (count === 0) return { ok: false, reason: "empty" };
+  if (await alreadyAdded(userId, group.name, [...new Set(catalogIds)])) {
+    return { ok: false, reason: "added" };
+  }
   const owned = await db.libraryItem.findMany({
     where: { userId, catalogTitleId: { in: catalogIds } },
     include: ITEM_INCLUDE,

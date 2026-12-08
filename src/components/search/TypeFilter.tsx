@@ -16,11 +16,13 @@ import type { MediaType, SearchResult } from "@/types/media";
  * none is dimmed and can't be ticked, unless it is ticked already, so it can
  * be cleared.
  */
-function Choice({
+export function Choice({
   label,
   count,
   checked,
   round = false,
+  compact = false,
+  noun = "result",
   onChange,
 }: {
   label: string;
@@ -28,6 +30,10 @@ function Choice({
   checked: boolean;
   /** "All" is round, to read as the reset rather than a kind. */
   round?: boolean;
+  /** 36px instead of 40px beside a mouse; phones keep 44px. */
+  compact?: boolean;
+  /** What is counted, for the box's spoken name. */
+  noun?: string;
   onChange: () => void;
 }) {
   const none = count === 0 && !checked;
@@ -38,13 +44,14 @@ function Choice({
         className={cn(
           "flex h-10 items-center gap-2 rounded-[12px] pr-3 pl-2.5 text-[14px] font-semibold whitespace-nowrap text-secondary transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none max-[720px]:h-11",
           "bg-hover group-hover/box:bg-selected",
+          compact && "h-9 gap-1.5 pr-2.5 pl-2 text-[13.5px]",
           "group-has-checked/box:bg-accent-soft group-has-checked/box:text-accent-hover group-has-checked/box:shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent)_26%,transparent)]",
           "group-has-focus-visible/box:shadow-[0_0_0_3px_var(--ring)]",
           "group-has-disabled/box:opacity-45",
         )}
       >
         <BoxCheckbox
-          aria-label={`${label}, ${count} ${count === 1 ? "result" : "results"}`}
+          aria-label={`${label}, ${count} ${count === 1 ? noun : `${noun}s`}`}
           checked={checked}
           disabled={none}
           onChange={onChange}

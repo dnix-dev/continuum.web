@@ -4,7 +4,7 @@ export type LibraryLayout = "list" | "grid";
 
 /** Which page's choice: each remembers its own list or grid. */
 export type LayoutKey =
-  "library" | "search" | "collection" | "picker" | "home" | "group";
+  "library" | "search" | "collection" | "picker" | "home" | "group" | "shared";
 
 const keyOf = (name: LayoutKey) => `continuum-${name}-layout`;
 const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
@@ -17,6 +17,7 @@ const fallback: Record<LayoutKey, LibraryLayout> = {
   picker: "grid",
   home: "grid",
   group: "grid",
+  shared: "list",
 };
 // What a page shows until a choice is made.
 const FIRST: Record<LayoutKey, LibraryLayout> = { ...fallback };

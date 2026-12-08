@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { ChevronRightIcon, DownloadIcon } from "@/components/ui/icons";
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  DownloadIcon,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { kindsLine } from "@/lib/kindsLine";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
@@ -15,6 +19,28 @@ const frame =
 // Looks like a button, but the entry's one link is the title.
 const open =
   "flex shrink-0 items-center gap-1 bg-hover font-semibold whitespace-nowrap text-primary transition-colors duration-(--dur-fast) group-hover/entry:bg-accent group-hover/entry:text-on-accent motion-reduce:transition-none [&_svg]:size-3.5";
+
+/** The button's place once the group is theirs: it says so, quietly. */
+const done =
+  "flex shrink-0 items-center gap-1 bg-(--cover-wash) font-semibold whitespace-nowrap text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] [&_svg]:size-3.5";
+
+function OpenMark({
+  added,
+  label,
+  className,
+}: {
+  added: boolean;
+  label: string;
+  className: string;
+}) {
+  return (
+    <span aria-hidden="true" className={cn(added ? done : open, className)}>
+      {added && <CheckIcon />}
+      {added ? "Added" : label}
+      {!added && <ChevronRightIcon />}
+    </span>
+  );
+}
 
 const footer =
   "flex items-center gap-2.5 border-t border-border text-[12.5px] text-muted";
@@ -57,7 +83,7 @@ function Title({
       <Link
         href={`/share/${group.token}`}
         title={group.name}
-        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}`}
+        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${group.added ? ", already in your library" : ""}`}
         className="block truncate outline-none after:absolute after:inset-0"
       >
         {group.name}
@@ -70,7 +96,17 @@ function Title({
 export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
   return (
     <div className={cn(frame, "flex h-full min-w-0 flex-col rounded-lg p-3")}>
-      <FanCover covers={group.covers} view="grid" />
+      <div className="relative">
+        <FanCover covers={group.covers} view="grid" />
+        {/* A phone's card has no button, so the cover says it. */}
+        {group.added && (
+          <OpenMark
+            added
+            label="Added"
+            className="absolute top-1.5 right-1.5 h-6 rounded-full px-2 text-[11.5px] min-[720px]:hidden"
+          />
+        )}
+      </div>
       <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
         <Title group={group} className="text-[16px]" />
         <KindChips kinds={group.kinds} className="mt-2" />
@@ -78,16 +114,11 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
           <Author name={group.sharer.name} lead="by" />
           <span className="ml-auto" />
           <Imports>{group.imports}</Imports>
-          <span
-            aria-hidden="true"
-            className={cn(
-              open,
-              "h-8 rounded-[10px] px-3 text-[13px] max-[720px]:hidden",
-            )}
-          >
-            Open
-            <ChevronRightIcon />
-          </span>
+          <OpenMark
+            added={group.added}
+            label="Open"
+            className="h-8 rounded-[10px] px-3 text-[13px] max-[720px]:hidden"
+          />
         </div>
       </div>
     </div>
@@ -112,26 +143,19 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         <Author name={group.sharer.name} lead="Shared by" />
         <Imports>Imported {times(group.imports)}</Imports>
       </div>
-      <span
-        aria-hidden="true"
-        className={cn(
-          open,
-          "h-10 rounded-md px-4 text-[14px] max-[720px]:hidden",
-        )}
-      >
-        Open group
-        <ChevronRightIcon />
-      </span>
+      <OpenMark
+        added={group.added}
+        label="Open group"
+        className="h-10 rounded-md px-4 text-[14px] max-[720px]:hidden"
+      />
       <div className={cn(footer, "w-full pt-2.5 min-[720px]:hidden")}>
         <Author name={group.sharer.name} />
         <span className="ml-auto shrink-0">Imported {group.imports}×</span>
-        <span
-          aria-hidden="true"
-          className={cn(open, "h-8 rounded-[10px] px-3 text-[13px]")}
-        >
-          Open
-          <ChevronRightIcon />
-        </span>
+        <OpenMark
+          added={group.added}
+          label="Open"
+          className="h-8 rounded-[10px] px-3 text-[13px]"
+        />
       </div>
     </div>
   );

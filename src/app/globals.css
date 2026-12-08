@@ -163,6 +163,9 @@
     0 6px 18px rgb(28 24 48 / 0.1), 0 0 0 3px var(--ring);
   --shadow-fan:
     0 0 0 2px var(--surface), 0 6px 16px rgb(28 24 48 / 0.28);
+  /* A shared group's posters and its one main button. */
+  --shadow-poster-row: 0 2px 8px rgb(28 24 48 / 0.18);
+  --shadow-cta: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
   /* The top bar's search and Add, all from the accent. */
   --ring: color-mix(in srgb, var(--accent) 22%, transparent);
   --shadow-field-focus: 0 0 0 4px var(--ring);
