@@ -1,14 +1,11 @@
 "use client";
 
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
-import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
-import { StatusWithPreview } from "@/components/ui/ListStatusPill";
 import { SelectMark } from "@/components/ui/SelectMark";
-import { Tip } from "@/components/ui/tip";
 import { StatusMark } from "@/components/ui/StatusMark";
-import { PencilIcon, TrashIcon } from "@/components/ui/icons";
+import { ClockIcon, PencilIcon, TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/relativeTime";
 import { duration } from "@/lib/titleInfo";
@@ -20,23 +17,20 @@ import {
   isMovieType,
   canStop,
 } from "@/lib/entries";
-import { entryStatusOf, STATUS_LABEL } from "@/lib/status";
+import { entryStatusOf } from "@/lib/status";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
 import { EntryInfoDialog } from "./EntryInfoDialog";
 import { EntryNoteEditor } from "./EntryNoteEditor";
 import { EntryTagEditor } from "./EntryTagEditor";
+import { FilmCard } from "./FilmCard";
+import { FilmMenu } from "./FilmMenu";
+import { FilmTile } from "./FilmTile";
 import { MovieEntryCard } from "./MovieEntryCard";
 import { PositionEditor } from "./PositionEditor";
-import { Poster } from "./Poster";
 import { SourceMark } from "./SourceMark";
 import { useDragSort } from "./useDragSort";
-
-// A collection's films as cards, with the same columns as All Library's rows.
-// Under 900px only the title, status and menu remain.
-const CARD_COLUMNS =
-  "grid-cols-[minmax(0,1fr)_auto_auto] min-[900px]:grid-cols-[minmax(0,1fr)_120px_64px_128px_auto]";
 
 /**
  * An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move.
@@ -60,6 +54,12 @@ export function ListStatus({
     </span>
   );
 }
+
+/** "Dec 3, 2026", for a film's row and menu. */
+const shortDate = (iso?: string) =>
+  iso
+    ? new Date(iso).toLocaleDateString("en-US", { dateStyle: "medium" })
+    : undefined;
 
 export function EntryRow({
   type,
@@ -130,8 +130,6 @@ export function EntryRow({
   ]
     .filter(Boolean)
     .join(" · ");
-  // On a wide list the date and kind are columns, so only these stay here.
-  const extras = [entry.tag, added].filter(Boolean).join(" · ");
   const drag = useDragSort((targetId) => editing?.move(entry.id, targetId));
 
   // In the order the menu shows them.
@@ -325,20 +323,7 @@ export function EntryRow({
         )}
       </span>
       {details && (
-        <span
-          className={cn(
-            "block text-[12.5px] text-secondary",
-            // The card's columns carry the date and kind on a wide list.
-            card && !tile && "min-[900px]:hidden",
-          )}
-        >
-          {details}
-        </span>
-      )}
-      {card && !tile && extras && (
-        <span className="hidden text-[12.5px] text-secondary min-[900px]:block">
-          {extras}
-        </span>
+        <span className="block text-[12.5px] text-secondary">{details}</span>
       )}
       {position && (
         <span className="mt-1 block text-caption font-medium">{stoppedAt}</span>
@@ -438,127 +423,6 @@ export function EntryRow({
 
   // In a collection the poster is the toggle, in place of the checkbox.
   const toggleLabel = `${progressWords(type).Done}: ${title}`;
-  const toggleFocus =
-    "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
-
-  if (card && tile) {
-    // The type and the tag, as two badges with a divider between them.
-    const badges = [kind, entry.tag].filter(Boolean);
-    const dateLine = [entry.releaseDate && formatDate(entry.releaseDate), added]
-      .filter(Boolean)
-      .join(" · ");
-    const pillStatus = entry.watched ? "done" : next ? "progress" : "new";
-    return (
-      <>
-        {/* The same poster tile as the library grid: poster on top, details below. */}
-        <div className="group relative flex w-full min-w-0 flex-col">
-          <button
-            type="button"
-            aria-pressed={selection ? picked : entry.watched}
-            aria-label={toggleLabel}
-            onClick={selection ? () => selection.toggle(entry.id) : onToggle}
-            className={cn(
-              "flex min-w-0 flex-1 cursor-pointer flex-col text-left",
-              toggleFocus,
-            )}
-          >
-            <span className="relative block aspect-2/3 w-full overflow-hidden rounded-md bg-hover shadow-(--shadow-media) transition-[translate,box-shadow] duration-150 ease-out group-hover:-translate-y-[3px] group-hover:shadow-(--shadow-media-hover) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0">
-              <Poster
-                id={entry.id}
-                title={title}
-                src={posterUrl}
-                className="absolute inset-0 size-full rounded-none text-large-title"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-(image:--card-scrim)"
-              />
-              {selection && (
-                <span aria-hidden="true" className="absolute top-2 left-2">
-                  <SelectMark
-                    checked={picked}
-                    className="size-8 [&_svg]:size-4"
-                  />
-                </span>
-              )}
-              {!selection && (
-                <span className="absolute bottom-2 left-2 flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "inline-flex h-6 items-center gap-1 rounded-full pr-[9px] pl-[7px] text-[0.71875rem] font-semibold whitespace-nowrap [&_svg]:size-3",
-                      pillStatus === "done"
-                        ? "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
-                        : cn(
-                            "bg-(--pill-bg)",
-                            pillStatus === "progress"
-                              ? "text-(--pill-ink)"
-                              : "text-(--pill-ink-muted)",
-                          ),
-                    )}
-                  >
-                    {pillStatus === "done" ? (
-                      <DoneIcon />
-                    ) : pillStatus === "progress" ? (
-                      <BookmarkIcon />
-                    ) : (
-                      <ClockIcon />
-                    )}
-                    {STATUS_LABEL[pillStatus]}
-                  </span>
-                  {nextPill}
-                </span>
-              )}
-            </span>
-            <span className="mt-2.5 flex min-w-0 flex-col">
-              <Tip label={title} oneLine>
-                <span className="block truncate text-[0.84375rem] leading-[1.3] font-semibold">
-                  {title}
-                </span>
-              </Tip>
-              {dateLine && (
-                <span className="mt-[3px] truncate text-[0.75rem] text-secondary">
-                  {dateLine}
-                </span>
-              )}
-              {position && (
-                <span className="mt-[3px] truncate text-[0.75rem] text-secondary">
-                  {stoppedAt}
-                </span>
-              )}
-              {badges.length > 0 && (
-                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  {badges.map((badge, index) => (
-                    <Fragment key={badge}>
-                      {index > 0 && (
-                        <span
-                          aria-hidden="true"
-                          className="h-3 w-px bg-border"
-                        />
-                      )}
-                      <span className="inline-flex h-5 items-center rounded-[7px] bg-hover px-2 text-[11.5px] font-semibold text-secondary">
-                        {badge}
-                      </span>
-                    </Fragment>
-                  ))}
-                </span>
-              )}
-              {entry.note && (
-                <span className="mt-1.5 line-clamp-1 text-caption break-words text-secondary italic">
-                  {entry.note}
-                </span>
-              )}
-            </span>
-          </button>
-          <div className="absolute top-2 right-2">
-            {trash}
-            {menu}
-          </div>
-        </div>
-        {dialog}
-      </>
-    );
-  }
 
   // A movie's page is one film: a card of its own.
   if (movie) {
@@ -585,63 +449,120 @@ export function EntryRow({
   }
 
   if (card) {
+    const watchedOn = shortDate(entry.watchedAt);
+    const filmMenu = editing && (
+      <FilmMenu
+        entryId={entry.id}
+        title={title}
+        posterUrl={posterUrl}
+        meta={[kind, year].filter(Boolean).join(" · ")}
+        watched={entry.watched}
+        watchedOn={entry.watched ? watchedOn : undefined}
+        state={
+          entry.watched || entry.position
+            ? finishedInfo(type, entry)
+            : `Not ${progressWords(type).done} yet`
+        }
+        onStop={stoppable ? () => open("position") : undefined}
+        noteLabel={entry.note ? "Edit note" : "Add note"}
+        onNote={() => open("note")}
+        tagLabel={entry.tag ? "Edit tag" : "Set tag"}
+        onTag={() => open("tag")}
+        onRename={() => open("rename")}
+        short={entry.isShort === true}
+        onShort={(short) => editing.setShort(entry, short)}
+        move={
+          editing.all.length > 1
+            ? {
+                up: previousId
+                  ? () => editing.move(entry.id, previousId)
+                  : undefined,
+                down: followingId
+                  ? () => editing.move(entry.id, followingId)
+                  : undefined,
+              }
+            : undefined
+        }
+        onInfo={
+          entry.tmdbId
+            ? () => {
+                renaming.current = true;
+                setShowInfo(true);
+              }
+            : undefined
+        }
+        // One entry always stays.
+        onDelete={
+          editing.all.length > 1 ? () => editing.remove(entry) : undefined
+        }
+        triggerRef={menuButton}
+        autoFocus={editor === "closed"}
+        keepFocus={() => {
+          const keep = renaming.current;
+          renaming.current = false;
+          return keep;
+        }}
+        hold={
+          editing.all.length > 1
+            ? { ...drag, description: "Hold and drag to move" }
+            : undefined
+        }
+        className={cn(
+          tile
+            ? // Wider to a finger than it looks.
+              "relative size-[34px] touch-none rounded-[11px] bg-(--pill-bg) text-(--pill-ink-muted) shadow-(--shadow-deck-pill) backdrop-blur-[6px] select-none [-webkit-touch-callout:none] group-hover/film:bg-(--pill-bg-solid) group-hover/film:text-(--pill-ink) before:absolute before:-inset-[5px] focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-(--pill-bg-solid) data-popup-open:text-(--pill-ink) [&_svg]:size-[18px]"
+            : cn(
+                "relative size-9 shrink-0 touch-none rounded-[12px] text-secondary select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]",
+                next ? "bg-surface/70" : "bg-hover",
+              ),
+        )}
+      />
+    );
+    // What a film's row and its tile both say.
+    const shared = {
+      entryId: entry.id,
+      title,
+      posterUrl,
+      // Only a collection that has a source can say which films it had.
+      mark: editing?.sourced && entry.tmdbId && !entry.addedAt && (
+        <SourceMark label="In the original TMDB list" />
+      ),
+      next,
+      kind,
+      year,
+      tag: entry.tag,
+      added,
+      stoppedAt: position ? stoppedAt : undefined,
+      note: entry.note,
+      watchedOn: entry.watched ? watchedOn : undefined,
+      status,
+      toggleLabel,
+      pressed: selection ? picked : entry.watched,
+      onToggle: selection ? () => selection.toggle(entry.id) : onToggle,
+      picked: selection ? picked : undefined,
+    };
     return (
       <>
-        <div
-          className={cn(
-            "grid items-center gap-x-4 rounded-md border bg-surface py-2 pr-2 pl-2.5 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease)",
-            // While picking, a card has no border, shadow or background of its own; only the hover colour shows.
-            selection
-              ? "border-transparent hover:bg-hover"
-              : "border-border shadow-sm hover:border-accent/30",
-            next && !selection && "border-accent/30 bg-accent-soft",
-            CARD_COLUMNS,
-          )}
-        >
-          {/* Everything but the menu is the toggle, laid out on the row's columns. */}
-          <button
-            type="button"
-            aria-pressed={selection ? picked : entry.watched}
-            aria-label={toggleLabel}
-            onClick={selection ? () => selection.toggle(entry.id) : onToggle}
-            className={cn(
-              "group/toggle col-span-2 grid w-full min-w-0 cursor-pointer grid-cols-subgrid items-center gap-x-4 rounded-md text-left min-[900px]:col-span-4",
-              toggleFocus,
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-3">
-              {selection && <SelectMark checked={picked} />}
-              <Poster
-                id={entry.id}
-                title={title}
-                src={posterUrl}
-                className="aspect-auto h-14 w-10 rounded-sm text-caption shadow-sm"
-              />
-              {text}
-              {nextPill}
-            </span>
-            <span className="hidden min-w-0 truncate text-[0.84375rem] text-secondary min-[900px]:block">
-              {kind || <span className="text-border">—</span>}
-            </span>
-            <span className="hidden text-[0.84375rem] text-secondary tabular-nums min-[900px]:block">
-              {year || <span className="text-border">—</span>}
-            </span>
-            {!selection && (
-              <StatusWithPreview status={status} preview={preview} />
-            )}
-          </button>
-          {/* While picking, the trash and then the status disc sit at the far right, as on a list row. */}
-          {selection ? (
-            <span className="flex items-center gap-1">
-              {trash}
-              <ListStatus
-                status={entry.watched ? "done" : next ? "progress" : "new"}
-              />
-            </span>
-          ) : (
-            menu
-          )}
-        </div>
+        {tile ? (
+          <FilmTile {...shared} end={selection ? trash : filmMenu} />
+        ) : (
+          <FilmCard
+            {...shared}
+            preview={preview}
+            end={
+              selection ? (
+                <span className="flex items-center gap-1 self-center">
+                  {trash}
+                  <ListStatus
+                    status={entry.watched ? "done" : next ? "progress" : "new"}
+                  />
+                </span>
+              ) : (
+                filmMenu
+              )
+            }
+          />
+        )}
         {dialog}
       </>
     );

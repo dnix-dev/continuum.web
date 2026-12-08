@@ -1,0 +1,170 @@
+import type { ReactNode } from "react";
+import { StatusWithPreview } from "@/components/ui/ListStatusPill";
+import { FileTextIcon } from "@/components/ui/icons";
+import { SelectMark } from "@/components/ui/SelectMark";
+import { cn } from "@/lib/cn";
+import type { Status } from "@/lib/status";
+import { Poster } from "./Poster";
+
+export const Dot = () => (
+  <span
+    aria-hidden="true"
+    className="size-[3px] shrink-0 rounded-full bg-muted/50"
+  />
+);
+
+/**
+ * A collection film as a row of the list: poster, name with what it is, when it
+ * was watched, its status and the menu. A tap anywhere else marks it. On a
+ * phone the status and date take a line of their own.
+ */
+export function FilmCard({
+  entryId,
+  title,
+  posterUrl,
+  mark,
+  next,
+  kind,
+  year,
+  tag,
+  added,
+  stoppedAt,
+  note,
+  watchedOn,
+  status,
+  preview,
+  toggleLabel,
+  pressed,
+  onToggle,
+  picked,
+  end,
+}: {
+  entryId: string;
+  title: string;
+  posterUrl?: string;
+  /** The globe beside a film from the source. */
+  mark?: ReactNode;
+  /** The film you are up to. */
+  next: boolean;
+  kind: string;
+  year: string;
+  tag?: string;
+  added: string;
+  stoppedAt?: string;
+  note?: string;
+  watchedOn?: string;
+  status: Status;
+  preview: boolean;
+  toggleLabel: string;
+  pressed: boolean;
+  onToggle: () => void;
+  /** Given while films are picked to delete. */
+  picked?: boolean;
+  /** The menu, or what stands in for it while picking. */
+  end: ReactNode;
+}) {
+  const picking = picked !== undefined;
+  const [firstNote, ...moreNotes] = (note ?? "")
+    .split("\n")
+    .filter((line) => line.trim());
+  const extra = stoppedAt || (!tag && added);
+  const parts = [
+    kind && <span className="font-semibold text-secondary">{kind}</span>,
+    year && <span className="tabular-nums">{year}</span>,
+    tag && (
+      <span
+        className={cn(
+          "inline-flex h-[22px] items-center rounded-[7px] px-2 text-[12px] font-semibold text-secondary",
+          next ? "bg-surface/70" : "bg-hover",
+        )}
+      >
+        {tag}
+      </span>
+    ),
+    extra && <span>{extra}</span>,
+  ].filter(Boolean);
+
+  return (
+    <div
+      data-next={(next && !picking) || undefined}
+      className={cn(
+        "group/toggle group/film relative flex min-h-[76px] flex-wrap items-start gap-3 rounded-[18px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none min-[720px]:flex-nowrap min-[720px]:items-center min-[720px]:gap-3.5 min-[720px]:py-2.5 min-[720px]:pr-3 min-[720px]:pl-2.5",
+        picking
+          ? "border-transparent hover:bg-hover"
+          : cn(
+              "focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
+              next
+                ? "border-(--accent-line) bg-(--cover-wash)"
+                : "border-border bg-surface",
+            ),
+      )}
+    >
+      {/* Stretched over the row, beside the menu and never round it. */}
+      <button
+        type="button"
+        aria-pressed={pressed}
+        aria-label={toggleLabel}
+        onClick={onToggle}
+        className="absolute inset-0 cursor-pointer rounded-[18px] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+      />
+      {picking && <SelectMark checked={picked} />}
+      <Poster
+        id={entryId}
+        title={title}
+        src={posterUrl}
+        className="aspect-auto h-[66px] w-11 shrink-0 rounded-[10px] text-caption shadow-(--shadow-poster-row) min-[720px]:h-[68px] min-[720px]:w-[46px]"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2">
+          <span
+            title={title}
+            className="truncate text-[15.5px] leading-[21px] font-bold"
+          >
+            {title}
+          </span>
+          {mark && <span className="relative -ml-1.5 shrink-0">{mark}</span>}
+          {next && !picking && (
+            <span className="inline-flex h-[22px] shrink-0 items-center rounded-full bg-surface px-[9px] text-[12px] font-bold text-accent-hover ring-1 ring-(--accent-line) ring-inset">
+              Next
+            </span>
+          )}
+        </p>
+        {parts.length > 0 && (
+          <p className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+            {parts.map((part, index) => (
+              <span key={index} className="flex items-center gap-2">
+                {index > 0 && <Dot />}
+                {part}
+              </span>
+            ))}
+          </p>
+        )}
+        {firstNote && (
+          <p className="mt-[5px] flex items-center gap-1.5 text-[12.5px] text-muted [&_svg]:size-[13px] [&_svg]:shrink-0">
+            <FileTextIcon />
+            <span className="truncate italic">{firstNote}</span>
+            {moreNotes.length > 0 && (
+              <span className="shrink-0 text-[12px] font-semibold text-accent-hover">
+                +{moreNotes.length} more
+              </span>
+            )}
+          </p>
+        )}
+      </div>
+      {!picking && (
+        <div
+          className={cn(
+            "flex w-full flex-row-reverse items-center justify-between gap-2 border-t pt-2.5 max-[720px]:order-last min-[720px]:w-auto min-[720px]:shrink-0 min-[720px]:flex-row min-[720px]:gap-4 min-[720px]:border-0 min-[720px]:pt-0",
+            next ? "border-(--accent-line)" : "border-border",
+          )}
+        >
+          <span className="text-right text-[12.5px] whitespace-nowrap text-muted min-[720px]:w-[150px]">
+            {watchedOn && `Watched ${watchedOn}`}
+          </span>
+          <StatusWithPreview status={status} preview={preview} row />
+        </div>
+      )}
+      {end}
+    </div>
+  );
+}

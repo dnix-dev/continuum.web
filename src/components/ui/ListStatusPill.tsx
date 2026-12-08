@@ -23,10 +23,13 @@ const STATUS: Record<Status, { icon: ReactNode; style: string }> = {
 export function ListStatusPill({
   status,
   compact,
+  row,
 }: {
   status: Status;
   /** The smaller pill of a grid card. */
   compact?: boolean;
+  /** The fixed-width pill of a film's row, its words always shown. */
+  row?: boolean;
 }) {
   const { icon, style } = STATUS[status];
   return (
@@ -35,26 +38,42 @@ export function ListStatusPill({
         "inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap",
         compact
           ? "h-[26px] px-2.5 text-[12.5px] [&_svg]:size-[13px]"
-          : "h-[30px] px-3 text-[0.8125rem] max-[480px]:px-2 [&_svg]:size-3.5",
+          : row
+            ? "h-[34px] justify-center px-3.5 text-[13px] min-[720px]:h-8 min-[720px]:w-[124px] [&_svg]:size-3.5"
+            : "h-[30px] px-3 text-[0.8125rem] max-[480px]:px-2 [&_svg]:size-3.5",
         style,
+        // White on the row tinted for the film you are up to.
+        row &&
+          status !== "done" &&
+          "group-data-next/film:bg-surface group-data-next/film:ring-1 group-data-next/film:ring-(--accent-line) group-data-next/film:ring-inset",
       )}
     >
       <span aria-hidden="true">{icon}</span>
       {/* Words go on very narrow screens; the link's name still says them. */}
-      <span className="max-[480px]:sr-only">{STATUS_LABEL[status]}</span>
+      <span className={cn(!row && "max-[480px]:sr-only")}>
+        {STATUS_LABEL[status]}
+      </span>
     </span>
   );
 }
 
 /** The Done a tap would make: soft, like the Continue watching tile, not solid. */
-export function DonePreview({ compact }: { compact?: boolean }) {
+export function DonePreview({
+  compact,
+  row,
+}: {
+  compact?: boolean;
+  row?: boolean;
+}) {
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full bg-accent-soft font-semibold whitespace-nowrap text-accent-hover ring-1 ring-accent/25 ring-inset",
         compact
           ? "h-[26px] px-2.5 text-[12.5px] [&_svg]:size-[13px]"
-          : "h-[30px] px-3 text-[0.8125rem] [&_svg]:size-3.5",
+          : row
+            ? "h-[34px] justify-center px-3.5 text-[13px] min-[720px]:h-8 min-[720px]:w-[124px] [&_svg]:size-3.5"
+            : "h-[30px] px-3 text-[0.8125rem] [&_svg]:size-3.5",
       )}
     >
       <DoneIcon />
@@ -71,10 +90,12 @@ export function StatusWithPreview({
   status,
   preview,
   compact,
+  row,
 }: {
   status: Status;
   preview: boolean;
   compact?: boolean;
+  row?: boolean;
 }) {
   return (
     <span className="grid justify-items-start">
@@ -87,14 +108,14 @@ export function StatusWithPreview({
             "transition-opacity delay-150 duration-150 group-hover/toggle:opacity-0 group-hover/toggle:delay-0 motion-reduce:transition-none motion-reduce:delay-0",
         )}
       >
-        <ListStatusPill status={status} compact={compact} />
+        <ListStatusPill status={status} compact={compact} row={row} />
       </span>
       {preview && (
         <span
           aria-hidden="true"
           className="opacity-0 transition-opacity duration-150 [grid-area:1/1] group-hover/toggle:opacity-100 group-hover/toggle:delay-150 motion-reduce:transition-none motion-reduce:delay-0"
         >
-          <DonePreview compact={compact} />
+          <DonePreview compact={compact} row={row} />
         </span>
       )}
     </span>

@@ -372,3 +372,35 @@ export const CopyIcon = () => (
     <path d="M15 9V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2h3" />
   </Icon>
 );
+export const FlagIcon = () => (
+  <Icon>
+    <path d="M5 21V4h11l-1.5 4L16 12H5" />
+  </Icon>
+);
+export const TagIcon = () => (
+  <Icon>
+    <path d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11Z" />
+    <path d="M8 8h.01" />
+  </Icon>
+);
+export const TextIcon = () => (
+  <Icon>
+    <path d="M5 6V4h14v2M12 4v16M9 20h6" />
+  </Icon>
+);
+export const FilmIcon = () => (
+  <Icon>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M7 4v16M17 4v16M3 12h18M3 8h4M3 16h4M17 8h4M17 16h4" />
+  </Icon>
+);
+export const ArrowUpIcon = () => (
+  <Icon>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Icon>
+);
+export const ArrowDownIcon = () => (
+  <Icon>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </Icon>
+);

@@ -37,8 +37,12 @@ export function EntryRows({
     <ul
       className={cn(
         tiles
-          ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
-          : cn("flex flex-col gap-1", type !== "movie" && "mt-2"),
+          ? "grid grid-cols-2 items-start gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(176px,1fr))] min-[720px]:gap-[18px]"
+          : cn(
+              "flex flex-col",
+              type === "collection" ? "gap-2" : "gap-1",
+              type !== "movie" && "mt-2",
+            ),
       )}
     >
       {entries.map((entry, index) => (
