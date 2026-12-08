@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackButton } from "@/components/share/BackButton";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { SharedTitles } from "@/components/share/SharedTitles";
 import { SharerLine } from "@/components/share/SharerLine";
@@ -74,6 +75,12 @@ export function SharedGroupView({
             <p className="mt-auto pt-3.5 text-sm text-secondary">
               You shared this group, so it is already in your library.
             </p>
+          )}
+          {/* Nothing to add: the way back is still offered. */}
+          {!canAdd && (
+            <div className="mt-auto flex pt-3.5">
+              <BackButton />
+            </div>
           )}
           {canAdd && (
             <ImportGroup
