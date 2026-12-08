@@ -97,6 +97,17 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     }),
     db.group.findMany({ where: { userId } }),
   ]);
+  const sources = groups.flatMap((group) => group.sourceToken ?? []);
+  const live = new Set(
+    sources.length
+      ? (
+          await db.group.findMany({
+            where: { shareToken: { in: sources } },
+            select: { shareToken: true },
+          })
+        ).map((group) => group.shareToken)
+      : [],
+  );
   return {
     items: records.map(toMediaItem),
     groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),
@@ -104,6 +115,14 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
       groups.flatMap((group) =>
         group.shareToken ? [[group.id, group.shareToken]] : [],
       ),
+    ),
+    imports: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.shareToken ? [[group.id, group.importCount]] : [],
+      ),
+    ),
+    updatable: groups.flatMap((group) =>
+      group.sourceToken && live.has(group.sourceToken) ? [group.id] : [],
     ),
     newestFirst: records.filter((r) => r.newestFirst).map((r) => r.id),
     dismissed: records.filter((r) => r.suggestionDismissed).map((r) => r.id),

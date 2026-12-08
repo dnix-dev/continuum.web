@@ -6,6 +6,7 @@ import {
   CopyIcon,
   LinkIcon,
   LockIcon,
+  PlusIcon,
   UnlinkIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -32,6 +33,7 @@ function Privacy() {
 export function ShareBody({
   name,
   token,
+  imports,
   sheet,
   first,
   onCreate,
@@ -39,6 +41,8 @@ export function ShareBody({
 }: {
   name: string;
   token?: string;
+  /** How many times people added this group to their library. */
+  imports: number;
   sheet: boolean;
   /** The control focus goes to on opening. */
   first: RefObject<HTMLElement | null>;
@@ -142,6 +146,12 @@ export function ShareBody({
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}
       </span>
+      <p className="mt-3 flex items-center gap-2 text-[12.5px] font-semibold text-secondary [&_svg]:size-3.5 [&_svg]:shrink-0">
+        <PlusIcon />
+        {imports === 0
+          ? "Not imported yet"
+          : `Imported ${imports === 1 ? "once" : `${imports} times`}`}
+      </p>
       <Privacy />
       <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>
         <button

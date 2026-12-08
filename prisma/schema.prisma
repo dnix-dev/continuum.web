@@ -263,6 +263,8 @@ model Group {
   sharedAt    DateTime?
   /// How many times a copy was made by importing. Anonymous.
   importCount Int       @default(0)
+  /// The share link this group was imported from; new titles are checked there.
+  sourceToken String?
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]

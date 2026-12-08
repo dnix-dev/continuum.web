@@ -12,6 +12,8 @@ import {
   topSharedGroups,
   type GroupAnswer,
 } from "@/server/sharing/searchGroups";
+import { addSourceTitles, sourceUpdates } from "@/server/sharing/updates";
+import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { db } from "@/server/db";
@@ -370,4 +372,19 @@ export async function checkEpisodes(
     console.error("Episode check failed:", (error as Error).message);
     return null;
   }
+}
+
+/** Titles the source of an imported group has that the group doesn't. */
+export async function checkNewTitles(groupId: unknown): Promise<SourceUpdates> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") {
+    return { ok: false, reason: "gone" };
+  }
+  return sourceUpdates(userId, groupId);
+}
+
+export async function addNewTitles(groupId: unknown): Promise<{ ok: boolean }> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return { ok: false };
+  return addSourceTitles(userId, groupId);
 }

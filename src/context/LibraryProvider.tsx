@@ -83,6 +83,10 @@ interface LibraryContextValue {
   dissolveGroup: (groupId: string) => void;
   /** Link token of each shared group, for the owner. */
   shares: Record<string, string>;
+  /** Times each shared group was imported, as of the last load. */
+  imports: Record<string, number>;
+  /** Imported groups that can be checked for new titles. */
+  updatable: Set<string>;
   /** Makes the group's link; the link shows once the server has it. */
   shareGroup: (groupId: string) => Promise<void>;
   /** Kills the group's link; copies people made are not affected. */
@@ -132,6 +136,10 @@ export function LibraryProvider({
   const [library, setLibrary] = useState(initial.items);
   const [groups, setGroups] = useState(initial.groups);
   const [shares, setShares] = useState(initial.shares);
+  const [imports, setImports] = useState(initial.imports);
+  const [updatable, setUpdatable] = useState(
+    () => new Set(initial.updatable),
+  );
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -143,6 +151,8 @@ export function LibraryProvider({
     setLibrary(data.items);
     setGroups(data.groups);
     setShares(data.shares);
+    setImports(data.imports);
+    setUpdatable(new Set(data.updatable));
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
   };
@@ -625,6 +635,8 @@ export function LibraryProvider({
         renameGroup,
         dissolveGroup,
         shares,
+        imports,
+        updatable,
         shareGroup,
         unshareGroup,
         setTag,

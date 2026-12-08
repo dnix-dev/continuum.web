@@ -5,6 +5,7 @@ import { ActionMenu } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
 import { GroupShare } from "@/components/group/GroupShare";
+import { GroupUpdates } from "@/components/group/GroupUpdates";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { inGroup } from "@/lib/membership";
@@ -114,6 +115,7 @@ export function GroupHeader({
           </p>
         </div>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          <GroupUpdates groupId={id} />
           <GroupShare groupId={id} name={name} />
           {/* Up to 1024px the select choice is the first item in the ⋯ menu. */}
           <span className="max-[1025px]:hidden">

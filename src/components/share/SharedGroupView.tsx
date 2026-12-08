@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { SharedTitles } from "@/components/share/SharedTitles";
+import { SharerLine } from "@/components/share/SharerLine";
 import { FanCover } from "@/components/shared-groups/FanCover";
 import { DownloadIcon, LayersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -35,26 +36,7 @@ export function SharedGroupView({
         canAdd ? "pb-24" : "pb-5",
       )}
     >
-      <div className="flex min-w-0 items-center gap-[9px] text-[13.5px] text-muted">
-        {sharer.picture ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={sharer.picture.src}
-            alt=""
-            className="size-7 shrink-0 rounded-full bg-hover object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--cover-glow) text-[12px] font-bold text-accent-hover"
-          >
-            {sharer.name.charAt(0).toUpperCase()}
-          </span>
-        )}
-        <span className="truncate">
-          Shared by <b className="font-semibold text-primary">{sharer.name}</b>
-        </span>
-      </div>
+      <SharerLine label="Shared by" sharer={sharer} />
 
       <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
         {titles.length > 0 && <FanCover covers={titles} view="hero" />}

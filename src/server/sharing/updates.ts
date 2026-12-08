@@ -1,0 +1,93 @@
+// New titles in the shared group an imported group was copied from. Only the
+// owner's title list is read, and only while the link used is still live.
+// Titles are only ever added; what the owner removes stays.
+import { typeLabel } from "@/lib/mediaTypes";
+import type { SourceUpdates } from "@/lib/sourceUpdates";
+import { db } from "@/server/db";
+import { applyOp } from "@/server/library/apply";
+import { ITEM_INCLUDE, typeOf } from "@/server/library/load";
+import { parseOp } from "@/server/library/validate";
+import { pictureOf } from "@/server/sharing/shared";
+import { itemsFor } from "@/server/sharing/titleItems";
+
+/** What the source has that this group of the viewer's does not. */
+async function missing(userId: string, groupId: string) {
+  const mine = await db.group.findFirst({
+    where: { id: groupId, userId },
+    select: {
+      sourceToken: true,
+      memberships: {
+        select: { item: { select: { catalogTitleId: true } } },
+      },
+    },
+  });
+  if (!mine?.sourceToken) return null;
+  const source = await db.group.findUnique({
+    where: { shareToken: mine.sourceToken },
+    include: {
+      user: { select: { name: true, image: true } },
+      memberships: {
+        orderBy: { addedAt: "asc" },
+        include: { item: { include: ITEM_INCLUDE } },
+      },
+    },
+  });
+  if (!source) return null;
+  const have = new Set(mine.memberships.map((m) => m.item.catalogTitleId));
+  const creator = {
+    name: source.user.name,
+    picture: pictureOf(source.user.image, mine.sourceToken),
+  };
+  const titles = new Map(
+    source.memberships.flatMap(({ item }) =>
+      item.catalogTitle && !item.customTypeId && !have.has(item.catalogTitle.id)
+        ? [
+            [
+              item.catalogTitle.id,
+              { ...item.catalogTitle, kind: typeLabel(typeOf(item)) },
+            ] as const,
+          ]
+        : [],
+    ),
+  );
+  return { creator, titles };
+}
+
+export async function sourceUpdates(
+  userId: string,
+  groupId: string,
+): Promise<SourceUpdates> {
+  const found = await missing(userId, groupId);
+  if (!found) return { ok: false, reason: "gone" };
+  return {
+    ok: true,
+    creator: found.creator,
+    titles: [...found.titles].map(([id, catalog]) => ({
+      id,
+      name: catalog.title,
+      type: catalog.kind,
+      year: catalog.year ?? undefined,
+      posterUrl: catalog.posterUrl ?? undefined,
+    })),
+  };
+}
+
+export async function addSourceTitles(
+  userId: string,
+  groupId: string,
+): Promise<{ ok: boolean }> {
+  try {
+    const titles = (await missing(userId, groupId))?.titles;
+    if (!titles) return { ok: false };
+    if (titles.size === 0) return { ok: true };
+    const itemIds = await itemsFor(userId, titles);
+    await applyOp(
+      userId,
+      parseOp({ type: "addToGroup", groupId, itemIds }),
+    );
+    return { ok: true };
+  } catch (error) {
+    console.error("Adding new titles from a shared group failed:", error);
+    return { ok: false };
+  }
+}

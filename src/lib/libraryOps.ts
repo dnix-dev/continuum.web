@@ -12,6 +12,10 @@ export interface LibraryData {
   dismissed: string[];
   /** Link token of each shared group, by group id. Only the owner sees these. */
   shares: Record<string, string>;
+  /** Times each shared group was imported, by group id. For the owner. */
+  imports: Record<string, number>;
+  /** Imported groups whose source is still shared. */
+  updatable: string[];
 }
 
 export type WatchedState = Pick<

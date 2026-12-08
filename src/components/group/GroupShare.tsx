@@ -33,7 +33,7 @@ export function GroupShare({
   groupId: string;
   name: string;
 }) {
-  const { shares, shareGroup, unshareGroup } = useLibrary();
+  const { shares, imports, shareGroup, unshareGroup } = useLibrary();
   const token = shares[groupId];
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
@@ -68,6 +68,7 @@ export function GroupShare({
     <ShareBody
       name={name}
       token={token}
+      imports={imports[groupId] ?? 0}
       sheet={narrow}
       first={first}
       onCreate={() => shareGroup(groupId)}

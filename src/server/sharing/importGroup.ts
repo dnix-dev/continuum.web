@@ -9,6 +9,7 @@ import { statusOf, type Status } from "@/lib/status";
 import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { alreadyAdded } from "@/server/sharing/alreadyAdded";
+import { itemsFor } from "@/server/sharing/titleItems";
 
 export type ImportResult =
   | { ok: true; groupId: string }
@@ -46,31 +47,7 @@ export async function importSharedGroup(
   }
 
   try {
-    const owned = await db.libraryItem.findMany({
-      where: { userId, catalogTitleId: { in: [...titles.keys()] } },
-      select: { id: true, catalogTitleId: true },
-    });
-    const have = new Map(owned.map((row) => [row.catalogTitleId, row.id]));
-
-    const itemIds: string[] = [];
-    for (const [catalogId, catalog] of titles) {
-      const existing = have.get(catalogId);
-      if (existing) {
-        itemIds.push(existing);
-        continue;
-      }
-      // The same id form a search result has.
-      const added = await applyOp(
-        userId,
-        parseOp({
-          type: "addFromSearch",
-          itemId: randomUUID(),
-          resultId: `${catalog.source.toLowerCase()}:${catalog.externalId}`,
-        }),
-      );
-      if (!added?.id) throw new Error("title not added");
-      itemIds.push(added.id);
-    }
+    const itemIds = await itemsFor(userId, titles);
 
     // A group already called the same (ignoring case) takes the titles, so the
     // library does not end up with two groups of one name.
@@ -82,7 +59,7 @@ export async function importSharedGroup(
         parseOp({
           type: "addToGroup",
           groupId,
-          itemIds: [...new Set(itemIds)],
+          itemIds,
         }),
       );
     } else {
@@ -92,10 +69,14 @@ export async function importSharedGroup(
           type: "createGroup",
           groupId,
           name: group.name,
-          itemIds: [...new Set(itemIds)],
+          itemIds,
         }),
       );
     }
+    await db.group.updateMany({
+      where: { id: groupId, userId },
+      data: { sourceToken: token },
+    });
     // Counted anonymously, for the presets on the dashboard.
     await db.group.updateMany({
       where: { shareToken: token },
