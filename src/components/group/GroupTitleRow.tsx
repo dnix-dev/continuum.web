@@ -180,14 +180,16 @@ export function GroupTitleRow({
         {!film && lastParts && (
           <p
             className={cn(
-              "mt-0.5 truncate text-[13px] text-muted",
+              "mt-0.5 text-[13px] text-muted",
               tuck,
               // With a Continue from line, the last-read sits on its line below 1024px.
               nextParts && "max-[1024px]:hidden",
             )}
           >
-            <span>{words.last}: </span>
-            {lastParts.code}
+            <Marquee>
+              <span>{words.last}: </span>
+              {lastParts.code}
+            </Marquee>
           </p>
         )}
         {nextParts ? (
@@ -217,8 +219,8 @@ export function GroupTitleRow({
                 )}
               </Marquee>
             </p>
-            <p className="mt-0.5 hidden truncate text-[13px] text-muted min-[1024px]:block">
-              {continueText}
+            <p className="mt-0.5 hidden text-[13px] text-muted min-[1024px]:block">
+              <Marquee>{continueText}</Marquee>
             </p>
           </>
         ) : null}

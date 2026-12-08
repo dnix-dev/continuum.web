@@ -3,6 +3,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { DoneBadge } from "@/components/group/DoneBadge";
 import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { Poster } from "@/components/media/Poster";
+import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import {
   entryParts,
@@ -56,21 +57,21 @@ function Tile({
       <dd
         title={sub ? `${value} ${sub}` : value}
         className={cn(
-          "mt-0.5 truncate text-[15px] leading-5",
+          "mt-0.5 text-[15px] leading-5",
           muted ? "font-medium text-muted" : "font-bold",
           !next && !muted && "text-primary",
         )}
       >
-        {value}
+        <Marquee>{value}</Marquee>
       </dd>
       {sub && (
         <p
           className={cn(
-            "truncate text-xs leading-4",
+            "text-xs leading-4",
             next ? "opacity-75" : "text-secondary",
           )}
         >
-          {sub}
+          <Marquee>{sub}</Marquee>
         </p>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { PickMark } from "@/components/group/PickMarks";
 import { ChevronDownIcon } from "@/components/ui/icons";
+import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import { MediaCard, toCardStatus } from "@/components/ui/media-card";
 import {
@@ -134,15 +135,19 @@ export function GroupTitleTile({
           {/* Always shown: what to pick up, before the button marks it. */}
           {/* Opened by the chevron: where it was left, just above what is next. */}
           {more && !film && lastParts && (
-            <p className="truncate text-[12px] leading-[14px] text-secondary">
-              <span className="text-muted">{words.last}: </span>
-              {lastParts.code}
+            <p className="text-[12px] leading-[14px] text-secondary">
+              <Marquee>
+                <span className="text-muted">{words.last}: </span>
+                {lastParts.code}
+              </Marquee>
             </p>
           )}
           {nextParts && (
-            <p className="mb-1 truncate text-[12px] leading-[14px] text-secondary">
-              <span className="text-muted">Continue from: </span>
-              {nextParts.code}
+            <p className="mb-1 text-[12px] leading-[14px] text-secondary">
+              <Marquee>
+                <span className="text-muted">Continue from: </span>
+                {nextParts.code}
+              </Marquee>
             </p>
           )}
           <MarkNextButton
