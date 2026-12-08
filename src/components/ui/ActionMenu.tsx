@@ -29,7 +29,13 @@ export function ActionMenu({
   autoFocus,
   className,
   trigger,
+  popupClassName,
+  infoIcon,
 }: {
+  /** Shown before the line of facts. */
+  infoIcon?: ReactNode;
+  /** For the menu itself, such as a width. */
+  popupClassName?: string;
   label: string;
   /** A line of facts shown above the actions. */
   info?: string;
@@ -87,11 +93,15 @@ export function ActionMenu({
         <Menu.Positioner align="end" sideOffset={6} className="z-20">
           <Menu.Popup
             finalFocus={() => !keepFocus?.()}
-            className="min-w-56 rounded-[16px] border border-border bg-raised p-1.5 shadow-lg"
+            className={cn(
+              "min-w-56 rounded-[16px] border border-border bg-raised p-1.5 shadow-lg transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:-translate-y-1 data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none",
+              popupClassName,
+            )}
           >
             <Menu.Group className="flex flex-col gap-1.5">
               {info && (
-                <Menu.GroupLabel className="mb-1.5 border-b border-border px-3.5 py-2.5 text-caption text-secondary">
+                <Menu.GroupLabel className="mb-1.5 flex items-center gap-2 border-b border-border px-3.5 py-2.5 text-caption text-secondary [&_svg]:size-3.5 [&_svg]:shrink-0">
+                  {infoIcon}
                   {info}
                 </Menu.GroupLabel>
               )}

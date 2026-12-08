@@ -9,9 +9,11 @@ import { useView } from "@/context/ViewProvider";
 import { SelectToggle } from "@/components/ui/SelectToggle";
 import { TrashIcon } from "@/components/ui/icons";
 import { groupsOf, inGroup, listNames } from "@/lib/membership";
+import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
+import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
 import { TagMenu } from "./TagMenu";
 
@@ -64,10 +66,16 @@ export function ItemActions({
     }
   };
 
+  const memberOf = groupsOf(item).flatMap((id) =>
+    groups[id] ? [groups[id]] : [],
+  );
+
   // Adding to and leaving a group are beside the type in the header.
   const deleteFromLibrary: MenuAction = {
     label: "Delete from library",
     danger: true,
+    icon: <TrashIcon />,
+    className: "font-semibold data-highlighted:bg-danger/10",
     onSelect: () => show("delete"),
   };
   // A collection's films are tagged one by one, so its menu has no tag item.
@@ -110,7 +118,7 @@ export function ItemActions({
           <button
             type="button"
             onClick={() => show("delete")}
-            className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-danger outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+            className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-danger outline-none hover:bg-danger/10 focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
           >
             <TrashIcon />
             Delete from library
@@ -120,7 +128,8 @@ export function ItemActions({
         menu={
           <ActionMenu
             label={`Options for ${item.title}`}
-            className="size-9 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]"
+            className="size-9 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]"
+            popupClassName="min-w-[230px] shadow-(--shadow-popover)"
             actions={actions}
             triggerRef={menuButton}
             keepFocus={() => {
@@ -142,12 +151,38 @@ export function ItemActions({
       {open === "delete" && (
         <ConfirmDialog
           title="Delete from library?"
-          message={`“${item.title}” will be removed. Your progress and notes for it will be lost${
-            groupsOf(item).some((id) => groups[id])
-              ? `, and it leaves ${listNames(groupsOf(item).flatMap((id) => (groups[id] ? [groups[id]] : [])))}`
-              : ""
-          }.`}
-          confirmLabel="Delete"
+          message={
+            <>
+              <div className="mb-3.5 flex items-center gap-3 rounded-[16px] bg-danger/10 px-3 py-2.5">
+                <Poster
+                  id={item.id}
+                  title={item.title}
+                  src={item.posterUrl}
+                  className="aspect-auto h-[54px] w-9 shrink-0 rounded-sm text-caption"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-[14.5px] font-semibold text-primary">
+                    {item.title}
+                  </p>
+                  <p className="text-[12.5px] text-secondary">
+                    {[typeLabel(item.type), item.year]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              </div>
+              This removes it from your library together with its progress,
+              notes and tag
+              {memberOf.length > 0 && `, and it leaves ${listNames(memberOf)}`}.
+              You can add it again later, but this can&apos;t be undone.
+            </>
+          }
+          confirmLabel={
+            <>
+              <TrashIcon />
+              Delete from library
+            </>
+          }
           onConfirm={remove}
           onCancel={() => setOpen(null)}
           returnFocus={menuButton}

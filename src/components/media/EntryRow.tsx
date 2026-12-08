@@ -8,7 +8,7 @@ import { StatusWithPreview } from "@/components/ui/ListStatusPill";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { Tip } from "@/components/ui/tip";
 import { StatusMark } from "@/components/ui/StatusMark";
-import { TrashIcon } from "@/components/ui/icons";
+import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/relativeTime";
 import { duration } from "@/lib/titleInfo";
@@ -27,6 +27,7 @@ import { EntryEditor } from "./EntryEditor";
 import { EntryInfoDialog } from "./EntryInfoDialog";
 import { EntryNoteEditor } from "./EntryNoteEditor";
 import { EntryTagEditor } from "./EntryTagEditor";
+import { MovieEntryCard } from "./MovieEntryCard";
 import { PositionEditor } from "./PositionEditor";
 import { Poster } from "./Poster";
 import { SourceMark } from "./SourceMark";
@@ -92,6 +93,7 @@ export function EntryRow({
   const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
   const film = isMovieType(type);
+  const movie = type === "movie";
   // A movie's page is one film, so it isn't shown as the place you are up to.
   const showNext = isNext && type !== "movie";
   const next = showNext && !entry.watched;
@@ -139,6 +141,7 @@ export function EntryRow({
           ? [
               {
                 label: "Set where I stopped",
+                icon: movie ? <PencilIcon /> : undefined,
                 onSelect: () => open("position"),
               },
             ]
@@ -360,21 +363,31 @@ export function EntryRow({
     </span>
   );
 
-  // A finished movie's row is not a control: its Unmark button, in the row, unwatches it.
-  const finishedMovie = type === "movie" && entry.watched;
-  // A watched movie has no ⋮ menu: its Unmark button is the only action.
-  const menu = editing && !finishedMovie && !selection && (
+  // A finished movie's menu is left out when it would have nothing to offer.
+  // Only "Mark as movie" is left for one, until it has been said.
+  const bare = movie && entry.watched && entry.isShort === false;
+  const menu = editing && !bare && !selection && (
     <ActionMenu
       label={`Options: ${title}`}
-      info={finishedInfo(type, entry)}
+      infoIcon={movie ? <ClockIcon /> : undefined}
+      // A movie's card already says it isn't started.
+      info={
+        movie && !entry.watched && !position
+          ? undefined
+          : finishedInfo(type, entry)
+      }
       actions={actions}
       triggerRef={menuButton}
       autoFocus={editor === "closed"}
       // The same look as the title box's ⋮ button.
+      popupClassName={movie ? "w-[290px] shadow-(--shadow-popover)" : undefined}
       className={cn(
+        "data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
         "ml-2 size-9 touch-none rounded-[12px] select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]",
         // On an episode or chapter row tinted with the accent, the ⋮ is white.
-        !isMovieType(type) && (entry.watched || next)
+        movie && "ml-0 size-10",
+        (!isMovieType(type) && (entry.watched || next)) ||
+          (movie && entry.watched)
           ? "bg-surface"
           : "bg-hover",
       )}
@@ -547,6 +560,30 @@ export function EntryRow({
     );
   }
 
+  // A movie's page is one film: a card of its own.
+  if (movie) {
+    return (
+      <>
+        <MovieEntryCard
+          entry={entry}
+          title={title}
+          details={[
+            entry.releaseDate && formatDate(entry.releaseDate),
+            entry.tag,
+            kind || "Movie",
+            added,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          position={position}
+          onToggle={onToggle}
+          menu={menu}
+        />
+        {dialog}
+      </>
+    );
+  }
+
   if (card) {
     return (
       <>
@@ -631,38 +668,12 @@ export function EntryRow({
           onClick={selection ? () => selection.toggle(entry.id) : undefined}
           className={cn(
             "flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
-            // A movie's row has its own Mark / Unmark button, so the label is not a click.
-            // Other rows highlight from their list item instead.
-            type === "movie" && "pointer-events-none",
           )}
         >
           {selection ? <SelectMark checked={picked} /> : checkbox}
           {text}
           {nextPill}
         </label>
-        {/* A movie is one film, so its mark sits here, left of the ⋮ menu. */}
-        {type === "movie" &&
-          !selection &&
-          (entry.watched ? (
-            <button
-              type="button"
-              aria-label={`Unmark ${progressWords(type).done}: ${title}`}
-              onClick={onToggle}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-[12px] bg-hover px-3.5 text-[14px] font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-            >
-              Unmark {progressWords(type).done}
-            </button>
-          ) : (
-            <button
-              type="button"
-              aria-label={`Mark ${progressWords(type).done}: ${title}`}
-              onClick={onToggle}
-              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-[12px] bg-accent px-3.5 text-[14px] font-semibold text-on-accent transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
-            >
-              <DoneIcon />
-              Mark {progressWords(type).done}
-            </button>
-          ))}
         {trash}
         {menu}
         {/* While picking, the status sits at the far right, after the trash. */}

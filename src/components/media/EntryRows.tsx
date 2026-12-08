@@ -38,7 +38,7 @@ export function EntryRows({
       className={cn(
         tiles
           ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
-          : "mt-2 flex flex-col gap-1",
+          : cn("flex flex-col gap-1", type !== "movie" && "mt-2"),
       )}
     >
       {entries.map((entry, index) => (

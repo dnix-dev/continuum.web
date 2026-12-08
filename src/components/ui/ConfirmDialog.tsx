@@ -21,7 +21,8 @@ export function ConfirmDialog({
   title: string;
   /** Plain words, or marked-up ones such as a name in bold. */
   message: ReactNode;
-  confirmLabel: string;
+  /** Words, with an icon before them if wanted. */
+  confirmLabel: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
   /** Where focus goes once the dialog closes. */
