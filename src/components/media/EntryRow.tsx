@@ -25,7 +25,9 @@ import { EntryInfoDialog } from "./EntryInfoDialog";
 import { EntryNoteEditor } from "./EntryNoteEditor";
 import { EntryTagEditor } from "./EntryTagEditor";
 import { FilmCard } from "./FilmCard";
+import { FilmEditPopover } from "./FilmEditPopover";
 import { FilmMenu } from "./FilmMenu";
+import { FilmNoteDialog } from "./FilmNoteDialog";
 import { FilmTile } from "./FilmTile";
 import { MovieEntryCard } from "./MovieEntryCard";
 import { PositionEditor } from "./PositionEditor";
@@ -90,6 +92,7 @@ export function EntryRow({
   // The editor takes focus itself, so the menu must not pull it back.
   const renaming = useRef(false);
   const [showInfo, setShowInfo] = useState(false);
+  const [showNote, setShowNote] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
   const film = isMovieType(type);
@@ -231,7 +234,13 @@ export function EntryRow({
 
   // An editor replaces the row; in a grid it takes the whole width.
   const inGrid = (node: ReactNode) =>
-    tile ? <div className="col-span-full">{node}</div> : node;
+    tile ? (
+      <div data-full className="w-full">
+        {node}
+      </div>
+    ) : (
+      node
+    );
 
   if (editing && editor === "position") {
     return inGrid(
@@ -244,7 +253,7 @@ export function EntryRow({
     );
   }
 
-  if (editing && editor === "note") {
+  if (editing && editor === "note" && !tile) {
     return inGrid(
       <EntryNoteEditor
         note={entry.note ?? ""}
@@ -266,7 +275,7 @@ export function EntryRow({
     );
   }
 
-  if (editing && editor === "rename") {
+  if (editing && editor === "rename" && !card) {
     return inGrid(
       <EntryEditor
         type={type}
@@ -540,11 +549,27 @@ export function EntryRow({
       pressed: selection ? picked : entry.watched,
       onToggle: selection ? () => selection.toggle(entry.id) : onToggle,
       picked: selection ? picked : undefined,
+      onOpenNote: () => setShowNote(true),
     };
+    if (editing && editor === "rename" && !tile) {
+      return inGrid(
+        <EntryEditor
+          type={type}
+          entry={entry}
+          row={<FilmCard {...shared} preview={false} end={null} renaming />}
+          onSave={(next) => editing.rename(entry, next)}
+          onClose={close}
+        />,
+      );
+    }
     return (
       <>
         {tile ? (
-          <FilmTile {...shared} end={selection ? trash : filmMenu} />
+          <FilmTile
+            {...shared}
+            editingNow={editor === "rename" || editor === "note"}
+            end={selection ? trash : filmMenu}
+          />
         ) : (
           <FilmCard
             {...shared}
@@ -564,6 +589,37 @@ export function EntryRow({
           />
         )}
         {dialog}
+        {tile && editing && (editor === "rename" || editor === "note") && (
+          <FilmEditPopover
+            key={editor}
+            kind={editor}
+            entryId={entry.id}
+            title={title}
+            posterUrl={posterUrl}
+            note={entry.note ?? ""}
+            anchor={() => menuButton.current?.closest("li") ?? null}
+            onSave={(next) =>
+              editor === "rename"
+                ? editing.rename(entry, next)
+                : editing.setNote(entry, next)
+            }
+            onClose={() => {
+              menuButton.current?.focus();
+              setEditor("closed");
+            }}
+          />
+        )}
+        {showNote && entry.note && (
+          <FilmNoteDialog
+            title={title}
+            note={entry.note}
+            onEdit={() => {
+              setShowNote(false);
+              open("note");
+            }}
+            onClose={() => setShowNote(false)}
+          />
+        )}
       </>
     );
   }

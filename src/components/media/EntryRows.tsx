@@ -53,7 +53,8 @@ export function EntryRows({
           // episode or chapter list item is the hover target, in accent.
           className={
             tiles
-              ? "flex min-w-0"
+              ? // An editor takes the whole width of the grid.
+                "flex min-w-0 has-[>[data-full]]:col-span-full"
               : cn(
                   !isMovieType(type) && [
                     "mx-3 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",

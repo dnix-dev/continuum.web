@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { StatusWithPreview } from "@/components/ui/ListStatusPill";
-import { FileTextIcon } from "@/components/ui/icons";
+import { MoreIcon } from "@/components/ui/icons";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { cn } from "@/lib/cn";
 import type { Status } from "@/lib/status";
+import { FilmNote } from "./FilmNote";
 import { Poster } from "./Poster";
 
 export const Dot = () => (
@@ -36,8 +37,10 @@ export function FilmCard({
   toggleLabel,
   pressed,
   onToggle,
+  onOpenNote,
   picked,
   end,
+  renaming = false,
 }: {
   entryId: string;
   title: string;
@@ -58,15 +61,18 @@ export function FilmCard({
   toggleLabel: string;
   pressed: boolean;
   onToggle: () => void;
+  /** Opens the whole note. */
+  onOpenNote: () => void;
   /** Given while films are picked to delete. */
   picked?: boolean;
   /** The menu, or what stands in for it while picking. */
   end: ReactNode;
+  /** Above the rename form: to look at, with its controls dimmed and off. */
+  renaming?: boolean;
 }) {
   const picking = picked !== undefined;
-  const [firstNote, ...moreNotes] = (note ?? "")
-    .split("\n")
-    .filter((line) => line.trim());
+  // The tint is the form's while renaming.
+  const tinted = next && !picking && !renaming;
   const extra = stoppedAt || (!tag && added);
   const parts = [
     kind && <span className="font-semibold text-secondary">{kind}</span>,
@@ -86,22 +92,25 @@ export function FilmCard({
 
   return (
     <div
-      data-next={(next && !picking) || undefined}
+      data-next={tinted || undefined}
       className={cn(
         "group/toggle group/film relative flex min-h-[76px] flex-wrap items-start gap-3 rounded-[18px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none min-[720px]:flex-nowrap min-[720px]:items-center min-[720px]:gap-3.5 min-[720px]:py-2.5 min-[720px]:pr-3 min-[720px]:pl-2.5",
-        picking
-          ? "border-transparent hover:bg-hover"
-          : cn(
-              "focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
-              next
-                ? "border-(--accent-line) bg-(--cover-wash)"
-                : "border-border bg-surface",
-            ),
+        renaming
+          ? "rounded-none border-0"
+          : picking
+            ? "border-transparent hover:bg-hover"
+            : cn(
+                "focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
+                next
+                  ? "border-(--accent-line) bg-(--cover-wash)"
+                  : "border-border bg-surface",
+              ),
       )}
     >
       {/* Stretched over the row, beside the menu and never round it. */}
       <button
         type="button"
+        hidden={renaming}
         aria-pressed={pressed}
         aria-label={toggleLabel}
         onClick={onToggle}
@@ -139,23 +148,22 @@ export function FilmCard({
             ))}
           </p>
         )}
-        {firstNote && (
-          <p className="mt-[5px] flex items-center gap-1.5 text-[12.5px] text-muted [&_svg]:size-[13px] [&_svg]:shrink-0">
-            <FileTextIcon />
-            <span className="truncate italic">{firstNote}</span>
-            {moreNotes.length > 0 && (
-              <span className="shrink-0 text-[12px] font-semibold text-accent-hover">
-                +{moreNotes.length} more
-              </span>
-            )}
-          </p>
+        {note?.trim() && (
+          <FilmNote
+            note={note}
+            title={title}
+            onOpen={onOpenNote}
+            className="mt-[5px]"
+          />
         )}
       </div>
       {!picking && (
         <div
+          inert={renaming}
           className={cn(
             "flex w-full flex-row-reverse items-center justify-between gap-2 border-t pt-2.5 max-[720px]:order-last min-[720px]:w-auto min-[720px]:shrink-0 min-[720px]:flex-row min-[720px]:gap-4 min-[720px]:border-0 min-[720px]:pt-0",
             next ? "border-(--accent-line)" : "border-border",
+            renaming && "opacity-45 max-[720px]:hidden",
           )}
         >
           <span className="text-right text-[12.5px] whitespace-nowrap text-muted min-[720px]:w-[150px]">
@@ -164,7 +172,16 @@ export function FilmCard({
           <StatusWithPreview status={status} preview={preview} row />
         </div>
       )}
-      {end}
+      {renaming ? (
+        <span
+          aria-hidden="true"
+          className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary opacity-45 min-[720px]:size-10 [&_svg]:size-[18px]"
+        >
+          <MoreIcon />
+        </span>
+      ) : (
+        end
+      )}
     </div>
   );
 }

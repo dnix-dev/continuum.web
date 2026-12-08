@@ -1,14 +1,10 @@
 import type { ReactNode } from "react";
-import {
-  BookmarkIcon,
-  ClockIcon,
-  DoneIcon,
-  FileTextIcon,
-} from "@/components/ui/icons";
+import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type Status } from "@/lib/status";
 import { Dot } from "./FilmCard";
+import { FilmNote } from "./FilmNote";
 import { Poster } from "./Poster";
 
 /**
@@ -33,8 +29,10 @@ export function FilmTile({
   toggleLabel,
   pressed,
   onToggle,
+  onOpenNote,
   picked,
   end,
+  editingNow = false,
 }: {
   entryId: string;
   title: string;
@@ -52,24 +50,27 @@ export function FilmTile({
   toggleLabel: string;
   pressed: boolean;
   onToggle: () => void;
+  /** Opens the whole note. */
+  onOpenNote: () => void;
   /** Given while films are picked to delete. */
   picked?: boolean;
   /** The menu button, or what stands in for it while picking. */
   end: ReactNode;
+  /** Its popover is open: white, with the accent edge and ring. */
+  editingNow?: boolean;
 }) {
   const picking = picked !== undefined;
   const marked = next && !picking;
-  const [firstNote, ...moreNotes] = (note ?? "")
-    .split("\n")
-    .filter((line) => line.trim());
 
   return (
     <div
       className={cn(
         "group/film relative w-full min-w-0 rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
-        marked
-          ? "border-(--accent-line) bg-(--cover-wash)"
-          : "focus-within:bg-surface hover:bg-surface",
+        editingNow
+          ? "border-accent! bg-surface shadow-(--shadow-field-focus) hover:border-accent"
+          : marked
+            ? "border-(--accent-line) bg-(--cover-wash)"
+            : "focus-within:bg-surface hover:bg-surface",
       )}
     >
       {/* Stretched over the tile, beside the menu and never round it. */}
@@ -155,21 +156,22 @@ export function FilmTile({
             <span className="truncate">{stoppedAt || added}</span>
           )}
         </p>
-        <p className="mt-1.5 flex h-[18px] items-center gap-1.5 text-[12.5px] text-muted [&_svg]:size-[13px] [&_svg]:shrink-0">
-          {firstNote && (
-            <>
-              <FileTextIcon />
-              <span className="truncate italic">{firstNote}</span>
-              {moreNotes.length > 0 && (
-                <span className="shrink-0 text-[12px] font-semibold text-accent-hover">
-                  +{moreNotes.length}
-                </span>
-              )}
-            </>
+        {/* The line keeps its place without a note, so tiles line up. */}
+        <div className="mt-1.5 flex h-[18px] items-center">
+          {note?.trim() && (
+            <FilmNote note={note} title={title} short onOpen={onOpenNote} />
           )}
-        </p>
+        </div>
       </div>
-      <div className="absolute top-[17px] right-[17px] z-[2]">{end}</div>
+      <div
+        className={cn(
+          "absolute top-[17px] right-[17px] z-[2]",
+          editingNow &&
+            "[&>button]:bg-(--pill-bg-solid) [&>button]:text-(--pill-ink) [&>button]:ring-[1.5px] [&>button]:ring-accent [&>button]:ring-inset",
+        )}
+      >
+        {end}
+      </div>
     </div>
   );
 }
