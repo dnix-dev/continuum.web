@@ -1,13 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Popover } from "@base-ui/react/popover";
+import { useRef, useState } from "react";
+import { ShareBody } from "@/components/group/ShareBody";
+import { useNarrow } from "@/components/shared-groups/useNarrow";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { CloseIcon, ShareIcon } from "@/components/ui/icons";
+import { Modal } from "@/components/ui/modal/Modal";
 import { useLibrary } from "@/context/LibraryProvider";
+import { cn } from "@/lib/cn";
+
+function Tile() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--cover-wash) text-accent-hover [&_svg]:size-[17px]"
+    >
+      <ShareIcon />
+    </span>
+  );
+}
 
 /**
- * Sharing a group: a link anyone signed in can open to see its titles and
- * copy them. Stopping kills the link; copies people made stay.
+ * Sharing a group, from a button in its header: a link anyone signed in can
+ * open to see its titles and copy them. Stopping kills the link; copies people
+ * made stay. A popover beside a mouse, a bottom sheet on a phone.
  */
 export function GroupShare({
   groupId,
@@ -18,55 +35,125 @@ export function GroupShare({
 }) {
   const { shares, shareGroup, unshareGroup } = useLibrary();
   const token = shares[groupId];
-  const [copied, setCopied] = useState(false);
+  const narrow = useNarrow();
+  const [open, setOpen] = useState(false);
   const [stopping, setStopping] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
+  const label = token ? "Share group, currently shared" : "Share group";
+  const trigger = cn(
+    "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] outline-none min-[720px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px]",
+    // A phone's button looks small but is tapped over 44px.
+    "after:absolute after:-inset-1.5 min-[720px]:after:hidden",
+    "focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+    token
+      ? "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent-line)]"
+      : "bg-hover text-secondary hover:bg-selected",
+    open && "shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
+  );
+  const face = (
+    <>
+      <ShareIcon />
+      {token && (
+        <span
+          aria-hidden="true"
+          className="absolute top-[5px] right-[5px] size-2 rounded-full bg-accent ring-2 ring-bg min-[720px]:top-[7px] min-[720px]:right-[7px]"
+        />
+      )}
+    </>
+  );
 
-  const copy = async () => {
-    if (!token) return;
-    const url = `${window.location.origin}/share/${token}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      // Clipboard refused (e.g. not a secure page): the link is still shown.
-    }
-  };
-
-  if (!token) {
-    return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-tint p-3">
-        <p className="min-w-0 text-[12.5px] text-secondary min-[720px]:text-sm">
-          Share the titles in {name}. Progress and notes stay private.
-        </p>
-        <Button variant="soft" onClick={() => shareGroup(groupId)}>
-          Share group
-        </Button>
-      </div>
-    );
-  }
+  const body = (
+    <ShareBody
+      name={name}
+      token={token}
+      sheet={narrow}
+      first={first}
+      onCreate={() => shareGroup(groupId)}
+      onStop={() => {
+        setOpen(false);
+        setStopping(true);
+      }}
+    />
+  );
 
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] bg-tint p-3">
-      <p className="text-[12.5px] text-secondary min-[720px]:text-sm">
-        Anyone signed in with this link can see the titles in {name}.
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-[10px] bg-hover px-2.5 py-2 text-[12px] text-primary">
-          {`/share/${token}`}
-        </code>
-        <Button variant="soft" onClick={copy}>
-          {copied ? "Copied" : "Copy link"}
-        </Button>
-        <Button variant="soft" onClick={() => setStopping(true)}>
-          Stop sharing
-        </Button>
-      </div>
+    <span className="group/share relative inline-flex">
+      {narrow ? (
+        <>
+          <button
+            ref={button}
+            type="button"
+            aria-label={label}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+            className={trigger}
+          >
+            {face}
+          </button>
+          {open && (
+            <Modal
+              title={
+                <span className="flex items-center gap-2.5">
+                  <Tile />
+                  Share group
+                </span>
+              }
+              onClose={() => setOpen(false)}
+              initialFocus={first}
+              finalFocus={button}
+            >
+              <div className="pb-[env(safe-area-inset-bottom)]">{body}</div>
+            </Modal>
+          )}
+        </>
+      ) : (
+        <Popover.Root open={open} onOpenChange={setOpen}>
+          <Popover.Trigger ref={button} aria-label={label} className={trigger}>
+            {face}
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner
+              side="bottom"
+              align="end"
+              sideOffset={10}
+              arrowPadding={12}
+              className="z-40"
+            >
+              <Popover.Popup
+                initialFocus={first}
+                className="w-[344px] rounded-[18px] bg-raised p-3.5 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
+              >
+                <Popover.Arrow className="-top-[5px] size-2.5 rotate-45 bg-raised" />
+                <div className="flex items-center gap-2.5">
+                  <Tile />
+                  <Popover.Title className="flex-1 text-[15px] font-bold">
+                    Share group
+                  </Popover.Title>
+                  <Popover.Close
+                    aria-label="Close"
+                    className="flex size-7 items-center justify-center rounded-[9px] text-muted outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[15px]"
+                  >
+                    <CloseIcon />
+                  </Popover.Close>
+                </div>
+                {body}
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      )}
+      {/* Its name, on hover or keyboard focus; never on a touch screen. */}
+      {!open && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 rounded-[9px] bg-primary px-2.5 py-[7px] text-[12.5px] leading-none font-semibold whitespace-nowrap text-bg opacity-0 transition-opacity group-hover/share:opacity-100 group-has-focus-visible/share:opacity-100 motion-reduce:transition-none [@media(hover:none)]:hidden"
+        >
+          {token ? "Shared · manage link" : "Share group"}
+        </span>
+      )}
       {stopping && (
         <ConfirmDialog
           title="Stop sharing this group?"
@@ -77,8 +164,9 @@ export function GroupShare({
             setStopping(false);
           }}
           onCancel={() => setStopping(false)}
+          returnFocus={button}
         />
       )}
-    </div>
+    </span>
   );
 }

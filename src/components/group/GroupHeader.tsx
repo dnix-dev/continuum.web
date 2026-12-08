@@ -114,6 +114,7 @@ export function GroupHeader({
           </p>
         </div>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          <GroupShare groupId={id} name={name} />
           {/* Up to 1024px the select choice is the first item in the ⋯ menu. */}
           <span className="max-[1025px]:hidden">
             <SelectToggle
@@ -164,7 +165,6 @@ export function GroupHeader({
           />
         </div>
       </header>
-      <GroupShare groupId={id} name={name} />
       {open === "dissolve" && (
         <ConfirmDialog
           title="Delete group only?"

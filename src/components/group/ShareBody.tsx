@@ -1,0 +1,165 @@
+"use client";
+
+import { useEffect, useState, type RefObject } from "react";
+import {
+  CheckIcon,
+  CopyIcon,
+  LinkIcon,
+  LockIcon,
+  UnlinkIcon,
+} from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+
+const ring = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
+const primary = cn(
+  ring,
+  "flex items-center justify-center gap-2 rounded-[12px] bg-accent font-semibold text-on-accent hover:bg-accent-hover [&_svg]:size-[17px]",
+);
+
+function Privacy() {
+  return (
+    <p className="mt-3 flex items-center gap-2 text-[12.5px] text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
+      <LockIcon />
+      Your progress and notes stay private.
+    </p>
+  );
+}
+
+/**
+ * What the share popover and sheet hold: how to make a link, or the link with
+ * Copy and Stop sharing. `sheet` is the phone's larger targets.
+ */
+export function ShareBody({
+  name,
+  token,
+  sheet,
+  first,
+  onCreate,
+  onStop,
+}: {
+  name: string;
+  token?: string;
+  sheet: boolean;
+  /** The control focus goes to on opening. */
+  first: RefObject<HTMLElement | null>;
+  onCreate: () => Promise<void>;
+  onStop: () => void;
+}) {
+  const [creating, setCreating] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const url = token ? `${window.location.origin}/share/${token}` : "";
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      // Clipboard refused (e.g. not a secure page): the link is still shown.
+    }
+  };
+
+  const create = async () => {
+    setCreating(true);
+    await onCreate();
+    setCreating(false);
+  };
+
+  const group = <b className="font-semibold text-primary">{name}</b>;
+
+  if (!token) {
+    return (
+      <>
+        <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+          Share the titles in {group} with a link. Anyone signed in can add them
+          to their own library.
+        </p>
+        <button
+          ref={first as RefObject<HTMLButtonElement>}
+          type="button"
+          onClick={create}
+          disabled={creating}
+          aria-busy={creating}
+          className={cn(
+            primary,
+            "mt-3 w-full text-[14.5px] disabled:opacity-70",
+            sheet ? "h-12" : "h-11",
+          )}
+        >
+          {creating ? (
+            <span
+              aria-hidden="true"
+              className="size-[17px] animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+            />
+          ) : (
+            <LinkIcon />
+          )}
+          Create share link
+        </button>
+        <Privacy />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+        Anyone signed in with this link can see the titles in {group}.
+      </p>
+      <div className="mt-3 flex gap-1.5">
+        <input
+          ref={first as RefObject<HTMLInputElement>}
+          readOnly
+          value={url}
+          aria-label="Share link"
+          onFocus={(event) => event.target.select()}
+          className={cn(
+            ring,
+            "min-w-0 flex-1 truncate rounded-[12px] bg-hover px-3 font-mono text-[12.5px] font-medium text-secondary",
+            sheet ? "h-[46px]" : "h-10",
+          )}
+        />
+        <button
+          type="button"
+          onClick={copy}
+          className={cn(
+            primary,
+            "shrink-0 px-3.5 text-[13.5px] [&_svg]:size-[15px]",
+            sheet ? "h-[46px]" : "h-10",
+            copied &&
+              "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] hover:bg-(--cover-wash)",
+          )}
+        >
+          {copied ? <CheckIcon /> : <CopyIcon />}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <span role="status" className="sr-only">
+        {copied ? "Link copied" : ""}
+      </span>
+      <Privacy />
+      <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>
+        <button
+          type="button"
+          onClick={onStop}
+          className={cn(
+            ring,
+            "flex items-center gap-2 font-semibold text-danger [&_svg]:size-4",
+            "hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]",
+            sheet
+              ? "h-[46px] w-full justify-center rounded-[12px] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[14px]"
+              : "h-9 rounded-[10px] px-2.5 text-[13.5px]",
+          )}
+        >
+          <UnlinkIcon />
+          Stop sharing
+        </button>
+      </div>
+    </>
+  );
+}

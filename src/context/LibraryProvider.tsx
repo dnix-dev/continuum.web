@@ -84,7 +84,7 @@ interface LibraryContextValue {
   /** Link token of each shared group, for the owner. */
   shares: Record<string, string>;
   /** Makes the group's link; the link shows once the server has it. */
-  shareGroup: (groupId: string) => void;
+  shareGroup: (groupId: string) => Promise<void>;
   /** Kills the group's link; copies people made are not affected. */
   unshareGroup: (groupId: string) => void;
   setTag: (itemId: string, tag?: string) => void;
@@ -550,14 +550,13 @@ export function LibraryProvider({
     send({ type: "removeFromGroup", groupId, itemIds });
   };
 
-  const shareGroup = (groupId: string) => {
+  const shareGroup = async (groupId: string) => {
     if (readOnly) return;
-    void save({ type: "shareGroup", groupId }).then((outcome) => {
-      if (outcome.ok && outcome.shareToken) {
-        const token = outcome.shareToken;
-        setShares((current) => ({ ...current, [groupId]: token }));
-      }
-    });
+    const outcome = await save({ type: "shareGroup", groupId });
+    if (outcome.ok && outcome.shareToken) {
+      const token = outcome.shareToken;
+      setShares((current) => ({ ...current, [groupId]: token }));
+    }
   };
 
   const unshareGroup = (groupId: string) => {
