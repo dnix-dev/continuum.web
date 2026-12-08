@@ -42,9 +42,12 @@ const LAYOUTS: Slot[][] = [
 // to 1.05px, on a phone it is larger, as only three show; a row's is fixed.
 const PANEL = {
   grid: "@container h-[110px] w-full rounded-[14px] [--u:min(0.7px,calc(100cqw/215))] min-[720px]:h-[150px] min-[720px]:[--u:min(1.05px,calc(100cqw/340))]",
-  hero: "@container h-[150px] w-full rounded-[14px] [--u:min(1.05px,calc(100cqw/315))] min-[720px]:h-[172px] min-[720px]:w-[260px]",
+  hero: "@container h-[112px] w-full rounded-[14px] [--u:min(0.8px,calc(100cqw/315))] min-[720px]:h-[172px] min-[720px]:w-[200px] min-[720px]:[--u:0.9px]",
   list: "h-[62px] w-[86px] rounded-[12px] [--u:0.36px] min-[720px]:h-[68px] min-[720px]:w-28 min-[720px]:[--u:0.44px]",
 };
+
+// The shared page keeps its posters closer together than the cards do.
+const SPREAD = { grid: 1, hero: 0.45, list: 1 };
 
 const units = (n: number) => `calc(${n} * var(--u))`;
 
@@ -80,7 +83,7 @@ export function FanCover({
         const style: CSSProperties = {
           width: units(width),
           height: units(height),
-          left: `calc(50% + ${units(x - width / 2)})`,
+          left: `calc(50% + ${units(x * SPREAD[view] - width / 2)})`,
           bottom: units(bottom),
           rotate: `${tilt}deg`,
           transformOrigin: "50% 100%",

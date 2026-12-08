@@ -23,6 +23,8 @@ export function Choice({
   round = false,
   compact = false,
   noun = "result",
+  chipClassName,
+  boxClassName,
   onChange,
 }: {
   label: string;
@@ -34,6 +36,9 @@ export function Choice({
   compact?: boolean;
   /** What is counted, for the box's spoken name. */
   noun?: string;
+  /** Resize the chip and its box, where a page needs them smaller. */
+  chipClassName?: string;
+  boxClassName?: string;
   onChange: () => void;
 }) {
   const none = count === 0 && !checked;
@@ -48,6 +53,7 @@ export function Choice({
           "group-has-checked/box:bg-accent-soft group-has-checked/box:text-accent-hover group-has-checked/box:shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent)_26%,transparent)]",
           "group-has-focus-visible/box:shadow-[0_0_0_3px_var(--ring)]",
           "group-has-disabled/box:opacity-45",
+          chipClassName,
         )}
       >
         <BoxCheckbox
@@ -55,7 +61,7 @@ export function Choice({
           checked={checked}
           disabled={none}
           onChange={onChange}
-          boxClassName={round ? "rounded-full" : undefined}
+          boxClassName={cn(round && "rounded-full", boxClassName)}
         />
         <span>{label}</span>
         <span

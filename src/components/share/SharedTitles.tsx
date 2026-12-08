@@ -15,6 +15,14 @@ import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
 import type { SharedTitle } from "@/server/sharing/shared";
 import type { MediaType } from "@/types/media";
 
+// Below 1024px the filter and the view toggle are drawn smaller.
+const smallChip =
+  "max-[1024px]:!h-8 max-[1024px]:gap-1.5 max-[1024px]:rounded-[10px] max-[1024px]:pr-1.5 max-[1024px]:pl-2 max-[1024px]:text-[12.5px] max-[1024px]:[&>span:last-child]:h-[18px] max-[1024px]:[&>span:last-child]:min-w-[18px] max-[1024px]:[&>span:last-child]:px-[5px] max-[1024px]:[&>span:last-child]:text-[11px]";
+const smallBox =
+  "max-[1024px]:size-3.5 max-[1024px]:rounded-[5px] max-[1024px]:[&>svg]:size-2.5";
+const smallToggle =
+  "max-[1024px]:p-0.5 max-[1024px]:[&_button]:!size-7 max-[1024px]:[&_button_svg]:!size-3.5 max-[1024px]:[&>span]:!top-0.5 max-[1024px]:[&>span]:!bottom-0.5";
+
 const card =
   "rounded-lg border border-border bg-surface shadow-(--shadow-entry)";
 
@@ -140,6 +148,8 @@ export function SharedTitles({
                 noun="title"
                 round
                 compact
+                chipClassName={smallChip}
+                boxClassName={cn(smallBox, "max-[1024px]:rounded-full")}
                 checked={!off.length}
                 onChange={() => setOff(off.length ? [] : found)}
               />
@@ -150,6 +160,8 @@ export function SharedTitles({
                   count={titles.filter((t) => t.type === type).length}
                   noun="title"
                   compact
+                  chipClassName={smallChip}
+                  boxClassName={smallBox}
                   checked={!off.includes(type)}
                   onChange={() => toggle(type)}
                 />
@@ -170,7 +182,7 @@ export function SharedTitles({
         <ViewToggle
           value={layout}
           onValueChange={setLayout}
-          className="shrink-0"
+          className={cn("shrink-0", smallToggle)}
         />
       </div>
       {shown.length ? (

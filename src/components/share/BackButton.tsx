@@ -14,7 +14,7 @@ export function BackButton() {
     <button
       type="button"
       onClick={goBack}
-      className="flex h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-hover px-4 text-[15px] font-semibold text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-12 [&_svg]:size-[18px]"
+      className="max-[1024px]:!h-10 max-[1024px]:rounded-[12px] max-[1024px]:text-[13.5px] max-[1024px]:[&_svg]:size-4 flex h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-[14px] bg-hover px-4 text-[15px] font-semibold text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-12 [&_svg]:size-[18px]"
     >
       <ChevronLeftIcon />
       Back

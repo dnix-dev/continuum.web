@@ -46,7 +46,7 @@ export function SharedGroupView({
       <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
         {titles.length > 0 && <FanCover covers={titles} view="hero" />}
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="line-clamp-2 text-[24px] leading-[30px] font-bold tracking-[-0.02em] break-words text-primary min-[720px]:text-[28px] min-[720px]:leading-[34px]">
+          <h1 className="line-clamp-2 text-base leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[28px] min-[1024px]:leading-[34px]">
             {group.name}
           </h1>
           <p className="mt-[3px] flex flex-wrap items-center gap-2 text-[14px] text-muted">
