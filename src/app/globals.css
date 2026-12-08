@@ -163,6 +163,16 @@
     0 6px 18px rgb(28 24 48 / 0.1), 0 0 0 3px var(--ring);
   --shadow-fan:
     0 0 0 2px var(--surface), 0 6px 16px rgb(28 24 48 / 0.28);
+  /* The Groups page's deck of posters, its count badge and its lift. */
+  --shadow-deck:
+    0 6px 14px rgb(28 24 48 / 0.26), 0 0 0 1.5px rgb(255 255 255 / 0.95);
+  --shadow-deck-solo:
+    0 2px 8px rgb(28 24 48 / 0.18), 0 0 0 1px rgb(28 24 48 / 0.06);
+  --shadow-deck-hover:
+    inset 0 0 0 1px var(--accent-line), 0 0 0 3px var(--ring),
+    0 10px 24px rgb(28 24 48 / 0.12);
+  --deck-badge: rgb(28 24 48 / 0.72);
+  --shadow-deck-pill: 0 1px 4px rgb(28 24 48 / 0.22);
   /* A shared group's posters and its one main button. */
   --shadow-poster-row: 0 2px 8px rgb(28 24 48 / 0.18);
   --shadow-cta: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);

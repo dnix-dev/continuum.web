@@ -150,7 +150,7 @@ export function LibraryView({
     listTop.current = element;
     setGridEl(element);
   }, []);
-  const columns = useGridColumns(gridEl);
+  const columns = useGridColumns(gridEl, groupsPage);
   const gridSize = wholeRows(pageSize, columns);
   const paged = paginate(
     shown,
