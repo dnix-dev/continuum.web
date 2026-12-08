@@ -46,7 +46,7 @@ export function SharedPresets() {
         <div className="min-w-0 flex-1">
           <h2
             id="start-shared"
-            className="text-[1.125rem] font-bold tracking-[-0.01em]"
+            className="text-body font-bold tracking-[-0.01em] lg:text-[1.125rem]"
           >
             Start with a shared group
           </h2>

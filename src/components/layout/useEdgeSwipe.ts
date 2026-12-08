@@ -3,13 +3,20 @@ import { useEffect } from "react";
 const EDGE_PX = 28;
 const OPEN_PX = 56;
 
+/** An iPad names itself a Mac, so a touch screen gives it away. */
+const isIOS = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+
 /**
  * Calls `onSwipe` when a finger starts at the left edge of a phone screen and
  * moves mostly sideways to the right. Only touches count, and only when `on`.
+ * Never on an iPhone or iPad, where that same swipe is Back and a page cannot
+ * stop it: both would happen, going back and then opening the menu.
  */
 export function useEdgeSwipe(on: boolean, onSwipe: () => void) {
   useEffect(() => {
-    if (!on) return;
+    if (!on || isIOS()) return;
     let start: { x: number; y: number } | null = null;
 
     const begin = (e: TouchEvent) => {
