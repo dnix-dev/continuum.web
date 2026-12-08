@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { ContinueList, type ContinueRow } from "@/components/home/ContinueList";
 import { TitleLink } from "@/components/home/TitleLink";
@@ -10,7 +11,7 @@ import { NoticeToast } from "@/components/ui/toast/NoticeToast";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { entryLabel, progressWords, unitName } from "@/lib/entries";
+import { progressWords, unitName } from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import {
   finishedTitles,
@@ -58,61 +59,59 @@ export function HomeView() {
   const typeOf = (item: MediaItem) =>
     [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
 
-  // One tile for a title: where it stands, how long ago, and a "⋯" with what
-  // marking next would do. A group goes by its name; the tile opens the title,
+  // One tile for a title: where it stands, how long ago, and a button that
+  // marks what is next. A group goes by its name; the tile opens the title,
   // whose page links back to the group.
   const card = (item: MediaItem, size: "md" | "lg", fresh = false) => {
     const { groupId } = item;
-    const next = getContinueFrom(item);
     const progress = progressLabel(item);
     const watched = item.entries.filter((entry) => entry.watched).length;
     const started = isStarted(item);
     const view = { name: "media", id: item.id } as const;
     return (
-      <MediaCard
-        size={size}
-        href={viewToHash(view)}
-        onOpen={() => open(item.id)}
-        title={groupId ? groups[groupId] : item.title}
-        meta={
-          started && !fresh
-            ? [progress.text, item.progressAt && timeAgo(item.progressAt)]
-                .filter(Boolean)
-                .join(" · ")
-            : [
-                typeLabel(item.type),
-                fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0)
-                  ? `film added ${timeAgo(item.newEntriesAt!)}`
-                  : item.addedAt && `added ${timeAgo(item.addedAt)}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")
-        }
-        coverUrl={item.posterUrl}
-        type={item.type}
-        status={toCardStatus(statusOf(item.entries))}
-        progressLabel={started && !progress.done ? progress.text : undefined}
-        progressPct={
-          started && item.entries.length
-            ? (watched / item.entries.length) * 100
-            : undefined
-        }
-        actions={
-          next
-            ? [
-                {
-                  label: `Mark ${progressWords(item.type).done}: ${entryLabel(item.type, next)}`,
-                  onSelect: () => quick.mark(item, next),
-                },
-              ]
-            : undefined
-        }
-      />
+      <>
+        <MediaCard
+          marqueeTitle
+          size={size}
+          href={viewToHash(view)}
+          onOpen={() => open(item.id)}
+          title={groupId ? groups[groupId] : item.title}
+          meta={
+            started && !fresh
+              ? [progress.text, item.progressAt && timeAgo(item.progressAt)]
+                  .filter(Boolean)
+                  .join(" · ")
+              : [
+                  typeLabel(item.type),
+                  fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0)
+                    ? `film added ${timeAgo(item.newEntriesAt!)}`
+                    : item.addedAt && `added ${timeAgo(item.addedAt)}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+          }
+          coverUrl={item.posterUrl}
+          type={item.type}
+          status={toCardStatus(statusOf(item.entries))}
+          progressLabel={started && !progress.done ? progress.text : undefined}
+          progressPct={
+            started && item.entries.length
+              ? (watched / item.entries.length) * 100
+              : undefined
+          }
+        />
+        {/* Marks what is next, under the tile; nothing once all is done. */}
+        <MarkNextButton
+          item={item}
+          onMarkNext={(entry) => quick.mark(item, entry)}
+          className="mt-2 h-9 min-h-0 w-full rounded-[12px] px-3.5 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+        />
+      </>
     );
   };
 
   // The same title as a row for the list view: its name, where it is up to,
-  // and the same "⋯" marking the next entry.
+  // and the same button marking the next entry.
   // A newly added title's row says what was added and when, as its card does.
   const continueRow = (item: MediaItem, fresh = false): ContinueRow => {
     const next = getContinueFrom(item);
@@ -136,14 +135,13 @@ export function HomeView() {
       detail,
       status: statusOf(item.entries),
       onOpen: () => open(item.id),
-      actions: next
-        ? [
-            {
-              label: `Mark ${progressWords(item.type).done}: ${entryLabel(item.type, next)}`,
-              onSelect: () => quick.mark(item, next),
-            },
-          ]
-        : undefined,
+      action: next && (
+        <MarkNextButton
+          item={item}
+          onMarkNext={(entry) => quick.mark(item, entry)}
+          className="h-9 min-h-0 shrink-0 gap-1.5 rounded-[12px] px-3 py-0 text-[13px] leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+        />
+      ),
     };
   };
 

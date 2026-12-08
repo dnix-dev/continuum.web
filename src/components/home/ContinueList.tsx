@@ -1,7 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
-import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { Marquee } from "@/components/ui/Marquee";
 import { ListStatusPill } from "@/components/ui/ListStatusPill";
 import type { Status } from "@/lib/status";
 
@@ -13,14 +14,14 @@ export interface ContinueRow {
   detail: string;
   status: Status;
   onOpen: () => void;
-  /** The "⋯" actions, such as marking the next entry. */
-  actions?: MenuAction[];
+  /** A button at the end of the row, such as marking the next entry. */
+  action?: ReactNode;
 }
 
 /**
  * The "Pick up where you left off" titles as rows, for the list view: the
- * poster, the name with where you are up to, the status, and the same "⋯" as
- * the cards.
+ * poster, the name with where you are up to, the status, and the same button
+ * as the cards.
  */
 export function ContinueList({
   rows,
@@ -49,9 +50,9 @@ export function ContinueList({
               className="aspect-auto h-14 w-10 shrink-0 rounded-sm text-caption shadow-sm"
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[0.9375rem] font-semibold tracking-tight">
+              <Marquee className="text-[0.9375rem] font-semibold tracking-tight">
                 {row.title}
-              </span>
+              </Marquee>
               <span className="mt-0.5 block truncate text-[0.8125rem] text-secondary">
                 {row.detail}
               </span>
@@ -60,13 +61,7 @@ export function ContinueList({
           <span className="hidden min-[720px]:block">
             <ListStatusPill status={row.status} />
           </span>
-          {row.actions && row.actions.length > 0 && (
-            <ActionMenu
-              label={`More actions for ${row.title}`}
-              actions={row.actions}
-              className="size-9 shrink-0 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[18px]"
-            />
-          )}
+          {row.action}
         </li>
       ))}
     </ul>
