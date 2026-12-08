@@ -46,7 +46,7 @@ export function CategoriesView() {
         </p>
       </header>
       {/* As many equal columns as fit: three on a desktop, two, then one. */}
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17.5rem),1fr))] gap-4">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17.5rem),1fr))] gap-4 max-lg:gap-2.5">
         {categories.map((category) => {
           const view = { name: "library", type: category.type } as const;
           return (

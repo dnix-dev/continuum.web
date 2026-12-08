@@ -83,6 +83,7 @@ export function CategoryCard({
       aria-label={`${label}, ${count}, ${summary}`}
       className={cn(
         "group flex flex-col gap-4 rounded-lg border border-border bg-surface px-[18px] pt-[18px] pb-4 shadow-(--shadow-category) outline-none",
+        "max-lg:gap-2.5 max-lg:rounded-[calc(var(--radius-md)+2px)] max-lg:p-3",
         "transition-[translate,border-color,box-shadow,background-color] duration-150 ease-out",
         "hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-(--shadow-category-hover)",
         "active:translate-y-0 active:border-accent/30 active:bg-accent-soft/40",
@@ -90,22 +91,22 @@ export function CategoryCard({
         "motion-reduce:transition-colors motion-reduce:hover:translate-y-0",
       )}
     >
-      <div aria-hidden="true" className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-hover [&_svg]:size-[19px]">
+      <div aria-hidden="true" className="flex items-center gap-3 max-lg:gap-2.5">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-hover max-lg:size-8 max-lg:rounded-[10px] [&_svg]:size-[19px] max-lg:[&_svg]:size-4">
           {icon ?? <TypeIcon type={category.type} />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[1.0625rem] leading-snug font-semibold tracking-tight">
+          <span className="block truncate text-[1.0625rem] leading-snug font-semibold tracking-tight max-lg:text-[14px]">
             {label}
           </span>
-          <span className="block text-[0.8125rem] text-secondary">{count}</span>
+          <span className="block text-[0.8125rem] text-secondary max-lg:text-[12px] max-lg:leading-4">{count}</span>
         </span>
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted transition-[background-color,color,translate] duration-150 ease-out group-hover:translate-x-0.5 group-hover:bg-accent-soft group-hover:text-accent-hover motion-reduce:transition-colors motion-reduce:group-hover:translate-x-0 [&_svg]:size-4 [&_svg]:stroke-[2.2]">
           <ChevronIcon />
         </span>
       </div>
       {/* The numbers are in the link's name, so the bar and legend are for the eye. */}
-      <div aria-hidden="true" className="flex h-2 gap-[3px]">
+      <div aria-hidden="true" className="flex h-2 gap-[3px] max-lg:h-1.5">
         {parts.length ? (
           parts.map((part) => (
             <span
@@ -120,12 +121,14 @@ export function CategoryCard({
       </div>
       <ul
         aria-hidden="true"
-        className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[0.78125rem] text-secondary"
+        className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[0.78125rem] text-secondary max-lg:gap-x-3 max-lg:text-[11.5px] max-lg:leading-4"
       >
         {parts.length ? (
           parts.map((part) => (
             <li key={part.key} className="flex items-center gap-1.5">
-              <span className={cn("size-2 rounded-full", part.dot)} />
+              <span
+                className={cn("size-2 rounded-full max-lg:size-1.5", part.dot)}
+              />
               {part.count} {part.word}
             </li>
           ))
