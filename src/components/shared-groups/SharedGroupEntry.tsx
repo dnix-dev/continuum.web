@@ -64,8 +64,11 @@ function Author({ name, lead }: { name: string; lead?: string }) {
 
 function Imports({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex shrink-0 items-center gap-1 [&_svg]:size-3.5">
-      <DownloadIcon />
+    <span className="flex shrink-0 items-center gap-1.5 [&_svg]:size-3.5">
+      {/* As wide as the initial above it, so the words line up. */}
+      <span aria-hidden="true" className="flex w-[22px] justify-center">
+        <DownloadIcon />
+      </span>
       {children}
     </span>
   );
@@ -111,9 +114,11 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
         <Title group={group} className="text-[16px]" />
         <KindChips kinds={group.kinds} className="mt-2" />
         <div className={cn(footer, "mt-3 pt-3")}>
-          <Author name={group.sharer.name} lead="by" />
-          <span className="ml-auto" />
-          <Imports>{group.imports}</Imports>
+          {/* Who, and under that how many times, as in the list. */}
+          <div className="mr-auto flex min-w-0 flex-col gap-[3px]">
+            <Author name={group.sharer.name} lead="by" />
+            <Imports>Imported {times(group.imports)}</Imports>
+          </div>
           <OpenMark
             added={group.added}
             label="Open"
@@ -146,7 +151,8 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
       <OpenMark
         added={group.added}
         label="Open group"
-        className="h-10 rounded-md px-4 text-[14px] max-[720px]:hidden"
+        // One width for both, so the column before it lines up.
+        className="h-10 w-[128px] justify-center rounded-md px-4 text-[14px] max-[720px]:hidden"
       />
       <div className={cn(footer, "w-full pt-2.5 min-[720px]:hidden")}>
         <Author name={group.sharer.name} />
