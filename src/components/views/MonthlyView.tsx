@@ -113,7 +113,7 @@ export function MonthlyView() {
 
   return (
     // The width the page gives it: 85% of the screen on a desktop.
-    <div className="flex w-full flex-col gap-5">
+    <div className="flex w-full flex-col gap-5 max-lg:gap-3">
       <header className="flex flex-col gap-1.5 max-lg:sr-only">
         <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
           Monthly
@@ -124,7 +124,7 @@ export function MonthlyView() {
       </header>
 
       {/* When */}
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-lg:mt-0">
         <MonthSwitcher
           value={key}
           now={now}
