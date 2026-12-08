@@ -75,6 +75,9 @@ export function FanCover({
       className={cn(
         "relative isolate block shrink-0 overflow-hidden bg-(--cover-wash)",
         "bg-[radial-gradient(80%_70%_at_50%_100%,var(--cover-glow),transparent)]",
+        // Inside an entry, its posters fan out further under the pointer or
+        // the keyboard.
+        "motion-safe:group-hover/entry:[--shift:1.12] motion-safe:group-hover/entry:[--turn:1.45] motion-safe:group-has-[a:focus-visible]/entry:[--shift:1.12] motion-safe:group-has-[a:focus-visible]/entry:[--turn:1.45]",
         PANEL[view],
       )}
     >
@@ -83,9 +86,9 @@ export function FanCover({
         const style: CSSProperties = {
           width: units(width),
           height: units(height),
-          left: `calc(50% + ${units(x * SPREAD[view] - width / 2)})`,
+          left: `calc(50% + ${units(x * SPREAD[view])} * var(--shift, 1) - ${units(width / 2)})`,
           bottom: units(bottom),
-          rotate: `${tilt}deg`,
+          rotate: `calc(${tilt}deg * var(--turn, 1))`,
           transformOrigin: "50% 100%",
           zIndex: shown.length - index,
         };
@@ -93,7 +96,7 @@ export function FanCover({
           <span
             key={cover.id}
             style={style}
-            className="absolute block overflow-hidden rounded-[10px] bg-raised shadow-(--shadow-fan)"
+            className="absolute block overflow-hidden rounded-[10px] bg-raised shadow-(--shadow-fan) transition-[rotate,left] duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
           >
             {cover.posterUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
