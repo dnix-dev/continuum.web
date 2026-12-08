@@ -5,7 +5,7 @@ import { SharedTitles } from "@/components/share/SharedTitles";
 import { SharerLine } from "@/components/share/SharerLine";
 import type { LibraryLayout } from "@/components/views/useLibraryLayout";
 import { FanCover } from "@/components/shared-groups/FanCover";
-import { DownloadIcon, LayersIcon } from "@/components/ui/icons";
+import { DownloadIcon, LayersIcon, InfoIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { kindParts } from "@/lib/kindsLine";
 import { viewToHash } from "@/lib/viewUrl";
@@ -122,6 +122,16 @@ export function SharedGroupView({
           to track these titles yourself.
         </span>
       </Link>
+      {/* What adding does and doesn't bring over. */}
+      {canAdd && (
+        <p className="mt-3 flex items-start gap-2 px-1 text-[12.5px] leading-[1.45] text-muted [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+          <InfoIcon />
+          <span>
+            Only the titles are shared, not {sharer.name}&apos;s progress, notes
+            or self-added chapters. Updates later add new titles only.
+          </span>
+        </p>
+      )}
     </main>
   );
 }

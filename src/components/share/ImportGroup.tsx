@@ -62,7 +62,8 @@ export function ImportGroup({
       return;
     }
     // Nothing of theirs is involved, so there is nothing to ask about.
-    if (!answer.titles.some((title) => title.owned) && !answer.mergeInto) return add();
+    if (!answer.titles.some((title) => title.owned) && !answer.mergeInto)
+      return add();
     setPreview(answer);
   };
 
@@ -116,7 +117,7 @@ export function ImportGroup({
             disabled={(added && !addedGroupId) || busy || (asking && !preview)}
             aria-busy={working}
             className={cn(
-              "max-[1024px]:!h-10 max-[1024px]:rounded-[12px] max-[1024px]:text-[13.5px] max-[1024px]:[&_svg]:size-4 flex h-[50px] flex-1 items-center justify-center gap-[9px] rounded-[14px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-12 min-[720px]:flex-none [&_svg]:size-[18px]",
+              "flex h-[50px] flex-1 items-center justify-center gap-[9px] rounded-[14px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[1024px]:!h-10 max-[1024px]:rounded-[12px] max-[1024px]:text-[13.5px] min-[720px]:h-12 min-[720px]:flex-none [&_svg]:size-[18px] max-[1024px]:[&_svg]:size-4",
               added
                 ? "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)]"
                 : "bg-accent text-on-accent shadow-(--shadow-cta) hover:bg-[color-mix(in_srgb,var(--accent)_92%,black)]",
