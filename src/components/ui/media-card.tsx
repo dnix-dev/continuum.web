@@ -8,6 +8,7 @@ import {
   DoneIcon,
   FolderIcon,
 } from "@/components/ui/icons";
+import { Marquee } from "@/components/ui/Marquee";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -98,6 +99,7 @@ export function MediaCard({
   details,
   metaAction,
   compactMeta = false,
+  marqueeTitle = false,
 }: {
   /** The address of the title, so it can also open in a new tab. */
   href: string;
@@ -129,6 +131,8 @@ export function MediaCard({
   metaAction?: ReactNode;
   /** The meta line hugs the title, for a tighter tile. */
   compactMeta?: boolean;
+  /** The title keeps to one line, sliding when it is too long for it. */
+  marqueeTitle?: boolean;
 }) {
   const look = SIZES[size];
   const word =
@@ -231,14 +235,25 @@ export function MediaCard({
           )}
         </span>
         <span aria-hidden="true" className="mt-2.5 block">
-          <span
-            className={cn(
-              "line-clamp-2 leading-[1.3] font-semibold break-words",
-              look.title,
-            )}
-          >
-            {title}
-          </span>
+          {marqueeTitle ? (
+            // Stops short of the control on the right, which spans both lines.
+            <span className={cn("block", metaAction && "pr-9")}>
+              <Marquee
+                className={cn("leading-[1.3] font-semibold", look.title)}
+              >
+                {title}
+              </Marquee>
+            </span>
+          ) : (
+            <span
+              className={cn(
+                "line-clamp-2 leading-[1.3] font-semibold break-words",
+                look.title,
+              )}
+            >
+              {title}
+            </span>
+          )}
           {metaAction ? (
             <span
               className={cn(

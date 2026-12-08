@@ -90,6 +90,7 @@ export function GroupTitleTile({
         picked={selection?.checked}
         metaAction={hasDetails ? chevron : undefined}
         compactMeta
+        marqueeTitle
         details={
           more ? (
             <span className="mt-2 block space-y-0.5 text-[12px] leading-4 text-secondary max-[1024px]:mt-0">
