@@ -91,7 +91,10 @@ export function CategoryCard({
         "motion-reduce:transition-colors motion-reduce:hover:translate-y-0",
       )}
     >
-      <div aria-hidden="true" className="flex items-center gap-3 max-lg:gap-2.5">
+      <div
+        aria-hidden="true"
+        className="flex items-center gap-3 max-lg:gap-2.5"
+      >
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-hover max-lg:size-8 max-lg:rounded-[10px] [&_svg]:size-[19px] max-lg:[&_svg]:size-4">
           {icon ?? <TypeIcon type={category.type} />}
         </span>
@@ -99,7 +102,9 @@ export function CategoryCard({
           <span className="block truncate text-[1.0625rem] leading-snug font-semibold tracking-tight max-lg:text-[14px]">
             {label}
           </span>
-          <span className="block text-[0.8125rem] text-secondary max-lg:text-[12px] max-lg:leading-4">{count}</span>
+          <span className="block text-[0.8125rem] text-secondary max-lg:text-[12px] max-lg:leading-4">
+            {count}
+          </span>
         </span>
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted transition-[background-color,color,translate] duration-150 ease-out group-hover:translate-x-0.5 group-hover:bg-accent-soft group-hover:text-accent-hover motion-reduce:transition-colors motion-reduce:group-hover:translate-x-0 [&_svg]:size-4 [&_svg]:stroke-[2.2]">
           <ChevronIcon />
@@ -119,13 +124,14 @@ export function CategoryCard({
           <span className="flex-1 rounded-full bg-selected" />
         )}
       </div>
+      {/* Always one line: on a narrow card the words shrink to fit it. */}
       <ul
         aria-hidden="true"
-        className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[0.78125rem] text-secondary max-lg:gap-x-3 max-lg:text-[11.5px] max-lg:leading-4"
+        className="@container flex gap-x-2.5 whitespace-nowrap text-secondary *:text-[min(0.78125rem,4.4cqw)] max-lg:leading-4 max-lg:*:text-[min(11.5px,4.4cqw)]"
       >
         {parts.length ? (
           parts.map((part) => (
-            <li key={part.key} className="flex items-center gap-1.5">
+            <li key={part.key} className="flex items-center gap-1">
               <span
                 className={cn("size-2 rounded-full max-lg:size-1.5", part.dot)}
               />
