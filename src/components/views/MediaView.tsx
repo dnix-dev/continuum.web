@@ -25,6 +25,7 @@ import { useMarking } from "@/components/media/useMarking";
 import { EntryList } from "@/components/media/EntryList";
 import { SeasonList } from "@/components/media/SeasonList";
 import { useToast } from "@/components/ui/toast/ToastProvider";
+import { useRangePick } from "@/hooks/useRangePick";
 import { useLibrary } from "@/context/LibraryProvider";
 import { listHeading } from "@/lib/entries";
 import { entryNoun } from "@/lib/customMedia";
@@ -115,14 +116,15 @@ function MediaDetails({ item }: { item: MediaItem }) {
   const selecting = picking?.itemId === item.id ? picking : null;
   const canSelect = item.type !== "movie" && item.entries.length > 1;
   const noun = item.type === "collection" ? "film" : entryNoun(item.type);
-  const togglePick = (entryId: string) =>
-    setPicking((now) => {
-      if (!now || now.itemId !== item.id) return now;
-      const picked = now.picked.includes(entryId)
-        ? now.picked.filter((id) => id !== entryId)
-        : [...now.picked, entryId];
-      return { ...now, picked };
+  const rangePick = useRangePick(Boolean(selecting));
+  const togglePick = (entryId: string) => {
+    if (!selecting) return;
+    const order = item.entries.map((entry) => entry.id);
+    setPicking({
+      ...selecting,
+      picked: rangePick(order, selecting.picked, entryId),
     });
+  };
   const deletePicked = () => {
     if (!selecting) return;
     const ids = selecting.picked;

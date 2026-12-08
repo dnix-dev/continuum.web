@@ -166,6 +166,12 @@ export function MediaCard({
       <a
         href={href}
         onClick={(event) => {
+          // While picking, every click picks; Shift picks a run of them.
+          if (picked !== undefined) {
+            event.preventDefault();
+            onOpen();
+            return;
+          }
           if (
             event.metaKey ||
             event.ctrlKey ||

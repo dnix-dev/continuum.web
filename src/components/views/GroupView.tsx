@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { NoticeToast } from "@/components/ui/toast/NoticeToast";
 import { useToast } from "@/components/ui/toast/ToastProvider";
+import { useRangePick } from "@/hooks/useRangePick";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
@@ -56,6 +57,7 @@ export function GroupView({ id }: { id: string }) {
   // With the menu open over the page, the grid shows the library's tiles.
   const menuOpen = useMenuOpen();
   const wide = useGridWide(listRef, WIDE_CARDS_MIN) && !menuOpen;
+  const rangePick = useRangePick(selecting);
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
@@ -65,13 +67,10 @@ export function GroupView({ id }: { id: string }) {
     members.filter((item) => typeInfo(item.type).action === action),
   );
 
-  const toggle = (itemId: string) =>
-    setPicked((current) => {
-      const next = new Set(current);
-      if (next.has(itemId)) next.delete(itemId);
-      else next.add(itemId);
-      return next;
-    });
+  const toggle = (itemId: string) => {
+    const order = ordered.map((item) => item.id);
+    setPicked(new Set(rangePick(order, [...picked], itemId)));
+  };
 
   const stopSelecting = () => {
     setSelecting(false);
