@@ -136,7 +136,8 @@ export function MediaHeader({
       href={viewToHash({ name: "group", id: backGroup.id })}
       aria-label={`Back to ${backGroup.name}`}
       title={backGroup.name}
-      className={groupPill}
+      // Below 1024px the groups pill stands in for it: its menu opens each.
+      className={cn(groupPill, "max-lg:hidden")}
     >
       <ChevronLeftIcon />
       <span className="max-w-[180px] truncate">{backGroup.name}</span>
@@ -152,9 +153,14 @@ export function MediaHeader({
         <>
           <LayersIcon />
           <span className="truncate">
-            {memberGroups.length === 1
-              ? memberGroups[0].name
-              : `In ${memberGroups.length} groups`}
+            {memberGroups.length === 1 ? (
+              <>
+                <span className="max-lg:hidden">{memberGroups[0].name}</span>
+                <span className="lg:hidden">In 1 group</span>
+              </>
+            ) : (
+              `In ${memberGroups.length} groups`
+            )}
           </span>
           <ChevronDownIcon />
         </>
