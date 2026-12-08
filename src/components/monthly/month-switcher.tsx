@@ -73,8 +73,8 @@ export function MonthSwitcher({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <div className="flex gap-1 rounded-md bg-hover p-1">
+    <div className="flex flex-wrap items-center gap-2.5 max-lg:gap-1.5">
+      <div className="flex gap-1 rounded-md bg-hover p-1 max-lg:p-0.5 max-lg:[&>button]:size-8 max-lg:[&>button_svg]:size-4">
         <Arrow
           label="Previous month"
           onClick={() => onChange(nextMonth(value, -1))}
@@ -100,7 +100,7 @@ export function MonthSwitcher({
       >
         <Popover.Trigger
           aria-label={`${monthLabel(value)}. Choose a month`}
-          className="group flex h-10 items-center gap-2 rounded-md border border-border bg-surface px-3.5 text-[1.0625rem] font-bold tracking-tight transition-[border-color,box-shadow] duration-150 outline-none hover:border-accent/30 focus-visible:shadow-(--shadow-add-focus) data-popup-open:border-accent data-popup-open:shadow-(--shadow-field-focus) motion-reduce:transition-none"
+          className="group flex h-10 items-center gap-2 rounded-md border border-border bg-surface px-3.5 text-[1.0625rem] max-lg:h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:text-[14px] font-bold tracking-tight transition-[border-color,box-shadow] duration-150 outline-none hover:border-accent/30 focus-visible:shadow-(--shadow-add-focus) data-popup-open:border-accent data-popup-open:shadow-(--shadow-field-focus) motion-reduce:transition-none"
         >
           {monthLabel(value)}
           {active.has(value) && (
@@ -181,7 +181,7 @@ export function MonthSwitcher({
         disabled={value === now}
         aria-current={value === now ? "date" : undefined}
         onClick={() => onChange(now)}
-        className="flex h-10 items-center rounded-md bg-accent-soft px-3.5 text-body font-semibold text-accent-hover transition-colors duration-150 outline-none hover:bg-accent/20 focus-visible:shadow-(--shadow-add-focus) disabled:cursor-default disabled:hover:bg-accent-soft motion-reduce:transition-none"
+        className="flex h-10 items-center rounded-md bg-accent-soft px-3.5 max-lg:h-9 max-lg:px-2.5 max-lg:text-[13px] text-body font-semibold text-accent-hover transition-colors duration-150 outline-none hover:bg-accent/20 focus-visible:shadow-(--shadow-add-focus) disabled:cursor-default disabled:hover:bg-accent-soft motion-reduce:transition-none"
       >
         This month
       </button>

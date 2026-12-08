@@ -8,7 +8,9 @@ import {
 } from "@/components/ui/icons";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { StatusFilter } from "@/lib/libraryFilter";
+import { cn } from "@/lib/cn";
 import { STATUS_LABEL } from "@/lib/status";
+import { SMALL_TABS } from "./smallControls";
 
 // The same marks the app uses for progress everywhere.
 // The words come from one place, so a tab, a badge and a pill never differ.
@@ -33,8 +35,7 @@ export function StatusSwitch({
   return (
     <SegmentedTabs
       fullWidth={false}
-      // Below 1024px: full width, 48px tall, in smaller type.
-      className="max-w-full max-lg:w-full max-lg:p-0.5 max-lg:[&>button]:flex-1 max-lg:[&>button]:h-11 max-lg:[&>button]:gap-1.5 max-lg:[&>button]:px-2.5 max-lg:[&>button]:text-[13px] max-lg:[&>button>span:last-child]:px-1.5 max-lg:[&>button>span:last-child]:text-[11px] max-lg:[&>button>span:last-child]:leading-4 max-lg:[&>span]:top-0.5 max-lg:[&>span]:bottom-0.5 max-lg:[&_svg]:size-3.5"
+      className={cn("max-w-full", SMALL_TABS)}
       aria-label="Show titles by progress"
       items={STATUSES.map((status) => ({
         ...status,

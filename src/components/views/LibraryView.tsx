@@ -11,6 +11,7 @@ import { useActiveFilters } from "@/components/library/use-active-filters";
 import { useGridColumns, wholeRows } from "@/components/library/useGridColumns";
 import { LayoutToggle } from "./LayoutToggle";
 import { StatusSwitch } from "./StatusSwitch";
+import { SMALL_SELECT, SMALL_TOGGLE } from "./smallControls";
 import { TitleGrid } from "./TitleGrid";
 import { useLayoutChoice } from "./useLibraryLayout";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -267,7 +268,12 @@ export function LibraryView({
             counts={statusCounts}
           />
           <div className="ml-auto flex items-center gap-3 max-lg:contents">
-            <div className="max-lg:order-1 max-lg:ml-auto lg:w-64 max-lg:[&_[role=combobox]]:!h-7 max-lg:[&_[role=combobox]]:gap-1 max-lg:[&_[role=combobox]]:px-2 max-lg:[&_[role=combobox]]:text-[12px] max-lg:[&_[role=combobox]>span:first-child]:gap-1 max-lg:[&_[role=combobox]>span:first-child>span:last-child]:sr-only max-lg:[&_[role=combobox]_svg]:size-3 max-sm:[&_[role=combobox]>span:first-child>span[aria-hidden]]:hidden">
+            <div
+              className={cn(
+                "max-lg:order-1 max-lg:ml-auto lg:w-64",
+                SMALL_SELECT,
+              )}
+            >
               <Select
                 prefix="Sort"
                 size="lg"
@@ -280,7 +286,7 @@ export function LibraryView({
                 options={SORTS}
               />
             </div>
-            <div className="max-lg:order-1 max-lg:[&_button]:!size-6 max-lg:[&_button_svg]:!size-3">
+            <div className={cn("max-lg:order-1", SMALL_TOGGLE)}>
               <LayoutToggle />
             </div>
           </div>
@@ -288,7 +294,12 @@ export function LibraryView({
         {/* What to show: the filters, in a row of their own. Pages fixed to a category or the groups
             have neither. */}
         {!fixedPage && (
-          <div className="flex flex-wrap items-center gap-3 max-lg:contents max-lg:[&>:not(.max-w-full)]:order-2 max-lg:[&_[role=combobox]]:!h-7 max-lg:[&_[role=combobox]]:gap-1 max-lg:[&_[role=combobox]]:px-2 max-lg:[&_[role=combobox]]:text-[12px] max-lg:[&_[role=combobox]>span:first-child]:gap-1 max-lg:[&_[role=combobox]>span:first-child>span:last-child]:sr-only max-lg:[&_[role=combobox]_svg]:size-3 max-sm:[&_[role=combobox]>span:first-child>span[aria-hidden]]:hidden">
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-3 max-lg:contents max-lg:[&>:not(.max-w-full)]:order-2",
+              SMALL_SELECT,
+            )}
+          >
             {!fixedPage && (
               <div className="max-w-full lg:w-56">
                 <Select

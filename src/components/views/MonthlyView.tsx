@@ -24,7 +24,9 @@ import {
   type MonthSort,
 } from "@/lib/monthly";
 import type { MediaType } from "@/types/media";
+import { cn } from "@/lib/cn";
 import { LayoutToggle } from "./LayoutToggle";
+import { SMALL_SELECT, SMALL_TABS, SMALL_TOGGLE } from "./smallControls";
 import { TitleGrid } from "./TitleGrid";
 import { useLayoutChoice } from "./useLibraryLayout";
 
@@ -41,6 +43,36 @@ const SORTS: { value: MonthSort; label: string }[] = [
 ];
 
 type Kind = "all" | "watch" | "read" | "other";
+
+/** "30 titles | 42 watched | 104 read" */
+function MonthTotals({
+  titles,
+  watched,
+  read,
+  className,
+}: {
+  titles: unknown[];
+  watched: number;
+  read: number;
+  className: string;
+}) {
+  const bar = <span className="mx-2.5 text-border max-lg:mx-1">|</span>;
+  return (
+    <p
+      className={cn(
+        "text-[0.9375rem] text-secondary max-lg:text-[11.5px] max-lg:whitespace-nowrap",
+        className,
+      )}
+    >
+      <span className="font-bold text-primary">{titles.length}</span>{" "}
+      {titles.length === 1 ? "title" : "titles"}
+      {bar}
+      <span className="font-bold text-primary">{watched}</span> watched
+      {bar}
+      <span className="font-bold text-primary">{read}</span> read
+    </p>
+  );
+}
 
 /**
  * What you watched and read in a month, day by day: when (the month), what (all,
@@ -82,8 +114,8 @@ export function MonthlyView() {
   return (
     // The width the page gives it: 85% of the screen on a desktop.
     <div className="flex w-full flex-col gap-5">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight max-lg:sr-only">
+      <header className="flex flex-col gap-1.5 max-lg:sr-only">
+        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
           Monthly
         </h1>
         <p className="text-[0.9375rem] text-secondary">
@@ -101,27 +133,22 @@ export function MonthlyView() {
           onChange={setKey}
         />
         {month && (
-          <p className="text-[0.9375rem] text-secondary">
-            <span className="font-bold text-primary">
-              {month.titles.length}
-            </span>{" "}
-            {month.titles.length === 1 ? "title" : "titles"}
-            <span className="mx-2.5 text-border">|</span>
-            <span className="font-bold text-primary">{month.watched}</span>{" "}
-            watched
-            <span className="mx-2.5 text-border">|</span>
-            <span className="font-bold text-primary">{month.read}</span> read
-          </p>
+          <MonthTotals
+            titles={month.titles}
+            watched={month.watched}
+            read={month.read}
+            className="max-lg:hidden"
+          />
         )}
       </div>
 
       {month ? (
         <>
           {/* What, then how */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 max-lg:gap-x-1.5">
             <SegmentedTabs
               fullWidth={false}
-              className="max-w-full"
+              className={cn("max-w-full", SMALL_TABS)}
               aria-label="Show what you watched or read"
               items={[
                 {
@@ -158,8 +185,15 @@ export function MonthlyView() {
               value={kind}
               onValueChange={setKind}
             />
-            <div className="ml-auto flex items-center gap-3">
-              <div className="w-64 max-sm:w-44">
+            {/* Below 1024px the totals sit here, on Sort's line. */}
+            <MonthTotals
+              titles={month.titles}
+              watched={month.watched}
+              read={month.read}
+              className="lg:hidden"
+            />
+            <div className="ml-auto flex items-center gap-3 max-lg:gap-1.5">
+              <div className={cn("lg:w-64", SMALL_SELECT)}>
                 <Select
                   prefix="Sort"
                   size="lg"
@@ -170,7 +204,9 @@ export function MonthlyView() {
                   options={SORTS}
                 />
               </div>
-              <LayoutToggle />
+              <div className={SMALL_TOGGLE}>
+                <LayoutToggle />
+              </div>
             </div>
           </div>
 

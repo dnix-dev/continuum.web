@@ -7,9 +7,13 @@ import {
   SearchIcon,
 } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
+import { Marquee } from "@/components/ui/Marquee";
+import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { categoriesIn } from "@/lib/libraryFilter";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
+import type { MediaItem } from "@/types/media";
 
 const CENTRED: Partial<Record<string, string>> = {
   search: "Add",
@@ -17,6 +21,12 @@ const CENTRED: Partial<Record<string, string>> = {
   monthly: "Monthly",
   settings: "Settings",
 };
+
+/** "6 types · 44 titles in your library" */
+function categoriesLine(titles: MediaItem[]) {
+  const types = categoriesIn(titles).length;
+  return `${types} ${types === 1 ? "type" : "types"} · ${titles.length} ${titles.length === 1 ? "title" : "titles"} in your library`;
+}
 
 export function MobileTopBar({
   onOpenMenu,
@@ -26,6 +36,7 @@ export function MobileTopBar({
   onOpenSearch: () => void;
 }) {
   const { view, showView } = useView();
+  const { library: titles } = useLibrary();
 
   // Pages named here, in the middle; their own headings are hidden.
   // All Library, a category and Groups; one group's page names itself.
@@ -35,7 +46,14 @@ export function MobileTopBar({
       : undefined;
   const type = library?.type && typeLabel(library.type);
   const [centred, subtitle] = !library
-    ? [CENTRED[view.name]]
+    ? [
+        CENTRED[view.name],
+        view.name === "monthly"
+          ? "What you watched and read, month by month."
+          : view.name === "categories" && titles.length
+            ? categoriesLine(titles)
+            : undefined,
+      ]
     : library.group
       ? ["Groups", "Every group in your library"]
       : type
@@ -69,9 +87,10 @@ export function MobileTopBar({
           {view.name === "home" && "Dashboard"}
           {centred}
           {subtitle && (
-            <span className="block truncate text-[12px] leading-4 font-normal text-secondary">
+            // Slides to its end and back when it is wider than its space.
+            <Marquee className="text-[12px] leading-4 font-normal text-secondary">
               {subtitle}
-            </span>
+            </Marquee>
           )}
         </p>
         <IconButton label="Search library" onClick={onOpenSearch}>
