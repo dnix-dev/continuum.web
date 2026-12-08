@@ -10,7 +10,7 @@ import { Poster } from "./Poster";
 /**
  * A collection film as a tile of the grid, saying what its row says: the poster
  * with its status, then the name, what it is, its tag or when it was added, and
- * the first line of its note. Each line keeps its place, so tiles line up.
+ * the first line of its note; a line with nothing to say takes no room.
  */
 export function FilmTile({
   entryId,
@@ -142,8 +142,8 @@ export function FilmTile({
           {kind && year && <Dot />}
           <span className="tabular-nums">{year}</span>
         </p>
-        <p className="mt-1.5 flex h-[22px] items-center text-[12.5px] text-muted">
-          {tag ? (
+        {tag ? (
+          <p className="mt-1.5 flex">
             <span
               className={cn(
                 "inline-flex h-[22px] max-w-full items-center rounded-[7px] px-2 text-[12px] font-semibold text-secondary",
@@ -152,16 +152,19 @@ export function FilmTile({
             >
               <span className="truncate">{tag}</span>
             </span>
-          ) : (
-            <span className="truncate">{stoppedAt || added}</span>
-          )}
-        </p>
-        {/* The line keeps its place without a note, so tiles line up. */}
-        <div className="mt-1.5 flex h-[18px] items-center">
-          {note?.trim() && (
+          </p>
+        ) : (
+          (stoppedAt || added) && (
+            <p className="mt-1.5 truncate text-[12.5px] text-muted">
+              {stoppedAt || added}
+            </p>
+          )
+        )}
+        {note?.trim() && (
+          <div className="mt-1.5 flex">
             <FilmNote note={note} title={title} short onOpen={onOpenNote} />
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <div
         className={cn(
