@@ -17,7 +17,7 @@ export function FilterChip({
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
   return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft pr-1.5 pl-3 text-[0.84375rem] text-accent-hover">
+    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft pr-1.5 pl-3 text-[0.84375rem] text-accent-hover max-lg:h-7 max-lg:gap-1 max-lg:pl-2.5 max-lg:text-[12px]">
       <span className="opacity-75">{label}</span>
       <span className="font-semibold">{value}</span>
       <button

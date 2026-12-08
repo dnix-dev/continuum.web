@@ -252,17 +252,22 @@ export function LibraryView({
         </p>
       </header>
 
-      <div ref={toolbar} className="mb-2 flex flex-col gap-4">
+      {/* Below 1024px the rows merge: tabs, then the filters, Sort and the
+          switch on one line. */}
+      <div
+        ref={toolbar}
+        className="mb-2 flex flex-col gap-4 max-lg:flex-row max-lg:flex-wrap max-lg:items-center max-lg:gap-x-1 max-lg:gap-y-3"
+      >
         {/* The same arrangement as the Monthly page: tabs on the left, sort
             and the list / grid switch on the right. */}
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3 max-lg:contents">
           <StatusSwitch
             value={filter.status}
             onChange={(status) => setFilter({ ...filter, status })}
             counts={statusCounts}
           />
-          <div className="ml-auto flex items-center gap-3">
-            <div className="w-64 max-sm:w-44">
+          <div className="ml-auto flex items-center gap-3 max-lg:contents">
+            <div className="max-lg:order-1 max-lg:ml-auto lg:w-64 max-lg:[&_[role=combobox]]:!h-7 max-lg:[&_[role=combobox]]:gap-1 max-lg:[&_[role=combobox]]:px-2 max-lg:[&_[role=combobox]]:text-[12px] max-lg:[&_[role=combobox]>span:first-child]:gap-1 max-lg:[&_[role=combobox]>span:first-child>span:last-child]:sr-only max-lg:[&_[role=combobox]_svg]:size-3 max-sm:[&_[role=combobox]>span:first-child>span[aria-hidden]]:hidden">
               <Select
                 prefix="Sort"
                 size="lg"
@@ -275,15 +280,17 @@ export function LibraryView({
                 options={SORTS}
               />
             </div>
-            <LayoutToggle />
+            <div className="max-lg:order-1 max-lg:[&_button]:!size-6 max-lg:[&_button_svg]:!size-3">
+              <LayoutToggle />
+            </div>
           </div>
         </div>
         {/* What to show: the filters, in a row of their own. Pages fixed to a category or the groups
             have neither. */}
         {!fixedPage && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 max-lg:contents max-lg:[&>:not(.max-w-full)]:order-2 max-lg:[&_[role=combobox]]:!h-7 max-lg:[&_[role=combobox]]:gap-1 max-lg:[&_[role=combobox]]:px-2 max-lg:[&_[role=combobox]]:text-[12px] max-lg:[&_[role=combobox]>span:first-child]:gap-1 max-lg:[&_[role=combobox]>span:first-child>span:last-child]:sr-only max-lg:[&_[role=combobox]_svg]:size-3 max-sm:[&_[role=combobox]>span:first-child>span[aria-hidden]]:hidden">
             {!fixedPage && (
-              <div className="w-full sm:w-56">
+              <div className="max-w-full lg:w-56">
                 <Select
                   prefix="Type"
                   active={filter.type !== "all"}
@@ -308,7 +315,7 @@ export function LibraryView({
               </div>
             )}
             {!fixedPage && (
-              <div className="w-full sm:w-56">
+              <div className="max-w-full lg:w-56">
                 <Select
                   prefix="Year"
                   active={filter.year !== "all"}
@@ -331,7 +338,7 @@ export function LibraryView({
             )}
             {/* In the Groups view the tiles are the list of groups, so no menu. */}
             {groupList.length > 0 && !fixedPage && (
-              <div className="w-full sm:w-56">
+              <div className="max-w-full lg:w-56">
                 <Select
                   prefix="Group"
                   active={filter.group !== "all"}
@@ -358,7 +365,7 @@ export function LibraryView({
               </div>
             )}
             {tagList.length > 0 && !fixedPage && (
-              <div className="w-full sm:w-56">
+              <div className="max-w-full lg:w-56">
                 <Select
                   prefix="Tag"
                   active={!!filter.tag && filter.tag !== "all"}

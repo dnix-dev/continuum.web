@@ -26,7 +26,7 @@ export function ClearFiltersButton({
         // empty line for it.
         "grid transition-[grid-template-columns,opacity,height] duration-150 ease-out motion-reduce:transition-none",
         shown
-          ? "h-10 grid-cols-[1fr] opacity-100"
+          ? "h-10 grid-cols-[1fr] opacity-100 max-lg:h-7"
           : "h-0 grid-cols-[0fr] opacity-0",
         className,
       )}
@@ -41,18 +41,18 @@ export function ClearFiltersButton({
           title="Clear all filters (Shift+X)"
           aria-label={`Clear all filters, ${count} active`}
           aria-keyshortcuts="Shift+X"
-          className="inline-flex h-10 items-center gap-2 rounded-md bg-transparent pr-3 pl-2.5 text-body font-semibold whitespace-nowrap text-accent-hover transition-colors duration-150 outline-none hover:bg-accent-soft focus-visible:shadow-(--shadow-add-focus) active:bg-accent/20 motion-reduce:transition-none"
+          className="inline-flex h-10 items-center gap-2 max-lg:h-7 max-lg:gap-1.5 max-lg:pr-2 max-lg:pl-1.5 max-lg:text-[12px] rounded-md bg-transparent pr-3 pl-2.5 text-body font-semibold whitespace-nowrap text-accent-hover transition-colors duration-150 outline-none hover:bg-accent-soft focus-visible:shadow-(--shadow-add-focus) active:bg-accent/20 motion-reduce:transition-none"
         >
           <span
             aria-hidden="true"
-            className="[&_svg]:size-4 [&_svg]:stroke-[2.2]"
+            className="[&_svg]:size-4 [&_svg]:stroke-[2.2] max-lg:[&_svg]:size-3"
           >
             <CloseIcon />
           </span>
           <span className="max-sm:sr-only">Clear filters</span>
           <span
             aria-hidden="true"
-            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[0.75rem] leading-none font-bold text-on-accent"
+            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[0.75rem] leading-none font-bold text-on-accent max-lg:h-4 max-lg:min-w-4 max-lg:text-[11px]"
           >
             {count}
           </span>

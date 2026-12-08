@@ -33,6 +33,8 @@ export function StatusSwitch({
   return (
     <SegmentedTabs
       fullWidth={false}
+      // Below 1024px: full width, 48px tall, in smaller type.
+      className="max-w-full max-lg:w-full max-lg:p-0.5 max-lg:[&>button]:flex-1 max-lg:[&>button]:h-11 max-lg:[&>button]:gap-1.5 max-lg:[&>button]:px-2.5 max-lg:[&>button]:text-[13px] max-lg:[&>button>span:last-child]:px-1.5 max-lg:[&>button>span:last-child]:text-[11px] max-lg:[&>button>span:last-child]:leading-4 max-lg:[&>span]:top-0.5 max-lg:[&>span]:bottom-0.5 max-lg:[&_svg]:size-3.5"
       aria-label="Show titles by progress"
       items={STATUSES.map((status) => ({
         ...status,

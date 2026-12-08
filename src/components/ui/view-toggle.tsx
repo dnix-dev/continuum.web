@@ -83,7 +83,7 @@ export function ViewToggle({
       className={cn(
         "relative inline-flex gap-1 rounded-md bg-hover",
         // Small: the track is as tall as the buttons beside it (32px).
-        sm ? "p-0.5" : "p-1",
+        sm ? "p-0.5" : "p-1 max-[1024px]:p-0.5",
         className,
       )}
     >
@@ -93,7 +93,9 @@ export function ViewToggle({
           style={{ width: box.w, transform: `translateX(${box.x}px)` }}
           className={cn(
             "pointer-events-none absolute left-0 rounded-sm bg-surface shadow-(--shadow-tab)",
-            sm ? "top-0.5 bottom-0.5" : "top-1 bottom-1",
+            sm
+              ? "top-0.5 bottom-0.5"
+              : "top-1 bottom-1 max-[1024px]:top-0.5 max-[1024px]:bottom-0.5",
             animate &&
               "transition-[transform,width] duration-150 ease-out motion-reduce:transition-none",
           )}
@@ -123,7 +125,7 @@ export function ViewToggle({
                 "transition-colors duration-150 ease-out motion-reduce:transition-none",
                 sm
                   ? "size-7 rounded-[calc(var(--radius-sm)-1px)] [&_svg]:size-4"
-                  : "max-[720px]:size-7 min-[720px]:max-[1024px]:size-9 min-[1024px]:size-10 [&_svg]:size-[18px] max-[720px]:[&_svg]:size-3.5",
+                  : "size-10 max-[1024px]:size-7 [&_svg]:size-[18px] max-[1024px]:[&_svg]:size-3.5",
                 "focus-visible:shadow-(--shadow-add-focus)",
                 selected
                   ? "text-accent"

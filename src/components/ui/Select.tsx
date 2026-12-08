@@ -176,7 +176,11 @@ export function Select({
 
   const triggerClass = cn(
     TRIGGER,
-    size === "sm" ? "h-8 rounded-sm" : size === "lg" ? "h-12" : "h-10",
+    size === "sm"
+      ? "h-8 rounded-sm"
+      : size === "lg"
+        ? "h-12 max-[1024px]:h-8 max-[1024px]:px-2.5 max-[1024px]:text-[13px]"
+        : "h-10",
     !fullWidth && "w-auto",
   );
   const chevron = (
