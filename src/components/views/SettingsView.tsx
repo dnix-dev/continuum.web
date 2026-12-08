@@ -8,11 +8,11 @@ import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
 export function SettingsView() {
   return (
     <div className="flex w-full flex-col gap-5">
-      <header>
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
+      <header className="max-lg:sr-only">
+        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight max-lg:sr-only">
           Settings
         </h1>
-        <p className="mt-1.5 mb-4 text-[0.90625rem] text-secondary">
+        <p className="mt-1.5 mb-4 text-[0.90625rem] text-secondary max-lg:hidden">
           Appearance and account for Continuum
         </p>
       </header>

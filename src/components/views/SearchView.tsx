@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import { useEffect, useRef, useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
 import { SearchBox } from "@/components/search/SearchBox";
@@ -111,8 +112,14 @@ export function SearchView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-large-title font-semibold">Add</h1>
+      {/* Below 1024px the top bar names the page; only the pill shows here. */}
+      <div
+        className={cn(
+          "flex items-center justify-between gap-3",
+          !groupId && "max-lg:sr-only",
+        )}
+      >
+        <h1 className="text-large-title font-semibold max-lg:sr-only">Add</h1>
         {groupId && (
           <button
             type="button"

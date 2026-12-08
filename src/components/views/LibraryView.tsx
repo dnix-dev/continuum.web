@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import { groupsOf, inGroup } from "@/lib/membership";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClearFiltersButton } from "@/components/library/clear-filters-button";
@@ -225,11 +226,30 @@ export function LibraryView({
     // One column, one left edge: the header, the controls, the chips and the
     // titles all start at the same place.
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
+      <header
+        className={cn(
+          "flex flex-col gap-1.5",
+          // Nothing shows here then, so it takes no room either.
+          !group && "max-lg:sr-only",
+        )}
+      >
+        <h1
+          className={cn(
+            "text-[1.875rem] leading-tight font-bold tracking-tight",
+            // Below 1024px the top bar names All Library and categories.
+            !group && "max-lg:sr-only",
+          )}
+        >
           {heading.title}
         </h1>
-        <p className="text-[0.9375rem] text-secondary">{heading.subtitle}</p>
+        <p
+          className={cn(
+            "text-[0.9375rem] text-secondary",
+            !group && "max-lg:sr-only",
+          )}
+        >
+          {heading.subtitle}
+        </p>
       </header>
 
       <div ref={toolbar} className="mb-2 flex flex-col gap-4">

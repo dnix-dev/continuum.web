@@ -8,6 +8,15 @@ import {
 } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { useView } from "@/context/ViewProvider";
+import { cn } from "@/lib/cn";
+import { typeLabel } from "@/lib/mediaTypes";
+
+const CENTRED: Partial<Record<string, string>> = {
+  search: "Add",
+  categories: "Categories",
+  monthly: "Monthly",
+  settings: "Settings",
+};
 
 export function MobileTopBar({
   onOpenMenu,
@@ -17,6 +26,17 @@ export function MobileTopBar({
   onOpenSearch: () => void;
 }) {
   const { view, showView } = useView();
+
+  // Pages named here, in the middle; their own headings are hidden.
+  // All Library and a category's page; a group's page names itself.
+  const library = view.name === "library" && !view.group ? view : undefined;
+  const type = library?.type && typeLabel(library.type);
+  const centred = library ? (type ?? "All Library") : CENTRED[view.name];
+  const subtitle = library
+    ? type
+      ? `Your ${type} titles`
+      : "Everything in your library"
+    : undefined;
 
   return (
     <header className="flex items-center gap-2 border-b border-border bg-glass px-2 pt-[env(safe-area-inset-top)] backdrop-blur-glass lg:hidden">
@@ -35,8 +55,20 @@ export function MobileTopBar({
         )}
         {/* Other screens name themselves just below; here it only keeps the
             buttons on the right. */}
-        <p className="min-w-0 flex-1 truncate font-semibold">
+        <p
+          aria-hidden={centred ? true : undefined}
+          className={cn(
+            "min-w-0 flex-1 truncate font-semibold",
+            centred && "text-center",
+          )}
+        >
           {view.name === "home" && "Dashboard"}
+          {centred}
+          {subtitle && (
+            <span className="block truncate text-[12px] leading-4 font-normal text-secondary">
+              {subtitle}
+            </span>
+          )}
         </p>
         <IconButton label="Search library" onClick={onOpenSearch}>
           <SearchIcon />

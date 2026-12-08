@@ -34,7 +34,7 @@ export function CategoriesView() {
   return (
     <div className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
+        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight max-lg:sr-only">
           Categories
         </h1>
         <p className="text-[0.9375rem] text-secondary">
