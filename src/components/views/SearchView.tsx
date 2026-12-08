@@ -177,7 +177,15 @@ export function SearchView({
         )}
       </div>
       {tab === "group" ? (
-        <SharedGroupSearch term={query} entered={entered} />
+        <SharedGroupSearch
+          term={query}
+          entered={entered}
+          onClear={() => {
+            setQuery("");
+            setEntered("");
+            searchBox.current?.focus();
+          }}
+        />
       ) : (
         <>
           <SearchResults

@@ -3,8 +3,14 @@
 import { useEffect, useState } from "react";
 import { searchSharedGroups } from "@/app/app/actions";
 import { MIN_LENGTH } from "@/components/search/useTitleSearch";
-import { GroupTile } from "@/components/search/GroupTile";
 import { SharedPresets } from "@/components/home/SharedPresets";
+import {
+  SharedGroupList,
+  SharedGroupSkeletons,
+  SharedViewToggle,
+  useSharedView,
+} from "@/components/shared-groups/SharedGroupList";
+import { Button } from "@/components/ui/Button";
 import type { GroupAnswer } from "@/server/sharing/searchGroups";
 
 // Waits a moment after typing, as the title search does.
@@ -17,11 +23,14 @@ const DELAY_MS = 500;
 export function SharedGroupSearch({
   term,
   entered,
+  onClear,
 }: {
   term: string;
   /** The words Enter was last pressed on; searched at once. */
   entered: string;
+  onClear: () => void;
 }) {
+  const [view, setView] = useSharedView();
   const trimmed = term.trim();
   const asked = trimmed === entered.trim();
   const wanted = Boolean(trimmed) && (asked || trimmed.length >= MIN_LENGTH);
@@ -57,7 +66,7 @@ export function SharedGroupSearch({
     );
   }
   if (answer?.word !== trimmed) {
-    return <p className="text-secondary">Searching…</p>;
+    return <SharedGroupSkeletons view={view} />;
   }
   const { reply } = answer;
   if (!reply) {
@@ -76,16 +85,22 @@ export function SharedGroupSearch({
   }
   if (reply.groups.length === 0) {
     return (
-      <p className="text-secondary">No shared groups match “{trimmed}”.</p>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <p className="text-[14px] text-muted">
+          No shared groups match “{trimmed}”.
+        </p>
+        <Button variant="secondary" onClick={onClear}>
+          Clear search
+        </Button>
+      </div>
     );
   }
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-      {reply.groups.map((group) => (
-        <li key={group.token} className="min-w-0">
-          <GroupTile group={group} />
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3.5">
+      <div className="flex justify-end">
+        <SharedViewToggle value={view} onChange={setView} />
+      </div>
+      <SharedGroupList groups={reply.groups} view={view} />
+    </div>
   );
 }

@@ -1,0 +1,138 @@
+import Link from "next/link";
+import { ChevronRightIcon, DownloadIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+import { kindsLine } from "@/lib/kindsLine";
+import type { SharedGroupHit } from "@/server/sharing/searchGroups";
+import { FanCover } from "./FanCover";
+import { KindChips } from "./KindChips";
+
+const times = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
+
+// The whole entry lifts with an accent ring, under the pointer or the keyboard.
+const frame =
+  "group/entry relative border border-border bg-surface shadow-(--shadow-entry) transition-[box-shadow,border-color] duration-(--dur-fast) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) has-[a:focus-visible]:border-(--accent-line) has-[a:focus-visible]:shadow-(--shadow-entry-hover) motion-reduce:transition-none";
+
+// Looks like a button, but the entry's one link is the title.
+const open =
+  "flex shrink-0 items-center gap-1 bg-hover font-semibold whitespace-nowrap text-primary transition-colors duration-(--dur-fast) group-hover/entry:bg-accent group-hover/entry:text-on-accent motion-reduce:transition-none [&_svg]:size-3.5";
+
+const footer =
+  "flex items-center gap-2.5 border-t border-border text-[12.5px] text-muted";
+
+function Author({ name, lead }: { name: string; lead?: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-(--cover-glow) text-[11px] font-bold text-accent-hover"
+      >
+        {name.charAt(0).toUpperCase()}
+      </span>
+      <span className="truncate">
+        {lead && `${lead} `}
+        <b className="font-semibold text-primary">{name}</b>
+      </span>
+    </span>
+  );
+}
+
+function Imports({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1 [&_svg]:size-3.5">
+      <DownloadIcon />
+      {children}
+    </span>
+  );
+}
+
+function Title({
+  group,
+  className,
+}: {
+  group: SharedGroupHit;
+  className: string;
+}) {
+  return (
+    <h3 className={cn("min-w-0 font-bold tracking-[-0.005em]", className)}>
+      <Link
+        href={`/share/${group.token}`}
+        title={group.name}
+        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}`}
+        className="block truncate outline-none after:absolute after:inset-0"
+      >
+        {group.name}
+      </Link>
+    </h3>
+  );
+}
+
+/** One shared group as a card. */
+export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
+  return (
+    <div className={cn(frame, "flex h-full min-w-0 flex-col rounded-lg p-3")}>
+      <FanCover covers={group.covers} view="grid" />
+      <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
+        <Title group={group} className="text-[16px]" />
+        <KindChips kinds={group.kinds} className="mt-2" />
+        <div className={cn(footer, "mt-3 pt-3")}>
+          <Author name={group.sharer.name} lead="by" />
+          <span className="ml-auto" />
+          <Imports>{group.imports}</Imports>
+          <span
+            aria-hidden="true"
+            className={cn(
+              open,
+              "h-8 rounded-[10px] px-3 text-[13px] max-[720px]:hidden",
+            )}
+          >
+            Open
+            <ChevronRightIcon />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One shared group as a row; on a phone its details go on a second line. */
+export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
+  return (
+    <div
+      className={cn(
+        frame,
+        "flex items-center gap-x-4 gap-y-3 rounded-[18px] p-3 max-[720px]:flex-wrap min-[720px]:h-[88px] min-[720px]:py-2.5 min-[720px]:pr-3.5",
+      )}
+    >
+      <FanCover covers={group.covers} view="list" />
+      <div className="min-w-0 flex-1 max-[720px]:basis-[150px]">
+        <Title group={group} className="text-[15.5px]" />
+        <KindChips kinds={group.kinds} className="mt-1.5" />
+      </div>
+      <div className="flex w-[150px] shrink-0 flex-col gap-[3px] text-[12.5px] text-muted max-[900px]:hidden">
+        <Author name={group.sharer.name} lead="Shared by" />
+        <Imports>Imported {times(group.imports)}</Imports>
+      </div>
+      <span
+        aria-hidden="true"
+        className={cn(
+          open,
+          "h-10 rounded-md px-4 text-[14px] max-[720px]:hidden",
+        )}
+      >
+        Open group
+        <ChevronRightIcon />
+      </span>
+      <div className={cn(footer, "w-full pt-2.5 min-[720px]:hidden")}>
+        <Author name={group.sharer.name} />
+        <span className="ml-auto shrink-0">Imported {group.imports}×</span>
+        <span
+          aria-hidden="true"
+          className={cn(open, "h-8 rounded-[10px] px-3 text-[13px]")}
+        >
+          Open
+          <ChevronRightIcon />
+        </span>
+      </div>
+    </div>
+  );
+}

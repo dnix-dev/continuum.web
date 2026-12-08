@@ -2,16 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { loadSharedPresets } from "@/app/app/actions";
-import { GroupTile } from "@/components/search/GroupTile";
+import {
+  SharedGroupList,
+  SharedGroupSkeletons,
+  SharedViewToggle,
+  useSharedView,
+} from "@/components/shared-groups/SharedGroupList";
 import type { GroupAnswer } from "@/server/sharing/searchGroups";
 
 /**
- * On an empty dashboard: the groups other people share most, so there is
- * somewhere to start. Shows whether shared groups are on at all.
+ * On an empty dashboard and the Add page's Group tab: the groups other people
+ * share most, so there is somewhere to start.
  */
 export function SharedPresets() {
   // `undefined` while loading; `null` when it could not be loaded.
   const [reply, setReply] = useState<GroupAnswer | null | undefined>();
+  const [view, setView] = useSharedView();
 
   useEffect(() => {
     let live = true;
@@ -23,8 +29,8 @@ export function SharedPresets() {
     };
   }, []);
 
-  if (!reply) return null;
-  if (reply.status === "off") {
+  if (reply === null) return null;
+  if (reply?.status === "off") {
     return (
       <p className="text-center text-[0.84375rem] text-secondary">
         Shared groups are turned off. Turn them on in Settings to see groups
@@ -32,24 +38,35 @@ export function SharedPresets() {
       </p>
     );
   }
-  if (reply.groups.length === 0) return null;
+  if (reply && reply.groups.length === 0) return null;
 
   return (
-    <section aria-labelledby="start-shared" className="w-full">
-      <h2 id="start-shared" className="text-[1.0625rem] font-bold">
-        Start with a shared group
-      </h2>
-      <p className="mt-1 text-[0.84375rem] text-secondary">
-        Groups other people share, the most added first. Open one to add its
-        titles.
-      </p>
-      <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-        {reply.groups.map((group) => (
-          <li key={group.token} className="min-w-0">
-            <GroupTile group={group} />
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="start-shared" className="w-full text-left">
+      <div className="mb-3.5 flex items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <h2
+            id="start-shared"
+            className="text-[1.125rem] font-bold tracking-[-0.01em]"
+          >
+            Start with a shared group
+          </h2>
+          <p className="mt-0.5 text-[0.84375rem] text-muted">
+            <span className="max-[720px]:hidden">
+              Groups other people share, the most added first. Open one to add
+              its titles.
+            </span>
+            <span className="min-[720px]:hidden">
+              Most added first. Open one to add its titles.
+            </span>
+          </p>
+        </div>
+        <SharedViewToggle value={view} onChange={setView} />
+      </div>
+      {reply ? (
+        <SharedGroupList groups={reply.groups} view={view} />
+      ) : (
+        <SharedGroupSkeletons view={view} />
+      )}
     </section>
   );
 }

@@ -15,7 +15,7 @@ export type SharedGroupHit = {
   imports: number;
   /** How many of each kind of title, from search only. */
   kinds: { type: MediaType; count: number }[];
-  /** The first three titles from search, for the stacked covers. */
+  /** The first five titles from search, for the stacked covers. */
   covers: { id: string; title: string; posterUrl?: string }[];
   sharer: { name: string; picture?: { src: string } };
 };
@@ -119,7 +119,7 @@ function toHits(found: Found): SharedGroupHit[] {
         count: shareable.length,
         imports: group.importCount,
         kinds: kindsOf(shareable),
-        covers: shareable.slice(0, 3).map(({ id, catalog }) => ({
+        covers: shareable.slice(0, 5).map(({ id, catalog }) => ({
           id,
           title: catalog.title,
           posterUrl: catalog.posterUrl ?? undefined,
