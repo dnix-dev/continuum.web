@@ -95,7 +95,6 @@ export function EntryRow({
   const [showNote, setShowNote] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const title = rowTitle(type, entry);
-  const film = isMovieType(type);
   const movie = type === "movie";
   // A movie's page is one film, so it isn't shown as the place you are up to.
   const showNext = isNext && type !== "movie";
@@ -135,87 +134,23 @@ export function EntryRow({
     .join(" · ");
   const drag = useDragSort((targetId) => editing?.move(entry.id, targetId));
 
-  // In the order the menu shows them.
+  // The movie page's own short menu; every other entry has the grouped one.
   const actions: MenuAction[] = editing
     ? [
         ...(stoppable
           ? [
               {
                 label: "Set where I stopped",
-                icon: movie ? <PencilIcon /> : undefined,
+                icon: <PencilIcon />,
                 onSelect: () => open("position"),
               },
             ]
           : []),
-        // A movie's page is one film, so its notes box is the note to use.
-        ...(film && type !== "movie"
-          ? [
-              {
-                label: entry.note ? "Edit note" : "Add note",
-                onSelect: () => open("note"),
-              },
-            ]
-          : []),
-        // A collection's films carry the tags; a whole title's tag is set on it.
-        ...(type === "collection"
-          ? [
-              {
-                label: entry.tag ? "Edit tag" : "Set tag",
-                onSelect: () => open("tag"),
-              },
-            ]
-          : []),
-        // A movie's page is one film, so it isn't renamed here.
-        ...(type !== "movie"
-          ? [
-              {
-                label: "Rename",
-                onSelect: () => open("rename"),
-              },
-            ]
-          : []),
-        // Both are offered while it isn't known which this is.
-        ...(isMovieType(type) && type !== "movie" && entry.isShort !== true
-          ? [
-              {
-                label: "Mark as short film",
-                onSelect: () => editing.setShort(entry, true),
-              },
-            ]
-          : []),
-        ...(isMovieType(type) && entry.isShort !== false
+        ...(entry.isShort !== false
           ? [
               {
                 label: "Mark as movie",
                 onSelect: () => editing.setShort(entry, false),
-              },
-            ]
-          : []),
-        ...(previousId
-          ? [
-              {
-                label: "Move up",
-                onSelect: () => editing.move(entry.id, previousId),
-              },
-            ]
-          : []),
-        ...(followingId
-          ? [
-              {
-                label: "Move down",
-                onSelect: () => editing.move(entry.id, followingId),
-              },
-            ]
-          : []),
-        // A movie's details are already in its title box.
-        ...(entry.tmdbId && type !== "movie"
-          ? [
-              {
-                label: "More info",
-                onSelect: () => {
-                  renaming.current = true;
-                  setShowInfo(true);
-                },
               },
             ]
           : []),
@@ -358,47 +293,100 @@ export function EntryRow({
   );
 
   // A finished movie's menu is left out when it would have nothing to offer.
+  const watchedOn = shortDate(entry.watchedAt);
   // Only "Mark as movie" is left for one, until it has been said.
   const bare = movie && entry.watched && entry.isShort === false;
-  const menu = editing && !bare && !selection && (
+  const movieMenu = editing && !bare && (
     <ActionMenu
       label={`Options: ${title}`}
-      infoIcon={movie ? <ClockIcon /> : undefined}
-      // A movie's card already says it isn't started.
-      info={
-        movie && !entry.watched && !position
-          ? undefined
-          : finishedInfo(type, entry)
-      }
+      infoIcon={<ClockIcon />}
+      // The movie's card already says it isn't started.
+      info={!entry.watched && !position ? undefined : finishedInfo(type, entry)}
       actions={actions}
       triggerRef={menuButton}
       autoFocus={editor === "closed"}
-      // The same look as the title box's ⋮ button.
-      popupClassName={movie ? "w-[290px] shadow-(--shadow-popover)" : undefined}
+      popupClassName="w-[290px] shadow-(--shadow-popover)"
       className={cn(
-        "data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
-        "ml-2 size-9 touch-none rounded-[12px] select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]",
-        // On an episode or chapter row tinted with the accent, the ⋮ is white.
-        movie && "ml-0 size-10",
-        (!isMovieType(type) && (entry.watched || next)) ||
-          (movie && entry.watched)
-          ? "bg-surface"
-          : "bg-hover",
+        "size-10 rounded-[12px] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] [&_svg]:size-[18px]",
+        entry.watched ? "bg-surface" : "bg-hover",
       )}
+    />
+  );
+
+  const groupedMenu = editing && (
+    <FilmMenu
+      entryId={entry.id}
+      title={title}
+      posterUrl={posterUrl}
+      poster={card}
+      meta={card ? [kind, year].filter(Boolean).join(" · ") : details}
+      watched={entry.watched}
+      watchedOn={entry.watched ? watchedOn : undefined}
+      state={
+        entry.watched || entry.position
+          ? finishedInfo(type, entry)
+          : `Not ${progressWords(type).done} yet`
+      }
+      onStop={stoppable ? () => open("position") : undefined}
+      noteLabel={entry.note ? "Edit note" : "Add note"}
+      onNote={card ? () => open("note") : undefined}
+      tagLabel={entry.tag ? "Edit tag" : "Set tag"}
+      onTag={card ? () => open("tag") : undefined}
+      onRename={() => open("rename")}
+      short={entry.isShort === true}
+      onShort={card ? (short) => editing.setShort(entry, short) : undefined}
+      move={
+        editing.all.length > 1
+          ? {
+              up: previousId
+                ? () => editing.move(entry.id, previousId)
+                : undefined,
+              down: followingId
+                ? () => editing.move(entry.id, followingId)
+                : undefined,
+            }
+          : undefined
+      }
+      onInfo={
+        entry.tmdbId
+          ? () => {
+              renaming.current = true;
+              setShowInfo(true);
+            }
+          : undefined
+      }
+      // One entry always stays.
+      onDelete={
+        editing.all.length > 1 ? () => editing.remove(entry) : undefined
+      }
+      triggerRef={menuButton}
+      autoFocus={editor === "closed"}
       keepFocus={() => {
         const keep = renaming.current;
         renaming.current = false;
         return keep;
       }}
-      // Nothing to move past when there is only one entry, so no hold to drag.
       hold={
         editing.all.length > 1
           ? { ...drag, description: "Hold and drag to move" }
           : undefined
       }
+      className={cn(
+        tile
+          ? // Wider to a finger than it looks.
+            "relative size-[34px] touch-none rounded-[11px] bg-(--pill-bg) text-(--pill-ink-muted) shadow-(--shadow-deck-pill) backdrop-blur-[6px] select-none [-webkit-touch-callout:none] group-hover/film:bg-(--pill-bg-solid) group-hover/film:text-(--pill-ink) before:absolute before:-inset-[5px] focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-(--pill-bg-solid) data-popup-open:text-(--pill-ink) [&_svg]:size-[18px]"
+          : cn(
+              "relative size-9 shrink-0 touch-none rounded-[12px] text-secondary select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]",
+              (card ? next : entry.watched || next)
+                ? card
+                  ? "bg-surface/70"
+                  : "bg-surface"
+                : "bg-hover",
+              !card && "ml-2",
+            ),
+      )}
     />
   );
-
   // Where the menu was, a picked entry shows it is for deleting.
   const trash = selection && picked && (
     <span
@@ -450,7 +438,7 @@ export function EntryRow({
             .join(" · ")}
           position={position}
           onToggle={onToggle}
-          menu={menu}
+          menu={movieMenu}
         />
         {dialog}
       </>
@@ -458,75 +446,6 @@ export function EntryRow({
   }
 
   if (card) {
-    const watchedOn = shortDate(entry.watchedAt);
-    const filmMenu = editing && (
-      <FilmMenu
-        entryId={entry.id}
-        title={title}
-        posterUrl={posterUrl}
-        meta={[kind, year].filter(Boolean).join(" · ")}
-        watched={entry.watched}
-        watchedOn={entry.watched ? watchedOn : undefined}
-        state={
-          entry.watched || entry.position
-            ? finishedInfo(type, entry)
-            : `Not ${progressWords(type).done} yet`
-        }
-        onStop={stoppable ? () => open("position") : undefined}
-        noteLabel={entry.note ? "Edit note" : "Add note"}
-        onNote={() => open("note")}
-        tagLabel={entry.tag ? "Edit tag" : "Set tag"}
-        onTag={() => open("tag")}
-        onRename={() => open("rename")}
-        short={entry.isShort === true}
-        onShort={(short) => editing.setShort(entry, short)}
-        move={
-          editing.all.length > 1
-            ? {
-                up: previousId
-                  ? () => editing.move(entry.id, previousId)
-                  : undefined,
-                down: followingId
-                  ? () => editing.move(entry.id, followingId)
-                  : undefined,
-              }
-            : undefined
-        }
-        onInfo={
-          entry.tmdbId
-            ? () => {
-                renaming.current = true;
-                setShowInfo(true);
-              }
-            : undefined
-        }
-        // One entry always stays.
-        onDelete={
-          editing.all.length > 1 ? () => editing.remove(entry) : undefined
-        }
-        triggerRef={menuButton}
-        autoFocus={editor === "closed"}
-        keepFocus={() => {
-          const keep = renaming.current;
-          renaming.current = false;
-          return keep;
-        }}
-        hold={
-          editing.all.length > 1
-            ? { ...drag, description: "Hold and drag to move" }
-            : undefined
-        }
-        className={cn(
-          tile
-            ? // Wider to a finger than it looks.
-              "relative size-[34px] touch-none rounded-[11px] bg-(--pill-bg) text-(--pill-ink-muted) shadow-(--shadow-deck-pill) backdrop-blur-[6px] select-none [-webkit-touch-callout:none] group-hover/film:bg-(--pill-bg-solid) group-hover/film:text-(--pill-ink) before:absolute before:-inset-[5px] focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-(--pill-bg-solid) data-popup-open:text-(--pill-ink) [&_svg]:size-[18px]"
-            : cn(
-                "relative size-9 shrink-0 touch-none rounded-[12px] text-secondary select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]",
-                next ? "bg-surface/70" : "bg-hover",
-              ),
-        )}
-      />
-    );
     // What a film's row and its tile both say.
     const shared = {
       entryId: entry.id,
@@ -568,7 +487,7 @@ export function EntryRow({
           <FilmTile
             {...shared}
             editingNow={editor === "rename" || editor === "note"}
-            end={selection ? trash : filmMenu}
+            end={selection ? trash : groupedMenu}
           />
         ) : (
           <FilmCard
@@ -583,7 +502,7 @@ export function EntryRow({
                   />
                 </span>
               ) : (
-                filmMenu
+                groupedMenu
               )
             }
           />
@@ -652,7 +571,7 @@ export function EntryRow({
           {nextPill}
         </label>
         {trash}
-        {menu}
+        {!selection && groupedMenu}
         {/* While picking, the status sits at the far right, after the trash. */}
         {selection && (
           <ListStatus

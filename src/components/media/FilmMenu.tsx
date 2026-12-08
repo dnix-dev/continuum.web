@@ -36,13 +36,15 @@ const MOVE =
 const Line = () => <Menu.Separator className="mx-2 my-[5px] h-px bg-border" />;
 
 /**
- * The ⋯ menu of a collection film's row: where it stands, then its actions in
- * groups. A popover on a wide screen, a sheet from the bottom on a phone.
+ * The ⋯ menu of a film's, episode's or chapter's row: where it stands, then its
+ * actions in groups; what a kind of entry can't do is left out. A popover on a
+ * wide screen, a sheet from the bottom on a phone.
  */
 export function FilmMenu({
   entryId,
   title,
   posterUrl,
+  poster = true,
   meta,
   watched,
   watchedOn,
@@ -53,7 +55,7 @@ export function FilmMenu({
   onTag,
   tagLabel,
   onRename,
-  short,
+  short = false,
   onShort,
   move,
   onInfo,
@@ -67,6 +69,8 @@ export function FilmMenu({
   entryId: string;
   title: string;
   posterUrl?: string;
+  /** False for an episode or chapter, which has no picture of its own. */
+  poster?: boolean;
   /** "Movie · 2019", for the sheet's heading. */
   meta: string;
   watched: boolean;
@@ -74,14 +78,14 @@ export function FilmMenu({
   /** Where it stands, when it isn't finished on a known date. */
   state: string;
   onStop?: () => void;
-  onNote: () => void;
-  noteLabel: string;
-  onTag: () => void;
-  tagLabel: string;
+  onNote?: () => void;
+  noteLabel?: string;
+  onTag?: () => void;
+  tagLabel?: string;
   onRename: () => void;
   /** Whether it is marked as a short film. */
-  short: boolean;
-  onShort: (short: boolean) => void;
+  short?: boolean;
+  onShort?: (short: boolean) => void;
   /** Left out with only one film; a side without a function is dimmed. */
   move?: { up?: () => void; down?: () => void };
   onInfo?: () => void;
@@ -165,12 +169,14 @@ export function FilmMenu({
                 className="mx-auto mb-2 block h-[5px] w-10 rounded-[3px] bg-(--sheet-handle)"
               />
               <div className="mb-1.5 flex items-center gap-3 border-b border-border px-2 pb-2.5">
-                <Poster
-                  id={entryId}
-                  title={title}
-                  src={posterUrl}
-                  className="aspect-auto h-[54px] w-9 shrink-0 rounded-sm text-caption"
-                />
+                {poster && (
+                  <Poster
+                    id={entryId}
+                    title={title}
+                    src={posterUrl}
+                    className="aspect-auto h-[54px] w-9 shrink-0 rounded-sm text-caption"
+                  />
+                )}
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-bold">{title}</p>
                   <p className="text-[12.5px] text-muted">
@@ -190,33 +196,35 @@ export function FilmMenu({
                 <Line />
               </>
             )}
-            {item(noteLabel, <FileTextIcon />, onNote)}
-            {item(tagLabel, <TagIcon />, onTag)}
+            {onNote && noteLabel && item(noteLabel, <FileTextIcon />, onNote)}
+            {onTag && tagLabel && item(tagLabel, <TagIcon />, onTag)}
             {item("Rename", <TextIcon />, onRename)}
-            <Line />
-            <Menu.CheckboxItem
-              className={ITEM}
-              checked={short}
-              onCheckedChange={onShort}
-              closeOnClick
-            >
-              <FilmIcon />
-              Mark as short film
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "ml-auto flex h-[22px] w-9 shrink-0 items-center rounded-full p-[3px]",
-                  short ? "bg-accent" : "bg-selected",
-                )}
+            {(onShort || move) && <Line />}
+            {onShort && (
+              <Menu.CheckboxItem
+                className={ITEM}
+                checked={short}
+                onCheckedChange={onShort}
+                closeOnClick
               >
+                <FilmIcon />
+                Mark as short film
                 <span
+                  aria-hidden="true"
                   className={cn(
-                    "size-4 rounded-full bg-(--pill-bg-solid) shadow-sm transition-transform duration-150 motion-reduce:transition-none",
-                    short && "translate-x-3.5",
+                    "ml-auto flex h-[22px] w-9 shrink-0 items-center rounded-full p-[3px]",
+                    short ? "bg-accent" : "bg-selected",
                   )}
-                />
-              </span>
-            </Menu.CheckboxItem>
+                >
+                  <span
+                    className={cn(
+                      "size-4 rounded-full bg-(--pill-bg-solid) shadow-sm transition-transform duration-150 motion-reduce:transition-none",
+                      short && "translate-x-3.5",
+                    )}
+                  />
+                </span>
+              </Menu.CheckboxItem>
+            )}
             {move && (
               <div className="flex gap-1.5 p-0.5">
                 <Menu.Item
