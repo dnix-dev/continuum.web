@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { SharedTitles } from "@/components/share/SharedTitles";
 import { SharerLine } from "@/components/share/SharerLine";
+import type { LibraryLayout } from "@/components/views/useLibraryLayout";
 import { FanCover } from "@/components/shared-groups/FanCover";
 import { DownloadIcon, LayersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { kindParts } from "@/lib/kindsLine";
+import { viewToHash } from "@/lib/viewUrl";
 import type { SharedGroup } from "@/server/sharing/shared";
 
 const count = (n: number, word: string) =>
@@ -15,9 +17,11 @@ const count = (n: number, word: string) =>
 export function SharedGroupView({
   token,
   group,
+  layout,
 }: {
   token: string;
   group: SharedGroup;
+  layout?: LibraryLayout;
 }) {
   const { sharer, titles, imports } = group;
   const kinds = kindParts(
@@ -76,7 +80,7 @@ export function SharedGroupView({
               token={token}
               group={group.name}
               sharer={sharer.name}
-              alreadyAdded={group.added}
+              addedGroupId={group.addedGroupId}
             />
           )}
         </div>
@@ -87,26 +91,30 @@ export function SharedGroupView({
           Nothing is shared in this group.
         </p>
       ) : (
-        <SharedTitles titles={titles} mine={group.mine} />
+        <SharedTitles titles={titles} mine={group.mine} drawn={layout} />
       )}
 
-      <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-(--cover-wash) px-3.5 py-3 text-[13.5px] text-secondary shadow-[inset_0_0_0_1px_var(--accent-line)]">
+      <Link
+        href={
+          group.addedGroupId
+            ? `/app${viewToHash({ name: "group", id: group.addedGroupId })}`
+            : "/app"
+        }
+        className="mt-4 flex items-center gap-3 rounded-[16px] bg-(--cover-wash) px-3.5 py-3 text-[13.5px] text-secondary shadow-[inset_0_0_0_1px_var(--accent-line)] outline-none hover:bg-(--cover-glow) focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+      >
         <span
           aria-hidden="true"
           className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-surface text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] [&_svg]:size-4"
         >
           <LayersIcon />
         </span>
-        <p>
-          <Link
-            href="/app"
-            className="font-semibold text-accent-hover underline underline-offset-2"
-          >
+        <span>
+          <span className="font-semibold text-accent-hover underline underline-offset-2">
             Open Continuum
-          </Link>{" "}
+          </span>{" "}
           to track these titles yourself.
-        </p>
-      </div>
+        </span>
+      </Link>
     </main>
   );
 }

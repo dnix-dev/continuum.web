@@ -39,19 +39,19 @@ export function ImportGroup({
   token,
   group,
   sharer,
-  alreadyAdded,
+  addedGroupId,
 }: {
   token: string;
   group: string;
   sharer: string;
-  /** In their library already: the button says so and does nothing. */
-  alreadyAdded: boolean;
+  /** Their group, when it is in their library already: the button opens it. */
+  addedGroupId?: string;
 }) {
   const [asking, setAsking] = useState(false);
   // Read from the server when the confirm opens; `null` while it is read.
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [busy, setBusy] = useState(false);
-  const [added, setAdded] = useState(alreadyAdded);
+  const [added, setAdded] = useState(Boolean(addedGroupId));
   const [error, setError] = useState<string | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const confirming = asking && Boolean(preview?.ok);
@@ -104,7 +104,7 @@ export function ImportGroup({
           </p>
         )}
         <div className="flex w-full gap-2">
-          {alreadyAdded && (
+          {addedGroupId && (
             <button
               type="button"
               onClick={goBack}
@@ -117,9 +117,17 @@ export function ImportGroup({
           <button
             ref={trigger}
             type="button"
-            onClick={ask}
+            onClick={
+              addedGroupId
+                ? // A full load, as after adding.
+                  () =>
+                    window.location.assign(
+                      `/app${viewToHash({ name: "group", id: addedGroupId })}`,
+                    )
+                : ask
+            }
             // Not while the confirm is open: focus has to come back here.
-            disabled={added || busy || (asking && !preview)}
+            disabled={(added && !addedGroupId) || busy || (asking && !preview)}
             aria-busy={working}
             className={cn(
               "flex h-[50px] flex-1 items-center justify-center gap-[9px] rounded-[14px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-12 min-[720px]:flex-none [&_svg]:size-[18px]",

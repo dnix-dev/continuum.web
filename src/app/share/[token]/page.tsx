@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { SharedGroupView } from "@/components/share/SharedGroupView";
+import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
 import { auth } from "@/server/auth";
 import { loadSharedGroup } from "@/server/sharing/shared";
 
@@ -22,5 +23,7 @@ export default async function SharePage({
   const group = await loadSharedGroup(token, session.user.id);
   // Unknown, or stopped by its owner: the same answer for both.
   if (!group) notFound();
-  return <SharedGroupView token={token} group={group} />;
+  const saved = (await cookies()).get(SHARED_LAYOUT_COOKIE)?.value;
+  const layout = saved === "list" || saved === "grid" ? saved : undefined;
+  return <SharedGroupView token={token} group={group} layout={layout} />;
 }

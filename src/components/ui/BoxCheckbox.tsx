@@ -36,6 +36,8 @@ export function BoxCheckbox({
           "peer-checked:!shadow-none peer-indeterminate:!shadow-none",
           "peer-focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
           "peer-disabled:opacity-45",
+          // The marks are inside the box, so the box is what reads the input.
+          "peer-checked:[&>svg:first-child]:block peer-indeterminate:[&>svg:first-child]:!hidden peer-indeterminate:[&>svg:last-child]:block",
           boxClassName,
         )}
       >
@@ -46,7 +48,7 @@ export function BoxCheckbox({
           strokeWidth={3.4}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="hidden size-3 peer-checked:block peer-indeterminate:hidden"
+          className="hidden size-3"
         >
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
@@ -56,7 +58,7 @@ export function BoxCheckbox({
           stroke="currentColor"
           strokeWidth={3.4}
           strokeLinecap="round"
-          className="hidden size-3 peer-indeterminate:block"
+          className="hidden size-3"
         >
           <path d="M6 12h12" />
         </svg>

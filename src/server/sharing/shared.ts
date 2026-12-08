@@ -28,6 +28,8 @@ export type SharedGroup = {
   imports: number;
   /** The viewer has it already, so it can't be added again. */
   added: boolean;
+  /** The viewer's group that holds it, to open from this page. */
+  addedGroupId?: string;
   /** The viewer is the one who shared it: there is nothing to add. */
   mine: boolean;
 };
@@ -107,21 +109,26 @@ export async function loadSharedGroup(
     ];
   });
 
+  const addedGroupId =
+    viewerId && group.userId !== viewerId
+      ? await alreadyAdded(
+          viewerId,
+          group.name,
+          group.memberships.flatMap(({ item }) =>
+            item.catalogTitleId && !item.customTypeId
+              ? item.catalogTitleId
+              : [],
+          ),
+        )
+      : undefined;
+
   return {
     name: group.name,
     sharer: { name: group.user.name, picture },
     titles,
     imports: group.importCount,
-    added:
-      Boolean(viewerId) &&
-      group.userId !== viewerId &&
-      (await alreadyAdded(
-        viewerId!,
-        group.name,
-        group.memberships.flatMap(({ item }) =>
-          item.catalogTitleId && !item.customTypeId ? item.catalogTitleId : [],
-        ),
-      )),
+    added: Boolean(addedGroupId),
+    addedGroupId,
     mine: group.userId === viewerId,
   };
 }

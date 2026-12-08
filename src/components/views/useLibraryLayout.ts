@@ -32,7 +32,11 @@ function subscribe(name: LayoutKey, onChange: () => void) {
 }
 
 /** Grid (the default) or list, remembered on this device for each page. */
-export function useLayoutChoice(name: LayoutKey = "library") {
+export function useLayoutChoice(
+  name: LayoutKey = "library",
+  /** What the server drew, where it read the cookie. */
+  drawn?: LibraryLayout,
+) {
   const layout = useSyncExternalStore(
     (onChange) => subscribe(name, onChange),
     () => {
@@ -43,7 +47,7 @@ export function useLayoutChoice(name: LayoutKey = "library") {
         return fallback[name];
       }
     },
-    () => FIRST[name],
+    () => drawn ?? FIRST[name],
   );
   const setLayout = (next: LibraryLayout) => {
     fallback[name] = next;

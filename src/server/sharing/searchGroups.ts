@@ -129,9 +129,11 @@ function toHits(
         name: group.name,
         count: shareable.length,
         imports: group.importCount,
-        added: has(
-          group.name,
-          shareable.map((title) => title.catalogId),
+        added: Boolean(
+          has(
+            group.name,
+            shareable.map((title) => title.catalogId),
+          ),
         ),
         kinds: kindsOf(shareable),
         covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({

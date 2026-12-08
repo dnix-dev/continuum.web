@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Choice } from "@/components/search/TypeFilter";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, ClapperIcon } from "@/components/ui/icons";
 import { ViewToggle } from "@/components/ui/view-toggle";
-import { useLayoutChoice } from "@/components/views/useLibraryLayout";
+import {
+  useLayoutChoice,
+  type LibraryLayout,
+} from "@/components/views/useLibraryLayout";
 import { cn } from "@/lib/cn";
+import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
 import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
 import type { SharedTitle } from "@/server/sharing/shared";
 import type { MediaType } from "@/types/media";
@@ -93,26 +97,32 @@ function Tile({ title, pill }: { title: SharedTitle; pill: boolean }) {
   );
 }
 
-/** The group's titles, narrowed by the kinds ticked; none ticked means all. */
+/** The group's titles, of the kinds ticked. All ticks or unticks every kind. */
 export function SharedTitles({
   titles,
   mine,
+  drawn,
 }: {
   titles: SharedTitle[];
+  /** List or grid, as the server knows it from the cookie. */
+  drawn?: LibraryLayout;
   /** The viewer's own group: every title is theirs, so none is marked. */
   mine: boolean;
 }) {
-  const [picked, setPicked] = useState<MediaType[]>([]);
-  const [layout, setLayout] = useLayoutChoice("shared");
+  // The kinds unticked, so everything starts ticked.
+  const [off, setOff] = useState<MediaType[]>([]);
+  const [layout, setLayout] = useLayoutChoice("shared", drawn);
+  // For the next visit's first paint.
+  useEffect(() => {
+    document.cookie = `${SHARED_LAYOUT_COOKIE}=${layout}; path=/share; max-age=31536000; samesite=lax`;
+  }, [layout]);
   const found = (Object.keys(BUILT_IN) as MediaType[]).filter((type) =>
     titles.some((title) => title.type === type),
   );
-  const shown = picked.length
-    ? titles.filter((title) => picked.includes(title.type))
-    : titles;
+  const shown = titles.filter((title) => !off.includes(title.type));
   const total = `${titles.length} ${titles.length === 1 ? "title" : "titles"}`;
   const toggle = (type: MediaType) =>
-    setPicked((now) =>
+    setOff((now) =>
       now.includes(type) ? now.filter((t) => t !== type) : [...now, type],
     );
 
@@ -130,8 +140,8 @@ export function SharedTitles({
                 noun="title"
                 round
                 compact
-                checked={!picked.length}
-                onChange={() => setPicked([])}
+                checked={!off.length}
+                onChange={() => setOff(off.length ? [] : found)}
               />
               {found.map((type) => (
                 <Choice
@@ -140,7 +150,7 @@ export function SharedTitles({
                   count={titles.filter((t) => t.type === type).length}
                   noun="title"
                   compact
-                  checked={picked.includes(type)}
+                  checked={!off.includes(type)}
                   onChange={() => toggle(type)}
                 />
               ))}
@@ -157,7 +167,7 @@ export function SharedTitles({
           aria-live="polite"
           className="shrink-0 text-[13px] text-muted max-[720px]:sr-only"
         >
-          {picked.length ? `${shown.length} of ${total}` : total}
+          {off.length ? `${shown.length} of ${total}` : total}
         </p>
         <ViewToggle
           value={layout}
@@ -181,8 +191,8 @@ export function SharedTitles({
         )
       ) : (
         <div className="mt-6 flex flex-col items-center gap-3">
-          <p className="text-[14px] text-muted">No titles of this type</p>
-          <Button variant="soft" onClick={() => setPicked([])}>
+          <p className="text-[14px] text-muted">No type is ticked</p>
+          <Button variant="soft" onClick={() => setOff([])}>
             Show all
           </Button>
         </div>
