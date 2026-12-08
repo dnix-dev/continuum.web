@@ -70,7 +70,7 @@ export function NameForm({
           }
         }}
         className={cn(
-          "w-full min-w-0 rounded-[10px] bg-surface px-2 py-0.5 text-[0.9375rem] font-bold shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] disabled:opacity-60",
+          "w-full min-w-0 rounded-[10px] bg-surface px-2 py-0.5 text-[0.9375rem] font-bold max-lg:text-base shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] disabled:opacity-60",
         )}
       />
       {error && (

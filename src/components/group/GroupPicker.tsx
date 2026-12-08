@@ -95,7 +95,7 @@ export function GroupPicker({
               placeholder="Search your library"
               aria-label="Search your library"
               maxLength={100}
-              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-primary outline-none placeholder:text-muted"
+              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-primary outline-none placeholder:text-muted max-lg:text-base"
             />
           </label>
         )}

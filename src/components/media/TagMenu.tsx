@@ -57,7 +57,7 @@ export function TagMenu({ item }: { item: MediaItem }) {
               setWriting(false);
             }
           }}
-          className="h-7 w-36 rounded-full bg-surface px-3 text-[13px] font-semibold text-primary shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none placeholder:text-muted focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]"
+          className="h-7 w-36 rounded-full bg-surface px-3 text-[13px] font-semibold text-primary shadow-[inset_0_0_0_1.5px_var(--accent)] max-lg:text-base outline-none placeholder:text-muted focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]"
         />
       </form>
     );
