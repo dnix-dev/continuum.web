@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   clearInstallPrompt,
@@ -8,6 +8,13 @@ import {
   subscribeInstallPrompt,
 } from "@/lib/installPrompt";
 import { CARD } from "./card";
+
+// Neither answer changes while the page is open.
+const unchanging = () => () => {};
+const isInstalled = () =>
+  window.matchMedia("(display-mode: standalone)").matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 
 /**
  * How to put Continuum on the home screen: a button where the browser can
@@ -19,16 +26,9 @@ export function InstallCard() {
     getInstallPrompt,
     () => null,
   );
-  const [installed, setInstalled] = useState(false);
-  const [ios, setIos] = useState(false);
-
-  useEffect(() => {
-    setInstalled(
-      window.matchMedia("(display-mode: standalone)").matches ||
-        (navigator as Navigator & { standalone?: boolean }).standalone === true,
-    );
-    setIos(/iPhone|iPad|iPod/.test(navigator.userAgent));
-  }, []);
+  // Read from the browser; the server draws neither.
+  const installed = useSyncExternalStore(unchanging, isInstalled, () => false);
+  const ios = useSyncExternalStore(unchanging, isIos, () => false);
 
   const install = async () => {
     if (!prompt) return;
