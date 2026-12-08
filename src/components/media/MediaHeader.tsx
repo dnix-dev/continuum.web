@@ -252,7 +252,7 @@ export function MediaHeader({
               </div>
             </div>
           </div>
-          <div className="mt-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <div className="mt-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 max-[720px]:mt-1 max-[720px]:gap-x-2">
             <p className="text-[12px] text-secondary min-[720px]:text-[14.5px]">
               {typeLabel(item.type)}
               {item.year && ` · ${item.year}`}
@@ -261,7 +261,7 @@ export function MediaHeader({
               <>
                 <span
                   aria-hidden="true"
-                  className="size-1 rounded-full bg-border"
+                  className="size-1 rounded-full bg-border max-[720px]:hidden"
                 />
                 <span className="min-w-0">{grouping}</span>
               </>

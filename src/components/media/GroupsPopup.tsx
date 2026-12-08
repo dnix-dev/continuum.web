@@ -61,19 +61,19 @@ export function GroupsPopup({
   );
 
   const look = cn(
-    "inline-flex h-[34px] items-center gap-1.5 rounded-full bg-surface pr-2.5 pl-1.5 text-[13px] font-semibold text-primary shadow-[inset_0_0_0_1px_var(--border)] outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+    "inline-flex h-[34px] items-center gap-1.5 rounded-full bg-surface pr-2.5 pl-1.5 text-[13px] max-[720px]:h-6 max-[720px]:gap-1 max-[720px]:pr-1 max-[720px]:pl-1.5 max-[720px]:text-[11px] whitespace-nowrap font-semibold text-primary shadow-[inset_0_0_0_1px_var(--border)] outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]",
     open && "shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
   );
   const face = (
     <>
       <span
         aria-hidden="true"
-        className="flex size-[22px] items-center justify-center rounded-full bg-(--cover-wash) text-accent-hover [&_svg]:size-3"
+        className="flex size-[22px] items-center justify-center rounded-full max-[720px]:hidden bg-(--cover-wash) text-accent-hover [&_svg]:size-3"
       >
         <LayersIcon />
       </span>
       Groups
-      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-(--cover-glow) px-1.5 text-[11.5px] font-bold text-accent-hover">
+      <span className="flex h-5 min-w-5 max-[720px]:h-3.5 max-[720px]:min-w-3.5 max-[720px]:px-1 max-[720px]:text-[10px] items-center justify-center rounded-full bg-(--cover-glow) px-1.5 text-[11.5px] font-bold text-accent-hover">
         {count}
       </span>
       <ChevronDownIcon />
@@ -86,7 +86,7 @@ export function GroupsPopup({
   );
 
   return (
-    <span className="inline-flex [&_button>svg]:size-3.5">
+    <span className="inline-flex [&_button>svg]:size-3.5 max-[720px]:[&_button>svg]:size-3">
       {wide ? (
         <Popover.Root open={open} onOpenChange={setOpen} modal="trap-focus">
           <Popover.Trigger ref={trigger} className={look}>
