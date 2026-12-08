@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { SelectToggle } from "@/components/ui/SelectToggle";
@@ -14,7 +15,7 @@ import { MediaHeader } from "./MediaHeader";
 import { PosterDialog } from "./PosterDialog";
 import { TagMenu } from "./TagMenu";
 
-type Panel = "group" | "ungroup" | "poster" | "delete";
+type Panel = "group" | "poster" | "delete";
 
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
@@ -34,11 +35,10 @@ export function ItemActions({
 }) {
   const { library, groups, removeItems, removeFromGroup } = useLibrary();
   const { view, showView } = useView();
+  const { show: toast } = useToast();
   // The group this title was opened from, if it came from one.
   const from = view.name === "media" ? view.from : undefined;
   const [open, setOpen] = useState<Panel | null>(null);
-  // The group a "Leave" was asked for.
-  const [leaving, setLeaving] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   // A panel takes focus itself, so the menu must not pull it back.
   const opening = useRef(false);
@@ -96,9 +96,14 @@ export function ItemActions({
         }
         onAddPoster={() => setOpen("poster")}
         onAddToGroup={() => show("group")}
+        // Asked about in the groups popup itself.
         onRemoveFromGroup={(groupId) => {
-          setLeaving(groupId);
-          show("ungroup");
+          removeFromGroup(groupId, item.id);
+          toast({
+            variant: "success",
+            title: "Removed from group",
+            description: `${item.title} from ${groups[groupId]}`,
+          });
         }}
         from={from}
         phoneAction={
@@ -131,19 +136,6 @@ export function ItemActions({
         <GroupPicker
           item={item}
           onClose={() => setOpen(null)}
-          returnFocus={menuButton}
-        />
-      )}
-      {open === "ungroup" && leaving && groups[leaving] && (
-        <ConfirmDialog
-          title="Remove from group?"
-          message={`“${item.title}” will leave “${groups[leaving]}”. Its progress and notes stay, and it stays in its other groups.`}
-          confirmLabel="Remove"
-          onConfirm={() => {
-            removeFromGroup(leaving, item.id);
-            setOpen(null);
-          }}
-          onCancel={() => setOpen(null)}
           returnFocus={menuButton}
         />
       )}

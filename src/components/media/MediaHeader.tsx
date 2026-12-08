@@ -8,15 +8,13 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   DoneIcon,
-  LayersIcon,
   PlusIcon,
   TvIcon,
 } from "@/components/ui/icons";
-import { ActionMenu } from "@/components/ui/ActionMenu";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { groupsOf } from "@/lib/membership";
+import { groupsOf, inGroup } from "@/lib/membership";
 import {
   lastChangedInfo,
   lastChangedLabel,
@@ -27,6 +25,7 @@ import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 import { EditableTitle } from "@/components/ui/EditableTitle";
+import { GroupsPopup } from "./GroupsPopup";
 import { Poster } from "./Poster";
 import { PosterButton } from "./PosterButton";
 import { PosterViewer } from "./PosterViewer";
@@ -136,71 +135,31 @@ export function MediaHeader({
       href={viewToHash({ name: "group", id: backGroup.id })}
       aria-label={`Back to ${backGroup.name}`}
       title={backGroup.name}
-      // Below 1024px the groups pill stands in for it: its menu opens each.
+      // Below 1024px the groups pill stands in for it: its rows open each.
       className={cn(groupPill, "max-lg:hidden")}
     >
       <ChevronLeftIcon />
       <span className="max-w-[180px] truncate">{backGroup.name}</span>
     </a>
   );
-  // One pill for every group the title is in. Its menu opens each one, adds a
-  // group, or takes the title out of one.
-  const groupsPill = memberGroups.length > 0 && (
-    <ActionMenu
-      label={`Groups of ${item.title}`}
-      className={groupPill}
-      trigger={
-        <>
-          <LayersIcon />
-          <span className="truncate">
-            {memberGroups.length === 1 ? (
-              <>
-                <span className="max-lg:hidden">{memberGroups[0].name}</span>
-                <span className="lg:hidden">In 1 group</span>
-              </>
-            ) : (
-              `In ${memberGroups.length} groups`
-            )}
-          </span>
-          <ChevronDownIcon />
-        </>
-      }
-      actions={[
-        ...memberGroups.map((group) => ({
-          label: `Open ${group.name}`,
-          onSelect: () => showView({ name: "group", id: group.id }),
-        })),
-        ...(onAddToGroup
-          ? [
-              {
-                label: "Add to another group",
-                icon: <PlusIcon />,
-                onSelect: onAddToGroup,
-              },
-            ]
-          : []),
-        ...(onRemoveFromGroup
-          ? memberGroups.map((group) => ({
-              label: `Leave ${group.name}`,
-              danger: true,
-              onSelect: () => onRemoveFromGroup(group.id),
-            }))
-          : []),
-      ]}
+  // Every group the title is in, and the way into another.
+  const groupsPill = (memberGroups.length > 0 || onAddToGroup) && (
+    <GroupsPopup
+      title={item.title}
+      groups={memberGroups.map((group) => ({
+        ...group,
+        items: library.filter((other) => inGroup(other, group.id)),
+      }))}
+      onOpen={(id) => showView({ name: "group", id })}
+      onLeave={onRemoveFromGroup}
+      onAdd={onAddToGroup}
     />
   );
-  // Until the title is in a group, the same place offers to add it.
-  const addPill = onAddToGroup && memberGroups.length === 0 && (
-    <button type="button" onClick={onAddToGroup} className={groupPill}>
-      <PlusIcon />
-      Add to group
-    </button>
-  );
   const grouping =
-    backPill || groupsPill || addPill ? (
+    backPill || groupsPill ? (
       <span className="flex min-w-0 flex-wrap items-center gap-1.5">
         {backPill}
-        {groupsPill || addPill}
+        {groupsPill}
       </span>
     ) : undefined;
 

@@ -67,7 +67,16 @@ export function Modal({
     // is told once it has finished.
     <Dialog.Root
       open={open}
-      onOpenChange={(next) => !next && dismissible && setOpen(false)}
+      onOpenChange={(next, details) => {
+        // Something inside, such as a confirm in place, takes this Escape.
+        const target = details.event.target as Element | null;
+        if (
+          details.reason === "escape-key" &&
+          target?.closest?.("[data-keeps-escape]")
+        )
+          return;
+        if (!next && dismissible) setOpen(false);
+      }}
       onOpenChangeComplete={(next) => !next && onClose()}
     >
       <Dialog.Portal>
@@ -76,7 +85,7 @@ export function Modal({
         <div className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:items-center">
           <Dialog.Popup
             ref={popup}
-            role={alert ? "alertdialog" : undefined}
+            role={alert ? "alertdialog" : "dialog"}
             aria-busy={!dismissible || undefined}
             initialFocus={initialFocus ?? popup}
             finalFocus={finalFocus}
