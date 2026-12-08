@@ -100,6 +100,7 @@ export function MediaCard({
   metaAction,
   compactMeta = false,
   marqueeTitle = false,
+  marqueeMeta = false,
 }: {
   /** The address of the title, so it can also open in a new tab. */
   href: string;
@@ -133,6 +134,8 @@ export function MediaCard({
   compactMeta?: boolean;
   /** The title keeps to one line, sliding when it is too long for it. */
   marqueeTitle?: boolean;
+  /** The meta line slides too, in place of being cut off. */
+  marqueeMeta?: boolean;
 }) {
   const look = SIZES[size];
   const word =
@@ -272,6 +275,16 @@ export function MediaCard({
               </span>
               <span className="ml-auto shrink-0">{metaAction}</span>
             </span>
+          ) : meta && marqueeMeta ? (
+            <Marquee
+              className={cn(
+                "text-secondary",
+                compactMeta ? "mt-0 leading-[14px]" : "mt-[3px]",
+                look.meta,
+              )}
+            >
+              {meta}
+            </Marquee>
           ) : (
             meta && (
               <span

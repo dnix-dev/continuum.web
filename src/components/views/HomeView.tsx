@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MarkNextButton } from "@/components/media/ContinueFrom";
+import { Marquee } from "@/components/ui/Marquee";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { ContinueList, type ContinueRow } from "@/components/home/ContinueList";
 import { TitleLink } from "@/components/home/TitleLink";
@@ -11,7 +12,12 @@ import { NoticeToast } from "@/components/ui/toast/NoticeToast";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { progressWords, unitName } from "@/lib/entries";
+import {
+  entryParts,
+  getLastWatched,
+  progressWords,
+  unitName,
+} from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import {
   finishedTitles,
@@ -24,7 +30,7 @@ import { timeAgo } from "@/lib/relativeTime";
 import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import { typeLabel } from "@/lib/mediaTypes";
-import type { MediaItem } from "@/types/media";
+import type { Entry, MediaItem } from "@/types/media";
 import { EmptyView } from "./EmptyView";
 import { LayoutToggle } from "./LayoutToggle";
 import { useLayoutChoice } from "./useLibraryLayout";
@@ -59,6 +65,35 @@ export function HomeView() {
   const typeOf = (item: MediaItem) =>
     [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
 
+  // "Ch. 3" and "Ep. 3", as the status pill writes them.
+  const short = (item: MediaItem, entry: Entry) =>
+    entryParts(item.type, entry)
+      .code.replace(/^Chapter /, "Ch. ")
+      .replace(/^Episode /, "Ep. ");
+
+  // Where it stands and how long ago: "Last read Ch. 3 · 2 hours ago".
+  const leftOff = (item: MediaItem) => {
+    const progress = progressLabel(item);
+    const last = progress.done ? undefined : getLastWatched(item);
+    return [
+      last
+        ? `${progressWords(item.type).last} ${short(item, last)}`
+        : progress.text,
+      item.progressAt && timeAgo(item.progressAt),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+
+  // What the mark button will mark, once a title is under way: the line before
+  // it says the last one marked, which the button alone does not explain.
+  const continueFrom = (item: MediaItem) => {
+    const next = getContinueFrom(item);
+    return next && isStarted(item) && item.entries.length > 1
+      ? `Continue from ${short(item, next)}`
+      : undefined;
+  };
+
   // One tile for a title: where it stands, how long ago, and a button that
   // marks what is next. A group goes by its name; the tile opens the title,
   // whose page links back to the group.
@@ -72,15 +107,14 @@ export function HomeView() {
       <>
         <MediaCard
           marqueeTitle
+          marqueeMeta
           size={size}
           href={viewToHash(view)}
           onOpen={() => open(item.id)}
           title={groupId ? groups[groupId] : item.title}
           meta={
             started && !fresh
-              ? [progress.text, item.progressAt && timeAgo(item.progressAt)]
-                  .filter(Boolean)
-                  .join(" · ")
+              ? leftOff(item)
               : [
                   typeLabel(item.type),
                   fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0)
@@ -100,46 +134,60 @@ export function HomeView() {
               : undefined
           }
         />
+        {continueFrom(item) && (
+          <Marquee className="text-[12px] leading-4 font-semibold text-accent-hover">
+            {continueFrom(item)}
+          </Marquee>
+        )}
         {/* Marks what is next, under the tile; nothing once all is done. */}
         <MarkNextButton
           item={item}
           onMarkNext={(entry) => quick.mark(item, entry)}
-          className="mt-2 h-9 min-h-0 w-full rounded-[12px] px-3.5 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+          className="mt-1.5 h-9 min-h-0 w-full rounded-[12px] px-3.5 py-0 text-sm leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
         />
       </>
     );
   };
 
-  // The same title as a row for the list view: its name, where it is up to,
-  // and the same button marking the next entry.
-  // A newly added title's row says what was added and when, as its card does.
+  // The same title as a row for the list view: what happened last, what is
+  // next, and the same button marking it.
   const continueRow = (item: MediaItem, fresh = false): ContinueRow => {
     const next = getContinueFrom(item);
-    const progress = progressLabel(item);
-    const detail = fresh
-      ? [
-          typeLabel(item.type),
-          fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0)
-            ? `film added ${timeAgo(item.newEntriesAt!)}`
-            : item.addedAt && `added ${timeAgo(item.addedAt)}`,
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : [progress.text, item.progressAt && timeAgo(item.progressAt)]
-          .filter(Boolean)
-          .join(" · ");
+    const started = isStarted(item);
+    const title = item.groupId ? groups[item.groupId] : item.title;
+    const newFilm = fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0);
+    const last = getLastWatched(item);
+    const active = started && !newFilm;
+    const at = active
+      ? item.progressAt
+      : newFilm
+        ? item.newEntriesAt
+        : item.addedAt;
     return {
       key: item.id,
       posterUrl: item.posterUrl,
-      title: item.groupId ? groups[item.groupId] : item.title,
-      detail,
-      status: statusOf(item.entries),
+      title,
+      type: typeLabel(item.type),
+      activity: active
+        ? last
+          ? `${progressWords(item.type).last} ${short(item, last)}`
+          : progressLabel(item).text
+        : newFilm
+          ? "Film added"
+          : "Added",
+      when: at ? timeAgo(at) : undefined,
+      upNext: next && started ? short(item, next) : undefined,
+      done: !next,
+      href: viewToHash({ name: "media", id: item.id }),
       onOpen: () => open(item.id),
       action: next && (
         <MarkNextButton
           item={item}
           onMarkNext={(entry) => quick.mark(item, entry)}
-          className="h-9 min-h-0 shrink-0 gap-1.5 rounded-[12px] px-3 py-0 text-[13px] leading-none font-semibold whitespace-nowrap [&_svg]:size-4"
+          label={`Mark ${short(item, next)} of ${title} as ${progressWords(item.type).done}`}
+          textClassName="max-[720px]:sr-only"
+          // Above the row's own link, so it is a press of its own.
+          className="relative size-12 min-h-0 shrink-0 gap-2 rounded-[14px] p-0 text-[14px] font-semibold whitespace-nowrap group-focus-within:bg-accent-hover group-hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-10 min-[720px]:w-[170px] min-[720px]:rounded-[12px] [&_svg]:size-4"
         />
       ),
     };
@@ -153,9 +201,20 @@ export function HomeView() {
       {(unfinished.length > 0 || finished.length > 0) && (
         <section aria-labelledby="continue" className="flex flex-col gap-3">
           <div className="flex min-h-10 items-center justify-between gap-3">
-            <h2 id="continue" className="text-title font-semibold">
-              Pick up where you left off
-            </h2>
+            <div className="min-w-0">
+              <h2
+                id="continue"
+                className="text-title font-bold tracking-[-0.015em] min-[720px]:text-[22px]"
+              >
+                Pick up where you left off
+              </h2>
+              {unfinished.length > 0 && (
+                <p className="text-[13.5px] text-muted">
+                  Next up in {unfinished.length}{" "}
+                  {unfinished.length === 1 ? "title" : "titles"}
+                </p>
+              )}
+            </div>
             {/* One choice for all three sections, so it is set here. */}
             {unfinished.length > 0 && <LayoutToggle name="home" />}
           </div>

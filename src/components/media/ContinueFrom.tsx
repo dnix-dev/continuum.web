@@ -11,10 +11,16 @@ export function MarkNextButton({
   item,
   onMarkNext,
   className,
+  label,
+  textClassName,
 }: {
   item: MediaItem;
   onMarkNext: (entry: Entry) => void;
   className?: string;
+  /** In place of the usual name for screen readers. */
+  label?: string;
+  /** For the words beside the tick, such as hiding them on a phone. */
+  textClassName?: string;
 }) {
   const next = getContinueFrom(item);
   if (!next) return null;
@@ -23,11 +29,11 @@ export function MarkNextButton({
   return (
     <Button
       className={className}
-      aria-label={`Mark ${done}: ${entryLabel(item.type, next)}`}
+      aria-label={label ?? `Mark ${done}: ${entryLabel(item.type, next)}`}
       onClick={() => onMarkNext(next)}
     >
       <DoneIcon />
-      Mark {done}
+      <span className={textClassName}>Mark {done}</span>
     </Button>
   );
 }
