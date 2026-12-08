@@ -163,10 +163,8 @@ export function SharedTitles({
         ) : (
           <div className="flex-1" />
         )}
-        <p
-          aria-live="polite"
-          className="shrink-0 text-[13px] text-muted max-[720px]:sr-only"
-        >
+        {/* Spoken only: the count shows above, and on each type. */}
+        <p aria-live="polite" className="sr-only">
           {off.length ? `${shown.length} of ${total}` : total}
         </p>
         <ViewToggle

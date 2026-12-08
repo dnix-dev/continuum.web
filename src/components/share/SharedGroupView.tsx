@@ -40,7 +40,7 @@ export function SharedGroupView({
         canAdd ? "pb-24" : "pb-5",
       )}
     >
-      <SharerLine label="Shared by" sharer={sharer} />
+      <SharerLine label="Shared by" sharer={sharer} at={group.sharedAt} />
 
       <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
         {titles.length > 0 && <FanCover covers={titles} view="hero" />}

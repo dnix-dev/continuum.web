@@ -24,6 +24,8 @@ export type SharedGroup = {
     picture?: { src: string };
   };
   titles: SharedTitle[];
+  /** When the current link was made. */
+  sharedAt?: number;
   /** How many times it has been copied. */
   imports: number;
   /** The viewer has it already, so it can't be added again. */
@@ -127,6 +129,7 @@ export async function loadSharedGroup(
     sharer: { name: group.user.name, picture },
     titles,
     imports: group.importCount,
+    sharedAt: group.sharedAt?.getTime(),
     added: Boolean(addedGroupId),
     addedGroupId,
     mine: group.userId === viewerId,
