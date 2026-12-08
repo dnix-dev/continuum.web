@@ -15,6 +15,7 @@ import {
   progressWords,
   rowTitle,
   isMovieType,
+  isReadType,
   canStop,
 } from "@/lib/entries";
 import { entryStatusOf } from "@/lib/status";
@@ -394,7 +395,8 @@ export function EntryRow({
       className={cn(
         "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-danger [&_svg]:size-4",
         // On a poster tile the trash sits on the same tint as the library's ⋯ button.
-        tile ? "bg-(--pill-bg)" : "bg-hover",
+        // A chapter's row has the icon alone.
+        tile ? "bg-(--pill-bg)" : !isReadType(type) && "bg-hover",
       )}
     >
       <TrashIcon />
