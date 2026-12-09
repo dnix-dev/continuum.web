@@ -129,7 +129,7 @@ export function EntryEditor({
       onSubmit={submit}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
       aria-label={`Rename ${entry.title}`}
-      className="my-1 w-full overflow-hidden rounded-[20px] border-[1.5px] border-(--accent-line) bg-surface shadow-(--shadow-entry-hover)"
+      className="my-1 w-full overflow-hidden rounded-[20px] bg-surface"
     >
       {row && <div className="border-b border-(--accent-line)">{row}</div>}
       <div className="bg-(--cover-wash) px-3 pt-3 pb-3.5 min-[720px]:px-4 min-[720px]:pt-3.5 min-[720px]:pb-4">
