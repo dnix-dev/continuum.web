@@ -154,7 +154,7 @@ export function SearchResults({
     show({
       variant: "success",
       title: "Added to library",
-      description: result.title,
+      description: <BoldNames names={[result.title]} />,
       action: {
         label: "Open",
         onSelect: () => showView({ name: "media", id }),
