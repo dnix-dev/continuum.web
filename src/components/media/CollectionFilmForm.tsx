@@ -1,5 +1,6 @@
 "use client";
 
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -47,7 +48,11 @@ export function CollectionFilmForm({
     if (next.title || next.year) return;
 
     addMovie(collectionId, name, year || undefined, filmKindDetails(kind));
-    show({ variant: "success", title: "Added to collection", description: name });
+    show({
+      variant: "success",
+      title: "Added to collection",
+      description: <BoldNames names={[name]} />,
+    });
     showView({ name: "media", id: collectionId });
   };
 

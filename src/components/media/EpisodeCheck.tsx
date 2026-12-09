@@ -1,5 +1,6 @@
 "use client";
 
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { checkEpisodes } from "@/app/app/actions";
 import { Button } from "@/components/ui/Button";
@@ -68,7 +69,7 @@ export function useEpisodeCheck(item: MediaItem) {
       show({
         variant: "success",
         title: `${count(found.added.length, noun)} added`,
-        description: item.title,
+        description: <BoldNames names={[item.title]} />,
       });
     } else if (found?.found && !found.deleted.length) {
       show({
@@ -105,7 +106,7 @@ export function useEpisodeCheck(item: MediaItem) {
         episodes.length === 1
           ? `${capital(noun)} restored`
           : `${episodes.length} ${noun}s restored`,
-      description: item.title,
+      description: <BoldNames names={[item.title]} />,
     });
   };
 

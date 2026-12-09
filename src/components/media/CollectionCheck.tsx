@@ -1,5 +1,6 @@
 "use client";
 
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { checkCollection, fetchRuntime } from "@/app/app/actions";
 import { Poster } from "@/components/media/Poster";
@@ -129,7 +130,9 @@ export function useCollectionCheck(item: MediaItem) {
         films.length === 1
           ? "Added to collection"
           : `Added ${plural(films.length, ...filmWords(item.type))} to collection`,
-      description: films.length === 1 ? films[0].title : item.title,
+      description: (
+        <BoldNames names={[films.length === 1 ? films[0].title : item.title]} />
+      ),
     });
   };
 

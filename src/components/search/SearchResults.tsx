@@ -101,7 +101,7 @@ export function SearchResults({
       return show({
         variant: "info",
         title: "Only films join a collection",
-        description: title,
+        description: <BoldNames names={[title]} />,
       });
     }
     const tmdbId = Number(result.id.split(":")[2]);
@@ -110,7 +110,7 @@ export function SearchResults({
       return show({
         variant: "info",
         title: "Already in the collection",
-        description: title,
+        description: <BoldNames names={[title]} />,
       });
     }
     setAdding(result.id);
@@ -129,7 +129,7 @@ export function SearchResults({
     show({
       variant: "success",
       title: "Added to collection",
-      description: title,
+      description: <BoldNames names={[title]} />,
     });
     showView({ name: "media", id: collectionId });
   };

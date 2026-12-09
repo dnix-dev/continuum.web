@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useLibrary } from "@/context/LibraryProvider";
 import { entryLabel, progressWords, rowTitle, unitName } from "@/lib/entries";
 import type { Entry, MediaItem } from "@/types/media";
@@ -15,7 +16,7 @@ export type Notice =
       /** Marked something, or deleted it: the toast looks different. */
       deleted?: boolean;
       title: string;
-      description?: string;
+      description?: ReactNode;
       /** What to say once Undo is pressed. */
       restored?: string;
       revert: () => void;
@@ -30,7 +31,9 @@ function unwatchedBefore({ entries }: MediaItem, entryId: string) {
 /** Watched entries that come later in release order. */
 function watchedAfter({ entries }: MediaItem, entryId: string) {
   const index = entries.findIndex((entry) => entry.id === entryId);
-  return index < 0 ? [] : entries.slice(index + 1).filter((entry) => entry.watched);
+  return index < 0
+    ? []
+    : entries.slice(index + 1).filter((entry) => entry.watched);
 }
 
 /** Marking and deleting entries of one title, with a one-step undo. */
@@ -58,11 +61,16 @@ export function useMarking(item: MediaItem) {
         : !marking && watchedAfter(item, entryId).length
           ? { kind: "offer", entryId, watched: false }
           : {
-            kind: "undo",
-            title: marking ? `Marked as ${Done}` : `Marked as un${done}`,
-            description: `${item.title} · ${entryLabel(item.type, entry)}`,
-            revert: () => restoreEntries(item.id, [entry], item.progressAt),
-          },
+              kind: "undo",
+              title: marking ? `Marked as ${Done}` : `Marked as un${done}`,
+              description: (
+                <>
+                  <BoldNames names={[item.title]} /> ·{" "}
+                  {entryLabel(item.type, entry)}
+                </>
+              ),
+              revert: () => restoreEntries(item.id, [entry], item.progressAt),
+            },
     );
   };
 
@@ -79,7 +87,7 @@ export function useMarking(item: MediaItem) {
       kind: "undo",
       revert: () => restoreEntries(item.id, previous, item.progressAt),
       title: `Marked ${previous.length} ${unitName(item.type, previous.length)} ${watched ? done : `un${done}`}`,
-      description: item.title,
+      description: <BoldNames names={[item.title]} />,
     });
   };
 
@@ -89,7 +97,11 @@ export function useMarking(item: MediaItem) {
     setNotice({
       kind: "undo",
       title: `Marked as ${progressWords(item.type).Done}`,
-      description: `${item.title} · ${entryLabel(item.type, entry)}`,
+      description: (
+        <>
+          <BoldNames names={[item.title]} /> · {entryLabel(item.type, entry)}
+        </>
+      ),
       revert: () => restoreEntries(item.id, [entry], item.progressAt),
     });
   };

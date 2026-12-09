@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { BoldNames } from "@/components/ui/BoldNames";
 import type { Notice } from "@/components/ui/toast/NoticeToast";
 import { useLibrary } from "@/context/LibraryProvider";
 import { entryLabel, progressWords } from "@/lib/entries";
@@ -9,7 +10,7 @@ export function useQuickMark() {
   const { toggleWatched, restoreEntries } = useLibrary();
   const [notice, setNotice] = useState<{
     title: string;
-    description: string;
+    description: ReactNode;
     revert: () => void;
   }>();
 
@@ -17,7 +18,11 @@ export function useQuickMark() {
     toggleWatched(item.id, entry.id);
     setNotice({
       title: `Marked as ${progressWords(item.type).Done}`,
-      description: `${item.title} · ${entryLabel(item.type, entry)}`,
+      description: (
+        <>
+          <BoldNames names={[item.title]} /> · {entryLabel(item.type, entry)}
+        </>
+      ),
       // Also puts back when progress was last made, so the card returns.
       revert: () => restoreEntries(item.id, [entry], item.progressAt),
     });

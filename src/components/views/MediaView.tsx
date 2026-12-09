@@ -215,7 +215,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
       show({
         variant: "success",
         title: "Added to collection",
-        description: title,
+        description: <BoldNames names={[title]} />,
       });
     },
     setShort: (entry: Entry, isShort: boolean) =>
