@@ -177,7 +177,7 @@ export function GroupHeader({
                 ? [
                     {
                       icon: <UnlinkIcon />,
-                      className: MENU_TILE,
+                      className: `${MENU_TILE} text-pick`,
                       label: "Unlink from creator",
                       onSelect: () => show("unlink"),
                     },
@@ -205,6 +205,7 @@ export function GroupHeader({
           title="Unlink from creator?"
           message="You’ll stop getting new titles from this group’s creator. Your titles and progress stay."
           confirmLabel="Unlink"
+          confirmClassName="bg-pick text-on-pick"
           destructive={false}
           onConfirm={unlink}
           onCancel={() => setOpen(null)}
