@@ -1,4 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { AlertIcon } from "@/components/ui/icons";
+import { FieldLabel } from "@/components/ui/FieldLabel";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/cn";
 
@@ -7,10 +9,15 @@ export function Field({
   error,
   hint,
   trailing,
+  optional,
+  labelClassName,
   className,
   ...props
 }: ComponentProps<"input"> & {
   label: string;
+  /** Says "Optional" at the right of the label. */
+  optional?: boolean;
+  labelClassName?: string;
   error?: string;
   /** What to know before typing. */
   hint?: string;
@@ -25,9 +32,14 @@ export function Field({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-caption font-medium">
+      <FieldLabel
+        htmlFor={id}
+        optional={optional}
+        required={props.required}
+        className={labelClassName}
+      >
         {label}
-      </label>
+      </FieldLabel>
       <div className="relative">
         <Input
           id={id}
@@ -50,7 +62,12 @@ export function Field({
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-caption text-danger">
+        <p
+          id={errorId}
+          aria-live="polite"
+          className="flex items-center gap-1.5 text-caption text-danger [&_svg]:size-3.5"
+        >
+          <AlertIcon />
           {error}
         </p>
       )}

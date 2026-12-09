@@ -4,6 +4,7 @@ import { Combobox } from "@base-ui/react/combobox";
 import { Select as Base } from "@base-ui/react/select";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { FieldLabel } from "./FieldLabel";
 import { CheckIcon, ChevronDownIcon } from "./icons";
 
 export interface SelectOption {
@@ -90,8 +91,11 @@ interface Props {
   /** A muted word inside the control before the value ("Type  All"). */
   prefix?: string;
   leadingIcon?: ReactNode;
-  /** "lg" is as tall as the list / grid switch it sits beside. */
-  size?: "md" | "sm" | "lg";
+  /** "lg" is as tall as the list / grid switch it sits beside; "field" is a form field. */
+  size?: "md" | "sm" | "lg" | "field";
+  /** Says "Optional" at the right of the label. */
+  optional?: boolean;
+  labelClassName?: string;
   fullWidth?: boolean;
   invalid?: boolean;
   /** Not at its default: tinted with the accent, so you can see what is filtering. */
@@ -130,6 +134,8 @@ export function Select({
   prefix,
   leadingIcon,
   size = "md",
+  optional,
+  labelClassName,
   fullWidth = true,
   invalid,
   active,
@@ -178,9 +184,11 @@ export function Select({
     TRIGGER,
     size === "sm"
       ? "h-8 rounded-sm"
-      : size === "lg"
-        ? "h-12 max-[1024px]:h-8 max-[1024px]:px-2.5 max-[1024px]:text-[13px]"
-        : "h-10",
+      : size === "field"
+        ? "h-[46px] rounded-[13px] px-3.5 text-[15px]"
+        : size === "lg"
+          ? "h-12 max-[1024px]:h-8 max-[1024px]:px-2.5 max-[1024px]:text-[13px]"
+          : "h-10",
     !fullWidth && "w-auto",
   );
   const chevron = (
@@ -193,9 +201,15 @@ export function Select({
   );
 
   const labelText = label && (
-    <span id={labelId} className="text-caption font-medium">
+    <FieldLabel
+      as="span"
+      id={labelId}
+      optional={optional}
+      required={required}
+      className={labelClassName}
+    >
       {label}
-    </span>
+    </FieldLabel>
   );
   const common = {
     id,

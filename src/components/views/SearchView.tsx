@@ -111,7 +111,7 @@ export function SearchView({
   if (adding && collectionId) {
     return (
       <div className="flex w-full flex-col gap-6">
-        <h1 className="text-large-title font-semibold">Add your own</h1>
+        <AddOwnHeader />
         <CollectionFilmForm
           collectionId={collectionId}
           initialTitle={query.trim()}
@@ -125,7 +125,7 @@ export function SearchView({
     // The same width as the Add page, so the form does not jump narrower.
     return (
       <div className="flex w-full flex-col gap-6">
-        <h1 className="text-large-title font-semibold">Add your own</h1>
+        <AddOwnHeader />
         <CustomMediaForm
           initialTitle={query.trim()}
           groupId={groupId}
@@ -239,5 +239,20 @@ export function SearchView({
         </>
       )}
     </div>
+  );
+}
+
+/** The heading of the manual-add page, with a line on what it is for. */
+function AddOwnHeader() {
+  return (
+    <header className="-mb-2">
+      <h1 className="text-[26px] font-bold tracking-[-0.02em] min-[720px]:text-[30px]">
+        Add your own
+      </h1>
+      <p className="mt-1.5 text-[13.5px] text-muted min-[720px]:text-[14.5px]">
+        Can’t find it in search? Add it yourself and track it like anything
+        else.
+      </p>
+    </header>
   );
 }
