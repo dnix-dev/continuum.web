@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
-import { BookmarkIcon, DoneIcon } from "@/components/ui/icons";
+import { BookmarkIcon, DoneIcon, FolderIcon } from "@/components/ui/icons";
+import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import { typeInfo, typeLabel } from "@/lib/mediaTypes";
 import { dayHeading, type MonthTitle } from "@/lib/monthly";
@@ -53,14 +54,15 @@ export function MonthRow({
   actions,
 }: {
   entry: MonthTitle;
-  /** The name of the group it is in, if any. */
-  group?: string;
+  /** The names of the groups it is in, if any; each is shown with its icon. */
+  group?: string | string[];
   onOpen: () => void;
   actions?: ReactNode;
 }) {
   const { item, count } = entry;
   const unit = typeInfo(item.type).unit;
   const progress = progressLabel(item);
+  const names = group ? [group].flat() : [];
   const marked = unit ? plural(count, unit, `${unit}s`) : "watched";
   return (
     <button
@@ -86,9 +88,25 @@ export function MonthRow({
             <TypeIcon type={item.type} />
           </span>
           <span className="truncate">
-            {[typeLabel(item.type), marked, group].filter(Boolean).join(" · ")}
+            {[typeLabel(item.type), marked].filter(Boolean).join(" · ")}
           </span>
         </span>
+        {names.length > 0 && (
+          // One line; when the groups are wider than the row they slide.
+          <Marquee className="mt-0.5 text-[0.8125rem] text-muted">
+            <span className="inline-flex items-center gap-2.5">
+              {names.map((name) => (
+                <span
+                  key={name}
+                  className="inline-flex items-center gap-1 [&_svg]:size-3.5"
+                >
+                  <FolderIcon />
+                  <span className="text-secondary">{name}</span>
+                </span>
+              ))}
+            </span>
+          </Marquee>
+        )}
       </span>
       <StatusPill done={progress.done} text={progress.text} />
       {actions}

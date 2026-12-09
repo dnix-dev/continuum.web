@@ -1,5 +1,6 @@
 "use client";
 
+import { groupsOf } from "@/lib/membership";
 import { useLayoutEffect, useRef, useState } from "react";
 import { DayHeader, MonthRow } from "@/components/monthly/day-group";
 import { MonthSwitcher } from "@/components/monthly/month-switcher";
@@ -276,9 +277,9 @@ export function MonthlyView() {
                             typeLabel(item.type),
                             unit ? plural(count, unit, `${unit}s`) : "watched",
                           ].join(" · "),
-                          group: item.groupId
-                            ? groups[item.groupId]
-                            : undefined,
+                          group: groupsOf(item)
+                            .map((id) => groups[id])
+                            .filter(Boolean),
                           // Where it stands, for the pill and the bar.
                           progress: {
                             label: progress.done ? undefined : progress.text,
@@ -293,11 +294,9 @@ export function MonthlyView() {
                         <li key={entry.item.id}>
                           <MonthRow
                             entry={entry}
-                            group={
-                              entry.item.groupId
-                                ? groups[entry.item.groupId]
-                                : undefined
-                            }
+                            group={groupsOf(entry.item)
+                              .map((id) => groups[id])
+                              .filter(Boolean)}
                             onOpen={() =>
                               showView({ name: "media", id: entry.item.id })
                             }
