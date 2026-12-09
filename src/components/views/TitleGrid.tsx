@@ -37,6 +37,7 @@ export function TitleGrid({ titles }: { titles: GridTitle[] }) {
               progressLabel={progress?.label}
               progressPct={progress?.pct}
               group={group}
+              source={item.source}
             />
           </li>
         );

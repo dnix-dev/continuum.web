@@ -17,6 +17,7 @@ import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
 import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
+import { AddSourceChip, SourceChip } from "./SourceChip";
 import { SourceDialog } from "./SourceDialog";
 import { TagMenu } from "./TagMenu";
 
@@ -157,6 +158,15 @@ export function ItemActions({
               Delete from library
             </button>
           </div>
+        }
+        sourceControl={
+          kind ? (
+            item.source ? (
+              <SourceChip source={item.source} onEdit={() => show("source")} />
+            ) : (
+              <AddSourceChip kind={kind} onAdd={() => show("source")} />
+            )
+          ) : undefined
         }
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={

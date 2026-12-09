@@ -55,6 +55,7 @@ export function MediaHeader({
   onRemoveFromGroup,
   from,
   tagControl,
+  sourceControl,
   phoneAction,
 }: {
   item: MediaItem;
@@ -73,6 +74,8 @@ export function MediaHeader({
   from?: string;
   /** The title's tag, beside its status: a menu. Not for a collection's films. */
   tagControl?: ReactNode;
+  /** Where it is watched or read, beside its status. */
+  sourceControl?: ReactNode;
   /** On a phone, in place of the menu: the one action, shown outright. */
   phoneAction?: ReactNode;
 }) {
@@ -295,6 +298,7 @@ export function MediaHeader({
                 </span>
               </div>
             )}
+            {sourceControl}
             {tagControl}
             {item.custom && <Badge>Added by you</Badge>}
           </div>

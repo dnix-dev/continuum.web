@@ -8,11 +8,13 @@ import {
   DoneIcon,
   FolderIcon,
 } from "@/components/ui/icons";
+import { SourceMark } from "@/components/media/SourceChip";
 import { Marquee } from "@/components/ui/Marquee";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
 import { STATUS_LABEL, type Status } from "@/lib/status";
+import type { ItemSource } from "@/lib/sources";
 import type { MediaType } from "@/types/media";
 
 export type CardStatus = "done" | "ongoing" | "not_started";
@@ -91,6 +93,7 @@ export function MediaCard({
   progressLabel,
   progressPct,
   group,
+  source,
   size = "md",
   showStatus = true,
   actions,
@@ -121,6 +124,8 @@ export function MediaCard({
   progressPct?: number;
   /** The group, or every group the title is in; each gets its folder icon. */
   group?: string | string[];
+  /** Where it is watched or read, as a small mark beside the meta line. */
+  source?: ItemSource;
   size?: Size;
   showStatus?: boolean;
   /** The "⋯" menu; no button without it. */
@@ -324,12 +329,13 @@ export function MediaCard({
             meta && (
               <span
                 className={cn(
-                  "block truncate text-secondary",
+                  "flex items-center gap-1.5 text-secondary",
                   compactMeta ? "mt-0 leading-[14px]" : "mt-[3px]",
                   look.meta,
                 )}
               >
-                {meta}
+                <span className="truncate">{meta}</span>
+                <SourceMark source={source} />
               </span>
             )
           )}

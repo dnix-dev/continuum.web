@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceMark } from "@/components/media/SourceChip";
 import { Marquee } from "@/components/ui/Marquee";
 import { Poster } from "@/components/media/Poster";
 import { FolderIcon } from "@/components/ui/icons";
@@ -111,10 +112,13 @@ export function LibraryList({
                     </Marquee>
                     {/* Narrow: what the columns would say, under the title. */}
                     <span className="mt-0.5 flex flex-col gap-0.5 text-[0.8125rem] text-secondary min-[900px]:hidden">
-                      <span className="truncate">
-                        {[hideType ? undefined : type, item.year]
-                          .filter(Boolean)
-                          .join(" · ")}
+                      <span className="flex items-center gap-1.5">
+                        <span className="truncate">
+                          {[hideType ? undefined : type, item.year]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                        <SourceMark source={item.source} />
                       </span>
                       {/* The groups on their own line, each with its folder icon. */}
                       {names.length > 0 && (
@@ -144,6 +148,7 @@ export function LibraryList({
                       <TypeIcon type={item.type} />
                     </span>
                     <span className="truncate">{type}</span>
+                    <SourceMark source={item.source} />
                   </span>
                 )}
                 <span

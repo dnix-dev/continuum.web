@@ -13,6 +13,7 @@ import {
   TypeChip,
 } from "@/components/group/titleParts";
 import { Poster } from "@/components/media/Poster";
+import { SourceMark } from "@/components/media/SourceChip";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import type { Entry, MediaItem } from "@/types/media";
@@ -104,7 +105,10 @@ export function GroupTitleCard({
         {/* The type on the left and the progress on the right, on one line,
             finished or not. */}
         <div className="mt-1.5 flex items-center justify-between gap-2.5">
-          <TypeChip>{facts.type}</TypeChip>
+          <span className="flex shrink-0 items-center gap-1.5">
+            <TypeChip>{facts.type}</TypeChip>
+            <SourceMark source={item.source} />
+          </span>
           {facts.showProgress && (
             <Progress facts={facts} neutral={!!selection} />
           )}
