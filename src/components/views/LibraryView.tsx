@@ -226,7 +226,7 @@ export function LibraryView({
   return (
     // One column, one left edge: the header, the controls, the chips and the
     // titles all start at the same place.
-    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <header
         className={cn(
           "flex flex-col gap-1.5",
