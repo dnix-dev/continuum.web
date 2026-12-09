@@ -36,12 +36,21 @@ export function titleFacts(item: MediaItem) {
     if (when)
       line = { label: status === "done" ? "Watched" : "Added", value: when };
   } else {
-    // A collection says what was last watched; the rest, what comes next.
-    const pickLast = item.type === "collection" || !next;
+    // A collection says what was last watched, or with what to begin; the
+    // rest, what comes next.
+    const starting = status === "new" && next;
+    const pickLast = item.type === "collection" ? !starting : !next;
     const entry = pickLast ? last : next;
     if (entry) {
       line = {
-        label: pickLast ? words.last : "Continue from",
+        // Nothing marked yet: it starts, it doesn't continue.
+        label: pickLast
+          ? words.last
+          : starting
+            ? item.type === "collection"
+              ? "Start with"
+              : "Start"
+            : "Continue from",
         value: entryParts(item.type, entry).code,
       };
     }

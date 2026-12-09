@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type RefObject } from "react";
+import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ImportList } from "@/components/share/ImportList";
 import { ViewToggle, type View } from "@/components/ui/view-toggle";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +31,11 @@ function summary(total: number, owned: number) {
 
 const button =
   "min-h-10 rounded-[12px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
+
+/** A name in bold, wherever it is said in a sentence. */
+const Name = ({ children }: { children: ReactNode }) => (
+  <b className="font-semibold text-primary">{children}</b>
+);
 
 /** The confirm before a shared group is added: what comes, and what stays. */
 export function ImportConfirm({
@@ -69,8 +74,7 @@ export function ImportConfirm({
       title="Import group to library"
       description={
         <span className="text-muted">
-          Shared by <b className="font-semibold text-primary">{sharer}</b> ·{" "}
-          {count(titles.length)}
+          Shared by <Name>{sharer}</Name> · {count(titles.length)}
         </span>
       }
       onClose={onCancel}
@@ -158,9 +162,19 @@ export function ImportConfirm({
               Get new titles from {sharer}
             </p>
             <p className="mt-0.5 text-[13px] leading-normal text-secondary">
-              {blocked
-                ? `“${mergeInto}” already follows ${mergeFollowsOther}. Unlink it from them first to follow ${sharer} instead.`
-                : `When ${sharer} adds titles to this group, you can add them to yours from the refresh button. You can unlink any time.`}
+              {blocked ? (
+                <>
+                  “<Name>{mergeInto}</Name>” already follows{" "}
+                  <Name>{mergeFollowsOther}</Name>. Unlink it from them first to
+                  follow <Name>{sharer}</Name> instead.
+                </>
+              ) : (
+                <>
+                  When <Name>{sharer}</Name> adds titles to this group, you can
+                  add them to yours from the refresh button. You can unlink any
+                  time.
+                </>
+              )}
             </p>
           </div>
           <button

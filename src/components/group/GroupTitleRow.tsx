@@ -40,12 +40,14 @@ export function GroupTitleRow({
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
   const { status, line, next } = facts;
-  // A collection, or something read, with a line to show: its progress goes
-  // beside the type instead of under it.
+  // A collection, an anime, or something read, with a line to show: its
+  // progress goes beside the type instead of under it.
   const beside =
     !facts.film &&
     !!line &&
-    (item.type === "collection" || typeInfo(item.type).action === "read");
+    (item.type === "collection" ||
+      item.type === "anime" ||
+      typeInfo(item.type).action === "read");
 
   return (
     <article

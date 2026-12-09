@@ -49,14 +49,15 @@ export function GroupTitleCard({
         ? item.entries.find((entry) => entry.watched)?.watchedAt
         : item.addedAt
       : undefined;
-  // A finished title's progress goes below the type, except a collection's.
-  const below = done && item.type !== "collection";
+  // A finished title's progress goes below the type, except a collection's
+  // and an anime's, which stay beside it.
+  const below = done && item.type !== "collection" && item.type !== "anime";
   const dateBeside = filmDate !== undefined && line !== undefined;
 
   return (
     <article
       aria-label={item.title}
-      className={cn("group relative isolate flex h-full flex-col")}
+      className={cn("group relative isolate flex w-full flex-1 flex-col")}
     >
       <button
         type="button"
@@ -113,19 +114,18 @@ export function GroupTitleCard({
           {facts.showProgress && !below && (
             <Progress facts={facts} neutral={!!selection} />
           )}
-          {dateBeside && line && (
-            <span className="min-w-0 truncate text-[12px] whitespace-nowrap text-muted">
-              {line.label}{" "}
-              <b className="font-semibold text-secondary">
-                {dateOnly(filmDate)}
-              </b>
-            </span>
-          )}
         </div>
         {facts.showProgress && below && (
           <div className="mt-2.5">
             <Progress facts={facts} neutral={!!selection} />
           </div>
+        )}
+        {dateBeside && line && (
+          // A single date, under the type: date only, no time.
+          <p className="mt-2 truncate text-[12.5px] whitespace-nowrap text-muted">
+            {line.label}{" "}
+            <b className="font-semibold text-secondary">{dateOnly(filmDate)}</b>
+          </p>
         )}
         {line && !dateBeside && (
           <DetailLine line={line} marquee className="mt-2 text-[12.5px]" />
@@ -133,7 +133,8 @@ export function GroupTitleCard({
       </div>
 
       {next && !selection && (
-        <div className="relative z-10 mt-2.5">
+        // Pushed to the bottom, so the buttons line up across a row of cards.
+        <div className="relative z-10 mt-auto pt-2.5">
           <MarkNextButton
             item={item}
             onMarkNext={onMarkNext}

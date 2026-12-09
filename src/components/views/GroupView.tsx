@@ -208,7 +208,10 @@ export function GroupView({ id }: { id: string }) {
               selection,
             };
             return (
-              <li key={item.id} className="min-w-0">
+              <li
+                key={item.id}
+                className={layout === "grid" ? "flex min-w-0" : "min-w-0"}
+              >
                 {layout !== "grid" ? (
                   <GroupTitleRow {...shared} />
                 ) : (
