@@ -56,9 +56,18 @@ export function titleFacts(item: MediaItem) {
     }
   }
 
+  // A movie's one date, when it was added or watched, for showing date only.
+  const date =
+    film && (line?.label === "Added" || line?.label === "Watched")
+      ? status === "done"
+        ? item.entries.find((entry) => entry.watched)?.watchedAt
+        : item.addedAt
+      : undefined;
+
   return {
     status,
     film,
+    date,
     total,
     watched,
     pct: total ? Math.round((watched / total) * 100) : 0,
@@ -68,6 +77,17 @@ export function titleFacts(item: MediaItem) {
     line,
     showProgress: !film && (total > 1 || status === "done"),
   };
+}
+
+/** "Dec 3", with the year when it isn't this one; no time of day. */
+export function dateOnly(time: number | string) {
+  const date = new Date(time);
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(thisYear ? {} : { year: "numeric" }),
+  }).format(date);
 }
 
 export type TitleFacts = ReturnType<typeof titleFacts>;

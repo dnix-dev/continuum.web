@@ -2,6 +2,7 @@ import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { PickMark } from "@/components/group/PickMarks";
 import {
   DetailLine,
+  dateOnly,
   FOCUS,
   GroupStatusPill,
   MARK_BUTTON,
@@ -40,15 +41,7 @@ export function GroupTitleCard({
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
   const { status, line, next } = facts;
-  const done = status === "done";
-  // A movie's one date, when it was added or watched, goes beside the type,
-  // not under it: date only, no time.
-  const filmDate =
-    facts.film && (line?.label === "Added" || line?.label === "Watched")
-      ? done
-        ? item.entries.find((entry) => entry.watched)?.watchedAt
-        : item.addedAt
-      : undefined;
+  const filmDate = facts.date;
   const hasDate = filmDate !== undefined && line !== undefined;
   // A film not started yet has its "Added" date beside the type; a watched
   // one's date goes under it.
@@ -157,17 +150,6 @@ export function GroupTitleCard({
       )}
     </article>
   );
-}
-
-/** "Dec 3", with the year when it isn't this one; no time of day. */
-function dateOnly(time: number | string) {
-  const date = new Date(time);
-  const thisYear = date.getFullYear() === new Date().getFullYear();
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    ...(thisYear ? {} : { year: "numeric" }),
-  }).format(date);
 }
 
 /** "7 of 7" and "100%" on one line, the bar under them. */

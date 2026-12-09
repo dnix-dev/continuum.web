@@ -2,6 +2,7 @@ import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { PickMark, PickTrash } from "@/components/group/PickMarks";
 import {
   DetailLine,
+  dateOnly,
   FOCUS,
   GroupStatusPill,
   MARK_BUTTON,
@@ -40,13 +41,14 @@ export function GroupTitleRow({
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
   const { status, line, next } = facts;
-  // A collection, an anime, or something read, with a line to show: its
+  // A collection, an anime, a TV series, or something read, with a line to show: its
   // progress goes beside the type instead of under it.
   const beside =
     !facts.film &&
     !!line &&
     (item.type === "collection" ||
       item.type === "anime" ||
+      item.type === "series" ||
       typeInfo(item.type).action === "read");
 
   return (
@@ -119,9 +121,14 @@ export function GroupTitleRow({
         </div>
         <div className="mt-[5px] flex flex-wrap items-center gap-2 text-[13.5px] text-muted">
           <TypeChip>{facts.type}</TypeChip>
-          {facts.film && line && (
+          {/* A film not started has its date beside the type; a watched one's
+              goes under it. Date only, no time. */}
+          {facts.date !== undefined && line && status === "new" && (
             <span>
-              {line.label} {line.value}
+              {line.label}{" "}
+              <b className="font-semibold text-secondary">
+                {dateOnly(facts.date)}
+              </b>
             </span>
           )}
           {facts.showProgress && beside && (
@@ -138,6 +145,14 @@ export function GroupTitleRow({
             className="mt-[7px]"
             neutral={!!selection}
           />
+        )}
+        {facts.date !== undefined && line && status !== "new" && (
+          <p className="mt-[5px] truncate text-[13px] text-muted">
+            {line.label}{" "}
+            <b className="font-semibold text-secondary">
+              {dateOnly(facts.date)}
+            </b>
+          </p>
         )}
         {!facts.film && line && (
           <DetailLine line={line} className="mt-[5px] truncate text-[13px]" />
