@@ -68,9 +68,11 @@ export function FilmTile({
         "group/film relative w-full min-w-0 rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
         editingNow
           ? "border-accent! bg-surface shadow-(--shadow-field-focus) hover:border-accent"
-          : marked
-            ? "border-(--accent-line) bg-(--cover-wash)"
-            : "focus-within:bg-surface hover:bg-surface",
+          : picking
+            ? "border-transparent! shadow-none! hover:border-transparent! hover:shadow-none!"
+            : marked
+              ? "border-(--accent-line) bg-(--cover-wash)"
+              : "focus-within:bg-surface hover:bg-surface",
       )}
     >
       {/* Stretched over the tile, beside the menu and never round it. */}
@@ -81,7 +83,17 @@ export function FilmTile({
         onClick={onToggle}
         className="absolute inset-0 z-[1] cursor-pointer rounded-[20px] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
       />
-      <div className="relative aspect-2/3 w-full overflow-hidden rounded-[14px] bg-hover shadow-(--shadow-poster-row)">
+      <div
+        className={cn(
+          "relative aspect-2/3 w-full overflow-hidden rounded-[14px] bg-hover",
+          // Picked to be deleted: the red is on the cover alone.
+          picking
+            ? picked
+              ? "shadow-(--shadow-media-danger)"
+              : "shadow-(--shadow-poster-row) group-hover/film:shadow-(--shadow-media-danger)"
+            : "shadow-(--shadow-poster-row)",
+        )}
+      >
         <Poster
           id={entryId}
           title={title}

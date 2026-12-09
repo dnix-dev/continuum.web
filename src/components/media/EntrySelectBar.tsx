@@ -64,7 +64,7 @@ export function EntrySelectBar({
         </Button>
         <Button
           variant="danger"
-          className="min-h-10 px-3.5 text-sm"
+          className="min-h-10 bg-pick px-3.5 text-sm text-on-pick"
           disabled={!canDelete}
           onClick={() => setConfirming(true)}
         >
@@ -72,7 +72,7 @@ export function EntrySelectBar({
           {count > 0 && (
             <span
               aria-hidden="true"
-              className="inline-flex min-w-5 items-center justify-center rounded-full bg-surface px-1.5 text-xs leading-5 font-bold text-danger"
+              className="inline-flex min-w-5 items-center justify-center rounded-full bg-surface px-1.5 text-xs leading-5 font-bold text-pick"
             >
               {count}
             </span>
@@ -84,6 +84,7 @@ export function EntrySelectBar({
           title={`Delete ${count} ${count === 1 ? noun.replace(/s$/, "") : noun}?`}
           message="Their progress and notes will be lost. This can't be undone."
           confirmLabel="Delete"
+          confirmClassName="bg-pick text-on-pick"
           onConfirm={() => {
             setConfirming(false);
             onDelete();

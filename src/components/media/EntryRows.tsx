@@ -60,8 +60,12 @@ export function EntryRows({
                     "mx-3 rounded-[12px] border border-transparent transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease)",
                     // A watched episode or chapter keeps the accent tint; others tint on hover.
                     // While picking, a row lights up in the plain hover colour.
+                    // Picked to be deleted: the red border and glow of a group's
+                    // picked row; pointing at one gives it the same, no tint.
                     selection
-                      ? "hover:bg-hover"
+                      ? selection.picked.includes(entry.id)
+                        ? "border-pick bg-pick/10 shadow-(--shadow-entry-danger)"
+                        : "hover:border-pick hover:shadow-(--shadow-entry-danger)"
                       : entry.watched
                         ? "bg-accent-soft focus-within:border-(--accent-line) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)"
                         : "focus-within:border-(--accent-line) hover:border-(--accent-line) hover:bg-accent-soft hover:shadow-(--shadow-entry-hover)",

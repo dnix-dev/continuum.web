@@ -310,17 +310,17 @@ export function EntryGrid({
                   selection
                     ? cn(
                         "bg-surface text-secondary hover:bg-hover",
-                        // A picked tile's border is the accent.
+                        // A picked tile is red: the border and a soft tint.
                         picked
-                          ? "shadow-[inset_0_0_0_1.5px_var(--accent)]"
-                          : "shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]",
+                          ? "bg-pick/10 shadow-[inset_0_0_0_1.5px_var(--pick)]"
+                          : "shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:shadow-[inset_0_0_0_1.5px_var(--pick)]",
                       )
                     : entry.watched
                       ? "bg-accent text-on-accent hover:bg-accent-hover"
                       : isNext
                         ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-selected"
                         : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-hover",
-                  picked && "outline-2 outline-offset-2 outline-accent",
+                  picked && "outline-2 outline-offset-2 outline-pick",
                 )}
               >
                 <span className="truncate">{text}</span>
@@ -363,7 +363,7 @@ export function EntryGrid({
                 {selection && picked && (
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-1 left-1.5 text-danger/70 [&_svg]:size-4"
+                    className="absolute bottom-1 left-1.5 text-pick [&_svg]:size-4"
                   >
                     <TrashIcon />
                   </span>

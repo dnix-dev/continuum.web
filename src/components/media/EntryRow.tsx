@@ -20,7 +20,6 @@ import {
   progressWords,
   rowTitle,
   isMovieType,
-  isReadType,
   canStop,
 } from "@/lib/entries";
 import { entryStatusOf } from "@/lib/status";
@@ -393,17 +392,14 @@ export function EntryRow({
     />
   );
   // Where the menu was, a picked entry shows it is for deleting.
-  const trash = selection && picked && (
+  const trash = selection && (
     <span
       aria-hidden="true"
-      className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-danger [&_svg]:size-4",
-        // On a poster tile the trash sits on the same tint as the library's ⋯ button.
-        // A chapter's row has the icon alone.
-        tile ? "bg-(--pill-bg)" : !isReadType(type) && "bg-hover",
-      )}
+      // The icon alone, in a row and on a tile.
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-pick [&_svg]:size-4"
     >
-      <TrashIcon />
+      {/* The place is kept when not picked, so the status doesn't move. */}
+      {picked && <TrashIcon />}
     </span>
   );
 
@@ -502,10 +498,10 @@ export function EntryRow({
             end={
               selection ? (
                 <span className="flex items-center gap-1 self-center">
-                  {trash}
                   <ListStatus
                     status={entry.watched ? "done" : next ? "progress" : "new"}
                   />
+                  {trash}
                 </span>
               ) : (
                 groupedMenu
@@ -576,14 +572,14 @@ export function EntryRow({
           {text}
           {nextPill}
         </label>
-        {trash}
         {!selection && groupedMenu}
-        {/* While picking, the status sits at the far right, after the trash. */}
+        {/* While picking, the status, then the trash at the far right. */}
         {selection && (
           <ListStatus
             status={entry.watched ? "done" : next ? "progress" : "new"}
           />
         )}
+        {trash}
       </div>
       {dialog}
     </>

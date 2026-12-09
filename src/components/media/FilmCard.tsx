@@ -98,7 +98,9 @@ export function FilmCard({
         renaming
           ? "rounded-none border-0"
           : picking
-            ? "border-transparent hover:bg-hover"
+            ? picked
+              ? "border-pick bg-pick/10 shadow-(--shadow-entry-danger)"
+              : "border-transparent hover:border-pick hover:shadow-(--shadow-entry-danger)"
             : cn(
                 "focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
                 next
