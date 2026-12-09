@@ -74,7 +74,11 @@ export function SearchResults({
   // The kinds ticked. Kept while you retype.
   const [filter, setFilter] = useState(EVERYTHING);
   const [sort, setSort] = useState<SearchSort>("best");
-  const sortSpace = useCompactSort([state, filter]);
+  const {
+    chips: chipsRef,
+    sort: sortRef,
+    compact: compactSort,
+  } = useCompactSort([state, filter]);
   const [layout] = useLayoutChoice("search");
 
   // In a collection, a film already in it is shown as there, not as addable.
@@ -283,7 +287,7 @@ export function SearchResults({
       {/* The kinds to show on the left; how the results are ordered and laid
           out on the right, on the same line. */}
       <div className="flex items-center gap-3">
-        <div ref={sortSpace.chips} className="min-w-0 flex-1">
+        <div ref={chipsRef} className="min-w-0 flex-1">
           <TypeChoices
             results={state.results}
             filter={filter}
@@ -291,12 +295,12 @@ export function SearchResults({
           />
         </div>
         <div
-          ref={sortSpace.sort}
+          ref={sortRef}
           className={cn(
             "w-56 max-lg:w-auto",
             SMALL_SELECT,
             // Out of room beside the chips: only "Sort", at any width.
-            sortSpace.compact && COMPACT_SORT,
+            compactSort && COMPACT_SORT,
             // As tall as the list / grid switch beside it (32px).
             "max-lg:[&_[role=combobox]]:!h-8",
             "shrink-0",

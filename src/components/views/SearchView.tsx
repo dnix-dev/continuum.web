@@ -87,7 +87,6 @@ export function SearchView({
     const incoming = view.name === "search" ? (view.query ?? "") : "";
     if (incoming === synced.current) return;
     synced.current = incoming;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuery(incoming);
     setEntered(incoming);
   }, [view]);
