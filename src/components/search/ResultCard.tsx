@@ -202,7 +202,7 @@ export function ResultRow({
               addedLabel={addedLabel}
               restore={restore}
               // One exact width for every state, so the chevron stands in the same place on each row.
-              className="w-44 shrink-0 justify-center px-3 whitespace-nowrap"
+              className="w-44 shrink-0 justify-center px-3 whitespace-nowrap max-[1024px]:h-8 max-[1024px]:min-h-8 max-[1024px]:w-36 max-[1024px]:px-2.5 max-[1024px]:text-[13px] max-[1024px]:[&_svg]:size-3.5"
             />
           </span>
         )}
@@ -277,7 +277,19 @@ export function ResultCard({
   children?: ReactNode;
 }) {
   // The same tile as the library's grid: the poster on top, the name and a
-  // line of facts below, and the Add button under them.
+  // line of facts below, and the Add button under them. A click anywhere else
+  // opens its details, with the Add button there too.
+  const [info, setInfo] = useState(false);
+  const action = {
+    result,
+    added,
+    adding,
+    busy,
+    onAdd,
+    onOpen,
+    addLabel,
+    addedLabel,
+  };
   const meta = [
     label ?? typeLabel(result.type),
     result.year,
@@ -288,13 +300,10 @@ export function ResultCard({
     .join(" · ");
   return (
     <article
-      // A title already in your library: the whole tile goes to its page, for a
-      // mouse. The button inside does the same for keyboards and screen readers.
-      onClick={added && onOpen ? onOpen : undefined}
-      className={cn(
-        "group relative flex min-w-0 flex-col rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:bg-surface focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:bg-surface hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
-        added && onOpen && "cursor-pointer",
-      )}
+      // The whole tile opens the details, for a mouse. The title does the same
+      // for keyboards and screen readers.
+      onClick={() => setInfo(true)}
+      className="group relative flex min-w-0 cursor-pointer flex-col rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:bg-surface focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:bg-surface hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none"
     >
       <span
         aria-hidden="true"
@@ -307,12 +316,17 @@ export function ResultCard({
           className="absolute inset-0 size-full rounded-none text-large-title"
         />
       </span>
-      <span className="absolute top-4 right-4 z-10">
-        <ResultInfo result={result} runtime={runtime} label={label} />
-      </span>
       <div className="mt-2.5 flex min-w-0 flex-col">
         <h2 className="text-[0.84375rem] leading-[1.3] font-semibold">
-          <Marquee>{result.title}</Marquee>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={`Details: ${result.title}`}
+            // Its `after` layer covers the tile; the Add button sits above it.
+            className="block w-full cursor-pointer rounded-sm text-left outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+          >
+            <Marquee>{result.title}</Marquee>
+          </button>
         </h2>
         {meta && (
           <p className="mt-[3px] truncate text-[0.75rem] text-secondary">
@@ -321,18 +335,34 @@ export function ResultCard({
         )}
       </div>
       {children ? (
-        <div className="mt-2.5 border-t border-border pt-3">{children}</div>
+        <div
+          onClick={(event) => event.stopPropagation()}
+          className="relative z-10 mt-2.5 cursor-auto border-t border-border pt-3"
+        >
+          {children}
+        </div>
       ) : (
-        <ResultAction
+        <div
+          onClick={(event) => event.stopPropagation()}
+          className="relative z-10 flex"
+        >
+          <ResultAction
+            {...action}
+            className="mt-2.5 h-auto min-h-10 w-full justify-center gap-1.5 px-2 py-2 text-sm leading-tight whitespace-nowrap max-[1024px]:min-h-8 max-[1024px]:py-1.5 max-[1024px]:text-[13px] [&_svg]:shrink-0 max-[1024px]:[&_svg]:size-3.5"
+          />
+        </div>
+      )}
+      {info && (
+        <ResultInfo
           result={result}
-          added={added}
-          adding={adding}
-          busy={busy}
-          onAdd={onAdd}
-          onOpen={onOpen}
-          addLabel={addLabel}
-          addedLabel={addedLabel}
-          className="mt-2.5 h-auto min-h-10 w-full justify-center py-2 text-sm leading-tight"
+          runtime={runtime}
+          label={label}
+          onClose={() => setInfo(false)}
+          footer={
+            children ? undefined : (
+              <ResultAction {...action} className="min-h-11 px-5" />
+            )
+          }
         />
       )}
     </article>

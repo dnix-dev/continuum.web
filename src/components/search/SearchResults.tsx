@@ -15,12 +15,18 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { isShortRuntime } from "@/lib/shortFilm";
 import { cn } from "@/lib/cn";
+import { SMALL_SELECT } from "@/components/views/smallControls";
+
+/** Sort without its value, whatever the width. */
+const COMPACT_SORT =
+  "w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only [&_[role=combobox]>span:first-child]:gap-1";
 import { typeInfo } from "@/lib/mediaTypes";
 import { sortResults, type SearchSort } from "@/lib/searchSort";
 import { SCOPE_HINTS, type SearchScope } from "@/lib/searchScope";
 import { ChapterPrompt } from "./ChapterPrompt";
 import { ResultCard, ResultRow } from "./ResultCard";
 import { TypeChoices, typesIn } from "./TypeFilter";
+import { useCompactSort } from "./useCompactSort";
 import { useRuntimes } from "./useRuntimes";
 import { useSeen } from "./useSeen";
 import { EVERYTHING, isTicked } from "@/lib/typeFilter";
@@ -68,6 +74,7 @@ export function SearchResults({
   // The kinds ticked. Kept while you retype.
   const [filter, setFilter] = useState(EVERYTHING);
   const [sort, setSort] = useState<SearchSort>("best");
+  const sortSpace = useCompactSort([state, filter]);
   const [layout] = useLayoutChoice("search");
 
   // In a collection, a film already in it is shown as there, not as addable.
@@ -263,14 +270,28 @@ export function SearchResults({
             : "Nothing from that year. Showing other years."}
         </p>
       )}
-      <TypeChoices
-        results={state.results}
-        filter={filter}
-        onChange={setFilter}
-      />
-      {/* How the results are ordered and laid out. */}
-      <div className="flex items-end justify-between gap-3">
-        <div className="w-56 max-w-[60%]">
+      {/* The kinds to show on the left; how the results are ordered and laid
+          out on the right, on the same line. */}
+      <div className="flex items-center gap-3">
+        <div ref={sortSpace.chips} className="min-w-0 flex-1">
+          <TypeChoices
+            results={state.results}
+            filter={filter}
+            onChange={setFilter}
+          />
+        </div>
+        <div
+          ref={sortSpace.sort}
+          className={cn(
+            "w-56 max-lg:w-auto",
+            SMALL_SELECT,
+            // Out of room beside the chips: only "Sort", at any width.
+            sortSpace.compact && COMPACT_SORT,
+            // As tall as the list / grid switch beside it (32px).
+            "max-lg:[&_[role=combobox]]:!h-8",
+            "shrink-0",
+          )}
+        >
           <Select
             prefix="Sort"
             size="lg"

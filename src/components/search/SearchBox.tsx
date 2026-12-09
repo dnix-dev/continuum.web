@@ -31,8 +31,8 @@ export function SearchBox({
         if (event.key === "Enter" && !event.nativeEvent.isComposing) onEnter();
       }}
       enterKeyHint="search"
-      // As tall as the tabs beside it (their track and padding make 48px).
-      className="h-12"
+      // As tall as the tabs beside it: 48px, and 36px below 1024px where they are smaller.
+      className="h-12 max-lg:h-9"
     />
   );
 }

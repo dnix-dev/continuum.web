@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/icons";
 import { CollectionFilmForm } from "@/components/media/CollectionFilmForm";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { SMALL_TABS } from "./smallControls";
 import { groupPill } from "@/components/group/groupPill";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
@@ -179,6 +180,7 @@ export function SearchView({
               }))}
               value={tab}
               onValueChange={setTab}
+              className={SMALL_TABS}
             />
           </div>
         )}
