@@ -28,7 +28,7 @@ export function Drawer({
         <Dialog.Backdrop className="fixed inset-0 bg-backdrop transition-opacity duration-(--dur-base) ease-(--ease) data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
           className={cn(
-            "fixed inset-y-0 left-0 w-(--sidebar-w) max-w-[85vw] overflow-hidden rounded-r-lg bg-glass shadow-lg backdrop-blur-glass transition-transform duration-(--dur-base) ease-(--ease) data-ending-style:-translate-x-full data-starting-style:-translate-x-full",
+            "fixed top-0 left-0 h-dvh w-(--sidebar-w) max-w-[85vw] overflow-hidden rounded-r-lg bg-glass shadow-lg backdrop-blur-glass transition-transform duration-(--dur-base) ease-(--ease) data-ending-style:-translate-x-full data-starting-style:-translate-x-full",
             className,
           )}
           onTouchStart={(e) => {

@@ -105,7 +105,7 @@ export function Sidebar({
       {/* The only part that scrolls. */}
       <div
         className={cn(
-          "mt-2.5 min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain border-t border-border pt-1.5 [&::-webkit-scrollbar]:hidden",
+          "mt-2.5 min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain border-t border-border pt-1.5 pb-4 [&::-webkit-scrollbar]:hidden",
           !collapsed && "px-3",
         )}
       >
