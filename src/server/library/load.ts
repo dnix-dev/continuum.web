@@ -77,6 +77,14 @@ export function toMediaItem(record: ItemRecord): MediaItem {
     groupId: groupIds[0],
     groupIds,
     tag: record.tag ?? undefined,
+    source:
+      record.sourceKey || record.sourceName || record.sourceUrl
+        ? {
+            key: record.sourceKey ?? undefined,
+            name: record.sourceName ?? undefined,
+            url: record.sourceUrl ?? undefined,
+          }
+        : undefined,
     notes: record.notes ?? undefined,
     rating: record.rating ?? undefined,
     addedAt: record.createdAt.getTime(),

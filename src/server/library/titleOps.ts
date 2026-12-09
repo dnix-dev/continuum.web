@@ -7,6 +7,7 @@ import type {
 import { buildCustomItem } from "@/lib/customMedia";
 import type { LibraryOp } from "@/lib/libraryOps";
 import { isCustomType, typeInfo } from "@/lib/mediaTypes";
+import { sourceKind } from "@/lib/sources";
 import type { MediaType } from "@/types/media";
 import {
   NotAllowed,
@@ -133,11 +134,23 @@ export async function applyTitleOp(
 
     case "updateItem": {
       const item = await ownItem(tx, userId, op.itemId);
+      // Only what is watched or read has somewhere it is watched or read.
+      if (op.source && !sourceKind(typeOf(item))) {
+        throw new NotAllowed("This type has no source.");
+      }
       await tx.libraryItem.update({
         where: { id: item.id },
         data: {
           notes: op.notes === "" ? null : op.notes,
           tag: op.tag,
+          // `null` clears all three parts; undefined leaves them alone.
+          ...(op.source === undefined
+            ? {}
+            : {
+                sourceKey: op.source?.key ?? null,
+                sourceName: op.source?.name ?? null,
+                sourceUrl: op.source?.url ?? null,
+              }),
           title: op.title,
           year: op.year,
           newestFirst: op.newestFirst,

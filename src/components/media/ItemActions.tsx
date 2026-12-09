@@ -7,18 +7,20 @@ import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { SelectToggle } from "@/components/ui/SelectToggle";
-import { TrashIcon } from "@/components/ui/icons";
+import { LinkIcon, TrashIcon } from "@/components/ui/icons";
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { typeLabel } from "@/lib/mediaTypes";
+import { sourceHeading, sourceKind } from "@/lib/sources";
 import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
 import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
+import { SourceDialog } from "./SourceDialog";
 import { TagMenu } from "./TagMenu";
 
-type Panel = "group" | "poster" | "delete";
+type Panel = "group" | "poster" | "source" | "delete";
 
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
@@ -81,7 +83,20 @@ export function ItemActions({
   };
   // A collection's films are tagged one by one, so its menu has no tag item.
   // Renaming is on the title itself, not in this menu.
-  const actions: MenuAction[] = [deleteFromLibrary];
+  // Where it is watched or read, for the types that are one or the other.
+  const kind = sourceKind(item.type);
+  const actions: MenuAction[] = [
+    ...(kind
+      ? [
+          {
+            label: sourceHeading(kind),
+            icon: <LinkIcon />,
+            onSelect: () => show("source"),
+          },
+        ]
+      : []),
+    deleteFromLibrary,
+  ];
 
   return (
     <div className="flex flex-col gap-3">
@@ -147,6 +162,14 @@ export function ItemActions({
         }
       />
       {open === "poster" && <PosterDialog item={item} onClose={close} />}
+      {open === "source" && kind && (
+        <SourceDialog
+          item={item}
+          kind={kind}
+          onClose={() => setOpen(null)}
+          returnFocus={menuButton}
+        />
+      )}
       {open === "group" && (
         <GroupPicker
           item={item}

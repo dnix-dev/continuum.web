@@ -1,4 +1,5 @@
 import type { CustomMediaInput } from "@/lib/customMedia";
+import type { ItemSource } from "@/lib/sources";
 import type { Groups } from "@/lib/group";
 import type { Entry, MediaItem } from "@/types/media";
 
@@ -84,6 +85,8 @@ export type LibraryOp =
       /** `null` clears a value; a missing field is left alone. */
       notes?: string | null;
       tag?: string | null;
+      /** Where it is watched or read; `null` clears all three parts. */
+      source?: ItemSource | null;
       title?: string;
       year?: number | null;
       newestFirst?: boolean;

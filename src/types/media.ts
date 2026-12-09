@@ -1,3 +1,4 @@
+import type { ItemSource } from "@/lib/sources";
 export type BuiltInType =
   | "series"
   | "movie"
@@ -52,6 +53,7 @@ export interface MediaItem {
   groupId?: string; // the first group the title is in
   groupIds?: string[]; // every group the title is in
   tag?: string; // "Live action", "Fan-made" and so on
+  source?: ItemSource; // where it is watched or read
   addedAt?: number; // when it was added to the library, in ms
   updatedAt?: number; // last change, in ms; the sidebar sorts by it
   newEntriesAt?: number; // when a film was last added to a collection, in ms

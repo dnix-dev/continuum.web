@@ -4,6 +4,13 @@ import { MAX_ENTRIES, type CustomMediaInput } from "@/lib/customMedia";
 import { isEntryNumber } from "@/lib/entryNumber";
 import type { LibraryOp, WatchedState } from "@/lib/libraryOps";
 import { BUILT_IN } from "@/lib/mediaTypes";
+import {
+  cleanUrl,
+  isEmptySource,
+  NAME_MAX,
+  SERVICE_KEYS,
+  type ItemSource,
+} from "@/lib/sources";
 import type { Entry, MediaType } from "@/types/media";
 
 export class InvalidInput extends Error {}
@@ -50,6 +57,24 @@ const optional = <T>(value: unknown, read: (v: unknown) => T) =>
 function clearable<T>(value: unknown, read: (v: unknown) => T) {
   if (value === undefined) return undefined;
   return value === null || value === "" ? null : read(value);
+}
+
+/** Where a title is watched or read: a known service, a name, a safe link. */
+function source(value: unknown): ItemSource | null {
+  const data = object(value);
+  const key = optional(data.key, (v) => text(v, 30, "source", 0)) || undefined;
+  check(
+    key === undefined || key === "other" || SERVICE_KEYS.includes(key),
+    "source",
+  );
+  const name =
+    optional(data.name, (v) => text(v, NAME_MAX, "source", 0)) || undefined;
+  const raw = optional(data.url, (v) => text(v, 500, "source", 0)) || undefined;
+  const url = raw === undefined ? undefined : cleanUrl(raw);
+  // A link that isn't a safe web address is refused, not dropped quietly.
+  check(raw === undefined || url !== undefined, "source");
+  const result = { key, name, url };
+  return isEmptySource(result) ? null : result;
 }
 
 function list<T>(value: unknown, read: (v: unknown) => T, max = MAX_ENTRIES) {
@@ -262,6 +287,7 @@ export function parseOp(value: unknown): LibraryOp {
         itemId: itemId(),
         notes: clearable(data.notes, (v) => text(v, 1000, "notes", 0)),
         tag: clearable(data.tag, (v) => text(v, 40, "tag")),
+        source: clearable(data.source, source),
         title: optional(data.title, (v) => text(v, 120, "title")),
         year: clearable(data.year, year),
         newestFirst: optional(data.newestFirst, flag),

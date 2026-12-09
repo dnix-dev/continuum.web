@@ -178,6 +178,10 @@ model LibraryItem {
   rating              Int?
   newestFirst         Boolean   @default(false)
   suggestionDismissed Boolean   @default(false)
+  /// Where the user watches or reads it: a known service, a name and a link.
+  sourceKey           String?   @db.VarChar(30)
+  sourceName          String?   @db.VarChar(60)
+  sourceUrl           String?   @db.VarChar(500)
   /// A chapter total you set below the source's, and the source's total then.
   /// Dropped from view only until the source goes past that.
   chapterLimit        Int?

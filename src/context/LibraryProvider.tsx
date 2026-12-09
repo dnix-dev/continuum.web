@@ -1,5 +1,6 @@
 "use client";
 
+import { isEmptySource, type ItemSource } from "@/lib/sources";
 import {
   createContext,
   useContext,
@@ -69,6 +70,8 @@ interface LibraryContextValue {
   /** Brings back source episodes you deleted, then fetches the list again. */
   restoreDeleted: (itemId: string, entryIds: string[]) => Promise<void>;
   setNotes: (itemId: string, notes: string) => void;
+  /** Where it is watched or read; nothing clears it. */
+  setSource: (itemId: string, source?: ItemSource) => void;
   updateDetails: (itemId: string, title: string, year?: number) => void;
   renameTitle: (itemId: string, title: string) => void;
   /** Shows a poster the server has already saved. */
@@ -472,6 +475,12 @@ export function LibraryProvider({
     send({ type: "updateItem", itemId, notes: notes || null });
   };
 
+  const setSource = (itemId: string, source?: ItemSource) => {
+    const next = isEmptySource(source) ? undefined : source;
+    updateItem(itemId, (item) => ({ ...item, source: next }));
+    send({ type: "updateItem", itemId, source: next ?? null });
+  };
+
   const setTag = (itemId: string, tag?: string) => {
     updateItem(itemId, (item) => ({ ...item, tag }));
     send({ type: "updateItem", itemId, tag: tag ?? null });
@@ -623,6 +632,7 @@ export function LibraryProvider({
         insertEntry,
         restoreDeleted,
         setNotes,
+        setSource,
         updateDetails,
         renameTitle,
         showPoster,
