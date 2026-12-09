@@ -41,14 +41,22 @@ export function GroupTitleCard({
   const facts = titleFacts(item);
   const { status, line, next } = facts;
   const done = status === "done";
+  // A movie's one date, when it was added or watched, goes beside the type,
+  // not under it: date only, no time.
+  const filmDate =
+    facts.film && (line?.label === "Added" || line?.label === "Watched")
+      ? done
+        ? item.entries.find((entry) => entry.watched)?.watchedAt
+        : item.addedAt
+      : undefined;
+  // A finished title's progress goes below the type, except a collection's.
+  const below = done && item.type !== "collection";
+  const dateBeside = filmDate !== undefined && line !== undefined;
 
   return (
     <article
       aria-label={item.title}
-      className={cn(
-        "relative isolate flex h-full flex-col rounded-[20px] border p-2 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none min-[720px]:p-2.5",
-        upNext ? "border-accent/25 bg-accent-soft" : "border-border bg-surface",
-      )}
+      className="group relative isolate flex h-full flex-col"
     >
       <button
         type="button"
@@ -56,7 +64,8 @@ export function GroupTitleCard({
         aria-label={`Open ${item.title}`}
         aria-pressed={selection ? selection.checked : undefined}
         className={cn(
-          "relative block aspect-2/3 w-full rounded-[16px] shadow-(--shadow-poster-row)",
+          "relative block aspect-2/3 w-full overflow-hidden rounded-md border-2 bg-hover shadow-(--shadow-media) transition-[translate,box-shadow,border-color] duration-150 ease-out group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
+          selection?.checked ? "border-accent" : "border-transparent",
           FOCUS,
         )}
       >
@@ -64,7 +73,7 @@ export function GroupTitleCard({
           id={item.id}
           title={item.title}
           src={item.posterUrl}
-          className="absolute inset-0 size-full rounded-[16px]"
+          className="absolute inset-0 size-full"
         />
         {upNext && !selection && (
           <NextTag className="absolute top-2.5 left-2.5" />
@@ -74,7 +83,7 @@ export function GroupTitleCard({
         </span>
       </button>
 
-      <div className="px-1 pt-3 pb-0.5">
+      <div className="pt-2.5">
         <h2 className="text-sm leading-5 font-bold min-[1024px]:text-[15px]">
           <button
             type="button"
@@ -83,7 +92,7 @@ export function GroupTitleCard({
             // Its `after` layer covers the card, so a click anywhere opens it;
             // only the Mark button sits above.
             className={cn(
-              "block w-full cursor-pointer rounded-sm text-left after:absolute after:inset-0 after:rounded-[20px]",
+              "block w-full cursor-pointer rounded-sm text-left after:absolute after:inset-0",
               FOCUS,
             )}
           >
@@ -94,21 +103,28 @@ export function GroupTitleCard({
             title's progress goes below the type instead. */}
         <div className="mt-1.5 flex items-center justify-between gap-2.5">
           <TypeChip>{facts.type}</TypeChip>
-          {facts.showProgress && !done && <Progress facts={facts} />}
+          {facts.showProgress && !below && <Progress facts={facts} />}
+          {dateBeside && line && (
+            <span className="min-w-0 truncate text-[12px] whitespace-nowrap text-muted">
+              {line.label}{" "}
+              <b className="font-semibold text-secondary">
+                {dateOnly(filmDate)}
+              </b>
+            </span>
+          )}
         </div>
-        {facts.showProgress && done && (
+        {facts.showProgress && below && (
           <div className="mt-2.5">
             <Progress facts={facts} />
           </div>
         )}
-        {line && (
+        {line && !dateBeside && (
           <DetailLine line={line} marquee className="mt-2 text-[12.5px]" />
         )}
       </div>
 
-      <div className="min-h-3 flex-1" />
       {next && !selection && (
-        <div className="relative z-10 px-0.5">
+        <div className="relative z-10 mt-2.5">
           <MarkNextButton
             item={item}
             onMarkNext={onMarkNext}
@@ -120,13 +136,24 @@ export function GroupTitleCard({
       {selection && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-4 right-4 z-20"
+          className="pointer-events-none absolute top-2.5 right-2.5 z-20"
         >
           <PickMark picked={selection.checked} large />
         </span>
       )}
     </article>
   );
+}
+
+/** "Dec 3", with the year when it isn't this one; no time of day. */
+function dateOnly(time: number | string) {
+  const date = new Date(time);
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(thisYear ? {} : { year: "numeric" }),
+  }).format(date);
 }
 
 /** "7 of 7" and "100%" on one line, the bar under them. */
@@ -139,7 +166,7 @@ function Progress({ facts }: { facts: TitleFacts }) {
         </span>
         <b className="text-primary">{facts.pct}%</b>
       </p>
-      <ProgressBar facts={facts} className="mt-1 w-full" />
+      <ProgressBar facts={facts} className="mt-0.5 w-full" />
     </div>
   );
 }
