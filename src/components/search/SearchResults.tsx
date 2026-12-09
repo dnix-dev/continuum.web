@@ -4,7 +4,7 @@ import { useState } from "react";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
-import { SortIcon } from "@/components/ui/icons";
+import { SearchIcon, SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { MediaCardSkeleton } from "@/components/ui/media-card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -236,6 +236,7 @@ export function SearchResults({
     return (
       <div role="status">
         <EmptyState
+          icon={<SearchIcon />}
           title="No results"
           description={
             // A collection has no switch to All, so only the spelling is left.

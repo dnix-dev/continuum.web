@@ -11,6 +11,8 @@ import {
   useSharedView,
 } from "@/components/shared-groups/SharedGroupList";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { LayersIcon } from "@/components/ui/icons";
 import type { GroupAnswer } from "@/server/sharing/searchGroups";
 
 // Waits a moment after typing, as the title search does.
@@ -84,14 +86,33 @@ export function SharedGroupSearch({
     );
   }
   if (reply.groups.length === 0) {
+    // A long query is cut short; the whole of it is in the tooltip.
+    const shown =
+      trimmed.length > 40 ? `${trimmed.slice(0, 40).trimEnd()}…` : trimmed;
     return (
-      <div className="flex flex-col items-center gap-3 text-center">
-        <p className="text-[14px] text-muted">
-          No shared groups match “{trimmed}”.
-        </p>
-        <Button variant="secondary" onClick={onClear}>
-          Clear search
-        </Button>
+      <div role="status">
+        <EmptyState
+          icon={<LayersIcon />}
+          title="No shared groups found"
+          description={
+            <>
+              Nothing matches{" "}
+              <b title={trimmed} className="font-semibold text-primary">
+                “{shown}”
+              </b>
+              . Check the spelling or try another group name.
+            </>
+          }
+          action={
+            <Button
+              variant="soft"
+              className="h-10 min-h-0 w-full rounded-[12px] px-[18px] text-[14.5px] font-semibold focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:w-auto"
+              onClick={onClear}
+            >
+              Clear search
+            </Button>
+          }
+        />
       </div>
     );
   }
