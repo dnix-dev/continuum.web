@@ -25,6 +25,7 @@ import { searchSources } from "@/server/search";
 import { catalogForResult, storeCatalog } from "@/server/search/catalog";
 import { fetchCatalog } from "@/server/search/index";
 import { sourceInfo } from "@/server/search/info";
+import { tmdbTrailer } from "@/server/search/trailer";
 import {
   searchTmdbMovies,
   tmdbCollectionFilms,
@@ -255,6 +256,33 @@ export async function fetchTitleInfo(
     return await sourceInfo(title.source as SourceName, title.externalId);
   } catch (error) {
     console.error("Title details failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
+ * The link to a title's trailer on YouTube; `null` when it has none or can't be
+ * asked. Only titles from TMDB (movies and shows) have one.
+ */
+export async function fetchTrailer(itemId: unknown): Promise<string | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string") return null;
+  // Filtered by user, and the source's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    select: { catalogTitle: { select: { source: true, externalId: true } } },
+  });
+  const title = item?.catalogTitle;
+  if (!title || title.source !== "TMDB" || !tmdbConfigured()) return null;
+  const [kind, id] = title.externalId.split(":");
+  // A collection has no videos of its own.
+  if ((kind !== "movie" && kind !== "tv") || !/^\d{1,10}$/.test(id))
+    return null;
+  if (!(await allowed(userId, "details"))) return null;
+  try {
+    return (await tmdbTrailer(kind, id)) ?? null;
+  } catch (error) {
+    console.error("Trailer lookup failed:", (error as Error).message);
     return null;
   }
 }

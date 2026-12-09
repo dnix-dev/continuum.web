@@ -19,6 +19,7 @@ import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
 import { AddSourceChip, SourceChip } from "./SourceChip";
 import { SourceDialog } from "./SourceDialog";
+import { TrailerLink, TrailerRow, useTrailer } from "./TrailerLink";
 import { TagMenu } from "./TagMenu";
 
 type Panel = "group" | "poster" | "source" | "delete";
@@ -86,6 +87,7 @@ export function ItemActions({
   // Renaming is on the title itself, not in this menu.
   // Where it is watched or read, for the types that are one or the other.
   const kind = sourceKind(item.type);
+  const trailer = useTrailer(item);
   const actions: MenuAction[] = [
     ...(kind
       ? [
@@ -139,6 +141,12 @@ export function ItemActions({
         phoneAction={
           // Up to 1024px the menu is not shown, so its actions are here outright.
           <div className="flex flex-col gap-2">
+            {/* From 720px the trailer is a chip beside the status instead. */}
+            <TrailerRow
+              url={trailer}
+              title={item.title}
+              className="min-[720px]:hidden"
+            />
             {kind && (
               <button
                 type="button"
@@ -168,6 +176,7 @@ export function ItemActions({
             )
           ) : undefined
         }
+        trailerControl={<TrailerLink url={trailer} title={item.title} />}
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={
           <ActionMenu

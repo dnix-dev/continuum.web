@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
+import { BoldNames } from "@/components/ui/BoldNames";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { BanIcon, CheckIcon, PlusIcon } from "@/components/ui/icons";
@@ -255,7 +256,12 @@ export function SourceDialog({
   return (
     <Modal
       title={sourceHeading(kind)}
-      description={`Just a reminder for ${item.title}. Only you see it.`}
+      description={
+        <>
+          Just a reminder for <BoldNames names={[item.title]} />. Only you see
+          it.
+        </>
+      }
       onClose={onClose}
       finalFocus={returnFocus}
       // The chosen tile, when there is a grid.

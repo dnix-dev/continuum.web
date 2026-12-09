@@ -56,6 +56,7 @@ export function MediaHeader({
   from,
   tagControl,
   sourceControl,
+  trailerControl,
   phoneAction,
 }: {
   item: MediaItem;
@@ -76,6 +77,8 @@ export function MediaHeader({
   tagControl?: ReactNode;
   /** Where it is watched or read, beside its status. */
   sourceControl?: ReactNode;
+  /** A link to the title's trailer, when it has one. */
+  trailerControl?: ReactNode;
   /** On a phone, in place of the menu: the one action, shown outright. */
   phoneAction?: ReactNode;
 }) {
@@ -270,7 +273,8 @@ export function MediaHeader({
               </>
             )}
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {/* One line, never wrapped: the source's name gives way first. */}
+          <div className="mt-1.5 flex min-w-0 flex-nowrap items-center gap-x-3 *:shrink-0">
             <StatusPill
               status={statusOf(item.entries)}
               size="md"
@@ -278,14 +282,14 @@ export function MediaHeader({
             />
             {/* A single movie is one film, so "0 of 1" says nothing. */}
             {total > 0 && item.type !== "movie" && (
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 shrink! items-center gap-2.5">
                 <div
                   role="progressbar"
                   aria-label={`${watched} of ${total} ${words.done}`}
                   aria-valuemin={0}
                   aria-valuemax={total}
                   aria-valuenow={watched}
-                  className="h-1.5 w-[60px] overflow-hidden rounded-[3px] bg-border min-[720px]:w-[140px]"
+                  className="h-1.5 w-[60px] min-w-4 shrink overflow-hidden rounded-[3px] bg-border min-[720px]:w-[140px]"
                 >
                   <div
                     className="h-full rounded-[3px] bg-accent"
@@ -298,7 +302,12 @@ export function MediaHeader({
                 </span>
               </div>
             )}
-            {sourceControl}
+            {sourceControl && (
+              <span className="flex min-w-0 shrink! items-center">
+                {sourceControl}
+              </span>
+            )}
+            {trailerControl}
             {tagControl}
             {item.custom && <Badge>Added by you</Badge>}
           </div>
