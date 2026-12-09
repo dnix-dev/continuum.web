@@ -80,19 +80,19 @@ test("the line under a title's name says which entry was last marked", () => {
   Object.assign(show.entries[1], { watched: true, watchedAt: day(2) });
   assert.match(
     lastChangedInfo(show)!,
-    /^Last changed to watched Episode 2 Two on Dec 2/,
+    /^Last changed to watched Episode 2 Two on <i>Dec 2/,
   );
 
   const book = item("manga", ["A", "B"], { progressAt: Date.parse(day(2)) });
   Object.assign(book.entries[0], { watched: true, watchedAt: day(2) });
   assert.match(
     lastChangedInfo(book)!,
-    /^Last changed to read Chapter 1 A on Dec 2/,
+    /^Last changed to read Chapter 1 A on <i>Dec 2/,
   );
 
   // A single film is already named above; a bulk mark names no entry.
   const film = item("movie", ["A"], { progressAt: Date.parse(day(2)) });
   Object.assign(film.entries[0], { watched: true, watchedAt: day(2) });
-  assert.match(lastChangedInfo(film)!, /^Last changed to watched on Dec 2/);
+  assert.match(lastChangedInfo(film)!, /^Last changed to watched on <i>Dec 2/);
   assert.equal(lastChangedInfo(item("series", ["One"])), null);
 });
