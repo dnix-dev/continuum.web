@@ -112,7 +112,17 @@ export async function catalogForResult(resultId: string) {
   if (stored && Date.now() - stored.fetchedAt.getTime() < FRESH_DAYS * DAY_MS) {
     return stored;
   }
-  return storeCatalog(await fetchCatalog(source, externalId));
+  try {
+    return await storeCatalog(await fetchCatalog(source, externalId));
+  } catch (error) {
+    // The source can't be reached, or no longer knows it: an older copy is
+    // still right for adding, so one title doesn't sink what asked for it.
+    if (stored) {
+      console.error("Catalog refresh failed, using the stored copy:", error);
+      return stored;
+    }
+    throw error;
+  }
 }
 
 /**
