@@ -1,20 +1,5 @@
-import { StatusMark } from "@/components/ui/StatusMark";
 import { CheckIcon, TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import type { Status } from "@/lib/status";
-
-/** A title's status as an icon alone, with no circle behind it. */
-export function PickStatus({ status }: { status: Status }) {
-  return (
-    <span className="inline-flex size-8 shrink-0 items-center justify-center text-secondary">
-      <StatusMark
-        status={status}
-        size="sm"
-        className="bg-transparent text-secondary [&>span]:size-6 [&>span>svg]:size-4"
-      />
-    </span>
-  );
-}
 
 /**
  * The pick on a title while titles are picked to leave the group: the round

@@ -101,11 +101,7 @@ export function GroupUpdates({
           }
           footer={
             titles.length > 0 && (
-              <Button
-                className={MODAL_BUTTON}
-                onClick={add}
-                disabled={adding}
-              >
+              <Button className={MODAL_BUTTON} onClick={add} disabled={adding}>
                 {adding ? "Adding…" : `Add ${count}`}
               </Button>
             )

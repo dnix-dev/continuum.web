@@ -1,15 +1,12 @@
 "use client";
 
 import { groupsOf, listNames } from "@/lib/membership";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupHeader } from "@/components/group/GroupHeader";
-import { GroupTitleTile } from "@/components/group/GroupTitleTile";
 import { GroupTitleCard } from "@/components/group/GroupTitleCard";
 import { GroupTitleRow } from "@/components/group/GroupTitleRow";
-import { useGridWide } from "@/components/group/useGridWide";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
-import { useMenuOpen } from "@/context/MenuOpenContext";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
@@ -21,13 +18,8 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
 import { groupMembers } from "@/lib/group";
+import { statusOf } from "@/lib/status";
 import type { Entry } from "@/types/media";
-
-/**
- * The two-column cards need this much room; narrower, their progress text runs
- * into the card's edge, so the poster tiles show instead.
- */
-const WIDE_CARDS_MIN = 900;
 
 /** The number of picked titles, in a white circle like the other counts. */
 function CountBadge({ count }: { count: number }) {
@@ -49,14 +41,6 @@ export function GroupView({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [layout] = useLayoutChoice("group");
-  // One chevron choice for every tile: open one, and they all open.
-  const [expanded, setExpanded] = useState(false);
-  // The grid follows the room it has, so the sidebar opening or closing counts:
-  // wide enough for the two-column cards, otherwise poster tiles.
-  const listRef = useRef<HTMLUListElement>(null);
-  // With the menu open over the page, the grid shows the library's tiles.
-  const menuOpen = useMenuOpen();
-  const wide = useGridWide(listRef, WIDE_CARDS_MIN) && !menuOpen;
   const rangePick = useRangePick(selecting);
   const members = groupMembers(library, id);
   if (!members.length) return null;
@@ -66,6 +50,10 @@ export function GroupView({ id }: { id: string }) {
   const ordered = Object.keys(ACTIONS).flatMap((action) =>
     members.filter((item) => typeInfo(item.type).action === action),
   );
+  // The first title not yet done is the one up next.
+  const upNextId = ordered.find(
+    (item) => statusOf(item.entries) !== "done",
+  )?.id;
 
   const toggle = (itemId: string) => {
     const order = ordered.map((item) => item.id);
@@ -194,14 +182,11 @@ export function GroupView({ id }: { id: string }) {
           <LayoutToggle name="group" />
         </div>
         <ul
-          ref={listRef}
           aria-label={`Titles in ${name}`}
           className={
             layout !== "grid"
-              ? "flex flex-col gap-2.5"
-              : wide
-                ? "grid items-stretch gap-5 min-[720px]:grid-cols-2"
-                : "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
+              ? "flex flex-col gap-3"
+              : "grid grid-cols-2 items-stretch gap-3 min-[720px]:grid-cols-4 min-[1024px]:grid-cols-5 min-[1024px]:gap-4"
           }
         >
           {ordered.map((item) => {
@@ -211,35 +196,19 @@ export function GroupView({ id }: { id: string }) {
                   onToggle: () => toggle(item.id),
                 }
               : undefined;
-            const onOpen = () =>
-              showView({ name: "media", id: item.id, from: id });
-            const onMarkNext = (entry: Entry) => quick.mark(item, entry);
+            const shared = {
+              item,
+              upNext: item.id === upNextId,
+              onOpen: () => showView({ name: "media", id: item.id, from: id }),
+              onMarkNext: (entry: Entry) => quick.mark(item, entry),
+              selection,
+            };
             return (
               <li key={item.id} className="min-w-0">
                 {layout !== "grid" ? (
-                  <GroupTitleRow
-                    item={item}
-                    onOpen={onOpen}
-                    onMarkNext={onMarkNext}
-                    selection={selection}
-                  />
-                ) : wide ? (
-                  <GroupTitleCard
-                    item={item}
-                    onOpen={onOpen}
-                    onMarkNext={onMarkNext}
-                    selection={selection}
-                  />
+                  <GroupTitleRow {...shared} />
                 ) : (
-                  <GroupTitleTile
-                    item={item}
-                    from={id}
-                    onOpen={onOpen}
-                    onMarkNext={onMarkNext}
-                    selection={selection}
-                    expanded={expanded}
-                    onExpandedChange={setExpanded}
-                  />
+                  <GroupTitleCard {...shared} />
                 )}
               </li>
             );

@@ -1,0 +1,187 @@
+import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
+import { Marquee } from "@/components/ui/Marquee";
+import { cn } from "@/lib/cn";
+import {
+  entryParts,
+  formatWhen,
+  getLastWatched,
+  progressWords,
+  watchedWhen,
+} from "@/lib/entries";
+import { getContinueFrom } from "@/lib/getContinueFrom";
+import { typeLabel } from "@/lib/mediaTypes";
+import { STATUS_LABEL, statusOf, type Status } from "@/lib/status";
+import type { MediaItem } from "@/types/media";
+
+/** What the list row and the grid card both say about a title, worked out once. */
+export function titleFacts(item: MediaItem) {
+  const status = statusOf(item.entries);
+  const film = item.type === "movie";
+  const total = item.entries.length;
+  const watched = item.entries.filter((entry) => entry.watched).length;
+  const words = progressWords(item.type);
+  const next = getContinueFrom(item);
+  const last = getLastWatched(item);
+
+  let line: { label: string; value: string } | undefined;
+  if (film) {
+    // A movie has one date to give: when it was watched, or when it was added.
+    const seen = item.entries.find((entry) => entry.watched);
+    const when =
+      status === "done" && seen
+        ? watchedWhen(seen)
+        : item.addedAt
+          ? formatWhen(item.addedAt)
+          : undefined;
+    if (when)
+      line = { label: status === "done" ? "Watched" : "Added", value: when };
+  } else {
+    // A collection says what was last watched; the rest, what comes next.
+    const pickLast = item.type === "collection" || !next;
+    const entry = pickLast ? last : next;
+    if (entry) {
+      line = {
+        label: pickLast ? words.last : "Continue from",
+        value: entryParts(item.type, entry).code,
+      };
+    }
+  }
+
+  return {
+    status,
+    film,
+    total,
+    watched,
+    pct: total ? Math.round((watched / total) * 100) : 0,
+    words,
+    next,
+    type: typeLabel(item.type),
+    line,
+    showProgress: !film && (total > 1 || status === "done"),
+  };
+}
+
+export type TitleFacts = ReturnType<typeof titleFacts>;
+
+const PILL: Record<Status, { icon: React.ReactNode; style: string }> = {
+  done: { icon: <DoneIcon />, style: "bg-accent text-on-accent" },
+  progress: {
+    icon: <BookmarkIcon />,
+    style: "bg-surface text-accent-hover ring-1 ring-accent/25 ring-inset",
+  },
+  new: { icon: <ClockIcon />, style: "bg-hover text-secondary" },
+};
+
+/** Where a title stands, in words and an icon. The same in the list and the grid. */
+export function GroupStatusPill({
+  status,
+  onPoster = false,
+}: {
+  status: Status;
+  /** On a grid poster: a solid white pill with a soft shadow. */
+  onPoster?: boolean;
+}) {
+  const { icon, style } = PILL[status];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5",
+        onPoster ? "h-7" : "h-[30px]",
+        onPoster && status !== "done"
+          ? cn(
+              "bg-(--pill-bg-solid) shadow-(--shadow-deck-pill) ring-0",
+              status === "progress"
+                ? "text-(--pill-ink)"
+                : "text-(--pill-ink-muted)",
+            )
+          : style,
+        onPoster && status === "done" && "shadow-(--shadow-deck-pill)",
+      )}
+    >
+      <span aria-hidden="true">{icon}</span>
+      {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+/** Marks the first title not yet done. */
+export function NextTag({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-[22px] shrink-0 items-center rounded-full bg-surface px-2 text-[11.5px] font-bold text-accent-hover ring-1 ring-accent/25 ring-inset",
+        className,
+      )}
+    >
+      Next
+    </span>
+  );
+}
+
+export function TypeChip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex h-[22px] shrink-0 items-center rounded-[7px] bg-hover px-2 text-[12px] font-semibold whitespace-nowrap text-secondary">
+      {children}
+    </span>
+  );
+}
+
+/** A 6px bar, with the words for screen readers. */
+export function ProgressBar({
+  facts,
+  className,
+}: {
+  facts: TitleFacts;
+  className?: string;
+}) {
+  return (
+    <span
+      role="progressbar"
+      aria-label={`${facts.watched} of ${facts.total} ${facts.words.done}`}
+      aria-valuemin={0}
+      aria-valuemax={facts.total}
+      aria-valuenow={facts.watched}
+      className={cn(
+        "block h-1.5 overflow-hidden rounded-[3px] bg-border",
+        className,
+      )}
+    >
+      <span
+        className="block h-full rounded-[3px] bg-accent"
+        style={{ width: `${facts.pct}%` }}
+      />
+    </span>
+  );
+}
+
+/** "Last watched: Chapter 3": the value in a heavier weight. */
+export function DetailLine({
+  line,
+  className,
+  marquee = false,
+}: {
+  line: NonNullable<TitleFacts["line"]>;
+  className?: string;
+  /** One line that slides when it is too long, in place of being cut off. */
+  marquee?: boolean;
+}) {
+  const text = (
+    <>
+      {line.label}:{" "}
+      <span className="font-semibold text-secondary">{line.value}</span>
+    </>
+  );
+  return (
+    <p className={cn("text-muted", className)}>
+      {marquee ? <Marquee>{text}</Marquee> : text}
+    </p>
+  );
+}
+
+/** The focus ring every row, card and button gets. */
+export const FOCUS =
+  "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
+
+/** The classes of the row's and the card's Mark button: 40px, wide as its slot. */
+export const MARK_BUTTON =
+  "h-10 min-h-0 w-full rounded-[12px] px-3 py-0 text-[14.5px] leading-none font-semibold whitespace-nowrap [&_svg]:size-[17px]";
