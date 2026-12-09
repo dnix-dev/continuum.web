@@ -51,7 +51,7 @@ export function SeasonGroup({
       {...props}
       responsive
       // As tall as the list / grid switch and Newest first on a desktop.
-      className="min-h-8 px-3 min-[720px]:min-h-12"
+      className="min-h-8 px-3 min-[1025px]:min-h-12"
       groupName={name}
     />
   );

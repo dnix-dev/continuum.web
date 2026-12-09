@@ -80,13 +80,16 @@ export function EntryList({
           <div className="flex items-center gap-2 max-[720px]:hidden">
             {/* As tall as the list / grid switch beside them. */}
             {sortable && (
-              <SortButton groupName={heading} className="min-h-12" />
+              <SortButton
+                groupName={heading}
+                className="min-h-8 min-[1025px]:min-h-12"
+              />
             )}
             {markable && (
               <MarkAllButton
                 {...props}
                 groupName={heading}
-                className="min-h-12"
+                className="min-h-8 min-[1025px]:min-h-12"
               />
             )}
           </div>

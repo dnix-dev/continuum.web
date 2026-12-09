@@ -65,7 +65,10 @@ export function SeasonList({
             <EntriesViewToggle total={props.entries.length} />
             <div className="max-[720px]:hidden">
               {/* As tall as the list / grid switch and the season buttons. */}
-              <SortButton groupName={heading} className="min-h-12" />
+              <SortButton
+                groupName={heading}
+                className="min-h-8 min-[1025px]:min-h-12"
+              />
             </div>
           </div>
           {menu.length > 0 && (
