@@ -10,7 +10,7 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { GroupPicker, titleMeta, type PickerRow } from "./GroupPicker";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
-import { useWide } from "./useWide";
+import { useWide } from "@/hooks/useWide";
 
 /**
  * Adds a title you already have, or goes to search for a new one. On a wide

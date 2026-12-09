@@ -1,6 +1,6 @@
 "use client";
 
-import { useWide } from "@/components/group/useWide";
+import { useWide } from "@/hooks/useWide";
 import { ViewToggle } from "@/components/ui/view-toggle";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useEntriesView } from "./useEntriesView";

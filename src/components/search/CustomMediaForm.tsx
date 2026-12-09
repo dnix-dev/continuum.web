@@ -25,10 +25,11 @@ import {
 
 const TITLE_REQUIRED = "Enter a title to continue.";
 
-const BUILT_IN_OPTIONS = Object.entries(BUILT_IN).map(([value, info]) => ({
-  value,
-  label: info.label,
-}));
+// The built-in types by what you do with them, in their own order.
+const builtIn = (action: "watch" | "read") =>
+  Object.entries(BUILT_IN)
+    .filter(([, info]) => info.action === action)
+    .map(([value, info]) => ({ value, label: info.label }));
 
 export function CustomMediaForm({
   initialTitle,
@@ -68,10 +69,30 @@ export function CustomMediaForm({
   const ownTypes = [...new Set(library.map((item) => item.type))].filter(
     isCustomType,
   );
-  const options = [
-    ...BUILT_IN_OPTIONS,
-    ...ownTypes.map((value) => ({ value, label: typeLabel(value) })),
-    { value: NEW_TYPE, label: "Custom type…" },
+  const groups = [
+    { label: "Video", options: builtIn("watch") },
+    { label: "Reading", options: builtIn("read") },
+    ...(ownTypes.length
+      ? [
+          {
+            label: "Your types",
+            options: ownTypes.map((value) => ({
+              value,
+              label: typeLabel(value),
+            })),
+          },
+        ]
+      : []),
+    {
+      options: [
+        {
+          value: NEW_TYPE,
+          label: "Custom type…",
+          icon: <PlusIcon />,
+          tone: "accent" as const,
+        },
+      ],
+    },
   ];
 
   const submit = (event: FormEvent) => {
@@ -133,7 +154,8 @@ export function CustomMediaForm({
             label="Type"
             size="field"
             labelClassName={FORM_LABEL}
-            options={options}
+            groups={groups}
+            sheet
             value={fields.type}
             onValueChange={(next) =>
               set({ type: next as CustomFields["type"] })

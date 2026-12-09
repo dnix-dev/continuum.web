@@ -2,7 +2,9 @@
 
 import { Combobox } from "@base-ui/react/combobox";
 import { Select as Base } from "@base-ui/react/select";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { useWide } from "@/hooks/useWide";
+import { SelectSheet } from "./SelectSheet";
 import { cn } from "@/lib/cn";
 import { FieldLabel } from "./FieldLabel";
 import { CheckIcon, ChevronDownIcon } from "./icons";
@@ -14,10 +16,13 @@ export interface SelectOption {
   /** Shown on the right, in tabular numbers. */
   count?: number;
   disabled?: boolean;
+  /** In the accent, for the one that adds something ("+ Custom type…"). */
+  tone?: "accent";
 }
 
 export interface SelectGroup {
-  label: string;
+  /** Left out, the group is only set off by its rule. */
+  label?: string;
   options: SelectOption[];
 }
 
@@ -100,6 +105,8 @@ interface Props {
   invalid?: boolean;
   /** Not at its default: tinted with the accent, so you can see what is filtering. */
   active?: boolean;
+  /** On a phone, open the options as a bottom sheet in place of a menu. */
+  sheet?: boolean;
   /** Show every option without a scrollbar, when there is room (a short list). */
   showAll?: boolean;
   autoFocus?: boolean;
@@ -140,6 +147,7 @@ export function Select({
   invalid,
   active,
   showAll,
+  sheet,
   autoFocus,
   className,
   ...rest
@@ -150,6 +158,11 @@ export function Select({
   const searchable = all.length > SEARCH_FROM;
   const empty = all.length === 0;
   const text = all.find((one) => one.value === value)?.label;
+  const form = size === "field";
+  // A phone opens the options as a sheet, drawn here instead of Base UI's menu.
+  const wide = useWide();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const phone = Boolean(sheet) && !wide && !searchable;
 
   const trigger = (
     <span
@@ -175,7 +188,11 @@ export function Select({
         className={cn("min-w-0 flex-1 truncate", prefix && "font-semibold")}
       >
         {/* Filled in by the control; the placeholder is muted. */}
-        <Value placeholder={placeholder} searchable={searchable} text={text} />
+        <Value
+          placeholder={placeholder}
+          searchable={searchable || phone}
+          text={text}
+        />
       </span>
     </span>
   );
@@ -228,7 +245,40 @@ export function Select({
         className,
       )}
     >
-      {searchable ? (
+      {phone ? (
+        <>
+          {label && labelText}
+          <button
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={sheetOpen}
+            aria-labelledby={label ? labelId : undefined}
+            aria-label={label ? undefined : rest["aria-label"]}
+            data-active={active || undefined}
+            data-popup-open={sheetOpen || undefined}
+            disabled={disabled}
+            autoFocus={autoFocus}
+            className={triggerClass}
+            onClick={() => setSheetOpen(true)}
+          >
+            {trigger}
+            {chevron}
+          </button>
+          {sheetOpen && (
+            <SelectSheet
+              title={label ?? rest["aria-label"] ?? "Options"}
+              options={options}
+              groups={groups}
+              value={value}
+              onSelect={(next) => {
+                onValueChange?.(next);
+                setSheetOpen(false);
+              }}
+              onClose={() => setSheetOpen(false)}
+            />
+          )}
+        </>
+      ) : searchable ? (
         <Combobox.Root
           items={items}
           {...common}
@@ -320,7 +370,11 @@ export function Select({
             >
               <Base.Popup
                 // Tall enough for all of them; only a short screen scrolls.
-                className={cn(POPUP, showAll ? POPUP_FULL : POPUP_HEIGHT)}
+                className={cn(
+                  POPUP,
+                  showAll ? POPUP_FULL : POPUP_HEIGHT,
+                  form && "rounded-[18px] p-1.5 shadow-(--shadow-pop)",
+                )}
               >
                 <Base.List>
                   {empty && (
@@ -329,20 +383,27 @@ export function Select({
                     </p>
                   )}
                   {options?.map((option) => (
-                    <Item key={option.value} option={option} />
+                    <Item key={option.value} option={option} form={form} />
                   ))}
                   {groups?.map((group, index) => (
                     <Base.Group
-                      key={group.label}
+                      key={group.label ?? index}
                       className={cn(
                         index > 0 && "mt-1 border-t border-border pt-1",
                       )}
                     >
-                      <Base.GroupLabel className={GROUP_LABEL}>
-                        {group.label}
-                      </Base.GroupLabel>
+                      {group.label && (
+                        <Base.GroupLabel
+                          className={cn(
+                            GROUP_LABEL,
+                            form && "px-3 pt-2.5 text-[11.5px]",
+                          )}
+                        >
+                          {group.label}
+                        </Base.GroupLabel>
+                      )}
                       {group.options.map((option) => (
-                        <Item key={option.value} option={option} />
+                        <Item key={option.value} option={option} form={form} />
                       ))}
                     </Base.Group>
                   ))}
@@ -356,13 +417,26 @@ export function Select({
   );
 }
 
-function Item({ option }: { option: SelectOption }) {
+function Item({
+  option,
+  form = false,
+}: {
+  option: SelectOption;
+  form?: boolean;
+}) {
   return (
     <Base.Item
       value={option.value}
       disabled={option.disabled}
       label={option.label}
-      className={cn("group", ITEM)}
+      className={cn(
+        "group",
+        ITEM,
+        option.tone === "accent" && "font-semibold text-accent-hover",
+        // The form look: 40px rows, 12px corners, the chosen one bold in the accent.
+        form &&
+          "min-h-10 rounded-[12px] px-3 text-[14.5px] data-selected:font-bold data-selected:text-accent-hover",
+      )}
     >
       <Base.ItemText className="contents">
         <Row option={option} />

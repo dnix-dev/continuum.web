@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { useWide } from "@/components/group/useWide";
+import { useWide } from "@/hooks/useWide";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { DoneIcon, GlobeIcon, TrashIcon } from "@/components/ui/icons";

@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { useRef, useState } from "react";
-import { useWide } from "@/components/group/useWide";
+import { useWide } from "@/hooks/useWide";
 import { ChevronDownIcon, LayersIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal/Modal";
 import { cn } from "@/lib/cn";

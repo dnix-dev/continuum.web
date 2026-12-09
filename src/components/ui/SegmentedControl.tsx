@@ -10,6 +10,7 @@ export function SegmentedControl<T extends string>({
   disabled,
   className,
   itemClassName,
+  ...aria
 }: {
   name: string;
   options: readonly { value: T; label: ReactNode }[];
@@ -18,9 +19,13 @@ export function SegmentedControl<T extends string>({
   disabled?: boolean;
   className?: string;
   itemClassName?: string;
+  "aria-labelledby"?: string;
+  "aria-label"?: string;
 }) {
   return (
     <div
+      role="radiogroup"
+      {...aria}
       className={cn(
         "grid auto-cols-fr grid-flow-col gap-1 rounded-md bg-bg p-1",
         className,
