@@ -10,7 +10,7 @@ import {
   type LibraryLayout,
 } from "@/components/views/useLibraryLayout";
 import { cn } from "@/lib/cn";
-import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
+import { rememberLayout } from "@/lib/layoutCookie";
 import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
 import type { SharedTitle } from "@/server/sharing/shared";
 import type { MediaType } from "@/types/media";
@@ -119,9 +119,7 @@ export function SharedTitles({
   const [off, setOff] = useState<MediaType[]>([]);
   const [layout, setLayout] = useLayoutChoice("shared", drawn);
   // For the next visit's first paint.
-  useEffect(() => {
-    document.cookie = `${SHARED_LAYOUT_COOKIE}=${layout}; path=/share; max-age=31536000; samesite=lax`;
-  }, [layout]);
+  useEffect(() => rememberLayout(layout), [layout]);
   const found = (Object.keys(BUILT_IN) as MediaType[]).filter((type) =>
     titles.some((title) => title.type === type),
   );

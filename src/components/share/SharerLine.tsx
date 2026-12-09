@@ -5,12 +5,15 @@ export function SharerLine({
   label,
   sharer,
   at,
+  you = false,
 }: {
   /** The words before the name, e.g. "Shared by". */
   label: string;
   sharer: { name: string; picture?: { src: string } };
   /** When it was shared, shown after the name. */
   at?: number;
+  /** The viewer's own: says "You" in place of the label and the name. */
+  you?: boolean;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-[9px] text-[13.5px] text-muted">
@@ -30,7 +33,13 @@ export function SharerLine({
         </span>
       )}
       <span className="truncate">
-        {label} <b className="font-semibold text-primary">{sharer.name}</b>
+        {you ? (
+          <b className="font-semibold text-primary">You shared this group</b>
+        ) : (
+          <>
+            {label} <b className="font-semibold text-primary">{sharer.name}</b>
+          </>
+        )}
       </span>
       {at !== undefined && (
         <>

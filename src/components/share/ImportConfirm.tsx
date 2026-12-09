@@ -58,7 +58,7 @@ export function ImportConfirm({
   // a new group follows by default. A group that follows someone else can't.
   const [follow, setFollow] = useState(!mergeInto || Boolean(mergeFollowsThis));
   const followId = useId();
-  const [view, setView] = useState<View>("list");
+  const [view, setView] = useState<View>("grid");
   const blocked = Boolean(mergeFollowsOther);
   const owned = titles.filter((title) => title.owned).length;
   const fresh = titles.length - owned;

@@ -42,7 +42,16 @@ export function SharedGroupView({
         canAdd ? "pb-24" : "pb-5",
       )}
     >
-      <SharerLine label="Shared by" sharer={sharer} at={group.sharedAt} />
+      {/* The way back sits at the right of the sharer's line, outside the card. */}
+      <div className="flex items-center justify-between gap-3">
+        <SharerLine
+          label="Shared by"
+          sharer={sharer}
+          at={group.sharedAt}
+          you={group.mine}
+        />
+        <BackButton />
+      </div>
 
       <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
         {titles.length > 0 && (
@@ -79,14 +88,8 @@ export function SharedGroupView({
           </ul>
           {group.mine && (
             <p className="mt-auto pt-3.5 text-sm text-secondary">
-              You shared this group, so it is already in your library.
+              It is already in your library.
             </p>
-          )}
-          {/* Nothing to add: the way back is still offered. */}
-          {!canAdd && (
-            <div className="mt-auto flex pt-3.5">
-              <BackButton />
-            </div>
           )}
           {canAdd && (
             <ImportGroup
@@ -133,8 +136,10 @@ export function SharedGroupView({
         <p className="mt-3 flex items-start gap-2 px-1 text-[12.5px] leading-[1.45] text-muted [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
           <InfoIcon />
           <span>
-            Only the titles are shared, not {sharer.name}&apos;s progress, notes
-            or self-added chapters. Updates later add new titles only.
+            Only the titles are shared, not{" "}
+            <b className="font-semibold text-primary">{sharer.name}</b>&apos;s
+            progress, notes or self-added chapters. Updates later add new titles
+            only.
           </span>
         </p>
       )}

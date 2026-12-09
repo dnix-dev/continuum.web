@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { importShared, previewImport } from "@/app/share/[token]/actions";
-import { BackButton } from "@/components/share/BackButton";
 import { ImportConfirm } from "@/components/share/ImportConfirm";
 import { CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -98,7 +97,6 @@ export function ImportGroup({
           </p>
         )}
         <div className="flex w-full gap-2">
-          <BackButton />
           <button
             ref={trigger}
             type="button"

@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from "react";
+import { rememberLayout } from "@/lib/layoutCookie";
 
 export type LibraryLayout = "list" | "grid";
 
 /**
  * Which page asks. Every page of the app shares one list or grid choice, so
- * changing it on one changes it everywhere; only the public share page, which
- * people see without an account, keeps its own.
+ * changing it on one changes it everywhere, the share page included.
  */
 export type LayoutKey =
   | "library"
@@ -17,57 +17,51 @@ export type LayoutKey =
   | "shared"
   | "categories";
 
-const scopeOf = (name: LayoutKey) => (name === "shared" ? "shared" : "app");
-const keyOf = (name: LayoutKey) => `continuum-${scopeOf(name)}-layout`;
-const changedOf = (name: LayoutKey) =>
-  `continuum-${scopeOf(name)}-layout-change`;
+const KEY = "continuum-app-layout";
+const CHANGED = "continuum-app-layout-change";
 // The choice made on All Library before the pages shared one.
 const LEGACY_KEY = "continuum-library-layout";
 
 // Used where storage is blocked, so the choice still holds for this visit.
-const fallback: Record<"app" | "shared", LibraryLayout> = {
-  app: "grid",
-  shared: "grid",
-};
-// What a page shows until a choice is made.
-const FIRST: Record<"app" | "shared", LibraryLayout> = { ...fallback };
+let fallback: LibraryLayout = "grid";
 
-function subscribe(name: LayoutKey, onChange: () => void) {
-  window.addEventListener(changedOf(name), onChange);
+function subscribe(onChange: () => void) {
+  window.addEventListener(CHANGED, onChange);
   window.addEventListener("storage", onChange);
   return () => {
-    window.removeEventListener(changedOf(name), onChange);
+    window.removeEventListener(CHANGED, onChange);
     window.removeEventListener("storage", onChange);
   };
 }
 
 /** Grid (the default) or list, remembered on this device for the whole app. */
 export function useLayoutChoice(
+  // Says which page asks; the choice itself is the same for all of them.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   name: LayoutKey = "library",
   /** What the server drew, where it read the cookie. */
   drawn?: LibraryLayout,
 ) {
-  const scope = scopeOf(name);
   const layout = useSyncExternalStore(
-    (onChange) => subscribe(name, onChange),
+    subscribe,
     () => {
       try {
         const saved =
-          localStorage.getItem(keyOf(name)) ??
-          (scope === "app" ? localStorage.getItem(LEGACY_KEY) : null);
-        return saved === "list" || saved === "grid" ? saved : FIRST[scope];
+          localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
+        return saved === "list" || saved === "grid" ? saved : "grid";
       } catch {
-        return fallback[scope];
+        return fallback;
       }
     },
-    () => drawn ?? FIRST[scope],
+    () => drawn ?? "grid",
   );
   const setLayout = (next: LibraryLayout) => {
-    fallback[scope] = next;
+    fallback = next;
     try {
-      localStorage.setItem(keyOf(name), next);
+      localStorage.setItem(KEY, next);
     } catch {}
-    window.dispatchEvent(new Event(changedOf(name)));
+    rememberLayout(next);
+    window.dispatchEvent(new Event(CHANGED));
   };
   return [layout, setLayout] as const;
 }
