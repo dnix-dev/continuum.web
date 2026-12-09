@@ -6,6 +6,7 @@ import { Poster } from "./Poster";
 import { FactGrid } from "./FactGrid";
 import { Overview } from "./Overview";
 import { SourceLink } from "./SourceLink";
+import { TrailerRow } from "./TrailerLink";
 
 export function InfoBody({
   info,
@@ -71,6 +72,7 @@ export function TitleInfoDialog({
   info,
   onRetry,
   withPoster,
+  trailer,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -80,6 +82,8 @@ export function TitleInfoDialog({
   onRetry: () => void;
   /** For a film in a list; a title's page already shows its poster. */
   withPoster?: boolean;
+  /** A link to the trailer, when there is one. */
+  trailer?: string | null;
 }) {
   if (!open) return null;
   const poster = withPoster ? info?.posterUrl : undefined;
@@ -118,6 +122,7 @@ export function TitleInfoDialog({
         className="flex flex-col gap-3"
       >
         <InfoBody info={info} onRetry={onRetry} />
+        <TrailerRow url={trailer ?? null} title={title} />
       </div>
     </Modal>
   );

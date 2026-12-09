@@ -163,6 +163,32 @@ export async function fetchEntryInfo(
   }
 }
 
+/** The link to the trailer of one film in your list; `null` if there is none. */
+export async function fetchEntryTrailer(
+  itemId: unknown,
+  entryId: unknown,
+): Promise<string | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string" || typeof entryId !== "string") {
+    return null;
+  }
+  // Filtered by user, and the film's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    include: ITEM_INCLUDE,
+  });
+  const row = item && rowsOf(item).find((other) => other.id === entryId);
+  const tmdbId = row?.entry.tmdbId;
+  if (!tmdbId || !tmdbConfigured() || !(await allowed(userId, "details")))
+    return null;
+  try {
+    return (await tmdbTrailer("movie", String(tmdbId))) ?? null;
+  } catch (error) {
+    console.error("Film trailer failed:", (error as Error).message);
+    return null;
+  }
+}
+
 /**
  * The source's chapter count for a comic or novel about to be added: 0 if it
  * doesn't know, `null` if it can't be asked.

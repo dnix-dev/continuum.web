@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { fetchEntryInfo } from "@/app/app/actions";
+import { fetchEntryInfo, fetchEntryTrailer } from "@/app/app/actions";
 import { savesSettled } from "@/context/saveQueue";
 import type { TitleInfo } from "@/lib/titleInfo";
 import { TitleInfoDialog } from "./TitleInfoDialog";
@@ -23,6 +23,8 @@ export function EntryInfoDialog({
   // `undefined` while loading, `null` if the source couldn't be asked.
   const [info, setInfo] = useState<TitleInfo | null>();
 
+  const [trailer, setTrailer] = useState<string | null>(null);
+
   const ask = useCallback(
     () =>
       // A film added a moment ago may still be on its way to the server.
@@ -35,6 +37,17 @@ export function EntryInfoDialog({
   useEffect(() => {
     void ask();
   }, [ask]);
+  // The trailer link is a bonus: it appears when found, and its absence says nothing.
+  useEffect(() => {
+    let current = true;
+    savesSettled()
+      .then(() => fetchEntryTrailer(itemId, entryId))
+      .catch(() => null)
+      .then((url) => current && setTrailer(url));
+    return () => {
+      current = false;
+    };
+  }, [itemId, entryId]);
 
   return (
     <TitleInfoDialog
@@ -44,6 +57,7 @@ export function EntryInfoDialog({
       title={title}
       sourceId={`tmdb:movie:${tmdbId}`}
       info={info}
+      trailer={trailer}
       onRetry={() => {
         setInfo(undefined);
         void ask();
