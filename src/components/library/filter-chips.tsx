@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
+import { cn } from "@/lib/cn";
 import { CloseIcon } from "@/components/ui/icons";
 import type { ActiveFilter, FilterKey } from "./use-active-filters";
 
@@ -44,6 +45,7 @@ export function FilterChips({
   visible,
   onRemove,
   focusFallback,
+  className,
 }: {
   filters: ActiveFilter[];
   /** How many titles pass the filters now, for the message after a removal. */
@@ -51,6 +53,7 @@ export function FilterChips({
   onRemove: (key: FilterKey) => void;
   /** Where focus goes when the last chip is removed. */
   focusFallback: () => void;
+  className?: string;
 }) {
   const buttons = useRef(new Map<FilterKey, HTMLButtonElement>());
   const [message, setMessage] = useState("");
@@ -77,7 +80,7 @@ export function FilterChips({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <ul className="contents" aria-label="Active filters">
         {filters.map((filter, index) => (
           <li key={filter.key} className="contents">

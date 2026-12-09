@@ -2,7 +2,13 @@
 
 import { cn } from "@/lib/cn";
 import { groupsOf, inGroup } from "@/lib/membership";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { ClearFiltersButton } from "@/components/library/clear-filters-button";
 import { LibraryList } from "@/components/library/library-list";
 import { FilteredEmpty } from "@/components/library/filtered-empty";
@@ -164,6 +170,30 @@ export function LibraryView({
     gridSize,
   );
   const toolbar = useRef<HTMLDivElement>(null);
+  // On a desktop the filters and Sort are 176px wide (224px on a wide screen).
+  // When they and the switch no longer fit one line, each hides its value and
+  // keeps only its name, so nothing drops to the next line.
+  const [compact, setCompact] = useState(false);
+  const fieldWidth = compact
+    ? "lg:w-auto min-[1400px]:w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only"
+    : "lg:w-44 min-[1400px]:w-56";
+  useLayoutEffect(() => {
+    const bar = toolbar.current;
+    if (!bar) return;
+    const measure = () => {
+      if (window.innerWidth < 1025) return setCompact(false);
+      const fields = bar.querySelectorAll("[data-filter]").length + 1;
+      const width = window.innerWidth >= 1400 ? 224 : 176;
+      const switchWidth =
+        bar.querySelector("[data-switch]")?.getBoundingClientRect().width ??
+        100;
+      setCompact(bar.clientWidth < fields * (width + 12) + switchWidth + 16);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, [fixedPage, tagList.length, groupList.length]);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
     () =>
@@ -257,26 +287,36 @@ export function LibraryView({
           switch on one line. */}
       <div
         ref={toolbar}
-        className="mb-2 flex flex-col gap-4 max-lg:flex-row max-lg:flex-wrap max-lg:items-center max-lg:gap-x-1 max-lg:gap-y-3"
+        className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-4 max-lg:gap-x-1 max-lg:gap-y-3"
       >
         {/* The same arrangement as the Monthly page: tabs on the left, sort
             and the list / grid switch on the right. */}
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3 max-lg:contents">
-          <StatusSwitch
-            value={filter.status}
-            onChange={(status) => setFilter({ ...filter, status })}
-            counts={statusCounts}
-          />
-          <div className="ml-auto flex items-center gap-3 max-lg:contents">
+        <div className="contents">
+          <div
+            className={cn(
+              "mt-1 max-lg:contents lg:order-1",
+              !fixedPage && "lg:basis-full",
+            )}
+          >
+            <StatusSwitch
+              value={filter.status}
+              onChange={(status) => setFilter({ ...filter, status })}
+              counts={statusCounts}
+            />
+          </div>
+          <div className="contents">
             <div
               className={cn(
-                "max-lg:order-1 max-lg:ml-auto lg:w-64",
+                // Always at the right end of its line, whatever the filters take.
+                "max-lg:order-1 max-lg:ml-auto lg:order-3 lg:ml-auto lg:shrink-0",
+                fieldWidth,
                 SMALL_SELECT,
               )}
             >
               <Select
                 prefix="Sort"
-                size="lg"
+                // The filters' height beside them; the tall one where there are none.
+                size={fixedPage ? "lg" : undefined}
                 leadingIcon={<SortIcon />}
                 aria-label="Sort by"
                 value={filter.sort}
@@ -286,7 +326,15 @@ export function LibraryView({
                 options={SORTS}
               />
             </div>
-            <div className={cn("max-lg:order-1", SMALL_TOGGLE)}>
+            <div
+              data-switch
+              className={cn(
+                "max-lg:order-1 lg:order-3",
+                // As tall as the filters (40px) beside them.
+                !fixedPage && "min-[1025px]:[&_button]:size-8",
+                SMALL_TOGGLE,
+              )}
+            >
               <LayoutToggle />
             </div>
           </div>
@@ -296,12 +344,15 @@ export function LibraryView({
         {!fixedPage && (
           <div
             className={cn(
-              "flex flex-wrap items-center gap-3 max-lg:contents max-lg:[&>:not(.max-w-full)]:order-2",
+              "contents max-lg:[&>:not(.max-w-full)]:order-2",
               SMALL_SELECT,
             )}
           >
             {!fixedPage && (
-              <div className="max-w-full lg:w-56">
+              <div
+                data-filter
+                className={cn("max-w-full lg:order-2", fieldWidth)}
+              >
                 <Select
                   prefix="Type"
                   active={filter.type !== "all"}
@@ -326,7 +377,10 @@ export function LibraryView({
               </div>
             )}
             {!fixedPage && (
-              <div className="max-w-full lg:w-56">
+              <div
+                data-filter
+                className={cn("max-w-full lg:order-2", fieldWidth)}
+              >
                 <Select
                   prefix="Year"
                   active={filter.year !== "all"}
@@ -349,7 +403,10 @@ export function LibraryView({
             )}
             {/* In the Groups view the tiles are the list of groups, so no menu. */}
             {groupList.length > 0 && !fixedPage && (
-              <div className="max-w-full lg:w-56">
+              <div
+                data-filter
+                className={cn("max-w-full lg:order-2", fieldWidth)}
+              >
                 <Select
                   prefix="Group"
                   active={filter.group !== "all"}
@@ -376,7 +433,10 @@ export function LibraryView({
               </div>
             )}
             {tagList.length > 0 && !fixedPage && (
-              <div className="max-w-full lg:w-56">
+              <div
+                data-filter
+                className={cn("max-w-full lg:order-2", fieldWidth)}
+              >
                 <Select
                   prefix="Tag"
                   active={!!filter.tag && filter.tag !== "all"}
@@ -392,10 +452,15 @@ export function LibraryView({
               </div>
             )}
             {!fixedPage && (
-              <ClearFiltersButton count={count} onClear={clearAll} />
+              <ClearFiltersButton
+                count={count}
+                onClear={clearAll}
+                className="lg:order-2"
+              />
             )}
             {!fixedPage && (
               <FilterChips
+                className="lg:order-4 lg:basis-full"
                 // The group filter is the page itself here, so it is no chip to drop.
                 filters={
                   groupsPage
