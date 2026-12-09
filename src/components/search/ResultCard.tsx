@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
 import { AddButton } from "@/components/layout/AddButton";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
 import { ResultInfo } from "@/components/search/ResultInfo";
 import { cn } from "@/lib/cn";
@@ -189,22 +189,6 @@ export function ResultRow({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          aria-expanded={more}
-          aria-label={`${more ? "Hide" : "Show"} details: ${result.title}`}
-          onClick={(event) => {
-            // The row's own click does this; once is enough.
-            event.stopPropagation();
-            setMore(!more);
-          }}
-          className={cn(
-            "inline-flex size-10 shrink-0 items-center justify-center self-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px] [&_svg]:transition-transform [&_svg]:duration-(--dur-fast)",
-            more && "[&_svg]:rotate-180",
-          )}
-        >
-          <ChevronDownIcon />
-        </button>
         {!children && (
           <span onClick={(event) => event.stopPropagation()}>
             <ResultAction
@@ -308,13 +292,13 @@ export function ResultCard({
       // mouse. The button inside does the same for keyboards and screen readers.
       onClick={added && onOpen ? onOpen : undefined}
       className={cn(
-        "group relative flex min-w-0 flex-col",
+        "group relative flex min-w-0 flex-col rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:bg-surface focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:bg-surface hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
         added && onOpen && "cursor-pointer",
       )}
     >
       <span
         aria-hidden="true"
-        className="relative block aspect-2/3 w-full overflow-hidden rounded-md bg-hover shadow-(--shadow-media) transition-[translate,box-shadow] duration-150 ease-out group-hover:-translate-y-[3px] group-hover:shadow-(--shadow-media-hover) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0"
+        className="relative block aspect-2/3 w-full overflow-hidden rounded-md bg-hover shadow-(--shadow-poster-row)"
       >
         <Poster
           id={result.id}
@@ -323,7 +307,7 @@ export function ResultCard({
           className="absolute inset-0 size-full rounded-none text-large-title"
         />
       </span>
-      <span className="absolute top-2 right-2 z-10">
+      <span className="absolute top-4 right-4 z-10">
         <ResultInfo result={result} runtime={runtime} label={label} />
       </span>
       <div className="mt-2.5 flex min-w-0 flex-col">
