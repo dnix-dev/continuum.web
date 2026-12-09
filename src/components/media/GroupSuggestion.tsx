@@ -8,7 +8,7 @@ import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 
 const BUTTON =
-  "h-10 min-h-0 flex-1 rounded-[12px] px-[18px] text-[14.5px] font-semibold focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:flex-none";
+  "h-10 min-h-0 flex-1 rounded-[12px] px-[18px] text-[14.5px] font-semibold focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:flex-none max-[1024px]:h-8 max-[1024px]:px-3.5 max-[1024px]:text-[13px]";
 
 /** Two small posters, one behind the other, with a link between them. */
 function Deck({ item, other }: { item: MediaItem; other?: MediaItem }) {
@@ -145,7 +145,7 @@ export function GroupSuggestion({
                 </>
               ) : (
                 <>
-                  <span className="[&_svg]:size-[17px]">
+                  <span className="[&_svg]:size-[17px] max-[1024px]:[&_svg]:size-4">
                     <LayersIcon />
                   </span>
                   {accept}
