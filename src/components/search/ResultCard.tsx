@@ -1,12 +1,15 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
 import { AddButton } from "@/components/layout/AddButton";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
+import { Marquee } from "@/components/ui/Marquee";
 import { ResultInfo } from "@/components/search/ResultInfo";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
-import { duration } from "@/lib/titleInfo";
+import { duration, facts } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
 
 /**
@@ -141,12 +144,21 @@ export function ResultRow({
   /** A question to answer before it can be added; replaces the button. */
   children?: ReactNode;
 }) {
+  const [more, setMore] = useState(false);
+  const rows = facts([
+    ["Type", label ?? typeLabel(result.type)],
+    ["Year", result.year],
+    ["Runtime", duration(runtime)],
+    ["Rating", result.rating && `${result.rating.toFixed(1)} / 10`],
+    ["Genres", result.genres?.join(", ")],
+  ]);
   return (
     <article
-      onClick={added && onOpen ? onOpen : undefined}
+      // A click anywhere on the row opens or closes its details.
+      onClick={() => setMore(!more)}
       className={cn(
-        "flex flex-col gap-3 rounded-lg bg-surface p-3 shadow-sm transition-shadow duration-(--dur-fast) ease-(--ease) hover:shadow-md",
-        added && onOpen && "cursor-pointer",
+        "flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        "cursor-pointer",
       )}
     >
       <div className="flex items-center gap-3">
@@ -177,24 +189,72 @@ export function ResultRow({
             </p>
           )}
         </div>
-        <ResultInfo result={result} runtime={runtime} label={label} />
+        <button
+          type="button"
+          aria-expanded={more}
+          aria-label={`${more ? "Hide" : "Show"} details: ${result.title}`}
+          onClick={(event) => {
+            // The row's own click does this; once is enough.
+            event.stopPropagation();
+            setMore(!more);
+          }}
+          className={cn(
+            "inline-flex size-10 shrink-0 items-center justify-center self-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px] [&_svg]:transition-transform [&_svg]:duration-(--dur-fast)",
+            more && "[&_svg]:rotate-180",
+          )}
+        >
+          <ChevronDownIcon />
+        </button>
         {!children && (
-          <ResultAction
-            result={result}
-            added={added}
-            adding={adding}
-            busy={busy}
-            onAdd={onAdd}
-            onOpen={onOpen}
-            addLabel={addLabel}
-            addedLabel={addedLabel}
-            restore={restore}
-            className="shrink-0"
-          />
+          <span onClick={(event) => event.stopPropagation()}>
+            <ResultAction
+              result={result}
+              added={added}
+              adding={adding}
+              busy={busy}
+              onAdd={onAdd}
+              onOpen={onOpen}
+              addLabel={addLabel}
+              addedLabel={addedLabel}
+              restore={restore}
+              // One exact width for every state, so the chevron stands in the same place on each row.
+              className="w-44 shrink-0 justify-center px-3 whitespace-nowrap"
+            />
+          </span>
         )}
       </div>
+      {more && (
+        <div
+          onClick={(event) => event.stopPropagation()}
+          className="flex cursor-auto flex-col gap-3 border-t border-border pt-3"
+        >
+          <p className="text-secondary">
+            {result.overview || "No description available."}
+          </p>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 min-[720px]:grid-cols-4">
+            {rows.map(({ label: name, value }) => (
+              <div
+                key={name}
+                className={
+                  name === "Genres" ? "col-span-full min-w-0" : "min-w-0"
+                }
+              >
+                <dt className="text-caption text-secondary">{name}</dt>
+                <dd className="font-semibold break-words text-primary">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
       {children && (
-        <div className="border-t border-border pt-3">{children}</div>
+        <div
+          onClick={(event) => event.stopPropagation()}
+          className="border-t border-border pt-3"
+        >
+          {children}
+        </div>
       )}
     </article>
   );
@@ -267,8 +327,8 @@ export function ResultCard({
         <ResultInfo result={result} runtime={runtime} label={label} />
       </span>
       <div className="mt-2.5 flex min-w-0 flex-col">
-        <h2 className="line-clamp-2 text-[0.84375rem] leading-[1.3] font-semibold break-words">
-          {result.title}
+        <h2 className="text-[0.84375rem] leading-[1.3] font-semibold">
+          <Marquee>{result.title}</Marquee>
         </h2>
         {meta && (
           <p className="mt-[3px] truncate text-[0.75rem] text-secondary">

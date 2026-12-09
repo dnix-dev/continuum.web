@@ -40,7 +40,7 @@ export function ResultInfo({
           type="button"
           aria-label={`Details: ${result.title}`}
           onClick={() => setOpen(true)}
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px]"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-(--pill-bg-solid) text-(--pill-ink) shadow-(--shadow-deck-pill) transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-surface focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px]"
         >
           <InfoIcon />
         </button>
