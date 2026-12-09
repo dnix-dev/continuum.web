@@ -27,7 +27,8 @@ const listOf = (types: BuiltInType[]) => {
 /** What can be typed in each, for the box's hint and the empty screen. */
 export const SCOPE_HINTS = {
   all: {
-    box: `Find ${[...WATCH_TYPES, ...READ_TYPES].map((type) => wordOf(type)).join(", ")}`,
+    // Both kinds at once, so it says so rather than listing every type.
+    box: "Find something to watch or read",
     kinds: `a ${listOf([...WATCH_TYPES, ...READ_TYPES])}`,
   },
   watch: {
