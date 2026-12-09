@@ -174,6 +174,7 @@ export function LibraryView({
   // When they and the switch no longer fit one line, each hides its value and
   // keeps only its name, so nothing drops to the next line.
   const [compact, setCompact] = useState(false);
+  const filtering = count > 0;
   const fieldWidth = compact
     ? "lg:w-auto min-[1400px]:w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only"
     : "lg:w-44 min-[1400px]:w-56";
@@ -187,13 +188,26 @@ export function LibraryView({
       const switchWidth =
         bar.querySelector("[data-switch]")?.getBoundingClientRect().width ??
         100;
-      setCompact(bar.clientWidth < fields * (width + 12) + switchWidth + 16);
+      // Without filters the tabs share the line with Sort and the switch.
+      const tabs = fixedPage
+        ? (bar.querySelector("[role=tablist]")?.getBoundingClientRect().width ??
+          0)
+        : 0;
+      setCompact(
+        bar.clientWidth <
+          fields * (width + 12) +
+            switchWidth +
+            tabs +
+            // "Clear filters" shares the line while a filter is on.
+            (filtering ? 140 : 0) +
+            16,
+      );
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(bar);
     return () => watch.disconnect();
-  }, [fixedPage, tagList.length, groupList.length]);
+  }, [fixedPage, filtering, tagList.length, groupList.length]);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
     () =>
@@ -295,7 +309,11 @@ export function LibraryView({
           <div
             className={cn(
               "mt-1 max-lg:contents lg:order-1",
-              !fixedPage && "lg:basis-full",
+              // With no filters the tabs give way to Sort and the switch, and
+              // scroll, so the switch never drops to a line of its own.
+              fixedPage
+                ? "lg:min-w-0 lg:flex-1 lg:overflow-x-auto"
+                : "lg:basis-full",
             )}
           >
             <StatusSwitch
@@ -315,8 +333,6 @@ export function LibraryView({
             >
               <Select
                 prefix="Sort"
-                // The filters' height beside them; the tall one where there are none.
-                size={fixedPage ? "lg" : undefined}
                 leadingIcon={<SortIcon />}
                 aria-label="Sort by"
                 value={filter.sort}
@@ -329,9 +345,9 @@ export function LibraryView({
             <div
               data-switch
               className={cn(
-                "max-lg:order-1 lg:order-3",
-                // As tall as the filters (40px) beside them.
-                !fixedPage && "min-[1025px]:[&_button]:size-8",
+                "max-lg:order-1 lg:order-3 lg:shrink-0",
+                // The same 40px as the filters, and as Sort.
+                "min-[1025px]:[&_button]:size-8",
                 SMALL_TOGGLE,
               )}
             >

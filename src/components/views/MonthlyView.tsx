@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { DayHeader, MonthRow } from "@/components/monthly/day-group";
 import { MonthSwitcher } from "@/components/monthly/month-switcher";
 import {
@@ -90,6 +90,33 @@ export function MonthlyView() {
   const [key, setKey] = useState(months[0]?.key ?? now);
   const month = months.find((m) => m.key === key);
   const [sort, setSort] = useState<MonthSort>("latest");
+  // On a desktop Sort is 176px wide (224px on a wide screen). When the tabs,
+  // Sort and the switch no longer fit one line, Sort hides its value and keeps
+  // only its name, so the switch doesn't drop to the next line.
+  const row = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  const hasMonth = Boolean(month);
+  useLayoutEffect(() => {
+    const bar = row.current;
+    if (!bar) return;
+    const measure = () => {
+      if (window.innerWidth < 1025) return setCompact(false);
+      const tabs = bar.firstElementChild as HTMLElement | null;
+      const switchWidth =
+        bar.querySelector("[data-switch]")?.getBoundingClientRect().width ??
+        100;
+      const sortWidth = window.innerWidth >= 1400 ? 224 : 176;
+      setCompact(
+        bar.clientWidth <
+          (tabs?.offsetWidth ?? 0) + sortWidth + switchWidth + 24,
+      );
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(bar);
+    if (bar.firstElementChild) watch.observe(bar.firstElementChild);
+    return () => watch.disconnect();
+  }, [hasMonth]);
   const [chosen, setKind] = useState<Kind>("all");
   // "Other" only exists in months that have some; elsewhere it falls back to All.
   const kind = chosen === "other" && !month?.other ? "all" : chosen;
@@ -145,10 +172,16 @@ export function MonthlyView() {
       {month ? (
         <>
           {/* What, then how */}
-          <div className="flex flex-wrap items-center justify-between gap-3 max-lg:gap-x-1.5">
+          <div
+            ref={row}
+            className="flex flex-wrap items-center justify-between gap-3 max-lg:gap-x-1.5 lg:flex-nowrap"
+          >
             <SegmentedTabs
               fullWidth={false}
-              className={cn("max-w-full", SMALL_TABS)}
+              className={cn(
+                "max-w-full lg:min-w-0 lg:overflow-x-auto",
+                SMALL_TABS,
+              )}
               aria-label="Show what you watched or read"
               items={[
                 {
@@ -192,11 +225,17 @@ export function MonthlyView() {
               read={month.read}
               className="lg:hidden"
             />
-            <div className="ml-auto flex items-center gap-3 max-lg:gap-1.5">
-              <div className={cn("lg:w-64", SMALL_SELECT)}>
+            <div className="ml-auto flex items-center gap-3 max-lg:gap-1.5 lg:shrink-0">
+              <div
+                className={cn(
+                  compact
+                    ? "min-[1400px]:w-auto lg:w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only"
+                    : "min-[1400px]:w-56 lg:w-44",
+                  SMALL_SELECT,
+                )}
+              >
                 <Select
                   prefix="Sort"
-                  size="lg"
                   leadingIcon={<SortIcon />}
                   aria-label="Sort by"
                   value={sort}
@@ -204,7 +243,10 @@ export function MonthlyView() {
                   options={SORTS}
                 />
               </div>
-              <div className={SMALL_TOGGLE}>
+              <div
+                data-switch
+                className={cn("min-[1025px]:[&_button]:size-8", SMALL_TOGGLE)}
+              >
                 <LayoutToggle />
               </div>
             </div>
