@@ -42,29 +42,26 @@ export function SidebarFooter({
       aria-label="Sign out"
       onClick={() => setLeaving(true)}
       className={cn(
-        "group flex h-12 items-center rounded-md text-muted transition-colors duration-150 outline-none hover:text-danger focus-visible:text-danger motion-reduce:transition-none",
+        "group flex h-12 items-center rounded-md text-pick transition-colors duration-150 outline-none motion-reduce:transition-none",
         // Open: the row is the highlight, 6px wider to the left than its icon
         // (as the account row is). The rail highlights only the 40px slot.
         collapsed
           ? "w-full"
-          : "-ml-1.5 w-[calc(100%+6px)] gap-3.5 pr-3 pl-1.5 hover:bg-danger/10 focus-visible:bg-danger/10 focus-visible:shadow-(--shadow-add-focus)",
+          : "-ml-1.5 w-[calc(100%+6px)] gap-3.5 pr-3 pl-1.5 hover:bg-pick/10 focus-visible:bg-pick/10 focus-visible:shadow-(--shadow-add-focus)",
       )}
     >
       <span
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-md transition-colors duration-150 motion-reduce:transition-none [&_svg]:size-5",
           collapsed &&
-            "group-hover:bg-danger/10 group-focus-visible:bg-danger/10 group-focus-visible:shadow-(--shadow-add-focus)",
+            "group-hover:bg-pick/10 group-focus-visible:bg-pick/10 group-focus-visible:shadow-(--shadow-add-focus)",
         )}
       >
         <LogoutIcon />
       </span>
       <span
         aria-hidden="true"
-        className={cn(
-          label,
-          "truncate text-sm font-semibold text-primary group-hover:text-danger group-focus-visible:text-danger",
-        )}
+        className={cn(label, "truncate text-sm font-semibold text-pick")}
       >
         Sign out
       </span>

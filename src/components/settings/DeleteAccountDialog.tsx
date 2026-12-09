@@ -82,7 +82,7 @@ export function DeleteAccountDialog({
               type="submit"
               form={formId}
               variant="danger"
-              className={MODAL_BUTTON}
+              className={`${MODAL_BUTTON} bg-pick text-on-pick`}
               disabled={busy}
             >
               {busy ? "Deleting…" : "Delete account"}

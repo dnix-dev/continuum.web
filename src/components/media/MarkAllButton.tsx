@@ -26,9 +26,26 @@ export function MarkAllButton({
   className?: string;
   onMark: (entries: Entry[], watched: boolean) => void;
 }) {
-  // While entries are picked to delete, there is nothing to mark.
-  const selecting = Boolean(useEntryEditing()?.selection);
-  if (!canMarkAll(entries) || selecting) return null;
+  const selection = useEntryEditing()?.selection;
+  if (!canMarkAll(entries)) return null;
+  // While entries are picked to delete there is nothing to mark: a season's or
+  // a range's button picks all of its entries, or lets them all go.
+  if (selection) {
+    if (!short && !responsive) return null;
+    const every = entries.every((entry) => selection.picked.includes(entry.id));
+    const ids = entries.map((entry) => entry.id);
+    return (
+      <Button
+        variant="soft"
+        // The same size as the bar's Select all, whatever the header gives Mark all.
+        className="ml-2 min-h-10 px-3.5 text-sm whitespace-nowrap"
+        aria-label={`${every ? "Deselect all" : "Select all"}: ${groupName}`}
+        onClick={() => selection.setMany(ids, !every)}
+      >
+        {every ? "Deselect all" : "Select all"}
+      </Button>
+    );
+  }
 
   const complete = entries.every((entry) => entry.watched);
   const { done } = progressWords(type);

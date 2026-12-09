@@ -26,6 +26,8 @@ export interface EntryEditing {
     noun: string;
     toggle: (entryId: string) => void;
     selectAll: () => void;
+    /** Picks these entries, or lets them go, such as a season's or a range's. */
+    setMany: (entryIds: string[], picked: boolean) => void;
     cancel: () => void;
     remove: () => void;
   };

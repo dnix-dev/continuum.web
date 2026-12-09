@@ -233,6 +233,13 @@ function MediaDetails({ item }: { item: MediaItem }) {
               itemId: item.id,
               picked: item.entries.map((entry) => entry.id),
             }),
+          setMany: (entryIds: string[], on: boolean) =>
+            setPicking({
+              ...selecting,
+              picked: on
+                ? [...new Set([...selecting.picked, ...entryIds])]
+                : selecting.picked.filter((id) => !entryIds.includes(id)),
+            }),
           cancel: () => setPicking(null),
           remove: deletePicked,
         }
