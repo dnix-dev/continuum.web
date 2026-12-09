@@ -27,7 +27,7 @@ const LEGACY_KEY = "continuum-library-layout";
 // Used where storage is blocked, so the choice still holds for this visit.
 const fallback: Record<"app" | "shared", LibraryLayout> = {
   app: "grid",
-  shared: "list",
+  shared: "grid",
 };
 // What a page shows until a choice is made.
 const FIRST: Record<"app" | "shared", LibraryLayout> = { ...fallback };
