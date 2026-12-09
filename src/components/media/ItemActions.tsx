@@ -76,7 +76,7 @@ export function ItemActions({
     label: "Delete from library",
     danger: true,
     icon: <TrashIcon />,
-    className: "font-semibold data-highlighted:bg-danger/10",
+    className: "font-semibold text-pick data-highlighted:bg-pick/10",
     onSelect: () => show("delete"),
   };
   // A collection's films are tagged one by one, so its menu has no tag item.
@@ -119,7 +119,7 @@ export function ItemActions({
           <button
             type="button"
             onClick={() => show("delete")}
-            className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-danger outline-none hover:bg-danger/10 focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+            className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-pick outline-none hover:bg-pick/10 focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
           >
             <TrashIcon />
             Delete from library
@@ -154,7 +154,7 @@ export function ItemActions({
           title="Delete from library?"
           message={
             <>
-              <div className="mb-3.5 flex items-center gap-3 rounded-[16px] bg-danger/10 px-3 py-2.5">
+              <div className="mb-3.5 flex items-center gap-3 rounded-[16px] bg-pick/10 px-3 py-2.5">
                 <Poster
                   id={item.id}
                   title={item.title}
@@ -188,6 +188,7 @@ export function ItemActions({
               Delete from library
             </>
           }
+          confirmClassName="bg-pick text-on-pick"
           onConfirm={remove}
           onCancel={() => setOpen(null)}
           returnFocus={menuButton}

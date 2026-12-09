@@ -141,11 +141,10 @@ export function ActionMenu({
                     key={action.label}
                     onClick={action.onSelect}
                     className={cn(
-                      cn(
-                        "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
-                        action.className ?? "data-highlighted:bg-hover",
-                      ),
+                      "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
                       action.danger && "text-danger",
+                      // Last, so an item can take another red.
+                      action.className ?? "data-highlighted:bg-hover",
                     )}
                   >
                     {action.icon}

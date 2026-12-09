@@ -191,7 +191,7 @@ export function GroupHeader({
               },
               {
                 icon: <TrashIcon />,
-                className: MENU_TILE,
+                className: `${MENU_TILE} text-pick`,
                 label: "Delete group and titles",
                 danger: true,
                 onSelect: () => show("delete"),
@@ -227,6 +227,7 @@ export function GroupHeader({
           title="Delete group?"
           message={`“${name}” and all ${members.length} of its titles will be removed. Their progress and notes will be lost.`}
           confirmLabel="Delete all"
+          confirmClassName="bg-pick text-on-pick"
           onConfirm={deleteAll}
           onCancel={() => setOpen(null)}
           returnFocus={menuButton}
