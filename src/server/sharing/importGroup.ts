@@ -30,7 +30,16 @@ export async function importSharedGroup(
     include: {
       memberships: {
         orderBy: { addedAt: "asc" },
-        include: { item: { include: { catalogTitle: true } } },
+        include: {
+          item: {
+            include: {
+              catalogTitle: {
+                include: { _count: { select: { entries: true } } },
+              },
+              _count: { select: { entries: true } },
+            },
+          },
+        },
       },
     },
   });
@@ -46,7 +55,16 @@ export async function importSharedGroup(
         ? [
             [
               item.catalogTitle.id,
-              { ...item.catalogTitle, from: item },
+              {
+                ...item.catalogTitle,
+                from: item,
+                // A comic the source lists no chapters for: the sharer's own
+                // chapter count, so it can be added with the same total.
+                chapters:
+                  item.catalogTitle._count.entries === 0
+                    ? item._count.entries || undefined
+                    : undefined,
+              },
             ] as const,
           ]
         : [],

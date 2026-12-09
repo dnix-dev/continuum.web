@@ -15,10 +15,11 @@ const count = (n: number) => `${n} new ${n === 1 ? "title" : "titles"}`;
  */
 export function CoverNote({
   group,
-  compact = false,
+  inline = false,
 }: {
   group: Pick<SharedGroupHit, "added" | "sameName" | "identicalGroup">;
-  compact?: boolean;
+  /** In the text beside a small cover, with its words, in place of on the posters. */
+  inline?: boolean;
 }) {
   if (group.added) return null;
   const note = group.sameName
@@ -42,19 +43,19 @@ export function CoverNote({
     <Popover.Root>
       <Popover.Trigger
         aria-label={`${note.heading}. Show details`}
-        title={compact ? note.heading : undefined}
         className={cn(
           // Above the entry's own link, which covers the whole of it.
-          "absolute top-1.5 left-1.5 z-10 inline-flex cursor-pointer items-center gap-1 rounded-full bg-(--pill-bg-solid) text-(--pill-ink) shadow-(--shadow-deck-pill) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3",
-          compact
-            ? "size-5 justify-center"
-            : "h-6 max-w-[calc(100%-0.75rem)] px-2 text-[11.5px] font-semibold",
+          "z-10 inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-(--pill-bg-solid) px-2 text-[11.5px] font-semibold text-(--pill-ink) shadow-(--shadow-deck-pill) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3",
+          inline
+            ? // A row's own: in the flow, with a ring since it sits on the card.
+              "relative max-w-full ring-1 ring-accent/25"
+            : "absolute top-1.5 left-1.5 max-w-[calc(100%-0.75rem)]",
         )}
       >
         <span aria-hidden="true" className="shrink-0">
           {note.icon}
         </span>
-        {!compact && <span className="truncate">{note.short}</span>}
+        <span className="truncate">{note.short}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner

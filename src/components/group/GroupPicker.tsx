@@ -30,7 +30,7 @@ export const titleMeta = (item: MediaItem) =>
 
 /**
  * Titles and groups with their covers, as a list or small boxes (the same
- * switch as elsewhere), to pick one. A search field is shown only when
+ * switch as elsewhere), to pick one, or several with `multiple`. A search field is shown only when
  * `onQuery` is given. Those already in the group are dimmed and tagged. Arrow
  * keys move the choice, as in any radio group.
  */
@@ -40,6 +40,7 @@ export function GroupPicker({
   onQuery,
   chosen,
   onChoose,
+  multiple = false,
   empty,
   layout,
   onLayout,
@@ -49,8 +50,12 @@ export function GroupPicker({
   query?: string;
   /** Given, a search field is shown above the titles. */
   onQuery?: (query: string) => void;
-  chosen: string;
+  /** The chosen id, or with `multiple` the chosen ids. */
+  chosen: string | string[];
+  /** Chooses the id; with `multiple`, switches it on or off. */
   onChoose: (id: string) => void;
+  /** Lets several be chosen: checkboxes instead of a radio group. */
+  multiple?: boolean;
   /** What to show when nothing matches. */
   empty: React.ReactNode;
   layout: "list" | "grid";
@@ -61,6 +66,9 @@ export function GroupPicker({
   const list = useRef<HTMLDivElement>(null);
   const pickable = rows.filter((row) => !row.inGroup);
   const grid = layout === "grid";
+  const isChosen = (id: string) =>
+    Array.isArray(chosen) ? chosen.includes(id) : id === chosen;
+  const anyChosen = Array.isArray(chosen) ? chosen.length > 0 : !!chosen;
 
   const move = (event: KeyboardEvent, id: string) => {
     const at = pickable.findIndex((row) => row.id === id);
@@ -73,7 +81,8 @@ export function GroupPicker({
     if (!step || !pickable.length) return;
     event.preventDefault();
     const next = pickable[(at + step + pickable.length) % pickable.length];
-    onChoose(next.id);
+    // One choice follows the arrows; several only move the focus.
+    if (!multiple) onChoose(next.id);
     list.current
       ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(next.id)}"]`)
       ?.focus();
@@ -110,7 +119,7 @@ export function GroupPicker({
       {rows.length ? (
         <div
           ref={list}
-          role="radiogroup"
+          role={multiple ? "group" : "radiogroup"}
           aria-label="Titles and groups"
           className={cn(
             // Only the list scrolls, and only up and down.
@@ -122,7 +131,7 @@ export function GroupPicker({
           )}
         >
           {rows.map(({ id, title, meta, posterUrl, covers, inGroup }) => {
-            const selected = id === chosen;
+            const selected = isChosen(id);
             const mark = (
               <span
                 aria-hidden="true"
@@ -175,14 +184,14 @@ export function GroupPicker({
               <button
                 key={id}
                 type="button"
-                role="radio"
+                role={multiple ? "checkbox" : "radio"}
                 data-id={id}
                 aria-checked={selected}
                 aria-disabled={inGroup || undefined}
                 tabIndex={
                   inGroup
                     ? -1
-                    : selected || (!chosen && id === pickable[0]?.id)
+                    : selected || (!anyChosen && id === pickable[0]?.id)
                       ? 0
                       : -1
                 }

@@ -16,6 +16,8 @@ export async function itemsFor(
     {
       source: string;
       externalId: string;
+      /** For a title the source has no chapters for: how many to add it with. */
+      chapters?: number;
       /** The sharer's title, for a picture the source lacks. */
       from: Parameters<typeof copyPoster>[2];
     }
@@ -41,6 +43,7 @@ export async function itemsFor(
         type: "addFromSearch",
         itemId: randomUUID(),
         resultId: `${catalog.source.toLowerCase()}:${catalog.externalId}`,
+        chapters: catalog.chapters,
       }),
     );
     if (!added?.id) throw new Error("title not added");

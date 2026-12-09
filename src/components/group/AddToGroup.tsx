@@ -31,7 +31,7 @@ export function AddToGroup({
   const formId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [chosen, setChosen] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
   const trigger = useRef<HTMLButtonElement>(null);
 
   // Titles with no group, and this group's own (shown, but not to be picked).
@@ -47,11 +47,18 @@ export function AddToGroup({
       inGroup: inGroup(item, groupId),
     }))
     .sort((a, b) => Number(a.inGroup) - Number(b.inGroup));
-  const picked = rows.find((row) => !row.inGroup && row.id === chosen);
+  // The whole library, not just the rows shown, so a choice survives a search.
+  const picked = library.filter(
+    (item) => chosen.includes(item.id) && !inGroup(item, groupId),
+  );
+  const toggle = (id: string) =>
+    setChosen((now) =>
+      now.includes(id) ? now.filter((one) => one !== id) : [...now, id],
+    );
 
   const start = () => {
     setQuery("");
-    setChosen("");
+    setChosen([]);
     setOpen(true);
   };
   const close = () => {
@@ -60,12 +67,18 @@ export function AddToGroup({
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!picked) return;
-    addToGroup(groupId, [picked.id]);
+    if (!picked.length) return;
+    addToGroup(
+      groupId,
+      picked.map((item) => item.id),
+    );
     show({
       variant: "success",
       title: "Added to group",
-      description: `${picked.title} to ${name}`,
+      description:
+        picked.length === 1
+          ? `${picked[0].title} to ${name}`
+          : `${picked.length} titles to ${name}`,
     });
     close();
   };
@@ -86,13 +99,18 @@ export function AddToGroup({
       rows={rows}
       query={query}
       onQuery={setQuery}
-      chosen={picked ? chosen : ""}
-      onChoose={setChosen}
+      chosen={chosen}
+      onChoose={toggle}
+      multiple
       layout={layout}
       onLayout={setLayout}
       empty={
         <>
-          <p>No titles match “{query.trim()}”.</p>
+          {query.trim() ? (
+            <p>No titles match “{query.trim()}”.</p>
+          ) : (
+            <p>Nothing in your library to add yet.</p>
+          )}
           {newTitle}
         </>
       }
@@ -107,10 +125,10 @@ export function AddToGroup({
     <Button
       type="submit"
       form={formId}
-      disabled={!picked}
+      disabled={!picked.length}
       className={`${MODAL_BUTTON} disabled:pointer-events-none`}
     >
-      Add to group
+      {picked.length > 1 ? `Add ${picked.length} titles` : "Add to group"}
     </Button>
   );
 

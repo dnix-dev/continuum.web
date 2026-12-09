@@ -348,7 +348,7 @@ export function ResultCard({
         >
           <ResultAction
             {...action}
-            className="mt-2.5 h-auto min-h-10 w-full justify-center gap-1.5 px-2 py-2 text-sm leading-tight whitespace-nowrap max-[1024px]:min-h-8 max-[1024px]:py-1.5 max-[1024px]:text-[13px] [&_svg]:shrink-0 max-[1024px]:[&_svg]:size-3.5"
+            className="mt-2.5 h-auto min-h-10 w-full justify-center gap-2 px-3 py-2 text-[13px] leading-tight whitespace-nowrap max-[1024px]:min-h-8 max-[1024px]:py-1.5 max-[1024px]:text-[13px] [&_svg]:shrink-0 max-[1024px]:[&_svg]:size-3.5"
           />
         </div>
       )}

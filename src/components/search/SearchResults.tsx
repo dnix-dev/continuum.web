@@ -185,7 +185,7 @@ export function SearchResults({
         aria-label="Searching"
         className={
           layout === "grid"
-            ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
+            ? "grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
             : "flex flex-col gap-3"
         }
       >
@@ -323,7 +323,7 @@ export function SearchResults({
         aria-label="Search results"
         className={
           layout === "grid"
-            ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
+            ? "grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
             : "flex flex-col gap-2"
         }
       >

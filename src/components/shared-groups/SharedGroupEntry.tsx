@@ -160,16 +160,16 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
     <div
       className={cn(
         frame,
-        "flex items-center gap-x-4 gap-y-3 rounded-[18px] p-3 max-[720px]:flex-wrap min-[720px]:h-[88px] min-[720px]:py-2.5 min-[720px]:pr-3.5",
+        "flex items-center gap-x-4 gap-y-3 rounded-[18px] p-3 max-[720px]:flex-wrap min-[720px]:min-h-[88px] min-[720px]:py-2.5 min-[720px]:pr-3.5",
       )}
     >
-      <span className="relative shrink-0">
-        <FanCover covers={group.covers} view="list" />
-        <CoverNote group={group} compact />
-      </span>
+      <FanCover covers={group.covers} view="list" />
       <div className="min-w-0 flex-1 max-[720px]:basis-[150px]">
         <Title group={group} className="text-[15.5px]" />
         <KindChips kinds={group.kinds} className="mt-1.5" />
+        <div className="mt-1.5 flex empty:hidden">
+          <CoverNote group={group} inline />
+        </div>
       </div>
       <div className="flex w-[150px] shrink-0 flex-col gap-[3px] text-[12.5px] text-muted max-[900px]:hidden">
         <Author
