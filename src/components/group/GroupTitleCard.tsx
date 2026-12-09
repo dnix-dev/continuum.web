@@ -8,6 +8,7 @@ import {
   NextTag,
   ProgressBar,
   titleFacts,
+  type TitleFacts,
   TypeChip,
 } from "@/components/group/titleParts";
 import { Poster } from "@/components/media/Poster";
@@ -39,6 +40,7 @@ export function GroupTitleCard({
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
   const { status, line, next } = facts;
+  const done = status === "done";
 
   return (
     <article
@@ -88,22 +90,17 @@ export function GroupTitleCard({
             <Marquee>{item.title}</Marquee>
           </button>
         </h2>
-        {/* The type on the left; the progress, if it has any, on the right. */}
+        {/* The type on the left and the progress on the right; a finished
+            title's progress goes below the type instead. */}
         <div className="mt-1.5 flex items-center justify-between gap-2.5">
           <TypeChip>{facts.type}</TypeChip>
-          {facts.showProgress && (
-            <div className="min-w-0 flex-1">
-              <p className="flex justify-between gap-1 text-[12px] whitespace-nowrap text-muted">
-                <span>
-                  <b className="text-primary">{facts.watched}</b> of{" "}
-                  {facts.total}
-                </span>
-                <b className="text-primary">{facts.pct}%</b>
-              </p>
-              <ProgressBar facts={facts} className="mt-1 w-full" />
-            </div>
-          )}
+          {facts.showProgress && !done && <Progress facts={facts} />}
         </div>
+        {facts.showProgress && done && (
+          <div className="mt-2.5">
+            <Progress facts={facts} />
+          </div>
+        )}
         {line && (
           <DetailLine line={line} marquee className="mt-2 text-[12.5px]" />
         )}
@@ -129,5 +126,20 @@ export function GroupTitleCard({
         </span>
       )}
     </article>
+  );
+}
+
+/** "7 of 7" and "100%" on one line, the bar under them. */
+function Progress({ facts }: { facts: TitleFacts }) {
+  return (
+    <div className="min-w-0 flex-1">
+      <p className="flex justify-between gap-1 text-[12px] whitespace-nowrap text-muted">
+        <span>
+          <b className="text-primary">{facts.watched}</b> of {facts.total}
+        </span>
+        <b className="text-primary">{facts.pct}%</b>
+      </p>
+      <ProgressBar facts={facts} className="mt-1 w-full" />
+    </div>
   );
 }
