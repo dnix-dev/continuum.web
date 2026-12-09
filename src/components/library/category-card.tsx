@@ -85,10 +85,10 @@ export function CategoryCard({
         "group flex flex-col gap-4 rounded-lg border border-border bg-surface px-[18px] pt-[18px] pb-4 shadow-(--shadow-category) outline-none",
         "max-lg:gap-2.5 max-lg:rounded-[calc(var(--radius-md)+2px)] max-lg:p-3",
         "transition-[translate,border-color,box-shadow,background-color] duration-150 ease-out",
-        "hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-(--shadow-category-hover)",
-        "active:translate-y-0 active:border-accent/30 active:bg-accent-soft/40",
+        "hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
+        "active:border-(--accent-line) active:bg-accent-soft/40",
         "focus-visible:shadow-(--shadow-add-focus)",
-        "motion-reduce:transition-colors motion-reduce:hover:translate-y-0",
+        "motion-reduce:transition-colors",
       )}
     >
       <div

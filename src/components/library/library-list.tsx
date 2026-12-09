@@ -77,10 +77,10 @@ export function LibraryList({
                   .join(", ")}
                 className={cn(
                   "group grid items-center gap-x-4 rounded-md border border-border bg-surface py-2 pr-3.5 pl-2.5 shadow-sm outline-none",
-                  "transition-[translate,border-color,box-shadow] duration-150 ease-out",
-                  "hover:-translate-y-px hover:border-accent/30 hover:shadow-(--shadow-category-hover)",
+                  "transition-[border-color,box-shadow] duration-150 ease-out",
+                  "hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
                   "focus-visible:shadow-(--shadow-add-focus)",
-                  "motion-reduce:transition-colors motion-reduce:hover:translate-y-0",
+                  "motion-reduce:transition-colors",
                   COLUMNS,
                 )}
               >

@@ -57,14 +57,14 @@ export function EntryRows({
                 "flex min-w-0 has-[>[data-full]]:col-span-full"
               : cn(
                   !isMovieType(type) && [
-                    "mx-3 rounded-[12px] transition-colors duration-(--dur-fast) ease-(--ease)",
+                    "mx-3 rounded-[12px] border border-transparent transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease)",
                     // A watched episode or chapter keeps the accent tint; others tint on hover.
                     // While picking, a row lights up in the plain hover colour.
                     selection
                       ? "hover:bg-hover"
                       : entry.watched
-                        ? "bg-accent-soft"
-                        : "hover:bg-accent-soft",
+                        ? "bg-accent-soft focus-within:border-(--accent-line) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)"
+                        : "focus-within:border-(--accent-line) hover:border-(--accent-line) hover:bg-accent-soft hover:shadow-(--shadow-entry-hover)",
                   ],
                 )
           }

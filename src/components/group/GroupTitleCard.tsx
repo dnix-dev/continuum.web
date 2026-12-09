@@ -46,7 +46,7 @@ export function GroupTitleCard({
     <article
       aria-label={item.title}
       className={cn(
-        "relative isolate flex h-full flex-col rounded-[20px] border p-2 transition-shadow duration-(--dur-fast) ease-(--ease) focus-within:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:p-2.5",
+        "relative isolate flex h-full flex-col rounded-[20px] border p-2 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none min-[720px]:p-2.5",
         upNext ? "border-accent/25 bg-accent-soft" : "border-border bg-surface",
       )}
     >

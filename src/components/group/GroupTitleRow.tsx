@@ -43,7 +43,7 @@ export function GroupTitleRow({
     <article
       aria-label={item.title}
       className={cn(
-        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-shadow duration-(--dur-fast) ease-(--ease) focus-within:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
+        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
         // Mobile: cover | text, then the footer across. A pick mark adds a column.
         selection
           ? "grid-cols-[auto_48px_minmax(0,1fr)]"
