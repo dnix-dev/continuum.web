@@ -125,7 +125,7 @@ export function GroupPicker({
             // Only the list scrolls, and only up and down.
             "[scrollbar-width:thin] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[16px] border border-border bg-raised",
             grid
-              ? "grid max-h-[320px] grid-cols-[repeat(auto-fill,minmax(112px,1fr))] content-start gap-2 p-2.5"
+              ? "grid max-h-[320px] grid-cols-[repeat(auto-fill,minmax(112px,1fr))] content-start gap-2 p-2.5 max-[640px]:grid-cols-3"
               : "max-h-[276px]",
             listClassName,
           )}
@@ -161,7 +161,7 @@ export function GroupPicker({
                 items={covers}
                 className={
                   grid
-                    ? "aspect-2/3 w-[50%] rounded-[10px] [&:not(:first-child)]:-ml-[37.5%]"
+                    ? "aspect-2/3 w-[50%] rounded-[10px] max-[640px]:w-[40%] [&:not(:first-child)]:-ml-[37.5%] max-[640px]:[&:not(:first-child)]:-ml-[30%]"
                     : "h-[52px] w-9 rounded-[8px] [&:not(:first-child)]:-ml-[25px]"
                 }
               />

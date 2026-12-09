@@ -28,7 +28,9 @@ import { useToast } from "@/components/ui/toast/ToastProvider";
 import { Locked } from "@/components/ui/Locked";
 import { useRangePick } from "@/hooks/useRangePick";
 import { useLibrary } from "@/context/LibraryProvider";
-import { listHeading } from "@/lib/entries";
+import { listHeading, rowTitle } from "@/lib/entries";
+import { BoldNames } from "@/components/ui/BoldNames";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { entryNoun } from "@/lib/customMedia";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { suggestGroup, type Suggestion } from "@/lib/group";
@@ -148,6 +150,8 @@ function MediaDetails({ item }: { item: MediaItem }) {
   const { show } = useToast();
   // A new, still empty note that was opened from the menu.
   const [addingNote, setAddingNote] = useState(false);
+  // The entry waiting on "are you sure?" before it is deleted.
+  const [removing, setRemoving] = useState<Entry | null>(null);
   const showNote = Boolean(item.notes) || addingNote;
   const {
     addEntry,
@@ -201,7 +205,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
     all: item.entries,
     rename: (entry: Entry, title: string) =>
       renameEntry(item.id, entry.id, title),
-    remove: marking.remove,
+    remove: setRemoving,
     move: (entryId: string, targetId: string) =>
       moveEntry(item.id, entryId, targetId),
     add: (season: number | undefined, number: number, title: string) =>
@@ -312,6 +316,24 @@ function MediaDetails({ item }: { item: MediaItem }) {
       </EntryEditingContext>
       <MarkingBar type={item.type} marking={marking} />
       {bulk.dialog}
+      {removing && (
+        <ConfirmDialog
+          title={`Delete ${rowTitle(item.type, removing)}?`}
+          message={
+            <>
+              <BoldNames names={[rowTitle(item.type, removing)]} /> will be
+              removed from {item.title}. Its progress and notes will be lost.
+            </>
+          }
+          confirmLabel="Delete"
+          confirmClassName="bg-pick text-on-pick"
+          onConfirm={() => {
+            marking.remove(removing);
+            setRemoving(null);
+          }}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
     </div>
   );
 }

@@ -55,6 +55,18 @@ export function LibraryList({
         [mode]()
         .slice(0, limit);
 
+  // Opened directly, a title in several groups lights only the first one listed.
+  const firstGroupWith = (itemId: string) => {
+    for (const row of rows) {
+      if (
+        row.kind === "group" &&
+        row.members.some((member) => member.id === itemId)
+      )
+        return row.id;
+    }
+    return undefined;
+  };
+
   const list = (
     // Rows are 56px apart whether opened or in the rail, so a title keeps its
     // height when the peek opens under the pointer.
@@ -89,8 +101,11 @@ export function LibraryList({
           row.kind === "item"
             ? view.name === "media" && view.id === id
             : (view.name === "group" && view.id === id) ||
+              // A title in several groups lights only the one it was opened from.
               (view.name === "media" &&
-                row.members.some((member) => member.id === view.id));
+                (view.from
+                  ? view.from === id
+                  : id === firstGroupWith(view.id)));
 
         return (
           <li key={id}>
