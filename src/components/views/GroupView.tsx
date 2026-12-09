@@ -74,7 +74,12 @@ export function GroupView({ id }: { id: string }) {
     show({
       variant: "success",
       title: "Removed from group",
-      description: `${ids.length} ${ids.length === 1 ? "title" : "titles"} from ${name}`,
+      description: (
+        <>
+          {ids.length} {ids.length === 1 ? "title" : "titles"} from{" "}
+          <BoldNames names={[name]} />
+        </>
+      ),
     });
     // Every title gone means the group is gone too.
     if (ids.length === members.length) {

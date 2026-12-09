@@ -1,5 +1,6 @@
 "use client";
 
+import { BoldNames } from "@/components/ui/BoldNames";
 import { inGroup } from "@/lib/membership";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
@@ -76,9 +77,16 @@ export function AddToGroup({
       variant: "success",
       title: "Added to group",
       description:
-        picked.length === 1
-          ? `${picked[0].title} to ${name}`
-          : `${picked.length} titles to ${name}`,
+        picked.length === 1 ? (
+          <>
+            <BoldNames names={[picked[0].title]} /> to{" "}
+            <BoldNames names={[name]} />
+          </>
+        ) : (
+          <>
+            {picked.length} titles to <BoldNames names={[name]} />
+          </>
+        ),
     });
     close();
   };

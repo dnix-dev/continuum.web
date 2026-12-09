@@ -1,5 +1,6 @@
 "use client";
 
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
@@ -145,7 +146,7 @@ export function SearchResults({
       show({
         variant: "success",
         title: "Added to group",
-        description: result.title,
+        description: <BoldNames names={[result.title]} />,
       });
       return;
     }

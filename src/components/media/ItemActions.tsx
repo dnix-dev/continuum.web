@@ -111,7 +111,12 @@ export function ItemActions({
           toast({
             variant: "success",
             title: "Removed from group",
-            description: `${item.title} from ${groups[groupId]}`,
+            description: (
+              <>
+                <BoldNames names={[item.title]} /> from{" "}
+                <BoldNames names={[groups[groupId]]} />
+              </>
+            ),
           });
         }}
         from={from}
