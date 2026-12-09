@@ -49,9 +49,6 @@ export function GroupTitleCard({
         ? item.entries.find((entry) => entry.watched)?.watchedAt
         : item.addedAt
       : undefined;
-  // A finished title's progress goes below the type, except a collection's
-  // and an anime's, which stay beside it.
-  const below = done && item.type !== "collection" && item.type !== "anime";
   const dateBeside = filmDate !== undefined && line !== undefined;
 
   return (
@@ -107,19 +104,14 @@ export function GroupTitleCard({
             <Marquee>{item.title}</Marquee>
           </button>
         </h2>
-        {/* The type on the left and the progress on the right; a finished
-            title's progress goes below the type instead. */}
+        {/* The type on the left and the progress on the right, on one line,
+            finished or not. */}
         <div className="mt-1.5 flex items-center justify-between gap-2.5">
           <TypeChip>{facts.type}</TypeChip>
-          {facts.showProgress && !below && (
+          {facts.showProgress && (
             <Progress facts={facts} neutral={!!selection} />
           )}
         </div>
-        {facts.showProgress && below && (
-          <div className="mt-2.5">
-            <Progress facts={facts} neutral={!!selection} />
-          </div>
-        )}
         {dateBeside && line && (
           // A single date, under the type: date only, no time.
           <p className="mt-2 truncate text-[12.5px] whitespace-nowrap text-muted">
