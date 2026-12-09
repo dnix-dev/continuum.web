@@ -604,3 +604,14 @@ li[data-settling] {
     }
   }
 }
+
+/* iPhone Safari zooms the page when a text box under 16px is focused. On
+   touch screens the boxes are at least 16px, so focusing one never zooms.
+   Not in a layer, so it wins over the size utilities. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
