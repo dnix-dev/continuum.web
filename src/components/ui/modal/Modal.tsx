@@ -10,6 +10,8 @@ const WIDTH = {
   sm: "sm:w-[min(25rem,calc(100vw-2rem))]",
   md: "sm:w-[min(32.5rem,calc(100vw-2rem))]",
   lg: "sm:w-[min(47.5rem,calc(100vw-2rem))]",
+  // For a dialog with two columns of its own.
+  wide: "sm:w-[min(60rem,calc(100vw-2rem))]",
   // Four fifths of the screen, for a dialog that holds a long list.
   xl: "sm:w-[80vw]",
 };
@@ -149,7 +151,7 @@ export function Modal({
                   </Dialog.Close>
                 </header>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-4 text-[0.90625rem] leading-[1.55] text-secondary sm:px-6 sm:pb-5">
+              <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-1 pb-4 text-[0.90625rem] leading-[1.55] text-secondary sm:px-6 sm:pb-5">
                 {children}
               </div>
               {(footer || footerStart) && (

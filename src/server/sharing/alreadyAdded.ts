@@ -1,20 +1,32 @@
-// Whether a shared group is already in someone's library. Imports are not
-// recorded per person, so it is read from what they have: a group of the same
-// name (ignoring case) holding every title shared. Deleting that group, or the
-// sharer adding a title, makes it addable again.
+// Whether a shared group is already in someone's library. It is when one of
+// their groups follows its link (it was imported and not unlinked since), so
+// the sharer adding a title later does not make it addable again; the group's
+// refresh button brings the new ones. Otherwise it is read from what they
+// have: a group of the same name (ignoring case) holding every title shared.
 import { db } from "@/server/db";
 
 /** Reads the person's groups once; then answers for any shared group. */
-export async function addedCheck(userId: string, only?: string) {
+export async function addedCheck(
+  userId: string,
+  only?: string,
+  /** With `only`: a group following this link counts, whatever it is called. */
+  token?: string,
+) {
   const groups = await db.group.findMany({
     orderBy: { id: "asc" },
     where: {
       userId,
-      ...(only && { name: { equals: only, mode: "insensitive" } }),
+      ...(only && {
+        OR: [
+          { name: { equals: only, mode: "insensitive" } },
+          ...(token ? [{ sourceToken: token }] : []),
+        ],
+      }),
     },
     select: {
       id: true,
       name: true,
+      sourceToken: true,
       memberships: {
         select: { item: { select: { catalogTitleId: true } } },
       },
@@ -23,16 +35,18 @@ export async function addedCheck(userId: string, only?: string) {
   const mine = groups.map((group) => ({
     id: group.id,
     name: group.name.toLowerCase(),
+    source: group.sourceToken,
     held: new Set(group.memberships.map(({ item }) => item.catalogTitleId)),
   }));
   // The id of their group that holds it, if one does.
-  const has = (name: string, catalogIds: string[]) =>
+  const has = (name: string, catalogIds: string[], link?: string) =>
     catalogIds.length > 0
-      ? mine.find(
+      ? ((link ? mine.find((group) => group.source === link) : undefined)?.id ??
+        mine.find(
           (group) =>
             group.name === name.toLowerCase() &&
             catalogIds.every((id) => group.held.has(id)),
-        )?.id
+        )?.id)
       : undefined;
   // The name of any of their groups that holds every one of these titles,
   // whatever it is called: nothing in the shared group would be new to them.
@@ -59,6 +73,7 @@ export async function alreadyAdded(
   userId: string,
   name: string,
   catalogIds: string[],
+  token?: string,
 ) {
-  return (await addedCheck(userId, name))(name, catalogIds);
+  return (await addedCheck(userId, name, token))(name, catalogIds, token);
 }

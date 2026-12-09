@@ -20,6 +20,10 @@ export type ImportResult =
 export async function importSharedGroup(
   userId: string,
   token: string,
+  options: {
+    /** Follow the creator for new titles. Left out: yes for a new group, no for a merge. */
+    follow?: boolean;
+  } = {},
 ): Promise<ImportResult> {
   const group = await db.group.findUnique({
     where: { shareToken: token },
@@ -49,7 +53,7 @@ export async function importSharedGroup(
     ),
   );
   if (titles.size === 0) return { ok: false, reason: "empty" };
-  if (await alreadyAdded(userId, group.name, [...titles.keys()])) {
+  if (await alreadyAdded(userId, group.name, [...titles.keys()], token)) {
     return { ok: false, reason: "added" };
   }
 
@@ -60,6 +64,12 @@ export async function importSharedGroup(
     // library does not end up with two groups of one name.
     const sameName = await sameNamedGroup(userId, group.name);
     const groupId = sameName?.id ?? randomUUID();
+    // A group follows one creator. One that follows someone else is left so;
+    // switching it is for the person to do, by unlinking first.
+    const followsOther = Boolean(
+      sameName?.sourceToken && sameName.sourceToken !== token,
+    );
+    const follow = !followsOther && (options.follow ?? !sameName);
     if (sameName) {
       await applyOp(
         userId,
@@ -80,10 +90,12 @@ export async function importSharedGroup(
         }),
       );
     }
-    await db.group.updateMany({
-      where: { id: groupId, userId },
-      data: { sourceToken: token },
-    });
+    if (follow) {
+      await db.group.updateMany({
+        where: { id: groupId, userId },
+        data: { sourceToken: token },
+      });
+    }
     // Counted anonymously, for the presets on the dashboard.
     await db.group.updateMany({
       where: { shareToken: token },
@@ -108,6 +120,11 @@ export type PreviewTitle = {
   posterUrl?: string;
   /** Done, ongoing (progress) or not started. */
   status: Status;
+  /**
+   * Only when it would join a group of theirs that has the same name: whether
+   * this title is added to that group (true), or is in it already (false).
+   */
+  joins?: boolean;
   /** Entries watched, and entries in all, as the title's own row counts them. */
   watched: number;
   total: number;
@@ -120,6 +137,10 @@ export type ImportPreview =
       /** The viewer's own titles first, then the new ones. */
       titles: PreviewTitle[];
       mergeInto?: string;
+      /** The group being merged into already follows this creator. */
+      mergeFollowsThis?: boolean;
+      /** ...or follows another: that creator's name, so following can't be switched. */
+      mergeFollowsOther?: string;
     }
   | { ok: false; reason: "gone" | "empty" | "own" | "added" };
 
@@ -151,7 +172,7 @@ export async function previewSharedGroup(
   );
   const catalogIds = [...shared.keys()];
   if (catalogIds.length === 0) return { ok: false, reason: "empty" };
-  if (await alreadyAdded(userId, group.name, catalogIds)) {
+  if (await alreadyAdded(userId, group.name, catalogIds, token)) {
     return { ok: false, reason: "added" };
   }
   const owned = await db.libraryItem.findMany({
@@ -159,6 +180,18 @@ export async function previewSharedGroup(
     include: ITEM_INCLUDE,
     orderBy: { id: "asc" },
   });
+  // A same-named group of theirs takes the titles: which it holds already.
+  const same = await sameNamedGroup(userId, group.name);
+  const held = same
+    ? new Set(
+        (
+          await db.groupMembership.findMany({
+            where: { groupId: same.id },
+            select: { item: { select: { catalogTitleId: true } } },
+          })
+        ).map(({ item }) => item.catalogTitleId),
+      )
+    : undefined;
   // Name, kind, year, poster and progress, as the viewer sees them.
   const kept: PreviewTitle[] = owned.map((item) => {
     const catalog = item.catalogTitle;
@@ -170,6 +203,7 @@ export async function previewSharedGroup(
       type: typeLabel(typeOf(item)),
       year: item.year ?? catalog?.year ?? undefined,
       posterUrl: item.posterUrl ?? catalog?.posterUrl ?? undefined,
+      joins: held ? !held.has(item.catalogTitleId) : undefined,
       status: statusOf(entries),
       watched: entries.filter((entry) => entry.watched).length,
       total: entries.length,
@@ -185,23 +219,33 @@ export async function previewSharedGroup(
         id,
         owned: false,
         name: catalog.title,
-        type: typeLabel(
-          (item.type ?? catalog.type).toLowerCase() as MediaType,
-        ),
+        type: typeLabel((item.type ?? catalog.type).toLowerCase() as MediaType),
         year: catalog.year ?? undefined,
         posterUrl: posterFor(item, token),
+        joins: held ? true : undefined,
         status: "new",
         watched: 0,
         total: 0,
       },
     ];
   });
-  const same = await sameNamedGroup(userId, group.name);
+  // Who the group being merged into follows, if someone else than this creator.
+  const other =
+    same?.sourceToken && same.sourceToken !== token
+      ? ((
+          await db.group.findUnique({
+            where: { shareToken: same.sourceToken },
+            select: { user: { select: { name: true } } },
+          })
+        )?.user.name ?? "another creator")
+      : undefined;
   return {
     ok: true,
     name: group.name,
     titles: [...kept, ...fresh],
     mergeInto: same?.name,
+    mergeFollowsThis: same ? same.sourceToken === token : undefined,
+    mergeFollowsOther: other,
   };
 }
 
@@ -210,6 +254,6 @@ function sameNamedGroup(userId: string, name: string) {
   return db.group.findFirst({
     where: { userId, name: { equals: name, mode: "insensitive" } },
     orderBy: { id: "asc" },
-    select: { id: true, name: true },
+    select: { id: true, name: true, sourceToken: true },
   });
 }

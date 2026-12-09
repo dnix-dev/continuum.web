@@ -17,7 +17,7 @@ export function CoverNote({
   group,
   compact = false,
 }: {
-  group: SharedGroupHit;
+  group: Pick<SharedGroupHit, "added" | "sameName" | "identicalGroup">;
   compact?: boolean;
 }) {
   if (group.added) return null;

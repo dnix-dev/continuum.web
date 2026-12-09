@@ -6,6 +6,7 @@ import { SharerLine } from "@/components/share/SharerLine";
 import { Button } from "@/components/ui/Button";
 import { RefreshIcon } from "@/components/ui/icons";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { cn } from "@/lib/cn";
@@ -25,6 +26,7 @@ export function GroupUpdates({
   onUnlink: () => void;
 }) {
   const { updatable, reload } = useLibrary();
+  const { show, dismiss } = useToast();
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState<Found>();
   const [adding, setAdding] = useState(false);
@@ -32,14 +34,48 @@ export function GroupUpdates({
 
   if (!updatable.has(groupId)) return null;
 
+  // Only new titles need an answer, so only they open the panel; the rest is
+  // said in a toast.
   const check = async () => {
     setFound(undefined);
-    setOpen(true);
+    const id = show({ variant: "loading", title: "Checking for new titles…" });
+    let result: Found;
     try {
-      setFound(await checkNewTitles(groupId));
+      result = await checkNewTitles(groupId);
     } catch {
-      setFound({ ok: false, reason: "failed" });
+      result = { ok: false, reason: "failed" };
     }
+    setFound(result);
+    if (!result.ok) {
+      if (result.reason === "gone") {
+        show({
+          id,
+          variant: "info",
+          title: "The creator has stopped sharing this group",
+        });
+        // The button goes with it.
+        reload();
+      } else {
+        show({
+          id,
+          variant: "error",
+          title: "That didn’t work",
+          description: "Please try again.",
+        });
+      }
+      return;
+    }
+    if (result.titles.length === 0) {
+      show({
+        id,
+        variant: "success",
+        title: "You’re up to date",
+        description: "The group’s creator hasn’t added any new titles.",
+      });
+      return;
+    }
+    dismiss(id);
+    setOpen(true);
   };
 
   const close = () => {

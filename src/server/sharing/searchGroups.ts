@@ -143,6 +143,7 @@ function toHits(
           has(
             group.name,
             shareable.map((title) => title.catalogId),
+            group.shareToken ?? undefined,
           ),
         ),
         sameName: has.sameName(

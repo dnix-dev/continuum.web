@@ -4,7 +4,7 @@
 import type { MediaType } from "@/types/media";
 import { db } from "@/server/db";
 import { posterFor } from "@/server/sharing/posters";
-import { alreadyAdded } from "@/server/sharing/alreadyAdded";
+import { addedCheck } from "@/server/sharing/alreadyAdded";
 
 export type SharedTitle = {
   id: string;
@@ -32,6 +32,10 @@ export type SharedGroup = {
   added: boolean;
   /** The viewer's group that holds it, to open from this page. */
   addedGroupId?: string;
+  /** A group of the viewer's with this name that lacks some of these titles. */
+  sameName?: { name: string; fresh: number };
+  /** Another group of the viewer's that holds every one of these titles. */
+  identicalGroup?: string;
   /** The viewer is the one who shared it: there is nothing to add. */
   mine: boolean;
 };
@@ -111,18 +115,20 @@ export async function loadSharedGroup(
     ];
   });
 
-  const addedGroupId =
+  const catalogIds = group.memberships.flatMap(({ item }) =>
+    item.catalogTitleId && !item.customTypeId ? item.catalogTitleId : [],
+  );
+  const has =
     viewerId && group.userId !== viewerId
-      ? await alreadyAdded(
-          viewerId,
-          group.name,
-          group.memberships.flatMap(({ item }) =>
-            item.catalogTitleId && !item.customTypeId
-              ? item.catalogTitleId
-              : [],
-          ),
-        )
+      ? await addedCheck(viewerId)
       : undefined;
+  const addedGroupId = has?.(group.name, catalogIds, token);
+  // Not added, but a group of theirs is alike: said on the page, as in search.
+  const sameName = addedGroupId
+    ? undefined
+    : has?.sameName(group.name, catalogIds);
+  const identicalGroup =
+    addedGroupId || sameName ? undefined : has?.identical(catalogIds);
 
   return {
     name: group.name,
@@ -132,6 +138,8 @@ export async function loadSharedGroup(
     sharedAt: group.sharedAt?.getTime(),
     added: Boolean(addedGroupId),
     addedGroupId,
+    sameName,
+    identicalGroup,
     mine: group.userId === viewerId,
   };
 }

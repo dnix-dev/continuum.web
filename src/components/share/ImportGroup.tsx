@@ -61,16 +61,14 @@ export function ImportGroup({
       setError(refusal(answer?.ok === false ? answer.reason : "failed"));
       return;
     }
-    // Nothing of theirs is involved, so there is nothing to ask about.
-    if (!answer.titles.some((title) => title.owned) && !answer.mergeInto)
-      return add();
+    // Always confirmed: whether to follow the creator is the viewer's to say.
     setPreview(answer);
   };
 
-  const add = async () => {
+  const add = async (follow: boolean) => {
     setBusy(true);
     setError(null);
-    const result = await importShared(token).catch(
+    const result = await importShared(token, { follow }).catch(
       () => ({ ok: false, reason: "failed" }) as const,
     );
     if (result.ok) {
