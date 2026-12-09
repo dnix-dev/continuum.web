@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { GroupView } from "@/components/views/GroupView";
 import { MonthlyView } from "@/components/views/MonthlyView";
 import { LibraryView } from "@/components/views/LibraryView";
@@ -74,36 +75,39 @@ export function MainPane() {
   }, [view]);
 
   return (
-    <main
-      ref={mainRef}
-      id="content"
-      tabIndex={-1}
-      // `isolate`: nothing layered inside the page can rise above the menu.
-      // `relative`: the page's hidden screen-reader text (one in every list row) is
-      // placed against this box and scrolls with it. Without it, that text is
-      // placed against the whole window and gives the document its own scrollbar.
-      className="relative isolate min-h-0 flex-1 overflow-y-auto outline-hidden"
-    >
-      <div
-        className={cn(
-          "mx-auto w-full p-4 lg:p-8",
-          // Only the dashboard fills the screen with columns of cards; the rest
-          // read as one.
-          view.name !== "home" && "min-[1025px]:max-w-3xl",
-          // On desktop every other page takes 90% of the space,
-          // and never less than the narrow ones get.
-          (view.name === "search" ||
-            view.name === "media" ||
-            view.name === "group" ||
-            view.name === "library" ||
-            view.name === "categories" ||
-            view.name === "monthly" ||
-            view.name === "settings") &&
-            "lg:max-w-[max(48rem,90%)]",
-        )}
+    <>
+      <main
+        ref={mainRef}
+        id="content"
+        tabIndex={-1}
+        // `isolate`: nothing layered inside the page can rise above the menu.
+        // `relative`: the page's hidden screen-reader text (one in every list row) is
+        // placed against this box and scrolls with it. Without it, that text is
+        // placed against the whole window and gives the document its own scrollbar.
+        className="relative isolate min-h-0 flex-1 overflow-y-auto outline-hidden"
       >
-        {renderView(view)}
-      </div>
-    </main>
+        <div
+          className={cn(
+            "mx-auto w-full p-4 lg:p-8",
+            // Only the dashboard fills the screen with columns of cards; the rest
+            // read as one.
+            view.name !== "home" && "min-[1025px]:max-w-3xl",
+            // On desktop every other page takes 90% of the space,
+            // and never less than the narrow ones get.
+            (view.name === "search" ||
+              view.name === "media" ||
+              view.name === "group" ||
+              view.name === "library" ||
+              view.name === "categories" ||
+              view.name === "monthly" ||
+              view.name === "settings") &&
+              "lg:max-w-[max(48rem,90%)]",
+          )}
+        >
+          {renderView(view)}
+        </div>
+      </main>
+      <BackToTop scrollRef={mainRef} />
+    </>
   );
 }
