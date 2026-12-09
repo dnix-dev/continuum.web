@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CollectionCheckButton,
   CollectionCheckResults,
@@ -30,7 +30,8 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { listHeading } from "@/lib/entries";
 import { entryNoun } from "@/lib/customMedia";
 import { getContinueFrom } from "@/lib/getContinueFrom";
-import { suggestGroup } from "@/lib/group";
+import { suggestGroup, type Suggestion } from "@/lib/group";
+import { useView } from "@/context/ViewProvider";
 import type { Entry, MediaItem, FilmDetails } from "@/types/media";
 
 // Fake delay so the skeleton can be designed.
@@ -46,6 +47,10 @@ export function MediaView({ id }: { id: string }) {
     dismissSuggestion,
   } = useLibrary();
   const [loading, setLoading] = useState(true);
+  const [kept, setKept] = useState<Suggestion>();
+  const [leaving, setLeaving] = useState(false);
+  const { show } = useToast();
+  const { showView } = useView();
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), LOAD_MS);
@@ -56,27 +61,77 @@ export function MediaView({ id }: { id: string }) {
   if (!item) return null;
   if (loading) return <MediaSkeleton />;
 
-  const suggestion = dismissedSuggestions.has(item.id)
+  const live = dismissedSuggestions.has(item.id)
     ? undefined
     : suggestGroup(library, groups, item);
+  // Answering the offer removes it from the library's view at once; the copy
+  // kept here lets the banner collapse before it goes.
+  const suggestion = live ?? kept;
+
+  const finish = (after: () => void) => {
+    if (!live) return;
+    setKept(live);
+    setLeaving(true);
+    after();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(
+      () => {
+        setKept(undefined);
+        setLeaving(false);
+        // The banner was where focus would have been; the page's title is next.
+        const heading = document.querySelector<HTMLElement>("#content h1");
+        heading?.setAttribute("tabindex", "-1");
+        heading?.focus({ preventScroll: true });
+      },
+      reduced ? 0 : 160,
+    );
+  };
 
   return (
     <div className="flex flex-col gap-6">
       {suggestion && (
         <GroupSuggestion
+          item={item}
           suggestion={suggestion}
+          leaving={leaving}
           onAccept={() =>
-            suggestion.kind === "group"
-              ? addToGroup(suggestion.id, [item.id])
-              : createGroup(item.title, [item.id, suggestion.item.id])
+            finish(() => {
+              if (suggestion.kind === "group") {
+                addToGroup(suggestion.id, [item.id]);
+                show({
+                  variant: "success",
+                  title: `Added to “${suggestion.name}”`,
+                  action: {
+                    label: "View group",
+                    onSelect: () =>
+                      showView({ name: "group", id: suggestion.id }),
+                  },
+                });
+              } else {
+                const groupId = createGroup(item.title, [
+                  item.id,
+                  suggestion.item.id,
+                ]);
+                show({
+                  variant: "success",
+                  title: `Grouped with “${suggestion.item.title}”`,
+                  action: {
+                    label: "View group",
+                    onSelect: () => showView({ name: "group", id: groupId }),
+                  },
+                });
+              }
+            })
           }
-          onDismiss={() => {
-            dismissSuggestion(item.id);
-            // Turning it down covers the other title too.
-            if (suggestion.kind === "item") {
-              dismissSuggestion(suggestion.item.id);
-            }
-          }}
+          onDismiss={() =>
+            finish(() => {
+              dismissSuggestion(item.id);
+              // Turning it down covers the other title too.
+              if (suggestion.kind === "item") {
+                dismissSuggestion(suggestion.item.id);
+              }
+            })
+          }
         />
       )}
       <MediaDetails item={item} />

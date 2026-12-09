@@ -75,7 +75,8 @@ interface LibraryContextValue {
   showPoster: (itemId: string, url: string | undefined, own: boolean) => void;
   removeItems: (itemIds: string[]) => void;
   groups: Groups;
-  createGroup: (name: string, itemIds: string[]) => void;
+  /** Returns the new group's id. */
+  createGroup: (name: string, itemIds: string[]) => string;
   addToGroup: (groupId: string, itemIds: string[]) => void;
   removeFromGroup: (groupId: string, itemId: string) => void;
   renameGroup: (groupId: string, name: string) => void;
@@ -137,9 +138,7 @@ export function LibraryProvider({
   const [groups, setGroups] = useState(initial.groups);
   const [shares, setShares] = useState(initial.shares);
   const [imports, setImports] = useState(initial.imports);
-  const [updatable, setUpdatable] = useState(
-    () => new Set(initial.updatable),
-  );
+  const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -530,6 +529,7 @@ export function LibraryProvider({
     setGroups((current) => ({ ...current, [groupId]: name }));
     joinGroup(groupId, itemIds);
     send({ type: "createGroup", groupId, name, itemIds });
+    return groupId;
   };
 
   // Takes the title out of this group only.
