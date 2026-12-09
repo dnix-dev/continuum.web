@@ -2,7 +2,11 @@ import { useSyncExternalStore } from "react";
 
 export type LibraryLayout = "list" | "grid";
 
-/** Which page's choice: each remembers its own list or grid. */
+/**
+ * Which page asks. Every page of the app shares one list or grid choice, so
+ * changing it on one changes it everywhere; only the public share page, which
+ * people see without an account, keeps its own.
+ */
 export type LayoutKey =
   | "library"
   | "search"
@@ -13,22 +17,20 @@ export type LayoutKey =
   | "shared"
   | "categories";
 
-const keyOf = (name: LayoutKey) => `continuum-${name}-layout`;
-const changedOf = (name: LayoutKey) => `continuum-${name}-layout-change`;
+const scopeOf = (name: LayoutKey) => (name === "shared" ? "shared" : "app");
+const keyOf = (name: LayoutKey) => `continuum-${scopeOf(name)}-layout`;
+const changedOf = (name: LayoutKey) =>
+  `continuum-${scopeOf(name)}-layout-change`;
+// The choice made on All Library before the pages shared one.
+const LEGACY_KEY = "continuum-library-layout";
 
 // Used where storage is blocked, so the choice still holds for this visit.
-const fallback: Record<LayoutKey, LibraryLayout> = {
-  library: "grid",
-  search: "grid",
-  collection: "list",
-  picker: "grid",
-  home: "grid",
-  group: "grid",
+const fallback: Record<"app" | "shared", LibraryLayout> = {
+  app: "grid",
   shared: "list",
-  categories: "grid",
 };
 // What a page shows until a choice is made.
-const FIRST: Record<LayoutKey, LibraryLayout> = { ...fallback };
+const FIRST: Record<"app" | "shared", LibraryLayout> = { ...fallback };
 
 function subscribe(name: LayoutKey, onChange: () => void) {
   window.addEventListener(changedOf(name), onChange);
@@ -39,26 +41,29 @@ function subscribe(name: LayoutKey, onChange: () => void) {
   };
 }
 
-/** Grid (the default) or list, remembered on this device for each page. */
+/** Grid (the default) or list, remembered on this device for the whole app. */
 export function useLayoutChoice(
   name: LayoutKey = "library",
   /** What the server drew, where it read the cookie. */
   drawn?: LibraryLayout,
 ) {
+  const scope = scopeOf(name);
   const layout = useSyncExternalStore(
     (onChange) => subscribe(name, onChange),
     () => {
       try {
-        const saved = localStorage.getItem(keyOf(name));
-        return saved === "list" || saved === "grid" ? saved : FIRST[name];
+        const saved =
+          localStorage.getItem(keyOf(name)) ??
+          (scope === "app" ? localStorage.getItem(LEGACY_KEY) : null);
+        return saved === "list" || saved === "grid" ? saved : FIRST[scope];
       } catch {
-        return fallback[name];
+        return fallback[scope];
       }
     },
-    () => drawn ?? FIRST[name],
+    () => drawn ?? FIRST[scope],
   );
   const setLayout = (next: LibraryLayout) => {
-    fallback[name] = next;
+    fallback[scope] = next;
     try {
       localStorage.setItem(keyOf(name), next);
     } catch {}
