@@ -56,7 +56,7 @@ export function GroupTitleCard({
   return (
     <article
       aria-label={item.title}
-      className="group relative isolate flex h-full flex-col"
+      className={cn("group relative isolate flex h-full flex-col")}
     >
       <button
         type="button"
@@ -64,8 +64,12 @@ export function GroupTitleCard({
         aria-label={`Open ${item.title}`}
         aria-pressed={selection ? selection.checked : undefined}
         className={cn(
-          "relative block aspect-2/3 w-full overflow-hidden rounded-md border-2 bg-hover shadow-(--shadow-media) transition-[translate,box-shadow,border-color] duration-150 ease-out group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
-          selection?.checked ? "border-accent" : "border-transparent",
+          "relative block aspect-2/3 w-full overflow-hidden rounded-md border-2 bg-hover transition-[translate,box-shadow,border-color] duration-150 ease-out group-hover:-translate-y-[3px] motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
+          selection?.checked
+            ? "-translate-y-[3px] border-pick shadow-(--shadow-media-danger)"
+            : selection
+              ? "border-transparent shadow-(--shadow-media) group-hover:border-pick group-hover:shadow-(--shadow-media-danger)"
+              : "border-transparent shadow-(--shadow-media) group-hover:border-accent group-hover:shadow-(--shadow-media-hover)",
           FOCUS,
         )}
       >
@@ -76,10 +80,13 @@ export function GroupTitleCard({
           className="absolute inset-0 size-full"
         />
         {upNext && !selection && (
-          <NextTag className="absolute top-2.5 left-2.5" />
+          <NextTag
+            className="absolute top-2.5 left-2.5"
+            neutral={!!selection}
+          />
         )}
         <span className="absolute bottom-2.5 left-2.5">
-          <GroupStatusPill status={status} onPoster />
+          <GroupStatusPill status={status} onPoster neutral={!!selection} />
         </span>
       </button>
 
@@ -103,7 +110,9 @@ export function GroupTitleCard({
             title's progress goes below the type instead. */}
         <div className="mt-1.5 flex items-center justify-between gap-2.5">
           <TypeChip>{facts.type}</TypeChip>
-          {facts.showProgress && !below && <Progress facts={facts} />}
+          {facts.showProgress && !below && (
+            <Progress facts={facts} neutral={!!selection} />
+          )}
           {dateBeside && line && (
             <span className="min-w-0 truncate text-[12px] whitespace-nowrap text-muted">
               {line.label}{" "}
@@ -115,7 +124,7 @@ export function GroupTitleCard({
         </div>
         {facts.showProgress && below && (
           <div className="mt-2.5">
-            <Progress facts={facts} />
+            <Progress facts={facts} neutral={!!selection} />
           </div>
         )}
         {line && !dateBeside && (
@@ -157,7 +166,13 @@ function dateOnly(time: number | string) {
 }
 
 /** "7 of 7" and "100%" on one line, the bar under them. */
-function Progress({ facts }: { facts: TitleFacts }) {
+function Progress({
+  facts,
+  neutral,
+}: {
+  facts: TitleFacts;
+  neutral?: boolean;
+}) {
   return (
     <div className="min-w-0 flex-1">
       <p className="flex justify-between gap-1 text-[12px] whitespace-nowrap text-muted">
@@ -166,7 +181,7 @@ function Progress({ facts }: { facts: TitleFacts }) {
         </span>
         <b className="text-primary">{facts.pct}%</b>
       </p>
-      <ProgressBar facts={facts} className="mt-0.5 w-full" />
+      <ProgressBar facts={facts} className="mt-0.5 w-full" neutral={neutral} />
     </div>
   );
 }

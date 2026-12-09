@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode, type RefObject } from "react";
+import { cn } from "@/lib/cn";
 import { Button } from "./Button";
 import { Modal, MODAL_BUTTON } from "./modal/Modal";
 
@@ -17,6 +18,7 @@ export function ConfirmDialog({
   onCancel,
   returnFocus,
   destructive = true,
+  confirmClassName,
 }: {
   title: string;
   /** Plain words, or marked-up ones such as a name in bold. */
@@ -28,6 +30,8 @@ export function ConfirmDialog({
   /** Where focus goes once the dialog closes. */
   returnFocus?: RefObject<HTMLElement | null>;
   destructive?: boolean;
+  /** Extra classes for the confirm button, such as a different red. */
+  confirmClassName?: string;
 }) {
   const cancel = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
@@ -53,7 +57,7 @@ export function ConfirmDialog({
           <Button
             ref={confirm}
             variant={destructive ? "danger" : "primary"}
-            className={MODAL_BUTTON}
+            className={cn(MODAL_BUTTON, confirmClassName)}
             onClick={onConfirm}
           >
             {confirmLabel}

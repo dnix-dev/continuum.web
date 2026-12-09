@@ -1,5 +1,5 @@
 import { MarkNextButton } from "@/components/media/ContinueFrom";
-import { PickMark } from "@/components/group/PickMarks";
+import { PickMark, PickTrash } from "@/components/group/PickMarks";
 import {
   DetailLine,
   FOCUS,
@@ -9,9 +9,11 @@ import {
   ProgressBar,
   titleFacts,
   TypeChip,
+  type TitleFacts,
 } from "@/components/group/titleParts";
 import { Poster } from "@/components/media/Poster";
 import { cn } from "@/lib/cn";
+import { typeInfo } from "@/lib/mediaTypes";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
@@ -38,12 +40,23 @@ export function GroupTitleRow({
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
   const { status, line, next } = facts;
+  // A collection, or something read, with a line to show: its progress goes
+  // beside the type instead of under it.
+  const beside =
+    !facts.film &&
+    !!line &&
+    (item.type === "collection" || typeInfo(item.type).action === "read");
 
   return (
     <article
       aria-label={item.title}
       className={cn(
-        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:shadow-(--shadow-entry-hover) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        // Pointing at it rings it softly: in the accent, or in red while
+        // titles are picked to be deleted.
+        selection
+          ? "focus-within:border-pick focus-within:shadow-(--shadow-entry-danger) hover:border-pick hover:shadow-(--shadow-entry-danger)"
+          : "focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
         // Mobile: cover | text, then the footer across. A pick mark adds a column.
         selection
           ? "grid-cols-[auto_48px_minmax(0,1fr)]"
@@ -53,12 +66,17 @@ export function GroupTitleRow({
           ? "min-[720px]:grid-cols-[auto_52px_minmax(0,1fr)_116px_156px] min-[1024px]:grid-cols-[auto_52px_minmax(0,1fr)_124px_170px]"
           : "min-[720px]:grid-cols-[52px_minmax(0,1fr)_116px_156px] min-[1024px]:grid-cols-[52px_minmax(0,1fr)_124px_170px]",
         "min-[720px]:min-h-[100px] min-[720px]:gap-x-3.5 min-[720px]:gap-y-0 min-[720px]:py-3 min-[720px]:pr-4 min-[720px]:pl-3 min-[1024px]:gap-x-4",
-        upNext ? "border-accent/25 bg-accent-soft" : "border-border bg-surface",
+        upNext && !selection
+          ? "border-accent/25 bg-accent-soft"
+          : "border-border bg-surface",
+        // Picked to be deleted: the border warns.
+        selection?.checked &&
+          "border-pick bg-pick/10 shadow-(--shadow-entry-danger)",
       )}
     >
       {selection && (
         <span aria-hidden="true" className="pointer-events-none relative z-10">
-          <PickMark picked={selection.checked} />
+          <PickMark picked={selection.checked} trash={false} />
         </span>
       )}
       <button
@@ -95,7 +113,7 @@ export function GroupTitleRow({
           >
             {item.title}
           </button>
-          {upNext && <NextTag />}
+          {upNext && <NextTag neutral={!!selection} />}
         </div>
         <div className="mt-[5px] flex flex-wrap items-center gap-2 text-[13.5px] text-muted">
           <TypeChip>{facts.type}</TypeChip>
@@ -104,30 +122,45 @@ export function GroupTitleRow({
               {line.label} {line.value}
             </span>
           )}
+          {facts.showProgress && beside && (
+            <RowProgress
+              facts={facts}
+              className="ml-2.5"
+              neutral={!!selection}
+            />
+          )}
         </div>
-        {facts.showProgress && (
-          <p className="mt-[7px] flex items-center gap-2 text-[13px] text-muted">
-            <b className="text-primary">{facts.watched}</b>
-            <span>of {facts.total}</span>
-            <ProgressBar facts={facts} className="w-24 min-[720px]:w-[120px]" />
-            <b className="text-primary">{facts.pct}%</b>
-          </p>
+        {facts.showProgress && !beside && (
+          <RowProgress
+            facts={facts}
+            className="mt-[7px]"
+            neutral={!!selection}
+          />
         )}
         {!facts.film && line && (
           <DetailLine line={line} className="mt-[5px] truncate text-[13px]" />
         )}
       </div>
 
+      {selection?.checked && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-3 right-3 z-10 min-[720px]:top-1/2 min-[720px]:right-4 min-[720px]:-translate-y-1/2"
+        >
+          <PickTrash />
+        </span>
+      )}
+
       {/* Under 720px a footer across the row; from there, two columns. */}
       <div
         className={cn(
           "relative z-10 flex items-center gap-2.5 border-t pt-3 min-[720px]:contents",
           selection ? "col-span-3" : "col-span-2",
-          upNext ? "border-accent/25" : "border-border",
+          upNext && !selection ? "border-accent/25" : "border-border",
         )}
       >
         <div className="min-[720px]:justify-self-start">
-          <GroupStatusPill status={status} />
+          <GroupStatusPill status={status} neutral={!!selection} />
         </div>
         {next && !selection && (
           <div className="min-w-0 flex-1 min-[720px]:flex-none">
@@ -141,5 +174,34 @@ export function GroupTitleRow({
         )}
       </div>
     </article>
+  );
+}
+
+/** "7 of 7", the bar and the percentage on one line. */
+function RowProgress({
+  facts,
+  className,
+  neutral,
+}: {
+  facts: TitleFacts;
+  className?: string;
+  neutral?: boolean;
+}) {
+  return (
+    <p
+      className={cn(
+        "flex items-center gap-2 text-[13px] text-muted",
+        className,
+      )}
+    >
+      <b className="text-primary">{facts.watched}</b>
+      <span>of {facts.total}</span>
+      <ProgressBar
+        facts={facts}
+        className="w-24 min-[720px]:w-[120px]"
+        neutral={neutral}
+      />
+      <b className="text-primary">{facts.pct}%</b>
+    </p>
   );
 }

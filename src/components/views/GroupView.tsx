@@ -1,6 +1,7 @@
 "use client";
 
-import { groupsOf, listNames } from "@/lib/membership";
+import { groupsOf } from "@/lib/membership";
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupHeader } from "@/components/group/GroupHeader";
@@ -167,7 +168,7 @@ export function GroupView({ id }: { id: string }) {
             </Button>
             <Button
               variant="danger"
-              className="min-h-10 px-3.5 text-sm"
+              className="min-h-10 bg-pick px-3.5 text-sm text-on-pick"
               disabled={!count}
               onClick={() => setDeleting(true)}
             >
@@ -229,8 +230,26 @@ export function GroupView({ id }: { id: string }) {
       {deleting && (
         <ConfirmDialog
           title={`Delete ${count === 1 ? "this title" : `${count} titles`} from your library?`}
-          message={`Their progress and notes will be lost. This can't be undone.${everyone ? ` Every title in ${name} is picked, so the group is deleted too.` : ""}${elsewhere.length ? ` They also leave ${listNames(elsewhere)}.` : ""}`}
+          message={
+            <>
+              Their progress and notes will be lost. This can&apos;t be undone.
+              {everyone && (
+                <>
+                  {" "}
+                  Every title in <BoldNames names={[name]} /> is picked, so the
+                  group is deleted too.
+                </>
+              )}
+              {elsewhere.length > 0 && (
+                <>
+                  {" "}
+                  They also leave <BoldNames names={elsewhere} />.
+                </>
+              )}
+            </>
+          }
           confirmLabel="Delete"
+          confirmClassName="bg-pick text-on-pick"
           onConfirm={deleteTitles}
           onCancel={() => setDeleting(false)}
         />

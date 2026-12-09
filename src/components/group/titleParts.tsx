@@ -76,26 +76,31 @@ const PILL: Record<Status, { icon: React.ReactNode; style: string }> = {
 export function GroupStatusPill({
   status,
   onPoster = false,
+  neutral = false,
 }: {
   status: Status;
+  /** Grey in place of the accent, while titles are picked to be deleted. */
+  neutral?: boolean;
   /** On a grid poster: a solid white pill with a soft shadow. */
   onPoster?: boolean;
 }) {
   const { icon, style } = PILL[status];
+  const grey = neutral && status !== "new";
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5",
         onPoster ? "h-7" : "h-[30px]",
-        onPoster && status !== "done"
+        onPoster && (status !== "done" || grey)
           ? cn(
               "bg-(--pill-bg-solid) shadow-(--shadow-deck-pill) ring-0",
-              status === "progress"
+              status === "progress" && !neutral
                 ? "text-(--pill-ink)"
                 : "text-(--pill-ink-muted)",
             )
-          : style,
-        onPoster && status === "done" && "shadow-(--shadow-deck-pill)",
+          : grey
+            ? "bg-hover text-secondary"
+            : style,
       )}
     >
       <span aria-hidden="true">{icon}</span>
@@ -105,11 +110,20 @@ export function GroupStatusPill({
 }
 
 /** Marks the first title not yet done. */
-export function NextTag({ className }: { className?: string }) {
+export function NextTag({
+  className,
+  neutral = false,
+}: {
+  className?: string;
+  neutral?: boolean;
+}) {
   return (
     <span
       className={cn(
-        "inline-flex h-[22px] shrink-0 items-center rounded-full bg-surface px-2 text-[11.5px] font-bold text-accent-hover ring-1 ring-accent/25 ring-inset",
+        "inline-flex h-[22px] shrink-0 items-center rounded-full px-2 text-[11.5px] font-bold",
+        neutral
+          ? "bg-(--pill-bg-solid) text-(--pill-ink-muted) ring-1 ring-border ring-inset"
+          : "bg-surface text-accent-hover ring-1 ring-accent/25 ring-inset",
         className,
       )}
     >
@@ -130,9 +144,11 @@ export function TypeChip({ children }: { children: React.ReactNode }) {
 export function ProgressBar({
   facts,
   className,
+  neutral = false,
 }: {
   facts: TitleFacts;
   className?: string;
+  neutral?: boolean;
 }) {
   return (
     <span
@@ -147,7 +163,10 @@ export function ProgressBar({
       )}
     >
       <span
-        className="block h-full rounded-[3px] bg-accent"
+        className={cn(
+          "block h-full rounded-[3px]",
+          neutral ? "bg-muted" : "bg-accent",
+        )}
         style={{ width: `${facts.pct}%` }}
       />
     </span>

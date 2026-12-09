@@ -8,7 +8,8 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { SelectToggle } from "@/components/ui/SelectToggle";
 import { TrashIcon } from "@/components/ui/icons";
-import { groupsOf, inGroup, listNames } from "@/lib/membership";
+import { groupsOf, inGroup } from "@/lib/membership";
+import { BoldNames } from "@/components/ui/BoldNames";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
@@ -173,8 +174,12 @@ export function ItemActions({
               </div>
               This removes it from your library together with its progress,
               notes and tag
-              {memberOf.length > 0 && `, and it leaves ${listNames(memberOf)}`}.
-              You can add it again later, but this can&apos;t be undone.
+              {memberOf.length > 0 && (
+                <>
+                  , and it leaves <BoldNames names={memberOf} />
+                </>
+              )}
+              . You can add it again later, but this can&apos;t be undone.
             </>
           }
           confirmLabel={

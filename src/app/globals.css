@@ -52,6 +52,8 @@
   --color-selected: var(--selected);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
+  --color-pick: var(--pick);
+  --color-on-pick: var(--on-pick);
   --color-done: var(--done-bg);
   --color-done-border: var(--done-border);
   --color-backdrop: var(--backdrop);
@@ -110,6 +112,9 @@
   --selected: rgb(0 0 0 / 0.07);
   --danger: #b3261e;
   --on-danger: #ffffff;
+  /* The bright red of a title picked to be deleted; the danger red is deeper. */
+  --pick: #ff3b30;
+  --on-pick: #ffffff;
   --done-bg: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 35%, var(--surface));
   /* The landing page's first screen, tinted by the accent. */
@@ -161,6 +166,14 @@
   --shadow-entry: 0 1px 2px rgb(28 24 48 / 0.04);
   --shadow-entry-hover:
     0 6px 18px rgb(28 24 48 / 0.1), 0 0 0 3px var(--ring);
+  /* The same hover looks, in soft red, for a title picked to be deleted. */
+  --shadow-entry-danger:
+    0 6px 18px rgb(28 24 48 / 0.1),
+    0 0 0 3px color-mix(in srgb, var(--pick) 30%, transparent);
+  --shadow-media-danger:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--pick),
+    0 18px 30px -14px color-mix(in srgb, var(--pick) 50%, transparent);
   --shadow-fan:
     0 0 0 2px var(--surface), 0 6px 16px rgb(28 24 48 / 0.28);
   /* The Groups page's deck of posters, its count badge and its lift. */
@@ -229,6 +242,8 @@
   --selected: rgb(255 255 255 / 0.1);
   --danger: #ff8a80;
   --on-danger: #330806;
+  --pick: #ff453a;
+  --on-pick: #ffffff;
   --done-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 42%, var(--surface));
   --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
@@ -248,6 +263,9 @@
   --shadow-popover: 0 14px 36px rgb(0 0 0 / 0.55), 0 0 0 1px var(--border);
   --shadow-entry: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-entry-hover: 0 6px 18px rgb(0 0 0 / 0.45), 0 0 0 3px var(--ring);
+  --shadow-entry-danger:
+    0 6px 18px rgb(0 0 0 / 0.45),
+    0 0 0 3px color-mix(in srgb, var(--pick) 30%, transparent);
   --shadow-fan:
     0 0 0 2px var(--surface-raised), 0 6px 16px rgb(0 0 0 / 0.55);
 }
