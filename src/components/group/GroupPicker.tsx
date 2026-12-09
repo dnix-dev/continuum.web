@@ -91,7 +91,9 @@ export function GroupPicker({
   return (
     // Nothing in the picker may widen the dialog's body, so no bar can show
     // under the list.
-    <div className="flex w-full min-w-0 flex-col gap-3 overflow-hidden">
+    // The 3px of padding, taken back by the margin, leaves room inside the
+    // clip for the search box's focus ring.
+    <div className="-m-[3px] flex min-w-0 flex-col gap-3 overflow-hidden p-[3px]">
       <div className="flex items-center justify-end gap-2.5">
         {onQuery && (
           <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[12px] bg-hover px-3.5 text-muted focus-within:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] [&_svg]:size-[17px]">
