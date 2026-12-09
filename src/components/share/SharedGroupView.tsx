@@ -39,7 +39,8 @@ export function SharedGroupView({
     <main
       className={cn(
         "mx-auto flex w-full flex-col px-3.5 pt-5 min-[720px]:w-[90%] min-[720px]:px-0 min-[720px]:pt-9 min-[720px]:pb-8",
-        canAdd ? "pb-24" : "pb-5",
+        // Under the bar: its height, the phone's safe area, and some air.
+        canAdd ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-5",
       )}
     >
       {/* The way back sits at the right of the sharer's line, outside the card. */}
