@@ -140,6 +140,10 @@
   --backdrop: rgb(0 0 0 / 0.32);
   /* Modals: a veil, a deep soft shadow for the panel and the sheet. */
   --modal-scrim: rgb(28 24 48 / 0.45);
+  /* A brand mark's chip stays white, with dark ink, in every theme. */
+  --logo-chip: #ffffff;
+  --logo-ink: #1c1830;
+  --logo-chip-line: rgb(28 24 48 / 0.08);
   --shadow-modal: 0 24px 64px rgb(28 24 48 / 0.22);
   /* A panel opened in the page, softer than a dialog over a scrim. */
   --shadow-panel:

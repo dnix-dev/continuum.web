@@ -11,7 +11,7 @@ export interface ItemSource {
   url?: string;
 }
 
-/** The services you can pick. The words are shown as they are; logos come later. */
+/** The services you can pick. */
 export const SERVICES = [
   { key: "netflix", name: "Netflix" },
   { key: "max", name: "Max" },

@@ -136,14 +136,27 @@ export function ItemActions({
         }}
         from={from}
         phoneAction={
-          <button
-            type="button"
-            onClick={() => show("delete")}
-            className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-pick outline-none hover:bg-pick/10 focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
-          >
-            <TrashIcon />
-            Delete from library
-          </button>
+          // Up to 1024px the menu is not shown, so its actions are here outright.
+          <div className="flex flex-col gap-2">
+            {kind && (
+              <button
+                type="button"
+                onClick={() => show("source")}
+                className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+              >
+                <LinkIcon />
+                {sourceHeading(kind)}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => show("delete")}
+              className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-pick outline-none hover:bg-pick/10 focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+            >
+              <TrashIcon />
+              Delete from library
+            </button>
+          </div>
         }
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={
