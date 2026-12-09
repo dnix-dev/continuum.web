@@ -15,6 +15,8 @@ export interface MenuAction {
   /** Replaces the default hover colour of the item. */
   className?: string;
   danger?: boolean;
+  /** Draws the row as a switch, on or off, in place of a plain action. */
+  toggle?: boolean;
   onSelect: () => void;
 }
 
@@ -105,22 +107,52 @@ export function ActionMenu({
                   {info}
                 </Menu.GroupLabel>
               )}
-              {actions.map((action) => (
-                <Menu.Item
-                  key={action.label}
-                  onClick={action.onSelect}
-                  className={cn(
-                    cn(
+              {actions.map((action) =>
+                action.toggle !== undefined ? (
+                  <Menu.CheckboxItem
+                    key={action.label}
+                    checked={action.toggle}
+                    onCheckedChange={action.onSelect}
+                    closeOnClick
+                    className={cn(
                       "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
                       action.className ?? "data-highlighted:bg-hover",
-                    ),
-                    action.danger && "text-danger",
-                  )}
-                >
-                  {action.icon}
-                  {action.label}
-                </Menu.Item>
-              ))}
+                    )}
+                  >
+                    {action.icon}
+                    {action.label}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "ml-auto flex h-[22px] w-9 shrink-0 items-center rounded-full p-[3px]",
+                        action.toggle ? "bg-accent" : "bg-selected",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "size-4 rounded-full bg-(--pill-bg-solid) shadow-sm transition-transform duration-150 motion-reduce:transition-none",
+                          action.toggle && "translate-x-3.5",
+                        )}
+                      />
+                    </span>
+                  </Menu.CheckboxItem>
+                ) : (
+                  <Menu.Item
+                    key={action.label}
+                    onClick={action.onSelect}
+                    className={cn(
+                      cn(
+                        "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
+                        action.className ?? "data-highlighted:bg-hover",
+                      ),
+                      action.danger && "text-danger",
+                    )}
+                  >
+                    {action.icon}
+                    {action.label}
+                  </Menu.Item>
+                ),
+              )}
             </Menu.Group>
           </Menu.Popup>
         </Menu.Positioner>

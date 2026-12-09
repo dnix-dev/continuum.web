@@ -45,15 +45,33 @@ function OpenMark({
 const footer =
   "flex items-center gap-2.5 border-t border-border text-[12.5px] text-muted";
 
-function Author({ name, lead }: { name: string; lead?: string }) {
+function Author({
+  name,
+  picture,
+  lead,
+}: {
+  name: string;
+  /** Their picture, when they have one; the first letter stands in otherwise. */
+  picture?: { src: string };
+  lead?: string;
+}) {
   return (
     <span className="flex min-w-0 items-center gap-1.5">
-      <span
-        aria-hidden="true"
-        className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-(--cover-glow) text-[11px] font-bold text-accent-hover"
-      >
-        {name.charAt(0).toUpperCase()}
-      </span>
+      {picture ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={picture.src}
+          alt=""
+          className="size-[22px] shrink-0 rounded-full bg-hover object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-(--cover-glow) text-[11px] font-bold text-accent-hover"
+        >
+          {name.charAt(0).toUpperCase()}
+        </span>
+      )}
       <span className="truncate">
         {lead && `${lead} `}
         <b className="font-semibold text-primary">{name}</b>
@@ -116,7 +134,11 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
         <div className={cn(footer, "mt-3 pt-3")}>
           {/* Who, and under that how many times, as in the list. */}
           <div className="mr-auto flex min-w-0 flex-col gap-[3px]">
-            <Author name={group.sharer.name} lead="by" />
+            <Author
+              name={group.sharer.name}
+              picture={group.sharer.picture}
+              lead="by"
+            />
             <Imports>Imported {times(group.imports)}</Imports>
           </div>
           <OpenMark
@@ -145,7 +167,11 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         <KindChips kinds={group.kinds} className="mt-1.5" />
       </div>
       <div className="flex w-[150px] shrink-0 flex-col gap-[3px] text-[12.5px] text-muted max-[900px]:hidden">
-        <Author name={group.sharer.name} lead="Shared by" />
+        <Author
+          name={group.sharer.name}
+          picture={group.sharer.picture}
+          lead="Shared by"
+        />
         <Imports>Imported {times(group.imports)}</Imports>
       </div>
       <OpenMark
@@ -155,7 +181,7 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         className="h-10 w-[128px] justify-center rounded-md px-4 text-[14px] max-[720px]:hidden"
       />
       <div className={cn(footer, "w-full pt-2.5 min-[720px]:hidden")}>
-        <Author name={group.sharer.name} />
+        <Author name={group.sharer.name} picture={group.sharer.picture} />
         <span className="ml-auto shrink-0">Imported {group.imports}×</span>
         <OpenMark
           added={group.added}

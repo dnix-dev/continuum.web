@@ -35,8 +35,6 @@ function renderView(view: View) {
     case "search":
       return (
         <SearchView
-          // New words start the screen afresh.
-          key={view.query}
           groupId={view.groupId}
           collectionId={view.collectionId}
           initialQuery={view.query}

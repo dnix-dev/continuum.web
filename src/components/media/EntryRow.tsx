@@ -5,7 +5,12 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { StatusMark } from "@/components/ui/StatusMark";
-import { ClockIcon, PencilIcon, TrashIcon } from "@/components/ui/icons";
+import {
+  ClockIcon,
+  FilmIcon,
+  PencilIcon,
+  TrashIcon,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/relativeTime";
 import { duration } from "@/lib/titleInfo";
@@ -147,14 +152,15 @@ export function EntryRow({
               },
             ]
           : []),
-        ...(entry.isShort !== false
-          ? [
-              {
-                label: "Mark as movie",
-                onSelect: () => editing.setShort(entry, false),
-              },
-            ]
-          : []),
+        // One switch that flips between the two: a movie offers "short film",
+        // anything else offers "movie". It is off until pressed.
+        {
+          label:
+            entry.isShort === false ? "Mark as short film" : "Mark as movie",
+          icon: <FilmIcon />,
+          toggle: false,
+          onSelect: () => editing.setShort(entry, entry.isShort === false),
+        },
         // One entry always stays.
         ...(editing.all.length > 1
           ? [
@@ -295,9 +301,7 @@ export function EntryRow({
 
   // A finished movie's menu is left out when it would have nothing to offer.
   const watchedOn = shortDate(entry.watchedAt);
-  // Only "Mark as movie" is left for one, until it has been said.
-  const bare = movie && entry.watched && entry.isShort === false;
-  const movieMenu = editing && !bare && (
+  const movieMenu = editing && (
     <ActionMenu
       label={`Options: ${title}`}
       infoIcon={<ClockIcon />}

@@ -78,7 +78,32 @@ export function SearchView({
       : chosenTab;
   const scope = titleScopeOf(tab);
   const state = useTitleSearch(query, attempt, entered, scope, tab !== "group");
-  const { view, showView } = useView();
+  const { view, showView, replaceView } = useView();
+  // The words are kept in the address, so Back from a title returns to the same
+  // search. `synced` is the words the address holds, so that writing them there
+  // is not mistaken for words arriving from elsewhere (and the reverse).
+  const synced = useRef(initialQuery.trim());
+  useEffect(() => {
+    const incoming = view.name === "search" ? (view.query ?? "") : "";
+    if (incoming === synced.current) return;
+    synced.current = incoming;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuery(incoming);
+    setEntered(incoming);
+  }, [view]);
+  useEffect(() => {
+    const words = query.trim();
+    if (words === synced.current) return;
+    synced.current = words;
+    replaceView({
+      name: "search",
+      groupId,
+      collectionId,
+      query: words || undefined,
+    });
+    // Only typing writes the address; the others are read when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
   const searchBox = useRef<HTMLInputElement>(null);
 
   // Ready to type on arrival, and again each time ＋ is chosen.

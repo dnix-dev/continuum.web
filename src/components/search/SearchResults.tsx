@@ -145,7 +145,16 @@ export function SearchResults({
       });
       return;
     }
-    showView({ name: "media", id });
+    // The page stays put: the result now says "Open in library" when you want it.
+    show({
+      variant: "success",
+      title: "Added to library",
+      description: result.title,
+      action: {
+        label: "Open",
+        onSelect: () => showView({ name: "media", id }),
+      },
+    });
   };
 
   if (state.status === "idle") {
