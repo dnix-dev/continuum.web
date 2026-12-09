@@ -26,7 +26,7 @@ export async function addedCheck(userId: string, only?: string) {
     held: new Set(group.memberships.map(({ item }) => item.catalogTitleId)),
   }));
   // The id of their group that holds it, if one does.
-  return (name: string, catalogIds: string[]) =>
+  const has = (name: string, catalogIds: string[]) =>
     catalogIds.length > 0
       ? mine.find(
           (group) =>
@@ -34,6 +34,25 @@ export async function addedCheck(userId: string, only?: string) {
             catalogIds.every((id) => group.held.has(id)),
         )?.id
       : undefined;
+  // The name of any of their groups that holds every one of these titles,
+  // whatever it is called: nothing in the shared group would be new to them.
+  const identical = (catalogIds: string[]) =>
+    catalogIds.length > 0
+      ? groups.find((group, index) =>
+          catalogIds.every((id) => mine[index].held.has(id)),
+        )?.name
+      : undefined;
+  // Their group of this name that is missing some of the titles: adding the
+  // shared group would join it. Its name, and how many titles it would gain.
+  const sameName = (name: string, catalogIds: string[]) => {
+    const found = mine.find((group) => group.name === name.toLowerCase());
+    if (!found || catalogIds.length === 0) return undefined;
+    return {
+      name: groups[mine.indexOf(found)].name,
+      fresh: catalogIds.filter((id) => !found.held.has(id)).length,
+    };
+  };
+  return Object.assign(has, { identical, sameName });
 }
 
 export async function alreadyAdded(

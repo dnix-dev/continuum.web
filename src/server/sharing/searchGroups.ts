@@ -17,6 +17,16 @@ export type SharedGroupHit = {
   imports: number;
   /** The viewer has it already, so it can't be added again. */
   added: boolean;
+  /**
+   * Not added by name, but one of the viewer's groups already holds every one of
+   * these titles: its name, so the card can say nothing here is new.
+   */
+  identicalGroup?: string;
+  /**
+   * The viewer has a group of this name, but it lacks some of these titles:
+   * adding would join it, and bring this many new titles.
+   */
+  sameName?: { name: string; fresh: number };
   /** How many of each kind of title, from search only. */
   kinds: { type: MediaType; count: number }[];
   /** The first five titles from search, for the stacked covers. */
@@ -134,6 +144,13 @@ function toHits(
             group.name,
             shareable.map((title) => title.catalogId),
           ),
+        ),
+        sameName: has.sameName(
+          group.name,
+          shareable.map((title) => title.catalogId),
+        ),
+        identicalGroup: has.identical(
+          shareable.map((title) => title.catalogId),
         ),
         kinds: kindsOf(shareable),
         covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({

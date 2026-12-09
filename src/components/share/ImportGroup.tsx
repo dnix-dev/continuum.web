@@ -133,7 +133,7 @@ export function ImportGroup({
             ) : (
               <PlusIcon />
             )}
-            {added ? "Added to your library" : "Add to my library"}
+            {added ? "Added to your library" : "Import group to library"}
           </button>
         </div>
         <span role="status" className="sr-only">

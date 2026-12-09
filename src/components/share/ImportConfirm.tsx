@@ -51,7 +51,7 @@ export function ImportConfirm({
 
   return (
     <Modal
-      title="Add to your library"
+      title="Import group to library"
       description={
         <span className="text-muted">
           Shared by <b className="font-semibold text-primary">{sharer}</b> ·{" "}
@@ -81,7 +81,7 @@ export function ImportConfirm({
           </Button>
           <Button
             ref={primary}
-            className={`${button} px-5 max-sm:min-h-12! max-sm:text-[15px] disabled:opacity-85! [&_svg]:size-4`}
+            className={`${button} px-5 disabled:opacity-85! max-sm:min-h-12! max-sm:text-[15px] [&_svg]:size-4`}
             onClick={onConfirm}
             disabled={busy}
           >
@@ -93,11 +93,7 @@ export function ImportConfirm({
             ) : (
               <PlusIcon />
             )}
-            {busy
-              ? "Adding…"
-              : fresh
-                ? `Add ${count(fresh, "new title")}`
-                : "Add to library"}
+            {busy ? "Importing…" : "Import"}
           </Button>
         </>
       }
@@ -143,7 +139,7 @@ export function ImportConfirm({
         </p>
       )}
       <span role="status" className="sr-only">
-        {busy ? "Adding to your library" : ""}
+        {busy ? "Importing the group to your library" : ""}
       </span>
     </Modal>
   );

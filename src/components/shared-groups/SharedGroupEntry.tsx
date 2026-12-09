@@ -7,6 +7,7 @@ import {
 import { cn } from "@/lib/cn";
 import { kindsLine } from "@/lib/kindsLine";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
+import { CoverNote } from "./CoverNote";
 import { FanCover } from "./FanCover";
 import { KindChips } from "./KindChips";
 
@@ -104,7 +105,7 @@ function Title({
       <Link
         href={`/share/${group.token}`}
         title={group.name}
-        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${group.added ? ", already in your library" : ""}`}
+        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
         className="block truncate outline-none after:absolute after:inset-0"
       >
         {group.name}
@@ -119,6 +120,7 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
     <div className={cn(frame, "flex h-full min-w-0 flex-col rounded-lg p-3")}>
       <div className="relative">
         <FanCover covers={group.covers} view="grid" />
+        <CoverNote group={group} />
         {/* A phone's card has no button, so the cover says it. */}
         {group.added && (
           <OpenMark
@@ -161,7 +163,10 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         "flex items-center gap-x-4 gap-y-3 rounded-[18px] p-3 max-[720px]:flex-wrap min-[720px]:h-[88px] min-[720px]:py-2.5 min-[720px]:pr-3.5",
       )}
     >
-      <FanCover covers={group.covers} view="list" />
+      <span className="relative shrink-0">
+        <FanCover covers={group.covers} view="list" />
+        <CoverNote group={group} compact />
+      </span>
       <div className="min-w-0 flex-1 max-[720px]:basis-[150px]">
         <Title group={group} className="text-[15.5px]" />
         <KindChips kinds={group.kinds} className="mt-1.5" />
