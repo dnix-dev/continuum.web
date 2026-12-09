@@ -186,7 +186,7 @@ export function GroupView({ id }: { id: string }) {
           className={
             layout !== "grid"
               ? "flex flex-col gap-3"
-              : "grid grid-cols-2 items-stretch gap-3 min-[720px]:grid-cols-4 min-[1024px]:grid-cols-5 min-[1024px]:gap-4"
+              : "grid grid-cols-2 items-stretch gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(184px,1fr))] min-[1024px]:gap-4"
           }
         >
           {ordered.map((item) => {
