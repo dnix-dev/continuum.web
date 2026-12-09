@@ -1,5 +1,6 @@
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
+import { Locked } from "@/components/ui/Locked";
 import { CheckIcon, SortIcon } from "@/components/ui/icons";
 import { isMovieType, progressWords } from "@/lib/entries";
 import { RANGE_SIZE } from "@/lib/ranges";
@@ -20,6 +21,8 @@ export function EntryList({
 }: Omit<EntriesProps, "groupName"> & { heading: string }) {
   const editing = useEntryEditing();
   const newestFirst = editing?.newestFirst ?? false;
+  // Picking entries to delete: the other controls wait.
+  const picking = Boolean(editing?.selection);
   const { entries, type, onMark } = props;
   // The button sits where the new entry will appear.
   const add = isMovieType(type) ? (
@@ -69,7 +72,10 @@ export function EntryList({
 
   return (
     <section className="rounded-[20px] border border-border bg-surface px-3 pt-3.5 pb-3.5 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
-      <div className="flex min-h-10 items-center gap-2.5 px-1 pb-3">
+      <Locked
+        locked={picking}
+        className="flex min-h-10 items-center gap-2.5 px-1 pb-3"
+      >
         <h2 className="text-[17px] font-bold">{heading}</h2>
         <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
           {entries.length}
@@ -99,11 +105,11 @@ export function EntryList({
             <IconActions actions={menu} />
           </div>
         )}
-      </div>
+      </Locked>
       <SelectionBar />
-      {newestFirst && add}
+      {newestFirst && <Locked locked={picking}>{add}</Locked>}
       <GroupedEntries {...props} groupName={heading} />
-      {!newestFirst && add}
+      {!newestFirst && <Locked locked={picking}>{add}</Locked>}
     </section>
   );
 }

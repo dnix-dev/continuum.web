@@ -25,6 +25,7 @@ import { useMarking } from "@/components/media/useMarking";
 import { EntryList } from "@/components/media/EntryList";
 import { SeasonList } from "@/components/media/SeasonList";
 import { useToast } from "@/components/ui/toast/ToastProvider";
+import { Locked } from "@/components/ui/Locked";
 import { useRangePick } from "@/hooks/useRangePick";
 import { useLibrary } from "@/context/LibraryProvider";
 import { listHeading } from "@/lib/entries";
@@ -248,39 +249,46 @@ function MediaDetails({ item }: { item: MediaItem }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <ItemActions
-        item={item}
-        canSelect={canSelect}
-        selecting={selecting !== null}
-        onToggleSelecting={() =>
-          setPicking(selecting ? null : { itemId: item.id, picked: [] })
-        }
-        checkButton={
-          item.type === "collection" ? (
-            <CollectionCheckButton state={collection} />
-          ) : canCheckEpisodes(item) ? (
-            <EpisodeCheckButton state={check} />
-          ) : null
-        }
-      />
-      {/* A movie is one film: its mark sits in its row, not in this strip. */}
-      {item.type !== "movie" && (
-        <ContinueFrom item={item} onMarkNext={marking.markNext} />
-      )}
-      {showNote ? (
-        <NotesCard
-          notes={item.notes ?? ""}
-          autoFocus={addingNote}
-          onSave={(notes) => setNotes(item.id, notes)}
-          onClose={() => setAddingNote(false)}
+      <Locked locked={selecting !== null}>
+        <ItemActions
+          item={item}
+          canSelect={canSelect}
+          selecting={selecting !== null}
+          onToggleSelecting={() =>
+            setPicking(selecting ? null : { itemId: item.id, picked: [] })
+          }
+          checkButton={
+            item.type === "collection" ? (
+              <CollectionCheckButton state={collection} />
+            ) : canCheckEpisodes(item) ? (
+              <EpisodeCheckButton state={check} />
+            ) : null
+          }
         />
-      ) : (
-        <NotesStrip onAdd={() => setAddingNote(true)} />
-      )}
-      {item.type === "collection" && (
-        <CollectionCheckResults item={item} state={collection} />
-      )}
-      {canCheckEpisodes(item) && <EpisodeCheckResults state={check} />}
+      </Locked>
+      {/* A movie is one film: its mark sits in its row, not in this strip. */}
+      <Locked
+        locked={selecting !== null}
+        className="flex flex-col gap-3 empty:hidden"
+      >
+        {item.type !== "movie" && (
+          <ContinueFrom item={item} onMarkNext={marking.markNext} />
+        )}
+        {showNote ? (
+          <NotesCard
+            notes={item.notes ?? ""}
+            autoFocus={addingNote}
+            onSave={(notes) => setNotes(item.id, notes)}
+            onClose={() => setAddingNote(false)}
+          />
+        ) : (
+          <NotesStrip onAdd={() => setAddingNote(true)} />
+        )}
+        {item.type === "collection" && (
+          <CollectionCheckResults item={item} state={collection} />
+        )}
+        {canCheckEpisodes(item) && <EpisodeCheckResults state={check} />}
+      </Locked>
       <EntryEditingContext value={editing}>
         {item.entries.some((entry) => entry.season) ? (
           <SeasonList

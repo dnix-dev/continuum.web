@@ -11,6 +11,7 @@ import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
+import { Locked } from "@/components/ui/Locked";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { NoticeToast } from "@/components/ui/toast/NoticeToast";
 import { useToast } from "@/components/ui/toast/ToastProvider";
@@ -115,15 +116,17 @@ export function GroupView({ id }: { id: string }) {
 
   return (
     <div className="flex w-full flex-col gap-3 min-[720px]:gap-4">
-      <GroupHeader
-        id={id}
-        name={name}
-        members={members}
-        selecting={selecting}
-        onToggleSelecting={() =>
-          selecting ? stopSelecting() : setSelecting(true)
-        }
-      />
+      <Locked locked={selecting}>
+        <GroupHeader
+          id={id}
+          name={name}
+          members={members}
+          selecting={selecting}
+          onToggleSelecting={() =>
+            selecting ? stopSelecting() : setSelecting(true)
+          }
+        />
+      </Locked>
       {selecting && (
         <div
           role="region"
@@ -179,9 +182,9 @@ export function GroupView({ id }: { id: string }) {
         </div>
       )}
       <div className="flex flex-col gap-3">
-        <div className="flex justify-end">
+        <Locked locked={selecting} className="flex justify-end">
           <LayoutToggle name="group" />
-        </div>
+        </Locked>
         <ul
           aria-label={`Titles in ${name}`}
           className={

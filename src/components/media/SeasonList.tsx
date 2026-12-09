@@ -1,5 +1,6 @@
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
+import { Locked } from "@/components/ui/Locked";
 import { CheckIcon, SortIcon } from "@/components/ui/icons";
 import { groupBySeason, listHeading, progressWords } from "@/lib/entries";
 import { useEntryEditing } from "./EntryEditing";
@@ -55,7 +56,10 @@ export function SeasonList({
   return (
     <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
       {sortable && (
-        <div className="flex min-h-10 items-center gap-2.5">
+        <Locked
+          locked={Boolean(editing?.selection)}
+          className="flex min-h-10 items-center gap-2.5"
+        >
           <h2 className="text-[17px] font-bold">{heading}</h2>
           <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
             {count}
@@ -76,7 +80,7 @@ export function SeasonList({
               <IconActions actions={menu} />
             </div>
           )}
-        </div>
+        </Locked>
       )}
       <SelectionBar />
       {seasons.map(([season, entries]) => (

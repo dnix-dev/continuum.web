@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { watchedCount } from "@/lib/ranges";
 import { statusOf } from "@/lib/status";
+import { Locked } from "@/components/ui/Locked";
 import { AddEntry } from "./AddEntry";
 import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
@@ -22,6 +23,8 @@ export function SeasonGroup({
   const name = `Season ${season}`;
   const editing = useEntryEditing();
   const newestFirst = editing?.newestFirst ?? false;
+  // Picking entries to delete: adding waits.
+  const picking = Boolean(editing?.selection);
   const [adding, setAdding] = useState(false);
   // A new form starts clean each time it opens.
   const [session, setSession] = useState(0);
@@ -45,7 +48,11 @@ export function SeasonGroup({
   // The open form is inset from the season's edges; the button already is.
   // Its own 12px above, and the form's 8px below is taken back, so the season's
   // 12px under it is the one gap at the foot.
-  const addRow = adding ? <div className="-mb-2 px-3 pt-3">{add}</div> : add;
+  const addRow = (
+    <Locked locked={picking}>
+      {adding ? <div className="-mb-2 px-3 pt-3">{add}</div> : add}
+    </Locked>
+  );
   const markAll = canMarkAll(props.entries) && (
     <MarkAllButton
       {...props}
@@ -78,16 +85,18 @@ export function SeasonGroup({
           markAll
         ) : (
           <div className="flex items-center gap-2">
-            <AddEntry
-              part="trigger"
-              compact
-              type={props.type}
-              season={season}
-              entries={props.entries}
-              groupName={name}
-              open={adding}
-              onOpenChange={openForm}
-            />
+            <Locked locked={picking}>
+              <AddEntry
+                part="trigger"
+                compact
+                type={props.type}
+                season={season}
+                entries={props.entries}
+                groupName={name}
+                open={adding}
+                onOpenChange={openForm}
+              />
+            </Locked>
             {markAll}
           </div>
         )
