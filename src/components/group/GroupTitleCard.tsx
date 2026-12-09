@@ -49,7 +49,11 @@ export function GroupTitleCard({
         ? item.entries.find((entry) => entry.watched)?.watchedAt
         : item.addedAt
       : undefined;
-  const dateBeside = filmDate !== undefined && line !== undefined;
+  const hasDate = filmDate !== undefined && line !== undefined;
+  // A film not started yet has its "Added" date beside the type; a watched
+  // one's date goes under it.
+  const dateBeside = hasDate && status === "new";
+  const dateBelow = hasDate && !dateBeside;
 
   return (
     <article
@@ -111,15 +115,23 @@ export function GroupTitleCard({
           {facts.showProgress && (
             <Progress facts={facts} neutral={!!selection} />
           )}
+          {dateBeside && line && (
+            <span className="min-w-0 truncate text-[12px] whitespace-nowrap text-muted">
+              {line.label}{" "}
+              <b className="font-semibold text-secondary">
+                {dateOnly(filmDate)}
+              </b>
+            </span>
+          )}
         </div>
-        {dateBeside && line && (
+        {dateBelow && line && (
           // A single date, under the type: date only, no time.
           <p className="mt-2 truncate text-[12.5px] whitespace-nowrap text-muted">
             {line.label}{" "}
             <b className="font-semibold text-secondary">{dateOnly(filmDate)}</b>
           </p>
         )}
-        {line && !dateBeside && (
+        {line && !hasDate && (
           <DetailLine line={line} marquee className="mt-2 text-[12.5px]" />
         )}
       </div>
