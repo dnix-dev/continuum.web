@@ -6,6 +6,10 @@ import { FolderIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { cn } from "@/lib/cn";
+import { SMALL_TOGGLE } from "./smallControls";
+import { LayoutToggle } from "./LayoutToggle";
+import { useLayoutChoice } from "./useLibraryLayout";
 import { categoriesIn, groupedSummary, groupsIn } from "@/lib/libraryFilter";
 import { viewToHash } from "@/lib/viewUrl";
 
@@ -13,6 +17,7 @@ import { viewToHash } from "@/lib/viewUrl";
 export function CategoriesView() {
   const { library, groups } = useLibrary();
   const { showView } = useView();
+  const [layout] = useLayoutChoice("categories");
   const categories = categoriesIn(library);
   // The titles you have put in groups, as one more card after the types.
   const grouped = groupedSummary(library);
@@ -33,26 +38,44 @@ export function CategoriesView() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <header className="flex flex-col gap-1 max-lg:sr-only">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
-          Categories
-        </h1>
-        <p className="text-[0.9375rem] text-secondary">
-          <span className="font-semibold text-primary">
-            {categories.length} {categories.length === 1 ? "type" : "types"}
-          </span>{" "}
-          · {library.length} {library.length === 1 ? "title" : "titles"} in your
-          library
-        </p>
-      </header>
+      <div className="flex items-end justify-between gap-3">
+        <header className="flex flex-col gap-1 max-lg:sr-only">
+          <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
+            Categories
+          </h1>
+          <p className="text-[0.9375rem] text-secondary">
+            <span className="font-semibold text-primary">
+              {categories.length} {categories.length === 1 ? "type" : "types"}
+            </span>{" "}
+            · {library.length} {library.length === 1 ? "title" : "titles"} in
+            your library
+          </p>
+        </header>
+        {/* The same size as the switch on All Library and the other pages. */}
+        <div
+          className={cn(
+            "ml-auto shrink-0 min-[1025px]:[&_button]:size-8",
+            SMALL_TOGGLE,
+          )}
+        >
+          <LayoutToggle name="categories" />
+        </div>
+      </div>
       {/* As many equal columns as fit: three on a desktop, two, then one. */}
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17.5rem),1fr))] gap-4 max-lg:gap-2.5">
+      <ul
+        className={
+          layout === "list"
+            ? "flex flex-col gap-2.5"
+            : "grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 min-[720px]:grid-cols-[repeat(3,minmax(0,1fr))] min-[720px]:gap-3.5 min-[1024px]:grid-cols-[repeat(4,minmax(0,1fr))] min-[1024px]:gap-4"
+        }
+      >
         {categories.map((category) => {
           const view = { name: "library", type: category.type } as const;
           return (
-            <li key={category.type}>
+            <li key={category.type} className="min-w-0">
               <CategoryCard
                 category={category}
+                layout={layout}
                 href={viewToHash(view)}
                 onOpen={() => showView(view)}
               />
@@ -60,9 +83,10 @@ export function CategoriesView() {
           );
         })}
         {grouped && (
-          <li>
+          <li className="min-w-0">
             <CategoryCard
               icon={<FolderIcon />}
+              layout={layout}
               groupCount={groupsIn(library, groups).length}
               category={{ type: "series", label: "Groups", ...grouped }}
               href={viewToHash({ name: "library", group: "any" })}

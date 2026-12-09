@@ -538,16 +538,23 @@ export function LibraryView({
             <LibraryList
               items={paged.items}
               groups={groups}
+              hideType={categoryPage}
               onOpen={(item) => showView({ name: "media", id: item.id })}
             />
           ) : (
             <TitleGrid
               titles={paged.items.map((item) => ({
                 item,
-                meta: [typeLabel(item.type), item.year]
+                // On a category's page every title is that type: the group says more.
+                meta: [
+                  categoryPage ? undefined : typeLabel(item.type),
+                  item.year,
+                ]
                   .filter(Boolean)
                   .join(" · "),
-                group: item.groupId ? groups[item.groupId] : undefined,
+                group: groupsOf(item)
+                  .map((id) => groups[id])
+                  .filter(Boolean),
               }))}
             />
           )}

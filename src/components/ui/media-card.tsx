@@ -119,7 +119,8 @@ export function MediaCard({
   progressLabel?: string;
   /** 0 to 100. The bar is drawn only when this is given. */
   progressPct?: number;
-  group?: string;
+  /** The group, or every group the title is in; each gets its folder icon. */
+  group?: string | string[];
   size?: Size;
   showStatus?: boolean;
   /** The "⋯" menu; no button without it. */
@@ -150,6 +151,7 @@ export function MediaCard({
   const word =
     status === "ongoing" && progressLabel ? progressLabel : WORDS[status];
   const bar = progressPct !== undefined;
+  const names = group ? [group].flat() : [];
   const name = [
     title,
     // The parts may already name the type.
@@ -331,16 +333,21 @@ export function MediaCard({
               </span>
             )
           )}
-          {group && (
-            <span
-              className={cn(
-                "mt-[3px] flex items-center gap-1 text-muted [&_svg]:size-3",
-                look.meta,
-              )}
-            >
-              <FolderIcon />
-              <span className="truncate">{group}</span>
-            </span>
+          {names.length > 0 && (
+            // One line; when the groups are wider than the card they slide.
+            <Marquee className={cn("mt-[3px] text-muted", look.meta)}>
+              <span className="inline-flex items-center gap-2.5">
+                {names.map((name) => (
+                  <span
+                    key={name}
+                    className="inline-flex items-center gap-1 [&_svg]:size-3"
+                  >
+                    <FolderIcon />
+                    {name}
+                  </span>
+                ))}
+              </span>
+            </Marquee>
           )}
           {details}
         </span>

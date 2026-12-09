@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/cn";
 import { useSlidingPill } from "./useSlidingPill";
 
@@ -44,6 +51,39 @@ export function SegmentedTabs<T extends string>({
   // Counts changing width (9 to 10) moves the tabs, so they are watched too.
   const shape = `${size}|${items.map((item) => `${item.label}${item.count ?? ""}`).join("|")}`;
   const { track, tabs, box, animate } = useSlidingPill(value, shape);
+
+  // A track that fits its tabs drops the unchosen words once they no longer
+  // fit the room it has, and brings them back when there is room again.
+  // Kept with the shape it was measured for, so a change of words starts over.
+  const [squeezed, setSqueezed] = useState({ shape: "", on: false });
+  const compact = squeezed.shape === shape && squeezed.on;
+  const full = useRef({ shape: "", width: 0 });
+  useLayoutEffect(() => {
+    const element = track.current;
+    if (fullWidth || !withIcons || !element) return;
+    const measure = () => {
+      const parent = element.parentElement;
+      // A parent with no box of its own (display: contents) gives no room.
+      const room =
+        parent && getComputedStyle(parent).display !== "contents"
+          ? parent.clientWidth
+          : element.clientWidth;
+      if (!compact) {
+        full.current = { shape, width: element.scrollWidth };
+        if (element.scrollWidth > room + 1) setSqueezed({ shape, on: true });
+      } else if (
+        full.current.shape === shape &&
+        full.current.width <= room + 1
+      ) {
+        setSqueezed({ shape, on: false });
+      }
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(element);
+    if (element.parentElement) watch.observe(element.parentElement);
+    return () => watch.disconnect();
+  }, [compact, fullWidth, withIcons, shape, track]);
 
   // If the track scrolls (a very narrow screen), keep the chosen tab in view.
   useEffect(() => {
@@ -157,7 +197,9 @@ export function SegmentedTabs<T extends string>({
                 // Narrow: only the chosen tab keeps its words, beside its icon.
                 withIcons &&
                   !selected &&
-                  (fullWidth ? "@max-[32rem]/tabs:sr-only" : "max-sm:sr-only"),
+                  (fullWidth
+                    ? "@max-[32rem]/tabs:sr-only"
+                    : compact && "sr-only"),
               )}
             >
               {item.label}

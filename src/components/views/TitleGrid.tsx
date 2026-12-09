@@ -10,7 +10,7 @@ export interface GridTitle {
   item: MediaItem;
   /** The one line under the title. */
   meta: string;
-  group?: string;
+  group?: string | string[];
   /** Where it stands, for the pill and the bar, when the page knows it. */
   progress?: { label?: string; pct?: number };
 }
@@ -29,6 +29,7 @@ export function TitleGrid({ titles }: { titles: GridTitle[] }) {
               href={viewToHash(view)}
               onOpen={() => showView(view)}
               title={item.title}
+              marqueeTitle
               meta={meta}
               coverUrl={item.posterUrl}
               type={item.type}

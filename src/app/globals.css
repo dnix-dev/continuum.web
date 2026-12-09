@@ -193,6 +193,8 @@
     0 14px 36px rgb(28 24 48 / 0.18), 0 0 0 1px var(--border);
   /* The top bar's search and Add, all from the accent. */
   --ring: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* The Ongoing part of a progress bar: the accent, lightened toward the surface. */
+  --mid: color-mix(in srgb, var(--accent) 38%, var(--surface));
   --shadow-field-focus: 0 0 0 4px var(--ring);
   --shadow-pop: 0 18px 40px -12px
     color-mix(in srgb, var(--accent) 30%, transparent);

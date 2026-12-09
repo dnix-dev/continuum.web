@@ -1,5 +1,6 @@
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { typeLabel } from "@/lib/mediaTypes";
 
 const TITLES = {
   home: "Dashboard",
@@ -17,6 +18,11 @@ export function useViewTitle() {
 
   if (view.name === "media")
     return library.find((item) => item.id === view.id)?.title;
+  // A category's or the Groups page has its own name, not "All Library".
+  if (view.name === "library") {
+    if (view.group === "any") return "Groups";
+    if (view.type) return typeLabel(view.type);
+  }
   if (view.name === "group") return groups[view.id];
   return TITLES[view.name];
 }

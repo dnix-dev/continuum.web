@@ -1,10 +1,12 @@
 "use client";
 
+import { Marquee } from "@/components/ui/Marquee";
 import { Poster } from "@/components/media/Poster";
 import { FolderIcon } from "@/components/ui/icons";
 import { ListStatusPill } from "@/components/ui/ListStatusPill";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
+import { groupsOf } from "@/lib/membership";
 import { typeLabel } from "@/lib/mediaTypes";
 import { STATUS_LABEL, statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
@@ -15,6 +17,9 @@ import type { MediaItem } from "@/types/media";
 // and the status remain, with the rest as a line under the title.
 const COLUMNS =
   "grid-cols-[minmax(0,1fr)_auto] min-[900px]:grid-cols-[minmax(0,1fr)_130px_64px_170px_128px]";
+// A category's page is all one type, so the type column gives way to the group.
+const COLUMNS_NO_TYPE =
+  "grid-cols-[minmax(0,1fr)_auto] min-[900px]:grid-cols-[minmax(0,1fr)_64px_220px_128px]";
 
 /**
  * Every title as a card row with real columns: Title, Type, Year, Group and
@@ -25,11 +30,15 @@ export function LibraryList({
   items,
   groups,
   onOpen,
+  hideType = false,
 }: {
   items: MediaItem[];
   groups: Record<string, string>;
   onOpen: (item: MediaItem) => void;
+  /** Leaves the type out, for a page of one type. */
+  hideType?: boolean;
 }) {
+  const columns = hideType ? COLUMNS_NO_TYPE : COLUMNS;
   return (
     <div>
       {/* Decorative: the rows say the same in their own names. */}
@@ -37,11 +46,11 @@ export function LibraryList({
         aria-hidden="true"
         className={cn(
           "mt-1 mb-2 hidden gap-x-4 pr-3.5 pl-[68px] text-[0.71875rem] font-bold tracking-[0.07em] text-muted uppercase min-[900px]:grid",
-          COLUMNS,
+          columns,
         )}
       >
         <span>Title</span>
-        <span>Type</span>
+        {!hideType && <span>Type</span>}
         <span>Year</span>
         <span>Group</span>
         <span>Status</span>
@@ -49,7 +58,9 @@ export function LibraryList({
       <ul aria-label="Library titles" className="flex flex-col gap-2">
         {items.map((item) => {
           const status = statusOf(item.entries);
-          const group = item.groupId ? groups[item.groupId] : undefined;
+          const names = groupsOf(item)
+            .map((id) => groups[id])
+            .filter(Boolean);
           const type = typeLabel(item.type);
           return (
             <li key={item.id}>
@@ -70,7 +81,7 @@ export function LibraryList({
                   item.title,
                   type,
                   item.year,
-                  group && `in ${group}`,
+                  names.length > 0 && `in ${names.join(", ")}`,
                   STATUS_LABEL[status],
                 ]
                   .filter(Boolean)
@@ -81,7 +92,7 @@ export function LibraryList({
                   "hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
                   "focus-visible:shadow-(--shadow-add-focus)",
                   "motion-reduce:transition-colors",
-                  COLUMNS,
+                  columns,
                 )}
               >
                 <span
@@ -95,29 +106,46 @@ export function LibraryList({
                     className="aspect-auto h-14 w-10 rounded-sm text-caption shadow-sm"
                   />
                   <span className="min-w-0">
-                    <span className="block truncate text-[0.9375rem] font-semibold tracking-tight">
+                    <Marquee className="text-[0.9375rem] font-semibold tracking-tight max-[899px]:text-[0.84375rem]">
                       {item.title}
-                    </span>
-                    {/* Narrow: what the columns would say, as one line. */}
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[0.8125rem] text-secondary min-[900px]:hidden">
-                      <span className="shrink-0 text-muted [&_svg]:size-3.5">
-                        <TypeIcon type={item.type} />
-                      </span>
+                    </Marquee>
+                    {/* Narrow: what the columns would say, under the title. */}
+                    <span className="mt-0.5 flex flex-col gap-0.5 text-[0.8125rem] text-secondary min-[900px]:hidden">
                       <span className="truncate">
-                        {[type, item.year, group].filter(Boolean).join(" · ")}
+                        {[hideType ? undefined : type, item.year]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
+                      {/* The groups on their own line, each with its folder icon. */}
+                      {names.length > 0 && (
+                        <Marquee>
+                          <span className="inline-flex items-center gap-2.5">
+                            {names.map((name) => (
+                              <span
+                                key={name}
+                                className="inline-flex items-center gap-1 text-muted [&_svg]:size-3"
+                              >
+                                <FolderIcon />
+                                <span className="text-secondary">{name}</span>
+                              </span>
+                            ))}
+                          </span>
+                        </Marquee>
+                      )}
                     </span>
                   </span>
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="hidden items-center gap-2 text-[0.84375rem] text-secondary min-[900px]:flex"
-                >
-                  <span className="shrink-0 text-muted [&_svg]:size-[15px]">
-                    <TypeIcon type={item.type} />
+                {!hideType && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden items-center gap-2 text-[0.84375rem] text-secondary min-[900px]:flex"
+                  >
+                    <span className="shrink-0 text-muted [&_svg]:size-[15px]">
+                      <TypeIcon type={item.type} />
+                    </span>
+                    <span className="truncate">{type}</span>
                   </span>
-                  <span className="truncate">{type}</span>
-                </span>
+                )}
                 <span
                   aria-hidden="true"
                   className="hidden text-[0.84375rem] text-secondary tabular-nums min-[900px]:block"
@@ -128,11 +156,21 @@ export function LibraryList({
                   aria-hidden="true"
                   className="hidden min-w-0 min-[900px]:block"
                 >
-                  {group ? (
-                    <span className="inline-flex h-[26px] max-w-full items-center gap-1.5 rounded-full bg-hover pr-2.5 pl-2 text-[0.78125rem] font-medium text-secondary [&_svg]:size-[13px]">
-                      <FolderIcon />
-                      <span className="truncate">{group}</span>
-                    </span>
+                  {names.length ? (
+                    // One line: when the pills are wider than the column they slide.
+                    <Marquee>
+                      <span className="inline-flex gap-1">
+                        {names.map((name) => (
+                          <span
+                            key={name}
+                            className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-hover pr-2.5 pl-2 text-[0.78125rem] font-medium text-secondary [&_svg]:size-[13px]"
+                          >
+                            <FolderIcon />
+                            {name}
+                          </span>
+                        ))}
+                      </span>
+                    </Marquee>
                   ) : (
                     <span className="text-border">—</span>
                   )}
