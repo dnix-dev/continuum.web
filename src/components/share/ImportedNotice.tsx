@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { takeImportNotice } from "@/lib/importNotice";
 
@@ -15,7 +16,12 @@ export function ImportedNotice() {
       id: "group-imported",
       variant: "success",
       title: "Group added",
-      description: `Imported “${notice.group}” from ${notice.sharer}`,
+      description: (
+        <>
+          Imported “<BoldNames names={[notice.group]} />” from{" "}
+          <BoldNames names={[notice.sharer]} />
+        </>
+      ),
       duration: 6000,
     });
   }, [show]);
