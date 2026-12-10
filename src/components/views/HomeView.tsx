@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MarkNextButton } from "@/components/media/ContinueFrom";
+import { MarkButton } from "@/components/media/MarkButton";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { ContinueList, type ContinueRow } from "@/components/home/ContinueList";
 import { ContinueTile } from "@/components/home/ContinueTile";
@@ -170,15 +171,24 @@ export function HomeView() {
       done: !next,
       href: viewToHash({ name: "media", id: item.id }),
       onOpen: () => open(item.id),
+      // Both sit above the row's own link, so a press is its own.
       action: next && (
-        <MarkNextButton
-          item={item}
-          onMarkNext={(entry) => quick.mark(item, entry)}
-          label={markLabel(item, next, title)}
-          textClassName="max-[720px]:sr-only"
-          // Above the row's own link, so it is a press of its own.
-          className="relative size-12 min-h-0 shrink-0 gap-2 rounded-[14px] p-0 text-[14px] font-semibold whitespace-nowrap group-focus-within:bg-accent-hover group-hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-10 min-[720px]:w-[170px] min-[720px]:rounded-[12px] [&_svg]:size-4"
-        />
+        <>
+          <MarkNextButton
+            item={item}
+            onMarkNext={(entry) => quick.mark(item, entry)}
+            label={markLabel(item, next, title)}
+            textClassName="sr-only"
+            className="relative size-12 min-h-0 shrink-0 gap-0 rounded-[14px] p-0 group-focus-within:bg-accent-hover group-hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:hidden [&_svg]:size-4"
+          />
+          <MarkButton
+            type={item.type}
+            onMark={() => quick.mark(item, next)}
+            label={markLabel(item, next, title)}
+            primary
+            className="relative z-10 shrink-0 max-[720px]:hidden min-[720px]:w-[188px]"
+          />
+        </>
       ),
     };
   };
