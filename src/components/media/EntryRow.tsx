@@ -8,7 +8,7 @@ import { StatusMark } from "@/components/ui/StatusMark";
 import {
   ClockIcon,
   FilmIcon,
-  PencilIcon,
+  FlagIcon,
   TrashIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -146,7 +146,7 @@ export function EntryRow({
           ? [
               {
                 label: "Set where I stopped",
-                icon: <PencilIcon />,
+                icon: <FlagIcon />,
                 onSelect: () => open("position"),
               },
             ]
