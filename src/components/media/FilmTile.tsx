@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { cn } from "@/lib/cn";
@@ -6,6 +6,9 @@ import { STATUS_LABEL, type Status } from "@/lib/status";
 import { Dot } from "./FilmCard";
 import { FilmNote } from "./FilmNote";
 import { Poster } from "./Poster";
+
+const PILL =
+  "inline-flex h-7 justify-self-start items-center gap-[5px] rounded-full px-[11px] text-[12.5px] font-semibold whitespace-nowrap shadow-(--shadow-deck-pill) [&_svg]:size-[13px]";
 
 /**
  * A collection film as a tile of the grid, saying what its row says: the poster
@@ -26,6 +29,7 @@ export function FilmTile({
   note,
   watchedOn,
   status,
+  preview = false,
   toggleLabel,
   pressed,
   onToggle,
@@ -47,6 +51,8 @@ export function FilmTile({
   note?: string;
   watchedOn?: string;
   status: Status;
+  /** Not done yet: hovering the tile shows the Done a tap would make. */
+  preview?: boolean;
   toggleLabel: string;
   pressed: boolean;
   onToggle: () => void;
@@ -60,12 +66,15 @@ export function FilmTile({
   editingNow?: boolean;
 }) {
   const picking = picked !== undefined;
+  // The menu button is not the tile's tap, so over it no Done is previewed.
+  const [overMenu, setOverMenu] = useState(false);
   const marked = next && !picking;
 
   return (
     <div
+      data-over-menu={overMenu || undefined}
       className={cn(
-        "group/film relative w-full min-w-0 rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        "group/toggle group/film relative w-full min-w-0 rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
         editingNow
           ? "border-accent! bg-surface shadow-(--shadow-field-focus) hover:border-accent"
           : picking
@@ -113,26 +122,46 @@ export function FilmTile({
             )}
             <span
               title={watchedOn && `Watched ${watchedOn}`}
-              className={cn(
-                "absolute bottom-2 left-2 inline-flex h-7 items-center gap-[5px] rounded-full px-[11px] text-[12.5px] font-semibold whitespace-nowrap shadow-(--shadow-deck-pill) [&_svg]:size-[13px]",
-                status === "done"
-                  ? "bg-accent text-on-accent"
-                  : cn(
-                      "bg-(--pill-bg-solid)",
-                      status === "progress"
-                        ? "text-(--pill-ink)"
-                        : "text-(--pill-ink-muted)",
-                    ),
-              )}
+              className="absolute bottom-2 left-2 grid"
             >
-              {status === "done" ? (
-                <DoneIcon />
-              ) : status === "progress" ? (
-                <BookmarkIcon />
-              ) : (
-                <ClockIcon />
+              {/* The two take turns, so their words never overlap half-faded. */}
+              <span
+                className={cn(
+                  PILL,
+                  "[grid-area:1/1]",
+                  status === "done"
+                    ? "bg-accent text-on-accent"
+                    : cn(
+                        "bg-(--pill-bg-solid)",
+                        status === "progress"
+                          ? "text-(--pill-ink)"
+                          : "text-(--pill-ink-muted)",
+                      ),
+                  preview &&
+                    "transition-opacity delay-150 duration-150 group-[:hover:not([data-over-menu])]/toggle:opacity-0 group-[:hover:not([data-over-menu])]/toggle:delay-0 motion-reduce:transition-none motion-reduce:delay-0",
+                )}
+              >
+                {status === "done" ? (
+                  <DoneIcon />
+                ) : status === "progress" ? (
+                  <BookmarkIcon />
+                ) : (
+                  <ClockIcon />
+                )}
+                {STATUS_LABEL[status]}
+              </span>
+              {preview && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    PILL,
+                    "bg-accent text-on-accent opacity-0 transition-opacity duration-150 [grid-area:1/1] group-[:hover:not([data-over-menu])]/toggle:opacity-100 group-[:hover:not([data-over-menu])]/toggle:delay-150 motion-reduce:transition-none motion-reduce:delay-0",
+                  )}
+                >
+                  <DoneIcon />
+                  {STATUS_LABEL.done}
+                </span>
               )}
-              {STATUS_LABEL[status]}
             </span>
           </>
         )}
@@ -179,6 +208,8 @@ export function FilmTile({
         )}
       </div>
       <div
+        onPointerEnter={() => setOverMenu(true)}
+        onPointerLeave={() => setOverMenu(false)}
         className={cn(
           "absolute top-[17px] right-[17px] z-[2]",
           editingNow &&

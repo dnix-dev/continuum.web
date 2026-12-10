@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { StatusWithPreview } from "@/components/ui/ListStatusPill";
 import { MoreIcon } from "@/components/ui/icons";
 import { SelectMark } from "@/components/ui/SelectMark";
@@ -71,6 +71,8 @@ export function FilmCard({
   renaming?: boolean;
 }) {
   const picking = picked !== undefined;
+  // The menu button is not the row's tap, so over it no Done is previewed.
+  const [overMenu, setOverMenu] = useState(false);
   // The tint is the form's while renaming.
   const tinted = next && !picking && !renaming;
   const extra = stoppedAt || (!tag && added);
@@ -93,6 +95,7 @@ export function FilmCard({
   return (
     <div
       data-next={tinted || undefined}
+      data-over-menu={overMenu || undefined}
       className={cn(
         "group/toggle group/film relative flex min-h-[76px] flex-wrap items-start gap-3 rounded-[18px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none min-[720px]:flex-nowrap min-[720px]:items-center min-[720px]:gap-3.5 min-[720px]:py-2.5 min-[720px]:pr-3 min-[720px]:pl-2.5",
         renaming
@@ -182,7 +185,14 @@ export function FilmCard({
           <MoreIcon />
         </span>
       ) : (
-        end
+        // No box of its own: the row's layout is as if it were not here.
+        <span
+          className="contents"
+          onPointerEnter={() => setOverMenu(true)}
+          onPointerLeave={() => setOverMenu(false)}
+        >
+          {end}
+        </span>
       )}
     </div>
   );

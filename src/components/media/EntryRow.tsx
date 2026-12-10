@@ -378,7 +378,7 @@ export function EntryRow({
       className={cn(
         tile
           ? // Wider to a finger than it looks.
-            "relative size-[34px] touch-none rounded-[11px] bg-(--pill-bg) text-(--pill-ink-muted) shadow-(--shadow-deck-pill) backdrop-blur-[6px] select-none [-webkit-touch-callout:none] group-hover/film:bg-(--pill-bg-solid) group-hover/film:text-(--pill-ink) before:absolute before:-inset-[5px] focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-(--pill-bg-solid) data-popup-open:text-(--pill-ink) [&_svg]:size-[18px]"
+            "relative size-[34px] touch-none rounded-[11px] bg-(--pill-bg) text-(--pill-ink-muted) shadow-(--shadow-deck-pill) backdrop-blur-[6px] select-none [-webkit-touch-callout:none] group-hover/film:bg-(--pill-bg-solid) group-hover/film:text-(--pill-ink) before:absolute before:-inset-[5px] hover:bg-accent! hover:text-on-accent! focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-(--pill-bg-solid) data-popup-open:text-(--pill-ink) [&_svg]:size-[18px]"
           : cn(
               "relative size-9 shrink-0 touch-none rounded-[12px] text-secondary select-none [-webkit-touch-callout:none] hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]",
               (card ? next : entry.watched || next)
@@ -488,6 +488,7 @@ export function EntryRow({
         {tile ? (
           <FilmTile
             {...shared}
+            preview={preview}
             editingNow={editor === "rename" || editor === "note"}
             end={selection ? trash : groupedMenu}
           />
