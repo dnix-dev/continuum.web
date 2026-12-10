@@ -145,6 +145,12 @@
   --banner-bg: color-mix(in srgb, var(--accent) 8%, var(--bg));
   /* The donate heart: pink in every theme, because a heart means that. */
   --heart: #e0457b;
+  /* Something held back but not gone, such as sharing blocked. Amber in every
+     accent. */
+  --warn-text: #8a5a00;
+  --warn-bg: #fff4e0;
+  --warn-border: #f2d9a6;
+  --warn-dot: #e09a1a;
   /* The closing panel: a wash of the accent, lightest at the top. */
   --cta-bg: radial-gradient(
     120% 140% at 50% 0%,
@@ -269,6 +275,9 @@
   --done-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 42%, var(--surface));
   --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  --warn-text: #f5c46b;
+  --warn-bg: #33260c;
+  --warn-border: #5c4617;
   --tile-glass: rgb(255 255 255 / 0.1);
   --tile-glass-line: rgb(255 255 255 / 0.18);
   --backdrop: rgb(0 0 0 / 0.6);

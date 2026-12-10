@@ -1,4 +1,4 @@
-export const PAGE_SIZE = 24;
+export const PAGE_SIZE = 10;
 
 export type Paged<T> = {
   items: T[];

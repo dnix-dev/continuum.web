@@ -12,16 +12,19 @@ export function Pagination({
   query,
   page,
   pages,
+  sort,
 }: {
   tab: AdminTab;
   query: string;
   page: number;
   pages: number;
+  sort?: string;
 }) {
   if (pages < 2) return null;
   const href = (to: number) => {
     const params = new URLSearchParams({ tab, page: String(to) });
     if (query) params.set("q", query);
+    if (sort) params.set("sort", sort);
     return `/admin?${params}`;
   };
   return (

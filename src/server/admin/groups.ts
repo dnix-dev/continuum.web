@@ -22,14 +22,21 @@ export type AdminGroup = {
   hidden: boolean;
   /** One reason for each person who reported it. */
   reports: string[];
+  /** When the latest of them was made. */
+  reportedAt?: Date;
 };
+
+export type ReportSort = "latest" | "oldest";
 
 export async function adminGroups({
   reportedOnly,
   query,
   page = 1,
+  sort = "latest",
 }: {
   reportedOnly?: boolean;
+  /** For reported groups, by each one's latest report. */
+  sort?: ReportSort;
   query?: string;
   page?: number;
 }): Promise<Paged<AdminGroup>> {
@@ -57,12 +64,32 @@ export async function adminGroups({
     await db.group.count({ where }),
     page,
   );
+  // A group can't be ordered by the date of its reports, so the reports are
+  // grouped to pick the page, and the groups read in that order.
+  const reported = reportedOnly
+    ? (
+        await db.groupReport.groupBy({
+          by: ["groupId"],
+          where: { group: where },
+          _max: { createdAt: true },
+          orderBy: [
+            { _max: { createdAt: sort === "oldest" ? "asc" : "desc" } },
+            { groupId: "asc" },
+          ],
+          skip,
+          take,
+        })
+      ).map((row) => row.groupId)
+    : undefined;
   const groups = await db.group.findMany({
-    where,
-    // The id keeps the order the same from page to page.
-    orderBy: [{ sharedAt: { sort: "desc", nulls: "last" } }, { id: "asc" }],
-    skip,
-    take,
+    where: reported ? { id: { in: reported } } : where,
+    // The id keeps the order the same from page to page. Reported groups are
+    // already this page's, and are put in order below.
+    ...(!reported && {
+      orderBy: [{ sharedAt: { sort: "desc", nulls: "last" } }, { id: "asc" }],
+      skip,
+      take,
+    }),
     select: {
       id: true,
       name: true,
@@ -70,7 +97,10 @@ export async function adminGroups({
       importCount: true,
       hiddenByModerator: true,
       user: { select: { name: true, email: true } },
-      reports: { select: { reason: true }, orderBy: { createdAt: "asc" } },
+      reports: {
+        select: { reason: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+      },
       _count: { select: { memberships: true } },
       memberships: {
         // Only what sharing shows: titles from search, of built-in types.
@@ -83,6 +113,9 @@ export async function adminGroups({
       },
     },
   });
+  if (reported) {
+    groups.sort((a, b) => reported.indexOf(a.id) - reported.indexOf(b.id));
+  }
   const shared = await sharedEntries();
   const items = groups.map((group): AdminGroup => {
     const entry = group.shareToken ? shared.get(group.shareToken) : undefined;
@@ -108,6 +141,7 @@ export async function adminGroups({
       imports: group.importCount,
       hidden: group.hiddenByModerator,
       reports: group.reports.map((report) => report.reason),
+      reportedAt: group.reports.at(-1)?.createdAt,
       state: group.hiddenByModerator
         ? "hidden"
         : !entry

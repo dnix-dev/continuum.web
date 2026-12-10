@@ -233,6 +233,45 @@ export const EyeIcon = () => (
     <circle cx="12" cy="12" r="2.8" />
   </Icon>
 );
+export const EyeOffIcon = () => (
+  <Icon>
+    <path d="M4 4l16 16M9.9 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.4 7.3A15.6 15.6 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.8-.4 4-1M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+  </Icon>
+);
+export const ArrowLeftIcon = () => (
+  <Icon>
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </Icon>
+);
+export const UserXIcon = () => (
+  <Icon>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M3 19.5a6 6 0 0112 0M16.5 9.5l4 4M20.5 9.5l-4 4" />
+  </Icon>
+);
+export const MailIcon = () => (
+  <Icon>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+    <path d="M4 8l8 5 8-5" />
+  </Icon>
+);
+export const MailXIcon = () => (
+  <Icon>
+    <path d="M12 18.5H6a2.5 2.5 0 01-2.5-2.5V8A2.5 2.5 0 016 5.5h12A2.5 2.5 0 0120.5 8v4M4 8l8 5 8-5M16 15.5l4 4M20 15.5l-4 4" />
+  </Icon>
+);
+export const CardIcon = () => (
+  <Icon>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+    <path d="M8 9.5v5" />
+  </Icon>
+);
+export const CircleCheckIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M8.5 12l2.5 2.5 4.5-5" />
+  </Icon>
+);
 export const GlobeIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9.5" />

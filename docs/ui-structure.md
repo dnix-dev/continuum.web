@@ -245,7 +245,7 @@ src/
 
 - A shared group's page (`/share/<token>`) shows who shared it, its titles (never their progress or notes), "Import group to library" and "Report this group". Importing asks first, including whether to follow the creator's later additions
 - A shared group is listed under Add → Group unless its owner turns that off, a name in it fails the word check, or it has been reported three times
-- `/admin` has tabs for reports, groups, users and blocked emails, with search and pages. An admin can view, hide or restore a group, dismiss reports, end a link, block someone from sharing, ban them, and block an email from signing up. Privacy and Terms say what admins can see and do
+- `/admin` has tabs for reports, groups, users and blocked emails, with search and pages. Users and reports show as a list, shared groups as a grid or a list. Reports show the date of the latest one and sort latest or oldest first. An admin can open a group, hide it from the public lists or show it there again, dismiss its reports, stop its sharing, block someone from sharing, ban them, and block an email from signing up. Privacy and Terms say what admins can see and do
 
 ## Deleting an account
 

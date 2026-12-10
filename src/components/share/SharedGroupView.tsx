@@ -135,20 +135,25 @@ export function SharedGroupView({
           to track these titles yourself.
         </span>
       </Link>
-      {/* What adding does and doesn't bring over. */}
-      {canAdd && (
-        <p className="mt-3 flex items-start gap-2 px-1 text-[12.5px] leading-[1.45] text-muted [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
-          <InfoIcon />
-          <span>
-            Only the titles are shared, not{" "}
-            <b className="font-semibold text-primary">{sharer.name}</b>&apos;s{" "}
-            {group.addedEntries
-              ? "progress or notes. If you follow them, updates later can also add chapters, episodes and films they added."
-              : "progress, notes or self-added chapters. Updates later add new titles only."}
-          </span>
-        </p>
+      {/* What adding does and doesn't bring over, with the report beside it. */}
+      {!group.mine && (
+        <div className="mt-4 flex flex-col gap-3 px-1 min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between min-[640px]:gap-4">
+          {canAdd && (
+            <p className="flex min-w-0 items-start gap-2 text-[13px] leading-[1.45] text-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0">
+              <InfoIcon />
+              <span>
+                Only the titles are shared, not{" "}
+                <b className="font-semibold text-primary">{sharer.name}</b>
+                &apos;s{" "}
+                {group.addedEntries
+                  ? "progress or notes. If you follow them, updates later can also add chapters, episodes and films they added."
+                  : "progress, notes or self-added chapters. Updates later add new titles only."}
+              </span>
+            </p>
+          )}
+          <ReportGroup token={token} />
+        </div>
       )}
-      {!group.mine && <ReportGroup token={token} />}
     </main>
   );
 }

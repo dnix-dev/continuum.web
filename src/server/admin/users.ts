@@ -103,9 +103,19 @@ export async function unbanUser(userId: string) {
   await db.user.updateMany({ where: { id: userId }, data: { banned: false } });
 }
 
-export async function blockedEmails(page = 1): Promise<Paged<string>> {
-  const { skip, take, ...paging } = pageOf(await db.blockedEmail.count(), page);
+export async function blockedEmails(
+  query = "",
+  page = 1,
+): Promise<Paged<string>> {
+  const where = query
+    ? { email: { contains: query, mode: "insensitive" as const } }
+    : undefined;
+  const { skip, take, ...paging } = pageOf(
+    await db.blockedEmail.count({ where }),
+    page,
+  );
   const rows = await db.blockedEmail.findMany({
+    where,
     orderBy: [{ createdAt: "desc" }, { email: "asc" }],
     skip,
     take,

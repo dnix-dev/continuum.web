@@ -1,15 +1,27 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { moderateGroup, type GroupAction } from "@/app/admin/actions";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import {
+  CheckIcon,
+  EyeIcon,
+  EyeOffIcon,
+  UnlinkIcon,
+} from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
 import type { AdminGroup } from "@/server/admin/groups";
 
-/** What can be done to a group. Ending a link can't be undone, so it asks. */
-export function GroupMenu({ group }: { group: AdminGroup }) {
-  const router = useRouter();
+/** What can be done to a group. Stopping sharing can't be undone, so it asks. */
+export function GroupMenu({
+  group,
+  className,
+}: {
+  group: AdminGroup;
+  /** For the ⋮ button. */
+  className?: string;
+}) {
   const [busy, startTransition] = useTransition();
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -22,25 +34,25 @@ export function GroupMenu({ group }: { group: AdminGroup }) {
   };
 
   const actions: MenuAction[] = [
-    ...(group.token
-      ? [
-          {
-            label: "View group",
-            onSelect: () => router.push(`/share/${group.token}`),
-          },
-        ]
-      : []),
     {
-      label: group.hidden ? "Restore" : "Hide",
+      label: group.hidden ? "Show in public lists" : "Hide from public lists",
+      icon: group.hidden ? <EyeIcon /> : <EyeOffIcon />,
       onSelect: () => run(group.hidden ? "restore" : "hide"),
     },
     ...(group.reports.length && !group.hidden
-      ? [{ label: "Dismiss reports", onSelect: () => run("dismiss") }]
+      ? [
+          {
+            label: "Dismiss reports",
+            icon: <CheckIcon />,
+            onSelect: () => run("dismiss"),
+          },
+        ]
       : []),
     ...(group.token
       ? [
           {
-            label: "End link",
+            label: "Stop sharing",
+            icon: <UnlinkIcon />,
             danger: true,
             separatorBefore: true,
             onSelect: () => setAsking(true),
@@ -52,9 +64,11 @@ export function GroupMenu({ group }: { group: AdminGroup }) {
   return (
     <>
       <ActionMenu
-        label={`Actions for ${group.name}`}
+        label={`More actions for ${group.name}`}
         actions={actions}
-        className="shrink-0"
+        className={cn("shrink-0", className)}
+        popupClassName="w-[230px] min-w-0 rounded-[18px] shadow-(--shadow-popover)"
+        itemClassName="min-h-10 gap-3 px-3 text-[14px] font-medium [&_svg]:size-[18px]"
       />
       {failed && (
         <span role="alert" className="sr-only">
@@ -63,9 +77,9 @@ export function GroupMenu({ group }: { group: AdminGroup }) {
       )}
       {asking && (
         <ConfirmDialog
-          title="End this share link?"
+          title="Stop sharing this group?"
           message={`The link to “${group.name}” stops working and followers get no more updates. Copies people made stay.`}
-          confirmLabel="End link"
+          confirmLabel="Stop sharing"
           onCancel={() => setAsking(false)}
           onConfirm={() => {
             setAsking(false);
