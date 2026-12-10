@@ -551,12 +551,13 @@ export function LibraryView({
               items={paged.items}
               groups={groups}
               hideType={categoryPage}
-              hideSource={moviePage}
+              // All Library's rows leave the logos out; the other types' keep them.
+              hideSource={!categoryPage || moviePage}
               onOpen={(item) => showView({ name: "media", id: item.id })}
             />
           ) : (
             <TitleGrid
-              hideSource={moviePage}
+              hideSource={!categoryPage || moviePage}
               titles={paged.items.map((item) => ({
                 item,
                 // On a category's page every title is that type: the group says more.
