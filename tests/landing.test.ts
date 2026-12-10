@@ -5,16 +5,22 @@ import { mixSlides } from "@/lib/landingMix";
 import type { TrendingTitle } from "@/lib/landingData";
 import { pickPopular } from "@/server/search/trendingReading";
 
-const slide = (id: string) => ({ id }) as TrendingTitle;
+const slide = (id: string, title = id) => ({ id, title }) as TrendingTitle;
 const ids = (list: TrendingTitle[]) => list.map((title) => title.id).join("");
 
 test("the slider takes turns, and fills gaps from the other side", () => {
-  const watch = ["a", "b", "c", "d", "e", "f"].map(slide);
-  const read = ["x", "y", "z"].map(slide);
+  const watch = ["a", "b", "c", "d", "e", "f"].map((id) => slide(id));
+  const read = ["x", "y", "z"].map((id) => slide(id));
   assert.equal(ids(mixSlides(watch, read)), "axbycz");
   assert.equal(ids(mixSlides(watch, [])), "abcdef");
   assert.equal(ids(mixSlides(watch, [read[0]])), "axbcde");
   assert.equal(ids(mixSlides([], read)), "xyz");
+});
+
+test("a name is shown once, and another title takes its place", () => {
+  const watch = [slide("a", "One Piece"), slide("b", "one piece"), slide("c")];
+  const read = [slide("x", "One Piece"), slide("y"), slide("z")];
+  assert.equal(ids(mixSlides(watch, read)), "aycz");
 });
 
 test("the front page takes only well known titles for everyone", () => {

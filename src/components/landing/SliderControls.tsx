@@ -35,7 +35,8 @@ export function SliderControls({
       <div className="flex items-center">
         {labels.map((label, i) => (
           <button
-            key={label}
+            // By place: two titles can share a name (One Piece, twice).
+            key={i}
             type="button"
             aria-label={`Show ${label}`}
             aria-current={i === index ? "true" : undefined}
