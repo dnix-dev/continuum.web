@@ -13,7 +13,6 @@ import {
   type TitleFacts,
 } from "@/components/group/titleParts";
 import { Poster } from "@/components/media/Poster";
-import { SourceMark } from "@/components/media/SourceChip";
 import { cn } from "@/lib/cn";
 import { typeInfo } from "@/lib/mediaTypes";
 import type { Entry, MediaItem } from "@/types/media";
@@ -122,7 +121,6 @@ export function GroupTitleRow({
         </div>
         <div className="mt-[5px] flex flex-wrap items-center gap-2 text-[13.5px] text-muted">
           <TypeChip>{facts.type}</TypeChip>
-          <SourceMark source={item.source} />
           {/* A film not started has its date beside the type; a watched one's
               goes under it. Date only, no time. */}
           {facts.date !== undefined && line && status === "new" && (
