@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { moderateUser, type UserAction } from "@/app/admin/actions";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { AdminUser } from "@/server/admin/users";
@@ -22,32 +23,38 @@ export function UserCard({ user }: { user: AdminUser }) {
 
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm">
-      <div className="min-w-0 break-words">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="min-w-0 text-body font-semibold text-primary">
-            {user.name}
-          </h2>
-          {user.isAdmin && (
-            <span className={`${PILL} bg-accent-soft text-primary`}>Admin</span>
-          )}
-          {user.banned && (
-            <span className={`${PILL} bg-hover text-danger`}>Banned</span>
-          )}
-          {user.sharingBlocked && (
-            <span className={`${PILL} bg-hover text-secondary`}>
-              Sharing blocked
-            </span>
-          )}
+      <div className="flex items-start gap-3">
+        <Avatar name={user.name} image={user.image} className="size-11" />
+        <div className="min-w-0 flex-1 break-words">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="min-w-0 text-body font-semibold text-primary">
+              {user.name}
+            </h2>
+            {user.isAdmin && (
+              <span className={`${PILL} bg-accent-soft text-primary`}>
+                Admin
+              </span>
+            )}
+            {user.banned && (
+              <span className={`${PILL} bg-hover text-danger`}>Banned</span>
+            )}
+            {user.sharingBlocked && (
+              <span className={`${PILL} bg-hover text-secondary`}>
+                Sharing blocked
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-[13px] text-secondary">{user.email}</p>
+          <p className="text-[13px] text-muted">
+            Joined{" "}
+            {new Date(user.joinedAt).toLocaleDateString("en-US", {
+              dateStyle: "medium",
+            })}{" "}
+            · {user.titles} {user.titles === 1 ? "title" : "titles"} ·{" "}
+            {user.sharedGroups} shared{" "}
+            {user.sharedGroups === 1 ? "group" : "groups"}
+          </p>
         </div>
-        <p className="mt-1 text-[13px] text-secondary">{user.email}</p>
-        <p className="text-[13px] text-muted">
-          Joined{" "}
-          {new Date(user.joinedAt).toLocaleDateString("en-US", {
-            dateStyle: "medium",
-          })}{" "}
-          · {user.sharedGroups} shared{" "}
-          {user.sharedGroups === 1 ? "group" : "groups"}
-        </p>
       </div>
       {!user.isAdmin && (
         <div className="flex flex-wrap items-center gap-2">

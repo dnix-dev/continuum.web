@@ -9,6 +9,10 @@ export type AdminUser = {
   id: string;
   name: string;
   email: string;
+  /** A drawing, a Google photo, or their upload. */
+  image?: string;
+  /** How many titles their library holds; not which. */
+  titles: number;
   joinedAt: number;
   sharedGroups: number;
   isAdmin: boolean;
@@ -30,17 +34,26 @@ export async function adminUsers(query?: string): Promise<AdminUser[]> {
       id: true,
       name: true,
       email: true,
+      image: true,
       createdAt: true,
       isAdmin: true,
       banned: true,
       sharingBlocked: true,
       _count: {
-        select: { groups: { where: { shareToken: { not: null } } } },
+        select: {
+          items: true,
+          groups: { where: { shareToken: { not: null } } },
+        },
       },
     },
   });
-  return users.map(({ createdAt, _count, ...user }) => ({
+  return users.map(({ createdAt, _count, image, ...user }) => ({
     ...user,
+    // An upload is served to its owner only, so admins have their own address.
+    image: image?.startsWith("/api/avatar")
+      ? `/api/admin/avatar/${user.id}`
+      : (image ?? undefined),
+    titles: _count.items,
     joinedAt: createdAt.getTime(),
     sharedGroups: _count.groups,
   }));

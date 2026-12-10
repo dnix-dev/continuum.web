@@ -34,9 +34,23 @@ export default function Terms() {
       </Section>
       <Section heading="What you add">
         <p>
-          Your notes, tags and entries remain yours. We store them only to show
-          them to you. Don&apos;t add anything unlawful.
+          Your notes, tags and entries remain yours. Your notes and progress are
+          shown only to you. Don&apos;t add anything unlawful.
         </p>
+      </Section>
+      <Section heading="Sharing">
+        <p>
+          When you share a group, other signed-in people can see its name, its
+          titles, your name and picture, any posters you set and, if you include
+          them, entries you added.
+        </p>
+        <List
+          items={[
+            "Don't share offensive, hateful or sexual names or pictures, or anything you have no right to share.",
+            "Others can report a shared group. We may hide it, end its link, stop your account sharing or block your account.",
+            "If you think we got it wrong, contact us and we'll look again.",
+          ]}
+        />
       </Section>
       <Section heading="Fair use">
         <List
