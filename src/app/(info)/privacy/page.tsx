@@ -35,10 +35,10 @@ export default function Privacy() {
         </p>
         <p>
           To deal with abuse, an administrator can see your name, email, profile
-          picture, join date, how many titles you track and the groups you share,
-          and can hide a shared group, stop an account sharing or block it. The
-          admin pages don&apos;t show your titles, progress or notes unless you
-          put titles in a group you share.
+          picture, join date, how many titles you track and the groups you
+          share, and can hide a shared group, stop an account sharing or block
+          it. The admin pages don&apos;t show your titles, progress or notes
+          unless you put titles in a group you share.
         </p>
       </Section>
       <Section heading="The demo">
