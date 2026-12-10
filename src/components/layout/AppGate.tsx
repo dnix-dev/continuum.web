@@ -4,12 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ImportedNotice } from "@/components/share/ImportedNotice";
 import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthProvider";
 import { LibraryProvider } from "@/context/LibraryProvider";
 import { ViewProvider } from "@/context/ViewProvider";
 import type { LibraryData } from "@/lib/libraryOps";
 import { AppShell } from "./AppShell";
+import { AppSkeleton } from "./AppSkeleton";
 
 const RELOADED_KEY = "continuum-reloaded";
 
@@ -61,14 +61,7 @@ export function AppGate({
     );
   }
 
-  if (!user) {
-    return (
-      <div role="status" aria-label="Loading" className="flex h-dvh gap-4 p-4">
-        <Skeleton className="hidden w-(--sidebar-w-collapsed) lg:block" />
-        <Skeleton className="flex-1" />
-      </div>
-    );
-  }
+  if (!user) return <AppSkeleton />;
 
   return (
     <LibraryProvider key={userId} initial={library}>
