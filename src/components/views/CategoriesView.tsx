@@ -38,7 +38,7 @@ export function CategoriesView() {
 
   return (
     // Below 1024px, the same room at the bottom as a group's page.
-    <div className="flex w-full flex-col gap-6 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
+    <div className="flex w-full flex-col gap-6 max-lg:gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       <div className="flex items-end justify-between gap-3">
         <header className="flex flex-col gap-1 max-lg:sr-only">
           <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">

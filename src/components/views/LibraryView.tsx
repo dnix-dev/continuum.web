@@ -271,7 +271,13 @@ export function LibraryView({
     // One column, one left edge: the header, the controls, the chips and the
     // titles all start at the same place.
     // Below 1024px, the same room at the bottom as a group's page.
-    <div className="flex w-full flex-col gap-5 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
+    <div
+      className={cn(
+        "flex w-full flex-col gap-5 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]",
+        // The Groups and single-type pages keep their tiles close to the switch.
+        fixedPage && "max-lg:gap-3",
+      )}
+    >
       <header
         className={cn(
           "flex flex-col gap-1.5",
@@ -302,7 +308,10 @@ export function LibraryView({
           switch on one line. */}
       <div
         ref={toolbar}
-        className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-4 max-lg:gap-x-1 max-lg:gap-y-3"
+        className={cn(
+          "mb-2 flex flex-wrap items-center gap-x-3 gap-y-4 max-lg:gap-x-1 max-lg:gap-y-3",
+          fixedPage && "max-lg:mb-0",
+        )}
       >
         {/* The same arrangement as the Monthly page: tabs on the left, sort
             and the list / grid switch on the right. */}
