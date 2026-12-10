@@ -21,6 +21,7 @@ import { useView } from "@/context/ViewProvider";
 import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
 import { groupMembers } from "@/lib/group";
 import { statusOf } from "@/lib/status";
+import { cn } from "@/lib/cn";
 import type { Entry } from "@/types/media";
 
 /** The number of picked titles, in a white circle like the other counts. */
@@ -189,7 +190,15 @@ export function GroupView({ id }: { id: string }) {
         </div>
       )}
       <div className="flex flex-col gap-3">
-        <Locked locked={selecting} className="flex justify-end">
+        <Locked
+          locked={selecting}
+          className={cn(
+            "flex justify-end",
+            // Up toward the header's buttons, which sit mid-height beside the
+            // covers. The selection bar keeps its own room.
+            !selecting && "-mt-2 min-[720px]:-mt-3",
+          )}
+        >
           <LayoutToggle name="group" />
         </Locked>
         <ul
