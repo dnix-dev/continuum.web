@@ -37,7 +37,8 @@ export function CategoriesView() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    // Below 1024px, the same room at the bottom as a group's page.
+    <div className="flex w-full flex-col gap-6 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       <div className="flex items-end justify-between gap-3">
         <header className="flex flex-col gap-1 max-lg:sr-only">
           <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
@@ -69,6 +70,18 @@ export function CategoriesView() {
             : "grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 min-[720px]:grid-cols-[repeat(3,minmax(0,1fr))] min-[720px]:gap-3.5 min-[1024px]:grid-cols-[repeat(4,minmax(0,1fr))] min-[1024px]:gap-4"
         }
       >
+        {grouped && (
+          <li className="min-w-0">
+            <CategoryCard
+              icon={<FolderIcon />}
+              layout={layout}
+              groupCount={groupsIn(library, groups).length}
+              category={{ type: "series", label: "Groups", ...grouped }}
+              href={viewToHash({ name: "library", group: "any" })}
+              onOpen={() => showView({ name: "library", group: "any" })}
+            />
+          </li>
+        )}
         {categories.map((category) => {
           const view = { name: "library", type: category.type } as const;
           return (
@@ -82,18 +95,6 @@ export function CategoriesView() {
             </li>
           );
         })}
-        {grouped && (
-          <li className="min-w-0">
-            <CategoryCard
-              icon={<FolderIcon />}
-              layout={layout}
-              groupCount={groupsIn(library, groups).length}
-              category={{ type: "series", label: "Groups", ...grouped }}
-              href={viewToHash({ name: "library", group: "any" })}
-              onOpen={() => showView({ name: "library", group: "any" })}
-            />
-          </li>
-        )}
       </ul>
     </div>
   );

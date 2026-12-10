@@ -252,7 +252,8 @@ function MediaDetails({ item }: { item: MediaItem }) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    // Below 1024px, the same room at the bottom as the other pages.
+    <div className="flex flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       <Locked locked={selecting !== null}>
         <ItemActions
           item={item}

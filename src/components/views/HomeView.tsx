@@ -184,7 +184,8 @@ export function HomeView() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
+    // Below 1024px, the same room at the bottom as a group's page.
+    <div className="flex flex-col gap-8 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       {heading}
       {/* Only what you have started. With nothing started yet, and nothing
           finished, there is nothing to say here: the new titles are below. */}

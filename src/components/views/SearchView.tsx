@@ -110,7 +110,7 @@ export function SearchView({
 
   if (adding && collectionId) {
     return (
-      <div className="flex w-full flex-col gap-6">
+      <div className="flex w-full flex-col gap-6 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
         <AddOwnHeader />
         <CollectionFilmForm
           collectionId={collectionId}
@@ -124,7 +124,7 @@ export function SearchView({
   if (adding) {
     // The same width as the Add page, so the form does not jump narrower.
     return (
-      <div className="flex w-full flex-col gap-6">
+      <div className="flex w-full flex-col gap-6 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
         <AddOwnHeader />
         <CustomMediaForm
           initialTitle={query.trim()}
@@ -136,7 +136,7 @@ export function SearchView({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       {/* Below 1024px the top bar names the page; only the pill shows here. */}
       <div
         className={cn(

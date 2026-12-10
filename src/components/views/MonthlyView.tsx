@@ -141,7 +141,7 @@ export function MonthlyView() {
 
   return (
     // The width the page gives it: 85% of the screen on a desktop.
-    <div className="flex w-full flex-col gap-5 max-lg:gap-3">
+    <div className="flex w-full flex-col gap-5 max-lg:gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       <header className="flex flex-col gap-1.5 max-lg:sr-only">
         <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">
           Monthly

@@ -120,7 +120,9 @@ export function GroupView({ id }: { id: string }) {
   ];
 
   return (
-    <div className="flex w-full flex-col gap-3 min-[720px]:gap-4">
+    // Below 1024px there is room under the last title, so it clears the
+    // back-to-top button and the browser's bar.
+    <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
       <Locked locked={selecting}>
         <GroupHeader
           id={id}

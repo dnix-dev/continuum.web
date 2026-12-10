@@ -181,6 +181,14 @@ export const ClosedBookIcon = () => (
     <path d="M12 3v8l2.5-2 2.5 2V3" />
   </Icon>
 );
+/** A square, a circle and a triangle: a type of your own, of any kind. */
+export const ShapesIcon = () => (
+  <Icon>
+    <path d="M12 3.5l4.2 7H7.8z" />
+    <rect x="4" y="13.5" width="7" height="7" rx="1.5" />
+    <circle cx="17" cy="17" r="3.5" />
+  </Icon>
+);
 export const EyeIcon = () => (
   <Icon>
     <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />

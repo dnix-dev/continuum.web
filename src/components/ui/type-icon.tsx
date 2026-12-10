@@ -4,9 +4,9 @@ import {
   BookIcon,
   ClapperIcon,
   ClosedBookIcon,
-  FolderIcon,
   LayersIcon,
   ScrollIcon,
+  ShapesIcon,
   TvIcon,
 } from "@/components/ui/icons";
 import type { MediaType } from "@/types/media";
@@ -22,7 +22,7 @@ const ICONS: Partial<Record<MediaType, ReactNode>> = {
   novel: <ClosedBookIcon />,
 };
 
-/** The icon for a media type, in one place for the Categories cards and the Monthly rows; a folder for types without their own. */
+/** The icon for a media type, in one place for the Categories cards and the Monthly rows; shapes for types of your own (a folder means a group). */
 export function TypeIcon({ type }: { type: MediaType }) {
-  return <>{ICONS[type] ?? <FolderIcon />}</>;
+  return <>{ICONS[type] ?? <ShapesIcon />}</>;
 }

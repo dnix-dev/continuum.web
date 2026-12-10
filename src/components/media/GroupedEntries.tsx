@@ -1,3 +1,4 @@
+import { Marquee } from "@/components/ui/Marquee";
 import { listHeading } from "@/lib/entries";
 import { RANGE_SIZE, toRanges, watchedCount } from "@/lib/ranges";
 import { DisclosureGroup } from "./DisclosureGroup";
@@ -40,11 +41,25 @@ export function GroupedEntries(props: EntriesProps) {
         const shown = newestFirst ? range.toReversed() : range;
         // Lowest to highest, since rows can be rearranged.
         const numbers = range.map((entry) => entry.number ?? 0);
-        const title = `${unit} ${Math.min(...numbers)}–${Math.max(...numbers)}`;
+        const span = `${Math.min(...numbers)}–${Math.max(...numbers)}`;
+        const title = `${unit} ${span}`;
         return (
           <li key={index}>
             <DisclosureGroup
-              title={title}
+              title={
+                // One line, sliding if long; a phone shortens "Chapters".
+                <Marquee>
+                  {unit === "Chapters" ? (
+                    <>
+                      <span className="max-[719px]:hidden">{unit}</span>
+                      <span className="min-[720px]:hidden">Ch.</span>
+                    </>
+                  ) : (
+                    unit
+                  )}{" "}
+                  {span}
+                </Marquee>
+              }
               headingLevel="h3"
               stacked
               summary={watchedCount(range)}

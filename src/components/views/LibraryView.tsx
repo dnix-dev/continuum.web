@@ -270,7 +270,8 @@ export function LibraryView({
   return (
     // One column, one left edge: the header, the controls, the chips and the
     // titles all start at the same place.
-    <div className="flex w-full flex-col gap-5">
+    // Below 1024px, the same room at the bottom as a group's page.
+    <div className="flex w-full flex-col gap-5 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       <header
         className={cn(
           "flex flex-col gap-1.5",
