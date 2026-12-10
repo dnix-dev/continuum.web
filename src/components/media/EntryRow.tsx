@@ -7,6 +7,7 @@ import { SelectMark } from "@/components/ui/SelectMark";
 import { StatusMark } from "@/components/ui/StatusMark";
 import {
   ClockIcon,
+  DoneIcon,
   FilmIcon,
   FlagIcon,
   TrashIcon,
@@ -566,10 +567,25 @@ export function EntryRow({
         <label
           onClick={selection ? () => selection.toggle(entry.id) : undefined}
           className={cn(
-            "flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
+            "group/row flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
           )}
         >
-          {selection ? <SelectMark checked={picked} /> : checkbox}
+          {selection ? (
+            <SelectMark checked={picked} />
+          ) : entry.watched ? (
+            checkbox
+          ) : (
+            // Over the row, the Done a tap would make fades in on the mark.
+            <span className="relative inline-flex shrink-0">
+              {checkbox}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-surface text-accent-hover opacity-0 transition-opacity duration-(--dur-fast) ease-(--ease) group-hover/row:opacity-100 motion-reduce:transition-none [&_svg]:size-[18px]"
+              >
+                <DoneIcon />
+              </span>
+            </span>
+          )}
           {text}
           {nextPill}
         </label>

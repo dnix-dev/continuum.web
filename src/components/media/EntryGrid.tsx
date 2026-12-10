@@ -303,7 +303,7 @@ export function EntryGrid({
                   }
                 }}
                 className={cn(
-                  "relative flex h-12 w-full touch-manipulation items-center justify-center rounded-[10px] px-1 text-[14.5px] font-semibold tabular-nums outline-none select-none [-webkit-touch-callout:none] min-[720px]:h-[52px] min-[720px]:rounded-[12px]",
+                  "group/tile relative flex h-12 w-full touch-manipulation items-center justify-center rounded-[10px] px-1 text-[14.5px] font-semibold tabular-nums outline-none select-none [-webkit-touch-callout:none] min-[720px]:h-[52px] min-[720px]:rounded-[12px]",
                   "transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
                   // While picking, an unpicked tile is plain, as a row is.
                   // While picking, every tile is the plain unselected one.
@@ -318,8 +318,8 @@ export function EntryGrid({
                     : entry.watched
                       ? "bg-accent text-on-accent hover:bg-accent-hover"
                       : isNext
-                        ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-selected"
-                        : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-hover",
+                        ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-accent hover:text-on-accent"
+                        : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-accent hover:text-on-accent hover:shadow-none",
                   picked && "outline-2 outline-offset-2 outline-pick",
                 )}
               >
@@ -340,13 +340,23 @@ export function EntryGrid({
                     <GlobeIcon />
                   </span>
                 )}
-                {entry.watched && (
+                {entry.watched ? (
                   <span
                     aria-hidden="true"
                     className="absolute top-1 right-1 opacity-85 [&_svg]:size-[11px]"
                   >
                     <DoneIcon />
                   </span>
+                ) : (
+                  !selection && (
+                    // The Done a tap would make, shown on hover.
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1 right-1 opacity-0 transition-opacity duration-(--dur-fast) ease-(--ease) group-hover/tile:opacity-85 motion-reduce:transition-none [&_svg]:size-[11px]"
+                    >
+                      <DoneIcon />
+                    </span>
+                  )
                 )}
                 {isNext && (
                   <span
