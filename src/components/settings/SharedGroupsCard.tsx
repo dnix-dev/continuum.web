@@ -37,9 +37,9 @@ export function SharedGroupsCard() {
             Shared groups
           </h2>
           <p className="mt-[3px] text-[0.84375rem] text-secondary">
-            Groups other people share show under Group when you add titles. Turn
-            this off to hide them. Your own shared groups never show to you
-            there.
+            See groups shared by other users when you add titles, and as
+            suggestions on an empty dashboard. Turn this off to hide them. Your
+            own sharing isn&apos;t affected.
           </p>
         </div>
         <button
