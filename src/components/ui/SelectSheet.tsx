@@ -98,7 +98,8 @@ export function SelectSheet({
         role="listbox"
         aria-label={title}
         onKeyDown={move}
-        className="flex flex-col"
+        // Room under the last choice, clear of the phone's home bar.
+        className="flex flex-col pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
       >
         {options?.map(row)}
         {groups?.map((group, index) => (

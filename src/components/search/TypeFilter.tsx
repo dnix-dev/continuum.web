@@ -133,7 +133,9 @@ export function TypeChoices({
       {/* One line that scrolls sideways when it doesn't fit, with a fade at the edge. */}
       <fieldset
         ref={line}
-        className="-my-1.5 flex min-w-0 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-0.5 py-1.5 [&::-webkit-scrollbar]:hidden"
+        // `relative` keeps each box's hidden input inside the scrolling line;
+        // without it, those scrolled out of sight widen the whole page.
+        className="relative -my-1.5 flex min-w-0 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-0.5 py-1.5 [&::-webkit-scrollbar]:hidden"
       >
         <legend className="sr-only">Show</legend>
         <Choice
