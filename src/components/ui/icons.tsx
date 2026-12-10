@@ -189,6 +189,13 @@ export const ShapesIcon = () => (
     <circle cx="17" cy="17" r="3.5" />
   </Icon>
 );
+export const HeadphonesIcon = () => (
+  <Icon>
+    <path d="M4 17v-4a8 8 0 0 1 16 0v4" />
+    <rect x="4" y="14" width="4" height="6" rx="1.5" />
+    <rect x="16" y="14" width="4" height="6" rx="1.5" />
+  </Icon>
+);
 export const EyeIcon = () => (
   <Icon>
     <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />

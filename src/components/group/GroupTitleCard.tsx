@@ -1,11 +1,10 @@
-import { MarkNextButton } from "@/components/media/ContinueFrom";
+import { GroupMarkButton } from "@/components/group/GroupMarkButton";
 import { PickMark } from "@/components/group/PickMarks";
 import {
   DetailLine,
   dateOnly,
   FOCUS,
   GroupStatusPill,
-  MARK_BUTTON,
   NextTag,
   ProgressBar,
   titleFacts,
@@ -134,11 +133,10 @@ export function GroupTitleCard({
       {next && !selection && (
         // Pushed to the bottom, so the buttons line up across a row of cards.
         <div className="relative z-10 mt-auto pt-2.5">
-          <MarkNextButton
+          <GroupMarkButton
             item={item}
             onMarkNext={onMarkNext}
-            label={`Mark ${facts.words.done}: ${item.title}`}
-            className={MARK_BUTTON}
+            primary={upNext}
           />
         </div>
       )}

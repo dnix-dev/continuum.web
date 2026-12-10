@@ -1,11 +1,10 @@
-import { MarkNextButton } from "@/components/media/ContinueFrom";
+import { GroupMarkButton } from "@/components/group/GroupMarkButton";
 import { PickMark, PickTrash } from "@/components/group/PickMarks";
 import {
   DetailLine,
   dateOnly,
   FOCUS,
   GroupStatusPill,
-  MARK_BUTTON,
   NextTag,
   ProgressBar,
   titleFacts,
@@ -13,6 +12,7 @@ import {
   type TitleFacts,
 } from "@/components/group/titleParts";
 import { Poster } from "@/components/media/Poster";
+import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import { typeInfo } from "@/lib/mediaTypes";
 import type { Entry, MediaItem } from "@/types/media";
@@ -67,8 +67,8 @@ export function GroupTitleRow({
           : "grid-cols-[48px_minmax(0,1fr)]",
         // Tablet and desktop: cover | text | status | button.
         selection
-          ? "min-[720px]:grid-cols-[auto_52px_minmax(0,1fr)_116px_156px] min-[1024px]:grid-cols-[auto_52px_minmax(0,1fr)_124px_170px]"
-          : "min-[720px]:grid-cols-[52px_minmax(0,1fr)_116px_156px] min-[1024px]:grid-cols-[52px_minmax(0,1fr)_124px_170px]",
+          ? "min-[720px]:grid-cols-[auto_52px_minmax(0,1fr)_116px_176px] min-[1024px]:grid-cols-[auto_52px_minmax(0,1fr)_124px_188px]"
+          : "min-[720px]:grid-cols-[52px_minmax(0,1fr)_116px_176px] min-[1024px]:grid-cols-[52px_minmax(0,1fr)_124px_188px]",
         "min-[720px]:min-h-[100px] min-[720px]:gap-x-3.5 min-[720px]:gap-y-0 min-[720px]:py-3 min-[720px]:pr-4 min-[720px]:pl-3 min-[1024px]:gap-x-4",
         upNext && !selection
           ? "border-accent/25 bg-accent-soft"
@@ -103,7 +103,7 @@ export function GroupTitleRow({
       </button>
 
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex items-center gap-x-2">
           <button
             type="button"
             onClick={open}
@@ -111,15 +111,21 @@ export function GroupTitleRow({
             title={item.title}
             // Its `after` layer covers the row, so a click anywhere opens it.
             className={cn(
-              "min-w-0 cursor-pointer rounded-sm text-left text-[15.5px] leading-[21px] font-bold after:absolute after:inset-0 after:rounded-[20px] min-[720px]:truncate min-[1024px]:text-base",
+              "min-w-0 cursor-pointer rounded-sm text-left text-[15.5px] leading-[21px] font-bold after:absolute after:inset-0 after:rounded-[20px] min-[1024px]:text-base",
               FOCUS,
             )}
           >
-            {item.title}
+            <Marquee>{item.title}</Marquee>
           </button>
           {upNext && <NextTag neutral={!!selection} />}
         </div>
-        <div className="mt-[5px] flex flex-wrap items-center gap-2 text-[13.5px] text-muted">
+        <div
+          className={cn(
+            "mt-[5px] flex items-center gap-2 text-[13.5px] text-muted",
+            // With the progress beside the type, the bar shrinks to fit.
+            !(facts.showProgress && beside) && "flex-wrap",
+          )}
+        >
           <TypeChip>{facts.type}</TypeChip>
           {/* A film not started has its date beside the type; a watched one's
               goes under it. Date only, no time. */}
@@ -180,12 +186,11 @@ export function GroupTitleRow({
           <GroupStatusPill status={status} neutral={!!selection} />
         </div>
         {next && !selection && (
-          <div className="min-w-0 flex-1 min-[720px]:flex-none">
-            <MarkNextButton
+          <div className="relative z-10 min-w-0 flex-1 min-[720px]:flex-none">
+            <GroupMarkButton
               item={item}
               onMarkNext={onMarkNext}
-              label={`Mark ${facts.words.done}: ${item.title}`}
-              className={MARK_BUTTON}
+              primary={upNext}
             />
           </div>
         )}
@@ -207,7 +212,7 @@ function RowProgress({
   return (
     <p
       className={cn(
-        "flex items-center gap-2 text-[13px] text-muted",
+        "flex min-w-0 items-center gap-2 text-[13px] whitespace-nowrap text-muted",
         className,
       )}
     >

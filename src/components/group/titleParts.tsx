@@ -229,7 +229,3 @@ export function DetailLine({
 /** The focus ring every row, card and button gets. */
 export const FOCUS =
   "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
-
-/** The classes of the row's and the card's Mark button: 40px, wide as its slot. */
-export const MARK_BUTTON =
-  "h-10 min-h-0 w-full rounded-[12px] px-3 py-0 text-[14.5px] leading-none font-semibold whitespace-nowrap [&_svg]:size-[17px]";
