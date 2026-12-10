@@ -6,7 +6,7 @@ import { Poster } from "./Poster";
 import { FactGrid } from "./FactGrid";
 import { Overview } from "./Overview";
 import { SourceLink } from "./SourceLink";
-import { TrailerRow } from "./TrailerLink";
+import { PlayIcon } from "@/components/ui/icons";
 
 export function InfoBody({
   info,
@@ -97,11 +97,33 @@ export function TitleInfoDialog({
     <Poster id={sourceId} title={title} className="rounded-none" />
   );
 
+  // The trailer is a round button over the picture's top-right corner.
+  const withTrailer =
+    media && trailer ? (
+      // The modal sizes its direct child to the whole picture, so the link
+      // goes inside a wrapper that does the same.
+      <div className="relative [&>:first-child]:size-full">
+        {media}
+        <a
+          href={trailer}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch the trailer for ${title}, opens in a new tab`}
+          className="absolute top-3 right-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-full bg-(--pill-bg-solid) px-3 text-[13px] font-semibold text-(--pill-ink-muted) shadow-(--shadow-deck-pill) transition-[background-color,color,translate] duration-150 ease-out outline-none hover:-translate-y-px hover:bg-accent hover:text-on-accent focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 [&_svg]:size-3.5"
+        >
+          <PlayIcon />
+          Trailer
+        </a>
+      </div>
+    ) : (
+      media
+    );
+
   return (
     <Modal
       size={withPoster ? "lg" : "md"}
       title={title}
-      media={media}
+      media={withTrailer}
       onClose={() => onOpenChange(false)}
       footerStart={<SourceLink sourceId={sourceId} />}
       footer={
@@ -122,7 +144,6 @@ export function TitleInfoDialog({
         className="flex flex-col gap-3"
       >
         <InfoBody info={info} onRetry={onRetry} />
-        <TrailerRow url={trailer ?? null} title={title} />
       </div>
     </Modal>
   );

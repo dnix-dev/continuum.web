@@ -1,5 +1,6 @@
 "use client";
 
+import { isMovieType } from "@/lib/entries";
 import { isEmptySource, type ItemSource } from "@/lib/sources";
 import {
   createContext,
@@ -450,11 +451,14 @@ export function LibraryProvider({
     );
   };
 
-  // No watched date: bulk catch-up wasn't all watched just now.
+  // Films get the date they are marked, as one by one would; a run of
+  // episodes or chapters caught up in bulk wasn't all watched just now.
   const setWatched = (itemId: string, entryIds: string[], watched: boolean) => {
     const item = find(itemId);
     if (!item) return;
     const ids = new Set(entryIds);
+    const films = isMovieType(item.type);
+    const now = new Date();
     applyWatched(
       itemId,
       item.entries
@@ -462,11 +466,11 @@ export function LibraryProvider({
         .map((entry) => ({
           ...entry,
           watched,
-          watchedAt: undefined,
+          watchedAt: watched && films ? now.toISOString() : undefined,
           position: watched ? undefined : entry.position,
           positionAt: watched ? undefined : entry.positionAt,
         })),
-      watched ? Date.now() : item.progressAt,
+      watched ? now.getTime() : item.progressAt,
     );
   };
 
