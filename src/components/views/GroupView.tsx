@@ -22,16 +22,8 @@ import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
 import { groupMembers } from "@/lib/group";
 import { statusOf } from "@/lib/status";
 import { cn } from "@/lib/cn";
+import { CountBadge } from "@/components/ui/CountBadge";
 import type { Entry } from "@/types/media";
-
-/** The number of picked titles, in a white circle like the other counts. */
-function CountBadge({ count }: { count: number }) {
-  return (
-    <span className="ml-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-surface px-2 text-xs font-bold text-primary">
-      {count}
-    </span>
-  );
-}
 
 export function GroupView({ id }: { id: string }) {
   const { library, groups, removeFromGroup, removeItems } = useLibrary();

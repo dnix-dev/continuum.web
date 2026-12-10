@@ -273,6 +273,9 @@ model Group {
   formerSourceToken String?
   /// Followers are offered the chapters and episodes the sharer typed in.
   shareAddedEntries Boolean @default(false)
+  /// Catalogue ids a follower has seen in the creator's group, so a title the
+  /// creator removes can be told from one the follower added.
+  creatorTitleIds String[] @default([])
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]

@@ -45,6 +45,7 @@ export function GroupPicker({
   layout,
   onLayout,
   listClassName,
+  toggle = true,
 }: {
   rows: PickerRow[];
   query?: string;
@@ -62,6 +63,8 @@ export function GroupPicker({
   onLayout: (layout: "list" | "grid") => void;
   /** Overrides the list's height, so a taller dialog can show more before it scrolls. */
   listClassName?: string;
+  /** Left out where the page around it already has the list / grid switch. */
+  toggle?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const pickable = rows.filter((row) => !row.inGroup);
@@ -94,30 +97,34 @@ export function GroupPicker({
     // The 3px of padding, taken back by the margin, leaves room inside the
     // clip for the search box's focus ring.
     <div className="-m-[3px] flex min-w-0 flex-col gap-3 overflow-hidden p-[3px]">
-      <div className="flex items-center justify-end gap-2.5">
-        {onQuery && (
-          <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[12px] bg-hover px-3.5 text-muted focus-within:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] [&_svg]:size-[17px]">
-            <SearchIcon />
-            <input
-              type="search"
-              autoFocus
-              value={query ?? ""}
-              onChange={(event) => onQuery(event.target.value)}
-              placeholder="Search your library"
-              aria-label="Search your library"
-              maxLength={100}
-              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-primary outline-none placeholder:text-muted max-lg:text-base"
+      {(onQuery || toggle) && (
+        <div className="flex items-center justify-end gap-2.5">
+          {onQuery && (
+            <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[12px] bg-hover px-3.5 text-muted focus-within:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] [&_svg]:size-[17px]">
+              <SearchIcon />
+              <input
+                type="search"
+                autoFocus
+                value={query ?? ""}
+                onChange={(event) => onQuery(event.target.value)}
+                placeholder="Search your library"
+                aria-label="Search your library"
+                maxLength={100}
+                className="min-w-0 flex-1 bg-transparent text-[14.5px] text-primary outline-none placeholder:text-muted max-lg:text-base"
+              />
+            </label>
+          )}
+          {/* No L / G keys here: they would change the layout as you type. */}
+          {toggle && (
+            <ViewToggle
+              value={layout}
+              onValueChange={onLayout}
+              size="sm"
+              shortcuts={false}
             />
-          </label>
-        )}
-        {/* No L / G keys here: they would change the layout as you type. */}
-        <ViewToggle
-          value={layout}
-          onValueChange={onLayout}
-          size="sm"
-          shortcuts={false}
-        />
-      </div>
+          )}
+        </div>
+      )}
       {rows.length ? (
         <div
           ref={list}

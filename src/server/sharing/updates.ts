@@ -3,6 +3,7 @@
 // Titles are only ever added; what the owner removes stays.
 import { randomUUID } from "node:crypto";
 import { entryRanges, missingEntries, missingFilms } from "@/lib/addedEntries";
+import { compareWithCreator } from "@/lib/creatorRemoved";
 import { entryNoun } from "@/lib/customMedia";
 import { isMovieType } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -142,10 +143,12 @@ async function missing(userId: string, groupId: string) {
     where: { id: groupId, userId },
     select: {
       sourceToken: true,
+      creatorTitleIds: true,
       memberships: {
         select: {
           item: {
             select: {
+              id: true,
               catalogTitleId: true,
               title: true,
               catalogTitle: { select: { title: true } },
@@ -195,10 +198,29 @@ async function missing(userId: string, groupId: string) {
       item.catalogTitleId && !item.customTypeId ? item.catalogTitleId : [],
     ),
   );
+  const compared = compareWithCreator(
+    mine.memberships.flatMap((m) => m.item.catalogTitleId ?? []),
+    [...theirs],
+    mine.creatorTitleIds,
+  );
+  await db.group.updateMany({
+    where: { id: groupId, userId },
+    data: { creatorTitleIds: compared.known },
+  });
+  const gone = new Set(compared.removed);
+  const nameOf = (item: (typeof mine.memberships)[number]["item"]) =>
+    item.title ?? item.catalogTitle?.title ?? "Untitled";
+  const removed = mine.memberships.flatMap(({ item }) =>
+    item.catalogTitleId && gone.has(item.catalogTitleId)
+      ? [{ itemId: item.id, name: nameOf(item) }]
+      : [],
+  );
+  // Only the viewer's own additions: not what the creator took out.
   const extra = mine.memberships.flatMap(({ item }) =>
-    item.catalogTitleId && theirs.has(item.catalogTitleId)
+    item.catalogTitleId &&
+    (theirs.has(item.catalogTitleId) || gone.has(item.catalogTitleId))
       ? []
-      : [item.title ?? item.catalogTitle?.title ?? "Untitled"],
+      : [{ itemId: item.id, name: nameOf(item) }],
   );
   const entries = source.shareAddedEntries
     ? await typedEntries(userId, source.memberships, mine.sourceToken)
@@ -206,7 +228,7 @@ async function missing(userId: string, groupId: string) {
   const films = source.shareAddedEntries
     ? await addedFilms(userId, source.memberships, mine.sourceToken)
     : [];
-  return { creator, titles, extra, entries, films };
+  return { creator, titles, extra, removed, entries, films };
 }
 
 export async function sourceUpdates(
@@ -219,6 +241,7 @@ export async function sourceUpdates(
     ok: true,
     creator: found.creator,
     extra: found.extra,
+    removed: found.removed.map((title) => title.name),
     entries: [
       ...found.entries.map(({ catalogId, title, type, entries, poster }) => ({
         id: catalogId,
@@ -307,6 +330,45 @@ export async function addSourceTitles(
     console.error("Adding new titles from a shared group failed:", error);
     return { ok: false };
   }
+}
+
+/**
+ * What to do with the titles the creator removed: take them out of the group
+ * (they stay in the library), or keep them as the viewer's own from now on.
+ */
+export async function settleRemoved(
+  userId: string,
+  groupId: string,
+  keep: boolean,
+) {
+  const found = await missing(userId, groupId);
+  if (!found?.removed.length) return;
+  const itemIds = found.removed.map((title) => title.itemId);
+  if (!keep) {
+    await applyOp(
+      userId,
+      parseOp({ type: "removeFromGroup", groupId, itemIds }),
+    );
+    return;
+  }
+  const group = await db.group.findFirst({
+    where: { id: groupId, userId },
+    select: {
+      creatorTitleIds: true,
+      memberships: {
+        where: { itemId: { in: itemIds } },
+        select: { item: { select: { catalogTitleId: true } } },
+      },
+    },
+  });
+  if (!group) return;
+  const kept = new Set(group.memberships.map((m) => m.item.catalogTitleId));
+  await db.group.updateMany({
+    where: { id: groupId, userId },
+    data: {
+      creatorTitleIds: group.creatorTitleIds.filter((id) => !kept.has(id)),
+    },
+  });
 }
 
 /** Stops following the creator, remembering the link for a relink. */

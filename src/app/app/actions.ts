@@ -16,6 +16,7 @@ import {
   addSourceTitles,
   sourceUpdates,
   relinkSource,
+  settleRemoved,
   unlinkSource,
 } from "@/server/sharing/updates";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
@@ -472,6 +473,15 @@ export async function unlinkCreator(groupId: unknown): Promise<void> {
   const userId = await currentUserId();
   if (!userId || typeof groupId !== "string") return;
   await unlinkSource(userId, groupId);
+}
+
+export async function settleRemovedTitles(
+  groupId: unknown,
+  keep: unknown,
+): Promise<void> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return;
+  await settleRemoved(userId, groupId, keep === true);
 }
 
 export async function relinkCreator(groupId: unknown): Promise<void> {
