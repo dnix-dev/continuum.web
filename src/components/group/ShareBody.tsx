@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { UnlistedNote } from "@/components/group/UnlistedNote";
+import type { LibraryData } from "@/lib/libraryOps";
 import { useEffect, useState, type RefObject } from "react";
 import {
   CheckIcon,
@@ -38,7 +40,9 @@ export function ShareBody({
   name,
   token,
   copyOf,
+  listed,
   imports,
+  followers,
   sheet,
   first,
   onCreate,
@@ -48,8 +52,12 @@ export function ShareBody({
   token?: string;
   /** The creator and their link, while this group holds only what theirs does. */
   copyOf?: { creator: string; token: string };
+  /** The group listed to others instead of this one, if one is. */
+  listed?: LibraryData["unlisted"][string];
   /** How many times people added this group to their library. */
   imports: number;
+  /** Copies still linked to this one, offered the titles added to it. */
+  followers: number;
   sheet: boolean;
   /** The control focus goes to on opening. */
   first: RefObject<HTMLElement | null>;
@@ -136,6 +144,7 @@ export function ShareBody({
           )}
           Create share link
         </button>
+        <UnlistedNote other={listed} />
         <Privacy />
       </>
     );
@@ -181,8 +190,9 @@ export function ShareBody({
         <PlusIcon />
         {imports === 0
           ? "Not imported yet"
-          : `Imported ${imports === 1 ? "once" : `${imports} times`}`}
+          : `Imported ${imports === 1 ? "once" : `${imports} times`} · ${followers} still following`}
       </p>
+      <UnlistedNote other={listed} />
       <Privacy />
       <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>
         <button

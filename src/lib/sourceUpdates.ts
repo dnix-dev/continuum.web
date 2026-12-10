@@ -11,5 +11,7 @@ export type SourceUpdates =
         year?: number;
         posterUrl?: string;
       }[];
+      /** Names of the viewer's titles in the group that the creator's lacks. */
+      extra: string[];
     }
   | { ok: false; reason: "gone" };

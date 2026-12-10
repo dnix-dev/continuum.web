@@ -90,6 +90,8 @@ export function LibraryView({
   // A category's page is that category, as the Groups page is the groups: the
   // menus that would widen or change it are not offered.
   const categoryPage = Boolean(type);
+  // The Movies page leaves out where each film is watched.
+  const moviePage = type === "movie";
   const fixedPage = groupsPage || categoryPage;
   // What the counts are of: the category's titles, not the whole library.
   const scope = categoryPage
@@ -549,10 +551,12 @@ export function LibraryView({
               items={paged.items}
               groups={groups}
               hideType={categoryPage}
+              hideSource={moviePage}
               onOpen={(item) => showView({ name: "media", id: item.id })}
             />
           ) : (
             <TitleGrid
+              hideSource={moviePage}
               titles={paged.items.map((item) => ({
                 item,
                 // On a category's page every title is that type: the group says more.

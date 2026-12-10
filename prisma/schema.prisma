@@ -269,6 +269,8 @@ model Group {
   importCount Int       @default(0)
   /// The share link this group was imported from; new titles are checked there.
   sourceToken String?
+  /// The link it was unlinked from, so following can be taken up again.
+  formerSourceToken String?
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]

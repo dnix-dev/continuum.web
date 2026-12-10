@@ -3,7 +3,9 @@
 // they have turned the setting off.
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
+import { basedOn, repeats, type SharedEntry } from "@/lib/originals";
 import { db } from "@/server/db";
+import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { pictureOf } from "@/server/sharing/shared";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
@@ -15,6 +17,8 @@ export type SharedGroupHit = {
   count: number;
   /** How many times it has been copied: anonymous, shown as a number. */
   imports: number;
+  /** Whose group it began as a copy of: their name, or "your". */
+  basedOn?: string;
   /** The viewer has it already, so it can't be added again. */
   added: boolean;
   /**
@@ -49,9 +53,11 @@ export async function searchSharedGroups(
   });
   if (!viewer.showSharedGroups) return { status: "off" };
 
+  const all = await sharedEntries();
   const found = await db.group.findMany({
     where: {
-      shareToken: { not: null },
+      // Of the groups with the very same titles, only one is listed.
+      shareToken: { not: null, notIn: [...repeats(all)] },
       userId: { not: viewerId },
       name: { contains: term, mode: "insensitive" },
     },
@@ -63,7 +69,11 @@ export async function searchSharedGroups(
     },
   });
 
-  return { status: "ok", groups: toHits(found, await addedCheck(viewerId)) };
+  const credit = creditFor(all, viewerId);
+  return {
+    status: "ok",
+    groups: toHits(found, await addedCheck(viewerId), credit),
+  };
 }
 
 // The fields a hit needs: whether a title is from search, and its cover.
@@ -101,6 +111,16 @@ type Found = {
   }[];
 }[];
 
+/** What to say a shared group is based on, for this viewer. */
+function creditFor(all: Map<string, SharedEntry>, viewerId: string) {
+  return (token: string) => {
+    const entry = all.get(token);
+    const origin = entry && basedOn(entry, all);
+    if (!origin) return undefined;
+    return origin.userId === viewerId ? "your" : origin.creator;
+  };
+}
+
 /** Counts of each kind, from the titles a group has from search. */
 function kindsOf(
   shareable: { type: MediaType }[],
@@ -115,6 +135,7 @@ function kindsOf(
 function toHits(
   found: Found,
   has: Awaited<ReturnType<typeof addedCheck>>,
+  credit: (token: string) => string | undefined,
 ): SharedGroupHit[] {
   return found.flatMap((group): SharedGroupHit[] => {
     const shareable = group.memberships.flatMap(({ item }) =>
@@ -139,6 +160,7 @@ function toHits(
         name: group.name,
         count: shareable.length,
         imports: group.importCount,
+        basedOn: credit(group.shareToken),
         added: Boolean(
           has(
             group.name,
@@ -183,9 +205,10 @@ export async function topSharedGroups(
   });
   if (!viewer.showSharedGroups) return { status: "off" };
 
+  const all = await sharedEntries();
   const found = await db.group.findMany({
     where: {
-      shareToken: { not: null },
+      shareToken: { not: null, notIn: [...repeats(all)] },
       userId: { not: viewerId },
       memberships: {
         some: { item: { catalogTitleId: { not: null }, customTypeId: null } },
@@ -198,7 +221,11 @@ export async function topSharedGroups(
       memberships: { select: MEMBERSHIP_SELECT },
     },
   });
-  return { status: "ok", groups: toHits(found, await addedCheck(viewerId)) };
+  const credit = creditFor(all, viewerId);
+  return {
+    status: "ok",
+    groups: toHits(found, await addedCheck(viewerId), credit),
+  };
 }
 
 /** The viewer's setting: whether shared groups show when they add titles. */

@@ -4,6 +4,7 @@ import { ImportGroup } from "@/components/share/ImportGroup";
 import { SharedTitles } from "@/components/share/SharedTitles";
 import { SharerLine } from "@/components/share/SharerLine";
 import type { LibraryLayout } from "@/components/views/useLibraryLayout";
+import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { CoverNote } from "@/components/shared-groups/CoverNote";
 import { FanCover } from "@/components/shared-groups/FanCover";
 import { DownloadIcon, LayersIcon, InfoIcon } from "@/components/ui/icons";
@@ -76,6 +77,7 @@ export function SharedGroupView({
               Imported {count(imports, "time")}
             </span>
           </p>
+          <BasedOn name={group.basedOn} className="mt-1" />
           <ul className="mt-2.5 flex flex-wrap gap-[5px]">
             {kinds.map((kind) => (
               <li

@@ -1,12 +1,13 @@
 // The titles behind a share link, as the source ids the library uses.
 import type { Tx } from "@/server/library/context";
+import { pictureOf } from "@/server/sharing/shared";
 
 export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
   const groups = await db.group.findMany({
     where: { shareToken: { in: tokens } },
     select: {
       shareToken: true,
-      user: { select: { name: true } },
+      user: { select: { name: true, image: true } },
       memberships: {
         select: {
           item: {
@@ -24,6 +25,7 @@ export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
       group.shareToken!,
       {
         creator: group.user.name,
+        picture: pictureOf(group.user.image, group.shareToken!),
         // As an import takes them: only titles from a source.
         titles: group.memberships.flatMap(({ item }) =>
           item.catalogTitle && !item.customTypeId

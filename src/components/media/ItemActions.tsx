@@ -65,10 +65,17 @@ export function ItemActions({
 
   const remove = () => {
     removeItems([item.id]);
+    toast({
+      variant: "success",
+      title: "Deleted from library",
+      description: <BoldNames names={[item.title]} />,
+    });
     // Stay in the group if it still has titles.
     const rest = library.filter((other) => other.id !== item.id);
     if (from && rest.some((other) => inGroup(other, from))) {
       showView({ name: "group", id: from });
+    } else if (item.type === "movie") {
+      showView({ name: "library", type: "movie" });
     } else {
       showView(rest[0] ? { name: "media", id: rest[0].id } : { name: "home" });
     }

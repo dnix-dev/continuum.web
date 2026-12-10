@@ -16,7 +16,14 @@ export interface GridTitle {
 }
 
 /** Titles as a grid of poster tiles, as many columns as fit. */
-export function TitleGrid({ titles }: { titles: GridTitle[] }) {
+export function TitleGrid({
+  titles,
+  hideSource = false,
+}: {
+  titles: GridTitle[];
+  /** Leaves out the logo of where each is watched or read. */
+  hideSource?: boolean;
+}) {
   const { showView } = useView();
 
   return (
@@ -37,7 +44,7 @@ export function TitleGrid({ titles }: { titles: GridTitle[] }) {
               progressLabel={progress?.label}
               progressPct={progress?.pct}
               group={group}
-              source={item.source}
+              source={hideSource ? undefined : item.source}
             />
           </li>
         );

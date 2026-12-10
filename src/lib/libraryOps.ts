@@ -15,10 +15,24 @@ export interface LibraryData {
   shares: Record<string, string>;
   /** Times each shared group was imported, by group id. For the owner. */
   imports: Record<string, number>;
+  /** Copies still following each shared group, by group id. A number only. */
+  followers: Record<string, number>;
   /** Imported groups whose source is still shared. */
   updatable: string[];
-  /** For those same groups: whose they copy, their link and its source ids. */
-  follows: Record<string, { token: string; creator: string; titles: string[] }>;
+  /** Unlinked groups whose creator can be followed again. */
+  relinkable: string[];
+  /** Groups copied from a live link, followed or not: whose, and its titles. */
+  /** Groups that would not be listed to others: the one listed instead. */
+  unlisted: Record<string, { token: string; creator: string; mine: boolean }>;
+  follows: Record<
+    string,
+    {
+      token: string;
+      creator: string;
+      picture?: { src: string };
+      titles: string[];
+    }
+  >;
 }
 
 export type WatchedState = Pick<

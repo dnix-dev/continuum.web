@@ -4,6 +4,7 @@ import {
   ChevronRightIcon,
   DownloadIcon,
 } from "@/components/ui/icons";
+import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { cn } from "@/lib/cn";
 import { kindsLine } from "@/lib/kindsLine";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
@@ -133,6 +134,7 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
       <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
         <Title group={group} className="text-[16px]" />
         <KindChips kinds={group.kinds} className="mt-2" />
+        <BasedOn name={group.basedOn} className="mt-2" />
         <div className={cn(footer, "mt-3 pt-3")}>
           {/* Who, and under that how many times, as in the list. */}
           <div className="mr-auto flex min-w-0 flex-col gap-[3px]">
@@ -167,6 +169,7 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
       <div className="min-w-0 flex-1 max-[720px]:basis-[150px]">
         <Title group={group} className="text-[15.5px]" />
         <KindChips kinds={group.kinds} className="mt-1.5" />
+        <BasedOn name={group.basedOn} className="mt-1.5" />
         <div className="mt-1.5 flex empty:hidden">
           <CoverNote group={group} inline />
         </div>

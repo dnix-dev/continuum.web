@@ -1,23 +1,30 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { unlinkCreator } from "@/app/app/actions";
+import { relinkCreator, unlinkCreator } from "@/app/app/actions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
 import { GroupShare } from "@/components/group/GroupShare";
 import { GroupUpdates } from "@/components/group/GroupUpdates";
+import { SharerLine } from "@/components/share/SharerLine";
+import { BoldNames } from "@/components/ui/BoldNames";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { inGroup } from "@/lib/membership";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
 import { Marquee } from "@/components/ui/Marquee";
 import { TitleMenu } from "@/components/media/TitleMenu";
-import { SelectBoxIcon, TrashIcon, UnlinkIcon } from "@/components/ui/icons";
+import {
+  LinkIcon,
+  SelectBoxIcon,
+  TrashIcon,
+  UnlinkIcon,
+} from "@/components/ui/icons";
 import type { MediaItem } from "@/types/media";
 
-type Panel = "dissolve" | "delete" | "unlink";
+type Panel = "dissolve" | "delete" | "unlink" | "relink";
 
 /** The group heading: renamed in place, with its ⋮ menu holds select and the two deletes. */
 export function GroupHeader({
@@ -35,14 +42,18 @@ export function GroupHeader({
   onToggleSelecting: () => void;
 }) {
   const {
-    library,
     renameGroup,
     dissolveGroup,
     removeItems,
     updatable,
+    relinkable,
+    follows,
+    shares,
+    followers,
     reload,
   } = useLibrary();
   const { showView } = useView();
+  const { show: toast } = useToast();
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const opening = useRef(false);
@@ -63,6 +74,33 @@ export function GroupHeader({
     showView({ name: "media", id: members[0].id });
   };
 
+  // Deleting a shared group kills its link, which the dialogs say first.
+  const following = followers[id] ?? 0;
+  const linkWarning = shares[id] && (
+    <p className="mt-2.5 font-semibold text-primary">
+      Your share link will stop working.
+      {following > 0 &&
+        ` ${following} ${following === 1 ? "person" : "people"} following won’t get new titles.`}
+    </p>
+  );
+
+  // Whose group this was copied from, to name them before unlinking.
+  const source = follows[id];
+
+  const creatorLine = source && (
+    <div className="mb-2.5">
+      <SharerLine
+        label="Created by"
+        sharer={{ name: source.creator, picture: source.picture }}
+      />
+    </div>
+  );
+  const creatorName = source ? (
+    <BoldNames names={[source.creator]} />
+  ) : (
+    "this group’s creator"
+  );
+
   const unlink = async () => {
     setOpen(null);
     try {
@@ -73,10 +111,29 @@ export function GroupHeader({
     }
   };
 
+  const relink = async () => {
+    setOpen(null);
+    try {
+      await relinkCreator(id);
+    } finally {
+      await reload();
+    }
+  };
+
+  // Back to the other groups once this one and its titles are gone.
   const deleteAll = () => {
-    const next = library.find((item) => !inGroup(item, id));
     removeItems(members.map((item) => item.id));
-    showView(next ? { name: "media", id: next.id } : { name: "home" });
+    toast({
+      variant: "success",
+      title: "Deleted from library",
+      description: (
+        <>
+          <BoldNames names={[name]} /> and {members.length}{" "}
+          {members.length === 1 ? "title" : "titles"}
+        </>
+      ),
+    });
+    showView({ name: "library", group: "any" });
   };
 
   const summary = (
@@ -143,6 +200,15 @@ export function GroupHeader({
                     },
                   ]
                 : []),
+              ...(relinkable.has(id)
+                ? [
+                    {
+                      icon: <LinkIcon />,
+                      label: "Relink to creator",
+                      onSelect: () => show("relink"),
+                    },
+                  ]
+                : []),
               {
                 icon: <TrashIcon />,
                 label: "Delete group only",
@@ -164,7 +230,13 @@ export function GroupHeader({
       {open === "unlink" && (
         <ConfirmDialog
           title="Unlink from creator?"
-          message="You’ll stop getting new titles from this group’s creator. Your titles and progress stay."
+          message={
+            <>
+              {creatorLine}
+              You’ll stop getting new titles from {creatorName}. Your titles and
+              progress stay.
+            </>
+          }
           confirmLabel="Unlink"
           confirmClassName="bg-pick text-on-pick"
           destructive={false}
@@ -173,10 +245,32 @@ export function GroupHeader({
           returnFocus={menuButton}
         />
       )}
+      {open === "relink" && (
+        <ConfirmDialog
+          title="Relink to creator?"
+          message={
+            <>
+              {creatorLine}
+              You’ll be offered new titles from {creatorName} again. Your titles
+              and progress stay.
+            </>
+          }
+          confirmLabel="Relink"
+          destructive={false}
+          onConfirm={relink}
+          onCancel={() => setOpen(null)}
+          returnFocus={menuButton}
+        />
+      )}
       {open === "dissolve" && (
         <ConfirmDialog
           title="Delete group only?"
-          message={`“${name}” will be removed. Its ${members.length} ${members.length === 1 ? "title stays" : "titles stay"} in your library, with progress and notes kept.`}
+          message={
+            <>
+              {`“${name}” will be removed. Its ${members.length} ${members.length === 1 ? "title stays" : "titles stay"} in your library, with progress and notes kept.`}
+              {linkWarning}
+            </>
+          }
           confirmLabel="Delete group"
           destructive={false}
           onConfirm={deleteGroupOnly}
@@ -187,7 +281,12 @@ export function GroupHeader({
       {open === "delete" && (
         <ConfirmDialog
           title="Delete group?"
-          message={`“${name}” and all ${members.length} of its titles will be removed. Their progress and notes will be lost.`}
+          message={
+            <>
+              {`“${name}” and all ${members.length} of its titles will be removed. Their progress and notes will be lost.`}
+              {linkWarning}
+            </>
+          }
           confirmLabel="Delete all"
           confirmClassName="bg-pick text-on-pick"
           onConfirm={deleteAll}

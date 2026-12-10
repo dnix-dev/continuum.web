@@ -89,12 +89,13 @@ async function setChapters(tx: Tx, item: ItemRecord, total?: number) {
   });
 }
 
-/** Whether a followed group still holds exactly its creator's titles. */
+/** Whether a copied group still holds exactly its creator's titles. */
 async function copiesSource(tx: Tx, userId: string, groupId: string) {
   const mine = await tx.group.findFirst({
     where: { id: groupId, userId },
     select: {
       sourceToken: true,
+      formerSourceToken: true,
       memberships: {
         select: {
           item: {
@@ -106,10 +107,9 @@ async function copiesSource(tx: Tx, userId: string, groupId: string) {
       },
     },
   });
-  if (!mine?.sourceToken) return false;
-  const source = (await sharedSources(tx, [mine.sourceToken])).get(
-    mine.sourceToken,
-  );
+  const token = mine?.sourceToken ?? mine?.formerSourceToken;
+  if (!mine || !token) return false;
+  const source = (await sharedSources(tx, [token])).get(token);
   if (!source) return false;
   return sameTitles(
     mine.memberships.map(
@@ -271,9 +271,7 @@ export async function applyTitleOp(
       // Already shared: the same link stays.
       if (group.shareToken) return;
       // A copy with nothing changed would only repeat its creator's link.
-      if (group.sourceToken && (await copiesSource(tx, userId, op.groupId))) {
-        return;
-      }
+      if (await copiesSource(tx, userId, op.groupId)) return;
       await tx.group.update({
         where: { id: op.groupId },
         data: {

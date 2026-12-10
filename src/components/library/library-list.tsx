@@ -32,12 +32,15 @@ export function LibraryList({
   groups,
   onOpen,
   hideType = false,
+  hideSource = false,
 }: {
   items: MediaItem[];
   groups: Record<string, string>;
   onOpen: (item: MediaItem) => void;
   /** Leaves the type out, for a page of one type. */
   hideType?: boolean;
+  /** Leaves out the logo of where each is watched or read. */
+  hideSource?: boolean;
 }) {
   const columns = hideType ? COLUMNS_NO_TYPE : COLUMNS;
   return (
@@ -118,7 +121,7 @@ export function LibraryList({
                             .filter(Boolean)
                             .join(" · ")}
                         </span>
-                        <SourceMark source={item.source} />
+                        {!hideSource && <SourceMark source={item.source} />}
                       </span>
                       {/* The groups on their own line, each with its folder icon. */}
                       {names.length > 0 && (
@@ -148,7 +151,7 @@ export function LibraryList({
                       <TypeIcon type={item.type} />
                     </span>
                     <span className="truncate">{type}</span>
-                    <SourceMark source={item.source} />
+                    {!hideSource && <SourceMark source={item.source} />}
                   </span>
                 )}
                 <span

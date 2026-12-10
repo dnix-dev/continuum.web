@@ -1,4 +1,6 @@
 // Reads one user's library. Every query is filtered by that user.
+import { listedInstead } from "@/lib/originals";
+import { sharedEntries } from "@/server/sharing/originals";
 import { sharedSources } from "@/server/sharing/sourceTitles";
 import type { Prisma } from "@/generated/prisma/client";
 import type { LibraryData } from "@/lib/libraryOps";
@@ -106,11 +108,63 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     }),
     db.group.findMany({ where: { userId } }),
   ]);
-  const sources = groups.flatMap((group) => group.sourceToken ?? []);
+  const sources = groups.flatMap(
+    (group) => group.sourceToken ?? group.formerSourceToken ?? [],
+  );
   const live = sources.length
     ? await sharedSources(db, sources)
-    : new Map<string, { creator: string; titles: string[] }>();
+    : (new Map() as Awaited<ReturnType<typeof sharedSources>>);
+  // How many copies follow each of their links: counted, never who.
+  const shared = groups.flatMap((group) => group.shareToken ?? []);
+  const following = new Map(
+    shared.length
+      ? (
+          await db.group.groupBy({
+            by: ["sourceToken"],
+            where: { sourceToken: { in: shared } },
+            _count: true,
+          })
+        ).map((row) => [row.sourceToken, row._count])
+      : [],
+  );
+  // Which of their groups others won't see listed, for one just like it.
+  const all = groups.length ? await sharedEntries() : new Map();
+  const unlisted = Object.fromEntries(
+    groups.flatMap((group) => {
+      const token = group.shareToken ?? `new:${group.id}`;
+      const other = listedInstead(
+        all.get(token) ?? {
+          token,
+          userId,
+          creator: "",
+          sharedAt: Date.now(),
+          from: group.sourceToken ?? group.formerSourceToken ?? undefined,
+          titles: records.flatMap((record) =>
+            record.catalogTitleId &&
+            !record.customTypeId &&
+            record.memberships.some((m) => m.groupId === group.id)
+              ? record.catalogTitleId
+              : [],
+          ),
+        },
+        all,
+      );
+      return other
+        ? [
+            [
+              group.id,
+              {
+                token: other.token,
+                creator: other.creator,
+                mine: other.userId === userId,
+              },
+            ],
+          ]
+        : [];
+    }),
+  );
   return {
+    unlisted,
     items: records.map(toMediaItem),
     groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),
     shares: Object.fromEntries(
@@ -123,15 +177,29 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
         group.shareToken ? [[group.id, group.importCount]] : [],
       ),
     ),
+    followers: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.shareToken
+          ? [[group.id, following.get(group.shareToken) ?? 0]]
+          : [],
+      ),
+    ),
     updatable: groups.flatMap((group) =>
       group.sourceToken && live.has(group.sourceToken) ? [group.id] : [],
     ),
+    relinkable: groups.flatMap((group) =>
+      !group.sourceToken &&
+      group.formerSourceToken &&
+      live.has(group.formerSourceToken)
+        ? [group.id]
+        : [],
+    ),
     follows: Object.fromEntries(
       groups.flatMap((group) => {
-        const source = group.sourceToken && live.get(group.sourceToken);
-        return source
-          ? [[group.id, { token: group.sourceToken!, ...source }]]
-          : [];
+        // Unlinked or not: a copy of theirs is still their titles.
+        const token = group.sourceToken ?? group.formerSourceToken;
+        const source = token ? live.get(token) : undefined;
+        return source ? [[group.id, { token: token!, ...source }]] : [];
       }),
     ),
     newestFirst: records.filter((r) => r.newestFirst).map((r) => r.id),

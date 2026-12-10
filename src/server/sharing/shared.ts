@@ -2,7 +2,9 @@
 // Only titles from search go out, with the posters the sharer set for them.
 // Progress, notes and custom titles are never read here.
 import type { MediaType } from "@/types/media";
+import { basedOn } from "@/lib/originals";
 import { db } from "@/server/db";
+import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
 
@@ -28,6 +30,8 @@ export type SharedGroup = {
   sharedAt?: number;
   /** How many times it has been copied. */
   imports: number;
+  /** Whose group it began as a copy of: their name, or "your". */
+  basedOn?: string;
   /** The viewer has it already, so it can't be added again. */
   added: boolean;
   /** The viewer's group that holds it, to open from this page. */
@@ -130,8 +134,13 @@ export async function loadSharedGroup(
   const identicalGroup =
     addedGroupId || sameName ? undefined : has?.identical(catalogIds);
 
+  const all = await sharedEntries();
+  const entry = all.get(token);
+  const origin = entry && basedOn(entry, all);
+
   return {
     name: group.name,
+    basedOn: origin && (origin.userId === viewerId ? "your" : origin.creator),
     sharer: { name: group.user.name, picture },
     titles,
     imports: group.importCount,

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { addNewTitles, checkNewTitles } from "@/app/app/actions";
 import { SharerLine } from "@/components/share/SharerLine";
+import { BoldNames } from "@/components/ui/BoldNames";
 import { Button } from "@/components/ui/Button";
 import { RefreshIcon } from "@/components/ui/icons";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
@@ -12,6 +13,20 @@ import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { cn } from "@/lib/cn";
 
 type Found = SourceUpdates | { ok: false; reason: "failed" };
+
+/** "You have 5 titles the creator doesn’t: A, B, C and 2 more." */
+function onlyYours(names: string[]) {
+  if (names.length === 0) return undefined;
+  const shown = names.slice(0, 3);
+  const rest = names.length - shown.length;
+  return (
+    <>
+      You have {names.length} {names.length === 1 ? "title" : "titles"} the
+      creator doesn’t:{" "}
+      <BoldNames names={rest > 0 ? [...shown, `${rest} more`] : shown} />.
+    </>
+  );
+}
 
 /**
  * On a group imported from someone's shared one: looks for titles they added
@@ -70,7 +85,9 @@ export function GroupUpdates({
         id,
         variant: "success",
         title: "You’re up to date",
-        description: "The group’s creator hasn’t added any new titles.",
+        description:
+          onlyYours(result.extra) ??
+          "The group’s creator hasn’t added any new titles.",
       });
       return;
     }
@@ -157,6 +174,11 @@ export function GroupUpdates({
                   ? "You’re up to date. The group’s creator hasn’t added any new titles."
                   : `The group’s creator has ${count} you don’t have in this group.`}
           </p>
+          {found?.ok && found.extra.length > 0 && (
+            <p className="mt-2 rounded-[12px] bg-hover px-3 py-2 text-[13px]">
+              {onlyYours(found.extra)} They stay in your group.
+            </p>
+          )}
           {titles.length > 0 && (
             <ul className="mt-3 flex flex-col gap-3">
               {titles.map((title) => (

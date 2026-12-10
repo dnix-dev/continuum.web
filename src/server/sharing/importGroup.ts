@@ -111,7 +111,12 @@ export async function importSharedGroup(
     if (follow) {
       await db.group.updateMany({
         where: { id: groupId, userId },
-        data: { sourceToken: token },
+        data: { sourceToken: token, formerSourceToken: null },
+      });
+    } else if (!sameName) {
+      await db.group.updateMany({
+        where: { id: groupId, userId },
+        data: { formerSourceToken: token },
       });
     }
     // Counted anonymously, for the presets on the dashboard.

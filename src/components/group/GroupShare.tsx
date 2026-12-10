@@ -35,8 +35,17 @@ export function GroupShare({
   groupId: string;
   name: string;
 }) {
-  const { library, shares, imports, follows, shareGroup, unshareGroup } =
-    useLibrary();
+  const {
+    library,
+    shares,
+    imports,
+    follows,
+    unlisted,
+    followers,
+    shareGroup,
+    unshareGroup,
+    reload,
+  } = useLibrary();
   const token = shares[groupId];
   const source = follows[groupId];
   // Whose group this still repeats, title for title: no link of its own yet.
@@ -53,6 +62,11 @@ export function GroupShare({
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const [stopping, setStopping] = useState(false);
+  // Other people change the counts, so opening asks the server again.
+  const show = (next: boolean) => {
+    setOpen(next);
+    if (next) void reload();
+  };
   const button = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLElement>(null);
 
@@ -82,7 +96,9 @@ export function GroupShare({
       name={name}
       token={token}
       copyOf={copyOf}
+      listed={unlisted[groupId]}
       imports={imports[groupId] ?? 0}
+      followers={followers[groupId] ?? 0}
       sheet={narrow}
       first={first}
       onCreate={() => shareGroup(groupId)}
@@ -103,7 +119,7 @@ export function GroupShare({
             aria-label={label}
             aria-haspopup="dialog"
             aria-expanded={open}
-            onClick={() => setOpen(true)}
+            onClick={() => show(true)}
             className={trigger}
           >
             {face}
@@ -125,7 +141,7 @@ export function GroupShare({
           )}
         </>
       ) : (
-        <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Root open={open} onOpenChange={show}>
           <Popover.Trigger ref={button} aria-label={label} className={trigger}>
             {face}
           </Popover.Trigger>
