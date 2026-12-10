@@ -1,4 +1,4 @@
-import { GroupMarkButton } from "@/components/group/GroupMarkButton";
+import { MarkButton } from "@/components/media/MarkButton";
 import { PickMark, PickTrash } from "@/components/group/PickMarks";
 import {
   DetailLine,
@@ -14,6 +14,7 @@ import {
 import { Poster } from "@/components/media/Poster";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
+import { progressWords } from "@/lib/entries";
 import { typeInfo } from "@/lib/mediaTypes";
 import type { Entry, MediaItem } from "@/types/media";
 
@@ -182,14 +183,16 @@ export function GroupTitleRow({
           upNext && !selection ? "border-accent/25" : "border-border",
         )}
       >
-        <div className="min-[720px]:justify-self-start">
+        {/* One width in the footer, so every row's button lines up. */}
+        <div className="w-[116px] shrink-0 min-[720px]:w-auto min-[720px]:justify-self-start">
           <GroupStatusPill status={status} neutral={!!selection} />
         </div>
         {next && !selection && (
           <div className="relative z-10 min-w-0 flex-1 min-[720px]:flex-none">
-            <GroupMarkButton
-              item={item}
-              onMarkNext={onMarkNext}
+            <MarkButton
+              type={item.type}
+              onMark={() => onMarkNext(next)}
+              label={`Mark ${progressWords(item.type).done}: ${item.title}`}
               primary={upNext}
             />
           </div>

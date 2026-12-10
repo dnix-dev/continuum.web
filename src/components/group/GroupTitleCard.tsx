@@ -1,4 +1,4 @@
-import { GroupMarkButton } from "@/components/group/GroupMarkButton";
+import { MarkButton } from "@/components/media/MarkButton";
 import { PickMark } from "@/components/group/PickMarks";
 import {
   DetailLine,
@@ -14,6 +14,7 @@ import {
 import { Poster } from "@/components/media/Poster";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
+import { progressWords } from "@/lib/entries";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
@@ -133,9 +134,10 @@ export function GroupTitleCard({
       {next && !selection && (
         // Pushed to the bottom, so the buttons line up across a row of cards.
         <div className="relative z-10 mt-auto pt-2.5">
-          <GroupMarkButton
-            item={item}
-            onMarkNext={onMarkNext}
+          <MarkButton
+            type={item.type}
+            onMark={() => onMarkNext(next)}
+            label={`Mark ${progressWords(item.type).done}: ${item.title}`}
             primary={upNext}
           />
         </div>

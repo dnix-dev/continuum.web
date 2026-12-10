@@ -10,9 +10,8 @@ import {
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { progressWords } from "@/lib/entries";
-import { getContinueFrom } from "@/lib/getContinueFrom";
 import { typeInfo } from "@/lib/mediaTypes";
-import type { Entry, MediaItem } from "@/types/media";
+import type { MediaType } from "@/types/media";
 
 /** How long "Marked" shows before the title moves on. */
 const SHOWN_MS = 1000;
@@ -25,20 +24,34 @@ const KINDS = {
   complete: null,
 };
 
+const SIZES = {
+  row: "h-10 rounded-[12px]",
+  tile: "h-[46px] rounded-[14px] min-[720px]:h-[52px]",
+  card: "h-[46px] rounded-[12px] min-[720px]:h-10",
+};
+
 /**
- * A group page's "Mark watched" or "Mark read": the double check, the words,
- * and a chip for the kind at the right end. Solid for the title that is up
- * next, tinted for the others. A press says "Marked" for a second, then marks.
+ * "Mark watched" or "Mark read": the double check, the words, and a chip for
+ * the kind at the right end. Solid when it is the next thing to do, tinted
+ * otherwise. A press says "Marked" for a second, then marks.
  */
-export function GroupMarkButton({
-  item,
-  onMarkNext,
+export function MarkButton({
+  type,
+  onMark,
+  label,
   primary,
+  size = "row",
+  className,
 }: {
-  item: MediaItem;
-  onMarkNext: (entry: Entry) => void;
-  /** The title the group is up to. */
+  type: MediaType;
+  onMark: () => void;
+  /** The name for screen readers, with what is being marked. */
+  label: string;
   primary: boolean;
+  /** As tall as what it sits in: a group row, a title's tiles or a film card. */
+  size?: keyof typeof SIZES;
+  /** For the width of the space it sits in. */
+  className?: string;
 }) {
   const [marked, setMarked] = useState(false);
   // The mark that is waiting, so leaving the page can't lose it.
@@ -55,14 +68,12 @@ export function GroupMarkButton({
     [],
   );
 
-  const next = getContinueFrom(item);
-  if (!next) return null;
-  const { done } = progressWords(item.type);
-  const kind = KINDS[typeInfo(item.type).action];
+  const { done } = progressWords(type);
+  const kind = KINDS[typeInfo(type).action];
 
   const press = () => {
     if (waiting.current) return;
-    const run = () => onMarkNext(next);
+    const run = onMark;
     setMarked(true);
     waiting.current = {
       run,
@@ -76,15 +87,16 @@ export function GroupMarkButton({
 
   return (
     // Its own width decides how tightly the button is set.
-    <span className="@container block w-full">
+    <span className={cn("@container block w-full", className)}>
       <button
         type="button"
         onClick={press}
         aria-disabled={marked || undefined}
-        aria-label={`Mark ${done}: ${item.title}`}
+        aria-label={label}
         className={cn(
-          "flex h-10 w-full items-center gap-2.5 rounded-[12px] pr-1.5 pl-3.5 text-[14.5px] leading-none font-bold whitespace-nowrap transition-[background-color,translate,scale,box-shadow] duration-(--dur-fast) ease-(--ease) outline-none hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
+          "flex w-full items-center gap-2.5 pr-1.5 pl-3.5 text-[14.5px] leading-none font-bold whitespace-nowrap transition-[background-color,translate,scale,box-shadow] duration-(--dur-fast) ease-(--ease) outline-none hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
           "@max-[184px]:gap-1.5 @max-[184px]:pr-[5px] @max-[184px]:pl-2.5 @max-[184px]:text-[13.5px] @max-[166px]:gap-1 @max-[166px]:pr-1 @max-[166px]:pl-2 @max-[166px]:text-[12.5px] @max-[156px]:px-2",
+          SIZES[size],
           primary
             ? "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_4px_12px_color-mix(in_srgb,var(--accent)_32%,transparent)] hover:bg-accent-hover focus-visible:shadow-[inset_0_0_0_1.5px_var(--on-accent),0_0_0_3px_var(--ring)]"
             : "bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--ring)]",

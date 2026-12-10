@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MarkButton } from "@/components/media/MarkButton";
 import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { progressWords, watchedWhen } from "@/lib/entries";
@@ -6,7 +7,7 @@ import { duration } from "@/lib/titleInfo";
 import type { Entry } from "@/types/media";
 
 const BUTTON =
-  "inline-flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-[18px] text-[14px] font-semibold whitespace-nowrap outline-none transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[720px]:order-last max-[720px]:w-full min-[720px]:h-10 [&_svg]:size-4";
+  "inline-flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-[18px] text-[14px] font-semibold whitespace-nowrap outline-none transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[720px]:order-last max-[720px]:w-full min-[720px]:h-10";
 
 /**
  * A movie's one release as a card: where it stands as an icon, its name and
@@ -114,20 +115,28 @@ export function MovieEntryCard({
           </p>
         )}
       </div>
-      <button
-        type="button"
-        aria-label={`${entry.watched ? "Unmark" : "Mark"} ${done}: ${title}`}
-        onClick={onToggle}
-        className={cn(
-          BUTTON,
-          entry.watched
-            ? "bg-surface text-primary ring-1 ring-(--accent-line) ring-inset hover:bg-raised"
-            : "bg-accent text-on-accent hover:bg-accent-hover",
-        )}
-      >
-        {!entry.watched && <DoneIcon />}
-        {entry.watched ? "Unmark" : "Mark"} {done}
-      </button>
+      {entry.watched ? (
+        <button
+          type="button"
+          aria-label={`Unmark ${done}: ${title}`}
+          onClick={onToggle}
+          className={cn(
+            BUTTON,
+            "bg-surface text-primary ring-1 ring-(--accent-line) ring-inset hover:bg-raised",
+          )}
+        >
+          Unmark {done}
+        </button>
+      ) : (
+        <MarkButton
+          type="movie"
+          onMark={onToggle}
+          label={`Mark ${done}: ${title}`}
+          primary
+          size="card"
+          className="shrink-0 max-[720px]:order-last min-[720px]:w-[188px]"
+        />
+      )}
       {menu}
     </div>
   );

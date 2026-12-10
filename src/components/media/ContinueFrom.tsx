@@ -1,3 +1,4 @@
+import { MarkButton } from "@/components/media/MarkButton";
 import { Button } from "@/components/ui/Button";
 import { DoneIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -122,10 +123,14 @@ export function ContinueFrom({
         />
       </dl>
       {next && (
-        <MarkNextButton
-          item={item}
-          onMarkNext={onMarkNext}
-          className="h-[46px] min-h-0 w-full rounded-[14px] px-5 text-[14.5px] font-semibold focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-[52px] min-[720px]:w-auto [&_svg]:size-[18px]"
+        <MarkButton
+          key={item.id}
+          type={item.type}
+          onMark={() => onMarkNext(next)}
+          primary
+          size="tile"
+          label={`Mark ${words.done}: ${entryLabel(item.type, next)}`}
+          className="shrink-0 min-[720px]:w-[200px]"
         />
       )}
     </div>
