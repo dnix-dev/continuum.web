@@ -8,6 +8,7 @@ export const LIMITS = {
   search: 30,
   runtimes: 60,
   details: 60,
+  restore: 10,
 };
 
 /** An address may be a household or an office, so it gets several shares. */

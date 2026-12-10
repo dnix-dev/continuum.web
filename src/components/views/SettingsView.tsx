@@ -1,5 +1,6 @@
 import { AccentPicker } from "@/components/settings/AccentPicker";
 import { AccountCard } from "@/components/settings/AccountCard";
+import { BackupCard } from "@/components/settings/BackupCard";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
 import { InstallCard } from "@/components/settings/InstallCard";
@@ -45,6 +46,7 @@ export function SettingsView() {
         </div>
       </section>
       <SharedGroupsCard />
+      <BackupCard />
       <InstallCard />
       <AccountCard />
     </div>

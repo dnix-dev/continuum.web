@@ -1,0 +1,182 @@
+"use client";
+
+import { useRef, useState, type ChangeEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { UploadIcon } from "@/components/ui/icons";
+import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
+import { useLibrary } from "@/context/LibraryProvider";
+import {
+  MAX_PACKED,
+  type RestoreAnswer,
+  type RestorePreview,
+  type RestoreResult,
+} from "@/lib/backup";
+import { cn } from "@/lib/cn";
+import { ROW_ACTION } from "./card";
+
+const PROBLEMS = {
+  invalid: "That isn’t a Continuum backup file.",
+  "too-big": "That file is too large to restore.",
+  limited: "Too many tries. Wait a minute and try again.",
+  failed: "That didn’t work. Try again.",
+};
+
+const count = (n: number, word: string) =>
+  `${n} ${n === 1 ? word : `${word}s`}`;
+
+/** Sends the file packed, which keeps a large library small enough to send. */
+async function send(file: Blob, mode: "preview" | "restore") {
+  const response = await fetch(`/api/backup?mode=${mode}`, {
+    method: "POST",
+    headers: { "content-type": "application/gzip" },
+    body: file,
+  });
+  return (await response.json()) as RestoreAnswer;
+}
+
+const pack = (file: File) =>
+  new Response(file.stream().pipeThrough(new CompressionStream("gzip"))).blob();
+
+function done({ added, updated, failed }: RestoreResult) {
+  const parts = [
+    added && `${count(added, "title")} added`,
+    updated && `${count(updated, "title")} updated`,
+  ].filter(Boolean);
+  const said = parts.length
+    ? `Restored: ${parts.join(", ")}.`
+    : failed.length
+      ? "Nothing was restored."
+      : "Your library already had everything in that file.";
+  if (!failed.length) return said;
+  const names = failed.slice(0, 5).join(", ");
+  const more = failed.length > 5 ? ` and ${failed.length - 5} more` : "";
+  return `${said} Couldn’t fetch ${names}${more}. Restore the file again to retry.`;
+}
+
+/** Picks a backup file, says what it would add, and adds it once confirmed. */
+export function RestoreBackup() {
+  const { reload } = useLibrary();
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<Blob>();
+  const [preview, setPreview] = useState<RestorePreview>();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string>();
+  const [problem, setProblem] = useState<string>();
+
+  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
+    const chosen = event.target.files?.[0];
+    // So that choosing the same file again is noticed.
+    event.target.value = "";
+    if (!chosen) return;
+    setMessage(undefined);
+    setProblem(undefined);
+    setBusy(true);
+    try {
+      const packed = await pack(chosen);
+      if (packed.size > MAX_PACKED) {
+        setProblem(PROBLEMS["too-big"]);
+      } else {
+        const answer = await send(packed, "preview");
+        if (answer.ok) {
+          setFile(packed);
+          setPreview(answer.preview);
+        } else setProblem(PROBLEMS[answer.reason]);
+      }
+    } catch {
+      setProblem(PROBLEMS.failed);
+    }
+    setBusy(false);
+  };
+
+  const restore = async () => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const answer = await send(file, "restore");
+      if (answer.ok && answer.result) setMessage(done(answer.result));
+      else if (!answer.ok) setProblem(PROBLEMS[answer.reason]);
+    } catch {
+      setProblem(PROBLEMS.failed);
+    }
+    await reload();
+    setPreview(undefined);
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => input.current?.click()}
+        className={cn(ROW_ACTION, "gap-2 disabled:opacity-50 [&_svg]:size-4")}
+      >
+        <UploadIcon />
+        {busy && !preview ? "Reading…" : "Restore from file"}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        onChange={pick}
+        className="hidden"
+      />
+      {message && (
+        <p role="status" className="w-full text-[0.84375rem] text-primary">
+          {message}
+        </p>
+      )}
+      {problem && (
+        <p role="alert" className="w-full text-[0.84375rem] text-danger">
+          {problem}
+        </p>
+      )}
+      {preview && (
+        <Modal
+          size="sm"
+          title="Restore this backup?"
+          onClose={() => setPreview(undefined)}
+          dismissible={!busy}
+          footer={
+            <>
+              <Button
+                variant="soft"
+                className={MODAL_BUTTON}
+                disabled={busy}
+                onClick={() => setPreview(undefined)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className={MODAL_BUTTON}
+                disabled={busy}
+                onClick={restore}
+              >
+                {busy ? "Restoring…" : "Restore"}
+              </Button>
+            </>
+          }
+        >
+          <ul className="flex flex-col gap-1 text-primary">
+            <li>{count(preview.newTitles, "new title")}</li>
+            <li>
+              {count(preview.existingTitles, "title")} already in your library
+            </li>
+            {preview.newGroups > 0 && (
+              <li>{count(preview.newGroups, "new group")}</li>
+            )}
+            <li>{preview.watched} ticked in the file</li>
+          </ul>
+          <p className="mt-3">
+            Restoring only adds. Nothing is deleted or unticked.
+          </p>
+          {busy && (
+            <p role="status" className="mt-2">
+              This can take a few minutes. Keep this page open.
+            </p>
+          )}
+        </Modal>
+      )}
+    </>
+  );
+}
