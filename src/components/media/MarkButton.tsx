@@ -26,7 +26,8 @@ const KINDS = {
 
 const SIZES = {
   row: "h-10 rounded-[12px]",
-  tile: "h-[46px] rounded-[14px] min-[720px]:h-[52px]",
+  // Under 720px it is the page's main action: a size up all round.
+  tile: "h-[46px] rounded-[14px] min-[720px]:h-[52px] max-[720px]:h-14 max-[720px]:rounded-[16px] max-[720px]:pr-2.5 max-[720px]:pl-4 max-[720px]:text-[16.5px] max-[720px]:[&>[data-chip]]:size-9 max-[720px]:[&>[data-chip]]:rounded-[11px] max-[720px]:[&>[data-chip]_svg]:size-5 max-[720px]:[&>[data-check]_svg]:size-6",
   card: "h-[46px] rounded-[12px] min-[720px]:h-10",
 };
 
@@ -103,6 +104,7 @@ export function MarkButton({
         )}
       >
         <span
+          data-check
           aria-hidden="true"
           className={cn(
             "inline-flex shrink-0 @max-[128px]:hidden [&_svg]:size-5 [&_svg]:stroke-[2.3] @max-[184px]:[&_svg]:size-[18px] @max-[166px]:[&_svg]:size-4",
@@ -116,6 +118,7 @@ export function MarkButton({
         </span>
         {kind && (
           <span
+            data-chip
             aria-hidden="true"
             className={cn(
               "grid size-7 shrink-0 place-items-center rounded-[9px] @max-[184px]:size-[26px] @max-[166px]:size-6 @max-[156px]:hidden [&_svg]:size-[17px] [&_svg]:stroke-[2.1] @max-[166px]:[&_svg]:size-[15px]",
