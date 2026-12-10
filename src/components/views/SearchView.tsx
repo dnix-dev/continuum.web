@@ -105,8 +105,14 @@ export function SearchView({
   }, [query]);
   const searchBox = useRef<HTMLInputElement>(null);
 
-  // Ready to type on arrival, and again each time ＋ is chosen.
-  useEffect(() => searchBox.current?.focus(), [view]);
+  // Ready to type on arrival, and again each time ＋ is chosen. Not on a phone
+  // or tablet, where that would open the keyboard before it is wanted.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches) {
+      return;
+    }
+    searchBox.current?.focus();
+  }, [view]);
 
   if (adding && collectionId) {
     return (
