@@ -2,11 +2,13 @@
 
 import { CoverStack } from "@/components/library/cover-stack";
 import { ListStatusPill } from "@/components/ui/ListStatusPill";
+import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
 import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { GroupEntry } from "./GroupGrid";
+import { SharedMark } from "./SharedMark";
 
 // The columns, as the library's list has them: the title takes what is left,
 // then the number of titles, how many are done and the status. Under 900px only
@@ -17,6 +19,7 @@ const COLUMNS =
 /** Every group as a row with real columns, the same as the library's list. */
 export function GroupList({ groups }: { groups: GroupEntry[] }) {
   const { showView } = useView();
+  const { shares, followers, unlisted } = useLibrary();
 
   return (
     <div>
@@ -55,7 +58,13 @@ export function GroupList({ groups }: { groups: GroupEntry[] }) {
                   event.preventDefault();
                   showView(view);
                 }}
-                aria-label={[name, count, `${done} done`]
+                aria-label={[
+                  name,
+                  count,
+                  `${done} done`,
+                  shares[id] &&
+                    `shared${unlisted[id] ? "" : `, ${followers[id] ?? 0} following`}`,
+                ]
                   .filter(Boolean)
                   .join(", ")}
                 className={cn(
@@ -71,12 +80,22 @@ export function GroupList({ groups }: { groups: GroupEntry[] }) {
                   aria-hidden="true"
                   className="flex min-w-0 items-center gap-3.5"
                 >
-                  {/* A fixed width, so the titles line up; one or two covers sit centred in it. */}
-                  <span className="flex w-[96px] shrink-0 justify-center">
+                  {/* A fixed width, so the titles line up; one or two covers sit
+                      centred in it. The mark keeps to its right edge, so it lines
+                      up down the list however many covers there are. */}
+                  <span className="relative flex w-[96px] shrink-0 justify-center">
                     <CoverStack
                       items={items}
                       className="h-14 w-10 rounded-sm [&:not(:first-child)]:-ml-[27px]"
                     />
+                    {shares[id] && (
+                      <SharedMark
+                        followers={
+                          unlisted[id] ? undefined : (followers[id] ?? 0)
+                        }
+                        className="absolute -top-1 -right-1.5 z-10 size-6 rounded-[8px] shadow-(--shadow-deck-pill) [&_svg]:size-4"
+                      />
+                    )}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[0.9375rem] font-semibold tracking-tight">

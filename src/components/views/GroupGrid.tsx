@@ -3,11 +3,13 @@
 import { DeckCover } from "@/components/shared-groups/DeckCover";
 import { LayersIcon } from "@/components/ui/icons";
 import { StatusPill } from "@/components/ui/StatusPill";
+import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
+import { SharedMark } from "./SharedMark";
 
 export interface GroupEntry {
   id: string;
@@ -19,6 +21,7 @@ export interface GroupEntry {
 /** One card for each group, which opens the group's own page. */
 export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
   const { showView } = useView();
+  const { shares, followers, unlisted } = useLibrary();
 
   return (
     <ul
@@ -33,6 +36,7 @@ export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
         const status = statusOf(items.flatMap((item) => item.entries));
         const titles = `${items.length} ${items.length === 1 ? "title" : "titles"}`;
         const solo = items.length === 1;
+        const shared = Boolean(shares[id]);
         return (
           <li key={id} className="min-w-0">
             <a
@@ -49,11 +53,17 @@ export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
                 event.preventDefault();
                 showView(view);
               }}
-              aria-label={`${name}, ${titles}, ${done} done, ${STATUS_LABEL[status]}`}
+              aria-label={`${name}, ${titles}, ${done} done, ${STATUS_LABEL[status]}${shared ? `, shared${unlisted[id] ? "" : `, ${followers[id] ?? 0} following`}` : ""}`}
               className="group block outline-none"
             >
               <span className="relative block">
                 <DeckCover covers={items} />
+                {shared && (
+                  <SharedMark
+                    followers={unlisted[id] ? undefined : (followers[id] ?? 0)}
+                    className="absolute top-[9px] left-[9px] z-10 size-7 rounded-[9px] shadow-(--shadow-deck-pill) [&_svg]:size-[18px]"
+                  />
+                )}
                 {!solo && (
                   <span
                     aria-hidden="true"
