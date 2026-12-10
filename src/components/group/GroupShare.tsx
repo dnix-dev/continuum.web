@@ -9,6 +9,8 @@ import { CloseIcon, ShareIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal/Modal";
 import { useLibrary } from "@/context/LibraryProvider";
 import { cn } from "@/lib/cn";
+import { inGroup } from "@/lib/membership";
+import { sameTitles } from "@/lib/sameTitles";
 
 function Tile() {
   return (
@@ -33,8 +35,21 @@ export function GroupShare({
   groupId: string;
   name: string;
 }) {
-  const { shares, imports, shareGroup, unshareGroup } = useLibrary();
+  const { library, shares, imports, follows, shareGroup, unshareGroup } =
+    useLibrary();
   const token = shares[groupId];
+  const source = follows[groupId];
+  // Whose group this still repeats, title for title: no link of its own yet.
+  const copyOf =
+    source &&
+    sameTitles(
+      library
+        .filter((item) => inGroup(item, groupId))
+        .map((item) => item.sourceId),
+      source.titles,
+    )
+      ? source
+      : undefined;
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const [stopping, setStopping] = useState(false);
@@ -66,6 +81,7 @@ export function GroupShare({
     <ShareBody
       name={name}
       token={token}
+      copyOf={copyOf}
       imports={imports[groupId] ?? 0}
       sheet={narrow}
       first={first}

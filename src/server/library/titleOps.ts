@@ -7,7 +7,9 @@ import type {
 import { buildCustomItem } from "@/lib/customMedia";
 import type { LibraryOp } from "@/lib/libraryOps";
 import { isCustomType, typeInfo } from "@/lib/mediaTypes";
+import { sameTitles } from "@/lib/sameTitles";
 import { sourceKind } from "@/lib/sources";
+import { sharedSources } from "@/server/sharing/sourceTitles";
 import type { MediaType } from "@/types/media";
 import {
   NotAllowed,
@@ -85,6 +87,38 @@ async function setChapters(tx: Tx, item: ItemRecord, total?: number) {
     where: { id: item.id },
     include: ITEM_INCLUDE,
   });
+}
+
+/** Whether a followed group still holds exactly its creator's titles. */
+async function copiesSource(tx: Tx, userId: string, groupId: string) {
+  const mine = await tx.group.findFirst({
+    where: { id: groupId, userId },
+    select: {
+      sourceToken: true,
+      memberships: {
+        select: {
+          item: {
+            select: {
+              catalogTitle: { select: { source: true, externalId: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!mine?.sourceToken) return false;
+  const source = (await sharedSources(tx, [mine.sourceToken])).get(
+    mine.sourceToken,
+  );
+  if (!source) return false;
+  return sameTitles(
+    mine.memberships.map(
+      ({ item }) =>
+        item.catalogTitle &&
+        `${item.catalogTitle.source.toLowerCase()}:${item.catalogTitle.externalId}`,
+    ) as (string | undefined)[],
+    source.titles,
+  );
 }
 
 export async function applyTitleOp(
@@ -236,6 +270,10 @@ export async function applyTitleOp(
       const group = await ownGroup(tx, userId, op.groupId);
       // Already shared: the same link stays.
       if (group.shareToken) return;
+      // A copy with nothing changed would only repeat its creator's link.
+      if (group.sourceToken && (await copiesSource(tx, userId, op.groupId))) {
+        return;
+      }
       await tx.group.update({
         where: { id: op.groupId },
         data: {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type RefObject } from "react";
 import {
   CheckIcon,
@@ -36,6 +37,7 @@ function Privacy() {
 export function ShareBody({
   name,
   token,
+  copyOf,
   imports,
   sheet,
   first,
@@ -44,6 +46,8 @@ export function ShareBody({
 }: {
   name: string;
   token?: string;
+  /** The creator and their link, while this group holds only what theirs does. */
+  copyOf?: { creator: string; token: string };
   /** How many times people added this group to their library. */
   imports: number;
   sheet: boolean;
@@ -78,6 +82,30 @@ export function ShareBody({
   };
 
   const group = <b className="font-semibold text-primary">{name}</b>;
+
+  if (!token && copyOf) {
+    return (
+      <>
+        <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+          Same titles as{" "}
+          <b className="font-semibold text-primary">{copyOf.creator}</b>&apos;s
+          group. Add or remove a title to share your own.
+        </p>
+        <Link
+          ref={first as RefObject<HTMLAnchorElement>}
+          href={`/share/${copyOf.token}`}
+          className={cn(
+            primary,
+            "mt-3 w-full text-[14.5px]",
+            sheet ? "h-12" : "h-11",
+          )}
+        >
+          <LinkIcon />
+          View their shared group
+        </Link>
+      </>
+    );
+  }
 
   if (!token) {
     return (

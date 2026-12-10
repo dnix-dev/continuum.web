@@ -17,6 +17,8 @@ export interface LibraryData {
   imports: Record<string, number>;
   /** Imported groups whose source is still shared. */
   updatable: string[];
+  /** For those same groups: whose they copy, their link and its source ids. */
+  follows: Record<string, { token: string; creator: string; titles: string[] }>;
 }
 
 export type WatchedState = Pick<

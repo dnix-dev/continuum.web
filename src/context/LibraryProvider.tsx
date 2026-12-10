@@ -92,6 +92,8 @@ interface LibraryContextValue {
   imports: Record<string, number>;
   /** Imported groups that can be checked for new titles. */
   updatable: Set<string>;
+  /** Followed groups, with what their creator has in them. */
+  follows: LibraryData["follows"];
   /** Makes the group's link; the link shows once the server has it. */
   shareGroup: (groupId: string) => Promise<void>;
   /** Kills the group's link; copies people made are not affected. */
@@ -143,6 +145,7 @@ export function LibraryProvider({
   const [shares, setShares] = useState(initial.shares);
   const [imports, setImports] = useState(initial.imports);
   const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
+  const [follows, setFollows] = useState(initial.follows);
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -156,6 +159,7 @@ export function LibraryProvider({
     setShares(data.shares);
     setImports(data.imports);
     setUpdatable(new Set(data.updatable));
+    setFollows(data.follows);
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
   };
@@ -651,6 +655,7 @@ export function LibraryProvider({
         shares,
         imports,
         updatable,
+        follows,
         shareGroup,
         unshareGroup,
         setTag,

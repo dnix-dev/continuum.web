@@ -48,6 +48,7 @@ export function AppPreview({ titles }: { titles: TrendingTitle[] }) {
             shares: {},
             imports: {},
             updatable: [],
+            follows: {},
           }}
         >
           <div

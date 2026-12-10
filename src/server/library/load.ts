@@ -1,4 +1,5 @@
 // Reads one user's library. Every query is filtered by that user.
+import { sharedSources } from "@/server/sharing/sourceTitles";
 import type { Prisma } from "@/generated/prisma/client";
 import type { LibraryData } from "@/lib/libraryOps";
 import { isMovieType } from "@/lib/entries";
@@ -106,16 +107,9 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     db.group.findMany({ where: { userId } }),
   ]);
   const sources = groups.flatMap((group) => group.sourceToken ?? []);
-  const live = new Set(
-    sources.length
-      ? (
-          await db.group.findMany({
-            where: { shareToken: { in: sources } },
-            select: { shareToken: true },
-          })
-        ).map((group) => group.shareToken)
-      : [],
-  );
+  const live = sources.length
+    ? await sharedSources(db, sources)
+    : new Map<string, { creator: string; titles: string[] }>();
   return {
     items: records.map(toMediaItem),
     groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),
@@ -131,6 +125,14 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     ),
     updatable: groups.flatMap((group) =>
       group.sourceToken && live.has(group.sourceToken) ? [group.id] : [],
+    ),
+    follows: Object.fromEntries(
+      groups.flatMap((group) => {
+        const source = group.sourceToken && live.get(group.sourceToken);
+        return source
+          ? [[group.id, { token: group.sourceToken!, ...source }]]
+          : [];
+      }),
     ),
     newestFirst: records.filter((r) => r.newestFirst).map((r) => r.id),
     dismissed: records.filter((r) => r.suggestionDismissed).map((r) => r.id),
