@@ -26,6 +26,8 @@ export interface LibraryData {
   unlisted: Record<string, { token: string; creator: string; mine: boolean }>;
   /** Shared groups whose followers get the entries typed in by hand. */
   sharingEntries: string[];
+  /** Shared groups kept out of search and presets: reached by link only. */
+  linkOnly: string[];
   follows: Record<
     string,
     {
@@ -59,6 +61,7 @@ export type LibraryOp =
       progressAt: number | null;
     }
   | { type: "setShareEntries"; groupId: string; on: boolean }
+  | { type: "setShareListed"; groupId: string; on: boolean }
   | {
       type: "addEntry";
       itemId: string;

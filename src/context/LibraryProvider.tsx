@@ -101,6 +101,9 @@ interface LibraryContextValue {
   /** Shared groups whose followers get the entries typed in by hand. */
   sharingEntries: Set<string>;
   setShareEntries: (groupId: string, on: boolean) => void;
+  /** Shared groups reached by link only. */
+  linkOnly: Set<string>;
+  setShareListed: (groupId: string, on: boolean) => void;
   /** Copies still following each shared group. */
   followers: Record<string, number>;
   /** Makes the group's link; the link shows once the server has it. */
@@ -156,6 +159,7 @@ export function LibraryProvider({
   const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
   const [follows, setFollows] = useState(initial.follows);
   const [unlisted, setUnlisted] = useState(initial.unlisted);
+  const [linkOnly, setLinkOnly] = useState(() => new Set(initial.linkOnly));
   const [sharingEntries, setSharingEntries] = useState(
     () => new Set(initial.sharingEntries),
   );
@@ -179,6 +183,7 @@ export function LibraryProvider({
     setFollows(data.follows);
     setUnlisted(data.unlisted);
     setSharingEntries(new Set(data.sharingEntries));
+    setLinkOnly(new Set(data.linkOnly));
     setRelinkable(new Set(data.relinkable));
     setFollowers(data.followers);
     setDismissed(new Set(data.dismissed));
@@ -603,6 +608,9 @@ export function LibraryProvider({
     const outcome = await save({ type: "shareGroup", groupId });
     if (outcome.ok && outcome.shareToken) {
       const token = outcome.shareToken;
+      // As the server makes a new link: link only, typed entries included.
+      setLinkOnly((current) => new Set(current).add(groupId));
+      setSharingEntries((current) => new Set(current).add(groupId));
       setShares((current) => ({ ...current, [groupId]: token }));
     }
   };
@@ -614,6 +622,11 @@ export function LibraryProvider({
       return next;
     });
     send({ type: "unshareGroup", groupId });
+    setLinkOnly((current) => {
+      const next = new Set(current);
+      next.delete(groupId);
+      return next;
+    });
     setSharingEntries((current) => {
       const next = new Set(current);
       next.delete(groupId);
@@ -629,6 +642,16 @@ export function LibraryProvider({
       return next;
     });
     send({ type: "setShareEntries", groupId, on });
+  };
+
+  const setShareListed = (groupId: string, on: boolean) => {
+    setLinkOnly((current) => {
+      const next = new Set(current);
+      if (on) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+    send({ type: "setShareListed", groupId, on });
   };
 
   const renameGroup = (groupId: string, name: string) => {
@@ -695,6 +718,8 @@ export function LibraryProvider({
         unlisted,
         sharingEntries,
         setShareEntries,
+        linkOnly,
+        setShareListed,
         relinkable,
         followers,
         shareGroup,

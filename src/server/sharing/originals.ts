@@ -11,6 +11,7 @@ export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
       sourceToken: true,
       formerSourceToken: true,
       userId: true,
+      listed: true,
       user: { select: { name: true } },
       memberships: {
         select: {
@@ -26,6 +27,7 @@ export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
         token: group.shareToken!,
         userId: group.userId,
         creator: group.user.name,
+        linkOnly: !group.listed,
         sharedAt: group.sharedAt?.getTime() ?? 0,
         from: group.sourceToken ?? group.formerSourceToken ?? undefined,
         titles: group.memberships.flatMap(({ item }) =>

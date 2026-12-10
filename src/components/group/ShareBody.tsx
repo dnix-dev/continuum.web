@@ -42,6 +42,8 @@ export function ShareBody({
   token,
   copyOf,
   listed,
+  findable,
+  onFindable,
   withEntries,
   onWithEntries,
   imports,
@@ -57,6 +59,9 @@ export function ShareBody({
   copyOf?: { creator: string; token: string };
   /** The group listed to others instead of this one, if one is. */
   listed?: LibraryData["unlisted"][string];
+  /** Whether search and presets show it, or only the link reaches it. */
+  findable: boolean;
+  onFindable: (on: boolean) => void;
   /** Whether followers also get the chapters and episodes typed in. */
   withEntries: boolean;
   onWithEntries: (on: boolean) => void;
@@ -73,6 +78,7 @@ export function ShareBody({
   const [creating, setCreating] = useState(false);
   const [copied, setCopied] = useState(false);
   const entriesId = useId();
+  const findableId = useId();
   const url = token ? `${window.location.origin}/share/${token}` : "";
 
   useEffect(() => {
@@ -199,6 +205,23 @@ export function ShareBody({
           ? "Not imported yet"
           : `Imported ${imports === 1 ? "once" : `${imports} times`} · ${followers} still following`}
       </p>
+      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p id={findableId} className="text-[13px] font-semibold text-primary">
+            Show in Add → Group
+          </p>
+          <p className="mt-0.5 text-[12px] leading-snug text-muted">
+            {findable
+              ? "Others can find it by name and on their dashboard. Turn this off to share it privately, by link only."
+              : "Only people you send the link to can find it. Turn this on to share this group publicly."}
+          </p>
+        </div>
+        <Switch
+          checked={findable}
+          onCheckedChange={onFindable}
+          aria-labelledby={findableId}
+        />
+      </div>
       <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
         <div className="min-w-0 flex-1">
           <p id={entriesId} className="text-[13px] font-semibold text-primary">

@@ -76,3 +76,11 @@ test("what is listed instead, shared already or not yet", () => {
   assert.equal(listedInstead(group("new", "bo", 9, ["1"]), all), undefined);
   assert.equal(listedInstead(first, all), undefined);
 });
+
+test("a group reached by link only neither shows nor hides another", () => {
+  const all = map(
+    { ...group("a", "ann", 1, ["1"]), linkOnly: true },
+    group("b", "bo", 2, ["1"]),
+  );
+  assert.deepEqual([...repeats(all)], []);
+});

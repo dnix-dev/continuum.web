@@ -276,6 +276,8 @@ model Group {
   /// Catalogue ids a follower has seen in the creator's group, so a title the
   /// creator removes can be told from one the follower added.
   creatorTitleIds String[] @default([])
+  /// Shown in search and presets while shared; off leaves only the link.
+  listed Boolean @default(true)
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]

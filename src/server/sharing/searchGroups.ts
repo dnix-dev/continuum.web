@@ -58,6 +58,7 @@ export async function searchSharedGroups(
     where: {
       // Of the groups with the very same titles, only one is listed.
       shareToken: { not: null, notIn: [...repeats(all)] },
+      listed: true,
       userId: { not: viewerId },
       name: { contains: term, mode: "insensitive" },
     },
@@ -209,6 +210,7 @@ export async function topSharedGroups(
   const found = await db.group.findMany({
     where: {
       shareToken: { not: null, notIn: [...repeats(all)] },
+      listed: true,
       userId: { not: viewerId },
       memberships: {
         some: { item: { catalogTitleId: { not: null }, customTypeId: null } },

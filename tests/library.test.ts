@@ -714,6 +714,15 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
 
+    // A new link is private until its owner lists it.
+    const unlisted = await searchGroups(bob, "shared LIST");
+    assert.ok(
+      unlisted.status === "ok" &&
+        !unlisted.groups.some((group) => group.token === token),
+      "a new link is not listed",
+    );
+    await save(alice, { type: "setShareListed", groupId, on: true });
+
     const found = await searchGroups(bob, "shared LIST");
     assert.equal(found.status, "ok");
     const hit =
@@ -759,6 +768,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     });
     await save(alice, { type: "shareGroup", groupId: one });
     await save(alice, { type: "shareGroup", groupId: two });
+    await save(alice, { type: "setShareListed", groupId: one, on: true });
+    await save(alice, { type: "setShareListed", groupId: two, on: true });
     const tokenOf = async (id: string) =>
       (await db.group.findUniqueOrThrow({ where: { id } })).shareToken!;
     const tokenOne = await tokenOf(one);

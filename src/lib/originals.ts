@@ -7,6 +7,8 @@ export interface SharedEntry {
   /** The sharer's name. */
   creator: string;
   sharedAt: number;
+  /** Reached by its link alone, so it is never listed. */
+  linkOnly?: boolean;
   /** The link it was imported from, if it was. */
   from?: string;
   /** The titles from search it holds. */
@@ -47,11 +49,14 @@ const titleKey = (entry: SharedEntry) =>
  * only one shows, an original before a copy, then the one shared first.
  */
 export function repeats(all: Map<string, SharedEntry>): Set<string> {
-  const ranked = [...all.values()].sort(
-    (a, b) =>
-      Number(Boolean(basedOn(a, all))) - Number(Boolean(basedOn(b, all))) ||
-      a.sharedAt - b.sharedAt,
-  );
+  // One only reached by its link neither shows nor stands in another's way.
+  const ranked = [...all.values()]
+    .filter((entry) => !entry.linkOnly)
+    .sort(
+      (a, b) =>
+        Number(Boolean(basedOn(a, all))) - Number(Boolean(basedOn(b, all))) ||
+        a.sharedAt - b.sharedAt,
+    );
   const shown = new Set<string>();
   const hidden = new Set<string>();
   for (const entry of ranked) {

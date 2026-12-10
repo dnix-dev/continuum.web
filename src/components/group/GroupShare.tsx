@@ -43,6 +43,8 @@ export function GroupShare({
     unlisted,
     sharingEntries,
     setShareEntries,
+    linkOnly,
+    setShareListed,
     followers,
     shareGroup,
     unshareGroup,
@@ -98,7 +100,9 @@ export function GroupShare({
       name={name}
       token={token}
       copyOf={copyOf}
-      listed={unlisted[groupId]}
+      listed={linkOnly.has(groupId) ? undefined : unlisted[groupId]}
+      findable={!linkOnly.has(groupId)}
+      onFindable={(on) => setShareListed(groupId, on)}
       withEntries={sharingEntries.has(groupId)}
       onWithEntries={(on) => setShareEntries(groupId, on)}
       imports={imports[groupId] ?? 0}

@@ -164,6 +164,9 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     }),
   );
   return {
+    linkOnly: groups.flatMap((group) =>
+      group.shareToken && !group.listed ? [group.id] : [],
+    ),
     sharingEntries: groups.flatMap((group) =>
       group.shareToken && group.shareAddedEntries ? [group.id] : [],
     ),

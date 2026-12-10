@@ -274,6 +274,14 @@ export async function applyTitleOp(
       });
       return;
 
+    case "setShareListed":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { listed: op.on },
+      });
+      return;
+
     case "shareGroup": {
       const group = await ownGroup(tx, userId, op.groupId);
       // Already shared: the same link stays.
@@ -285,6 +293,9 @@ export async function applyTitleOp(
         data: {
           shareToken: randomBytes(24).toString("base64url"),
           sharedAt: new Date(),
+          // A new link starts private (not listed), with typed entries on.
+          listed: false,
+          shareAddedEntries: true,
         },
       });
       return;
@@ -296,7 +307,12 @@ export async function applyTitleOp(
       await tx.group.update({
         where: { id: op.groupId },
         // A new link starts without sharing typed-in entries again.
-        data: { shareToken: null, sharedAt: null, shareAddedEntries: false },
+        data: {
+          shareToken: null,
+          sharedAt: null,
+          shareAddedEntries: false,
+          listed: true,
+        },
       });
       return;
   }
