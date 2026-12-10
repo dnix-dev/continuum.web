@@ -56,7 +56,6 @@ export function MediaHeader({
   from,
   tagControl,
   sourceControl,
-  trailerControl,
   phoneAction,
 }: {
   item: MediaItem;
@@ -77,8 +76,6 @@ export function MediaHeader({
   tagControl?: ReactNode;
   /** Where it is watched or read, beside its status. */
   sourceControl?: ReactNode;
-  /** A link to the title's trailer, when it has one. */
-  trailerControl?: ReactNode;
   /** On a phone, in place of the menu: the one action, shown outright. */
   phoneAction?: ReactNode;
 }) {
@@ -307,7 +304,6 @@ export function MediaHeader({
                 {sourceControl}
               </span>
             )}
-            {trailerControl}
             {tagControl}
             {item.custom && <Badge>Added by you</Badge>}
           </div>

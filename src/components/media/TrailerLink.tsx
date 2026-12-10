@@ -8,13 +8,15 @@ import type { MediaItem } from "@/types/media";
 
 /**
  * The link to a title's trailer on YouTube, asked for once when its page opens.
- * Only movies and shows from TMDB can have one; `null` otherwise, or when
+ * Movies and shows from TMDB and anime can have one; `null` otherwise, or when
  * there is none to find.
  */
 export function useTrailer(item: MediaItem) {
   // What was asked is kept with whose it is, so a new page starts clean.
   const [found, setFound] = useState<{ id: string; url: string | null }>();
-  const eligible = /^tmdb:(movie|tv):/.test(item.sourceId ?? "");
+  // Anime from any source can be found on Jikan by its name.
+  const eligible =
+    item.type === "anime" || /^tmdb:(movie|tv):/.test(item.sourceId ?? "");
 
   useEffect(() => {
     if (!eligible) return;
@@ -30,31 +32,7 @@ export function useTrailer(item: MediaItem) {
   return found?.id === item.id ? found.url : null;
 }
 
-/** A chip beside the status: a phone has the same link in its options panel. */
-export function TrailerLink({
-  url,
-  title,
-}: {
-  url: string | null;
-  title: string;
-}) {
-  if (!url) return null;
-  return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Watch the trailer for ${title}, opens in a new tab`}
-      className="inline-flex h-7 items-center gap-1.5 rounded-full bg-hover px-3 text-[12.5px] font-semibold text-secondary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[719px]:hidden min-[720px]:h-7 min-[720px]:text-[13px] [&_svg]:size-3"
-    >
-      <PlayIcon />
-      Trailer
-      <ExternalIcon />
-    </a>
-  );
-}
-
-/** The same link as a row of the phone's options panel. */
+/** The link as a row of the phone's options panel; the menu has it elsewhere. */
 export function TrailerRow({
   url,
   title,

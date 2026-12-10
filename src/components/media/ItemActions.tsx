@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { SelectToggle } from "@/components/ui/SelectToggle";
-import { LinkIcon, TrashIcon } from "@/components/ui/icons";
+import { LinkIcon, PlayIcon, TrashIcon } from "@/components/ui/icons";
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -19,7 +19,7 @@ import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
 import { AddSourceChip, SourceChip } from "./SourceChip";
 import { SourceDialog } from "./SourceDialog";
-import { TrailerLink, TrailerRow, useTrailer } from "./TrailerLink";
+import { TrailerRow, useTrailer } from "./TrailerLink";
 import { TagMenu } from "./TagMenu";
 
 type Panel = "group" | "poster" | "source" | "delete";
@@ -89,6 +89,16 @@ export function ItemActions({
   const kind = sourceKind(item.type);
   const trailer = useTrailer(item);
   const actions: MenuAction[] = [
+    ...(trailer
+      ? [
+          {
+            label: "Watch trailer",
+            icon: <PlayIcon />,
+            onSelect: () =>
+              window.open(trailer, "_blank", "noopener,noreferrer"),
+          },
+        ]
+      : []),
     ...(kind
       ? [
           {
@@ -141,12 +151,7 @@ export function ItemActions({
         phoneAction={
           // Up to 1024px the menu is not shown, so its actions are here outright.
           <div className="flex flex-col gap-2">
-            {/* From 720px the trailer is a chip beside the status instead. */}
-            <TrailerRow
-              url={trailer}
-              title={item.title}
-              className="min-[720px]:hidden"
-            />
+            <TrailerRow url={trailer} title={item.title} />
             {kind && (
               <button
                 type="button"
@@ -176,7 +181,6 @@ export function ItemActions({
             )
           ) : undefined
         }
-        trailerControl={<TrailerLink url={trailer} title={item.title} />}
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={
           <ActionMenu

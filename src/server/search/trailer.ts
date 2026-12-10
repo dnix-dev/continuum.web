@@ -1,5 +1,11 @@
-import { pickTrailer, type TmdbVideo } from "@/lib/trailer";
+import {
+  pickJikanTrailer,
+  pickTrailer,
+  type JikanAnime,
+  type TmdbVideo,
+} from "@/lib/trailer";
 import { cached } from "./cache";
+import { getJson } from "./http";
 import { tmdbGet } from "./tmdb";
 
 /**
@@ -20,4 +26,22 @@ export function tmdbTrailer(kind: "movie" | "tv", id: string) {
     );
     return pickTrailer(any.results ?? []);
   });
+}
+
+/**
+ * The link to an anime's trailer on YouTube, from Jikan (MyAnimeList), found by
+ * its name and year since the title may come from another source; `undefined`
+ * when none matches.
+ */
+export function jikanTrailer(title: string, year?: number | null) {
+  const name = title.slice(0, 200);
+  return cached(
+    `jikan:trailer:${name.toLowerCase()}:${year ?? ""}`,
+    async () => {
+      const found = await getJson<{ data?: JikanAnime[] }>(
+        `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(name)}&limit=8&sfw=false`,
+      );
+      return pickJikanTrailer(found.data ?? [], name, year);
+    },
+  );
 }

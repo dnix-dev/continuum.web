@@ -25,7 +25,7 @@ import { searchSources } from "@/server/search";
 import { catalogForResult, storeCatalog } from "@/server/search/catalog";
 import { fetchCatalog } from "@/server/search/index";
 import { sourceInfo } from "@/server/search/info";
-import { tmdbTrailer } from "@/server/search/trailer";
+import { jikanTrailer, tmdbTrailer } from "@/server/search/trailer";
 import {
   searchTmdbMovies,
   tmdbCollectionFilms,
@@ -296,17 +296,37 @@ export async function fetchTrailer(itemId: unknown): Promise<string | null> {
   // Filtered by user, and the source's id comes from the database.
   const item = await db.libraryItem.findFirst({
     where: { id: itemId, userId },
-    select: { catalogTitle: { select: { source: true, externalId: true } } },
+    select: {
+      catalogTitle: {
+        select: {
+          source: true,
+          externalId: true,
+          type: true,
+          title: true,
+          year: true,
+        },
+      },
+    },
   });
   const title = item?.catalogTitle;
-  if (!title || title.source !== "TMDB" || !tmdbConfigured()) return null;
+  if (!title) return null;
+  // A movie or show from TMDB has its videos there; a collection has none.
   const [kind, id] = title.externalId.split(":");
-  // A collection has no videos of its own.
-  if ((kind !== "movie" && kind !== "tv") || !/^\d{1,10}$/.test(id))
-    return null;
+  const fromTmdb =
+    title.source === "TMDB" &&
+    tmdbConfigured() &&
+    (kind === "movie" || kind === "tv") &&
+    /^\d{1,10}$/.test(id);
+  // Any other anime is looked up on Jikan by its name.
+  const fromJikan = !fromTmdb && title.type === "ANIME";
+  if (!fromTmdb && !fromJikan) return null;
   if (!(await allowed(userId, "details"))) return null;
   try {
-    return (await tmdbTrailer(kind, id)) ?? null;
+    return (
+      (fromTmdb
+        ? await tmdbTrailer(kind as "movie" | "tv", id)
+        : await jikanTrailer(title.title, title.year)) ?? null
+    );
   } catch (error) {
     console.error("Trailer lookup failed:", (error as Error).message);
     return null;

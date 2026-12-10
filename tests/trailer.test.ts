@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pickTrailer, type TmdbVideo } from "@/lib/trailer";
+import { pickJikanTrailer, pickTrailer, type TmdbVideo } from "@/lib/trailer";
 
 const video = (over: Partial<TmdbVideo>): TmdbVideo => ({
   key: "abcdefghijk",
@@ -52,4 +52,42 @@ test("only YouTube clips with a proper id are linked", () => {
   assert.equal(pickTrailer([video({ key: "short" })]), undefined);
   assert.equal(pickTrailer([video({ key: "bad key!!!!!" })]), undefined);
   assert.equal(pickTrailer([video({ key: "a&b=c<script>" })]), undefined);
+});
+
+test("an anime's trailer is the one whose name and year match", () => {
+  const results = [
+    {
+      title: "Fool Night Season 2",
+      year: 2025,
+      trailer: { youtube_id: "aaaaaaaaaaa" },
+    },
+    {
+      title: "Other",
+      title_english: "Fool Night",
+      year: 2025,
+      trailer: { youtube_id: "bbbbbbbbbbb" },
+    },
+  ];
+  assert.equal(
+    pickJikanTrailer(results, "Fool Night!", 2025),
+    link("bbbbbbbbbbb"),
+  );
+});
+
+test("an anime with the wrong year, no match or a bad id gets no trailer", () => {
+  const anime = {
+    title: "Fool Night",
+    year: 2010,
+    trailer: { youtube_id: "aaaaaaaaaaa" },
+  };
+  assert.equal(pickJikanTrailer([anime], "Fool Night", 2025), undefined);
+  assert.equal(pickJikanTrailer([anime], "Fool", 2010), undefined);
+  assert.equal(
+    pickJikanTrailer(
+      [{ ...anime, trailer: { youtube_id: "x y" } }],
+      "Fool Night",
+      2010,
+    ),
+    undefined,
+  );
 });
