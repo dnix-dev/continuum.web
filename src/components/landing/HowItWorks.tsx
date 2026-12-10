@@ -37,7 +37,7 @@ export function HowItWorks() {
         <Eyebrow icon={<SparkleIcon />}>Three quick steps</Eyebrow>
         <h2
           id="how-it-works"
-          className="mt-4 mb-8 text-[26px] leading-tight font-bold tracking-[-0.02em] min-[720px]:text-[30px] min-[1100px]:text-[34px]"
+          className="mt-4 mb-8 text-[23px] leading-tight font-bold tracking-[-0.02em] min-[720px]:text-[26px] min-[1100px]:text-[30px]"
         >
           How it works
         </h2>

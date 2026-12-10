@@ -17,7 +17,7 @@ export function ClosingCta() {
     >
       <h2
         id="closing"
-        className="text-[25px] leading-tight font-bold tracking-[-0.02em] text-balance min-[720px]:text-[32px]"
+        className="text-[23px] leading-tight font-bold tracking-[-0.02em] text-balance min-[720px]:text-[26px] min-[1100px]:text-[30px]"
       >
         Ready to keep your place?
       </h2>

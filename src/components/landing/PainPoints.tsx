@@ -53,7 +53,7 @@ export function PainPoints({ covers }: { covers: SampleCovers }) {
         </p>
         <h2
           id="pain-points"
-          className="mt-4 mb-2.5 text-[30px] leading-[1.1] font-bold tracking-[-0.025em] text-balance min-[720px]:text-[40px]"
+          className="mt-4 mb-2.5 text-[23px] leading-[1.15] font-bold tracking-[-0.02em] text-balance min-[720px]:text-[26px] min-[1100px]:text-[30px]"
         >
           Never lose your place again
         </h2>
@@ -91,7 +91,7 @@ export function PainPoints({ covers }: { covers: SampleCovers }) {
                   >
                     {icon}
                   </span>
-                  <h3 className="text-[24px] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-primary min-[720px]:text-[30px]">
+                  <h3 className="text-[20px] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-primary min-[720px]:text-[22px] min-[1100px]:text-[24px]">
                     {question}
                   </h3>
                   <p className="mt-3 text-[15.5px] leading-[1.6] text-secondary min-[720px]:text-[17px]">

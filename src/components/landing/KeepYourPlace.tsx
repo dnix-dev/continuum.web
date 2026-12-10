@@ -35,7 +35,7 @@ export function KeepYourPlace({ covers }: { covers: SampleCovers }) {
         </Eyebrow>
         <h2
           id="keep-your-place"
-          className="mt-4 mb-2.5 text-[26px] leading-tight font-bold tracking-[-0.02em] text-balance min-[720px]:text-[30px] min-[1100px]:text-[34px]"
+          className="mt-4 mb-2.5 text-[23px] leading-tight font-bold tracking-[-0.02em] text-balance min-[720px]:text-[26px] min-[1100px]:text-[30px]"
         >
           Your place stays with you
         </h2>

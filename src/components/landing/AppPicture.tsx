@@ -25,7 +25,7 @@ export function AppPicture({ titles }: { titles: TrendingTitle[] }) {
         <Eyebrow icon={<LibraryIcon />}>All your media</Eyebrow>
         <h2
           id="app-picture"
-          className="mx-auto mt-4 mb-2.5 max-w-[720px] text-[26px] leading-[1.15] font-bold tracking-[-0.02em] text-balance min-[720px]:text-[30px] min-[1100px]:text-[34px]"
+          className="mx-auto mt-4 mb-2.5 max-w-[720px] text-[23px] leading-[1.15] font-bold tracking-[-0.02em] text-balance min-[720px]:text-[26px] min-[1100px]:text-[30px]"
         >
           Every show, film and chapter, in one place
         </h2>

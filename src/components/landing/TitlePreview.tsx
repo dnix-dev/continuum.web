@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DoneIcon } from "@/components/ui/icons";
+import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import { Bar, Cover, Mark, NextTag, PreviewCard } from "./PreviewCard";
 
@@ -30,12 +31,12 @@ export function TitlePreview({
         <Cover
           src={poster}
           colour={cover}
-          className="row-span-2 h-[126px] w-[84px] rounded-[14px] min-[720px]:h-[156px] min-[720px]:w-[104px] min-[720px]:rounded-[16px]"
+          className="row-span-2 min-h-[126px] w-[84px] rounded-[14px] min-[720px]:min-h-[156px] min-[720px]:w-[104px] min-[720px]:rounded-[16px]"
         />
         <div className="min-w-0">
-          <p className="line-clamp-2 text-[16px] leading-tight font-bold text-primary min-[720px]:text-[18px]">
+          <Marquee className="text-[16px] leading-tight font-bold text-primary min-[720px]:text-[18px]">
             {title}
-          </p>
+          </Marquee>
           <p className="mt-1 text-[13.5px] text-muted">{meta}</p>
           <div className="mt-2 flex items-center gap-2.5">
             <Bar percent={percent} className="flex-1" />
