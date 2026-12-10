@@ -22,12 +22,19 @@ export function Drawer({
 }) {
   const start = useRef<{ x: number; y: number } | null>(null);
 
+  const panel = useRef<HTMLDivElement>(null);
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 bg-backdrop transition-opacity duration-(--dur-base) ease-(--ease) data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
+          ref={panel}
+          // The panel takes focus, not its first control (the logo), which
+          // would open with a focus ring nobody asked for. Tab goes on to it.
+          initialFocus={panel}
           className={cn(
+            "outline-none focus-visible:outline-none",
             "fixed top-0 left-0 h-dvh w-(--sidebar-w) max-w-[85vw] overflow-hidden rounded-r-lg bg-glass shadow-lg backdrop-blur-glass transition-transform duration-(--dur-base) ease-(--ease) data-ending-style:-translate-x-full data-starting-style:-translate-x-full",
             className,
           )}
