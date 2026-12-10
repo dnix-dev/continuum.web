@@ -21,7 +21,7 @@ import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
 import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
-import { AddSourceChip, SourceChip } from "./SourceChip";
+import { SourceChip } from "./SourceChip";
 import { SourceDialog } from "./SourceDialog";
 import { TitleMenu } from "./TitleMenu";
 import { useTrailer } from "./TrailerLink";
@@ -147,13 +147,10 @@ export function ItemActions({
           });
         }}
         from={from}
+        // Shown once set; setting it is in the menu.
         sourceControl={
-          kind ? (
-            item.source ? (
-              <SourceChip source={item.source} onEdit={() => show("source")} />
-            ) : (
-              <AddSourceChip kind={kind} onAdd={() => show("source")} />
-            )
+          kind && item.source ? (
+            <SourceChip source={item.source} onEdit={() => show("source")} />
           ) : undefined
         }
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
