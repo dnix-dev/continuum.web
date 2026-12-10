@@ -81,6 +81,8 @@ export const MAX_UNPACKED = 40 * 1024 * 1024;
 export interface RestorePreview {
   newTitles: number;
   existingTitles: number;
+  /** Of those, the ones that would gain something. */
+  updates: number;
   newGroups: number;
   /** Ticked episodes, chapters and films in the file. */
   watched: number;

@@ -88,6 +88,10 @@ export function RestoreBackup() {
     setBusy(false);
   };
 
+  // Nothing the file could add: say so, and offer nothing to press but Close.
+  const same =
+    preview && !preview.newTitles && !preview.updates && !preview.newGroups;
+
   const restore = async () => {
     if (!file) return;
     setBusy(true);
@@ -134,46 +138,62 @@ export function RestoreBackup() {
       {preview && (
         <Modal
           size="sm"
-          title="Restore this backup?"
+          title={same ? "Nothing to restore" : "Restore this backup?"}
           onClose={() => setPreview(undefined)}
           dismissible={!busy}
           footer={
-            <>
+            same ? (
               <Button
-                variant="soft"
                 className={MODAL_BUTTON}
-                disabled={busy}
                 onClick={() => setPreview(undefined)}
               >
-                Cancel
+                Close
               </Button>
-              <Button
-                className={MODAL_BUTTON}
-                disabled={busy}
-                onClick={restore}
-              >
-                {busy ? "Restoring…" : "Restore"}
-              </Button>
-            </>
+            ) : (
+              <>
+                <Button
+                  variant="soft"
+                  className={MODAL_BUTTON}
+                  disabled={busy}
+                  onClick={() => setPreview(undefined)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className={MODAL_BUTTON}
+                  disabled={busy}
+                  onClick={restore}
+                >
+                  {busy ? "Restoring…" : "Restore"}
+                </Button>
+              </>
+            )
           }
         >
-          <ul className="flex flex-col gap-1 text-primary">
-            <li>{count(preview.newTitles, "new title")}</li>
-            <li>
-              {count(preview.existingTitles, "title")} already in your library
-            </li>
-            {preview.newGroups > 0 && (
-              <li>{count(preview.newGroups, "new group")}</li>
-            )}
-            <li>{preview.watched} ticked in the file</li>
-          </ul>
-          <p className="mt-3">
-            Restoring only adds. Nothing is deleted or unticked.
-          </p>
-          {busy && (
-            <p role="status" className="mt-2">
-              This can take a few minutes. Keep this page open.
-            </p>
+          {same ? (
+            <p>Your library already has everything in this file.</p>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-1 text-primary">
+                <li>{count(preview.newTitles, "new title")}</li>
+                <li>
+                  {count(preview.existingTitles, "title")} already in your
+                  library, {preview.updates} to update
+                </li>
+                {preview.newGroups > 0 && (
+                  <li>{count(preview.newGroups, "new group")}</li>
+                )}
+                <li>{preview.watched} ticked in the file</li>
+              </ul>
+              <p className="mt-3">
+                Restoring only adds. Nothing is deleted or unticked.
+              </p>
+              {busy && (
+                <p role="status" className="mt-2">
+                  This can take a few minutes. Keep this page open.
+                </p>
+              )}
+            </>
           )}
         </Modal>
       )}

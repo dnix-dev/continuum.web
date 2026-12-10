@@ -203,6 +203,7 @@ describe("restoring a backup", { skip: !local && "no local database" }, () => {
     assert.deepEqual(await preview(to, backup), {
       newTitles: 1,
       existingTitles: 1,
+      updates: 1,
       newGroups: 1,
       watched: 3,
     });
@@ -226,6 +227,9 @@ describe("restoring a backup", { skip: !local && "no local database" }, () => {
 
   test("a second time changes nothing", async () => {
     const before = await load(to);
+    // And the preview says so, so no restore is offered.
+    const { newTitles, updates, newGroups } = await preview(to, await file());
+    assert.deepEqual([newTitles, updates, newGroups], [0, 0, 0]);
     assert.deepEqual(await restore(to, await file()), {
       added: 0,
       updated: 0,

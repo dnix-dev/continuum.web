@@ -76,24 +76,6 @@ async function matchGroups(userId: string, backup: Backup) {
     });
 }
 
-export async function previewRestore(
-  userId: string,
-  backup: Backup,
-): Promise<RestorePreview> {
-  const match = matcher(await itemsOf(userId));
-  const existingTitles = backup.titles.filter((title) => match(title)).length;
-  const groups = await matchGroups(userId, backup);
-  return {
-    newTitles: backup.titles.length - existingTitles,
-    existingTitles,
-    newGroups: groups.filter((group) => !group.existing).length,
-    watched: backup.titles.reduce(
-      (sum, title) => sum + title.entries.filter((e) => e.watched).length,
-      0,
-    ),
-  };
-}
-
 async function newItem(
   userId: string,
   title: BackupTitle,
@@ -145,12 +127,8 @@ async function newItem(
   });
 }
 
-/** Fills one title. Returns whether anything changed. */
-async function fillItem(
-  record: ItemRecord,
-  title: BackupTitle,
-  isNew: boolean,
-) {
+/** What the file would add to one title. */
+function planItem(record: ItemRecord, title: BackupTitle, isNew: boolean) {
   const { create, update } = planRows(
     title.entries,
     record.catalogTitle?.entries ?? [],
@@ -176,9 +154,19 @@ async function fillItem(
               }),
         }).filter(([, value]) => value !== undefined && value !== ""),
       );
-  const changed =
+  const changes =
     create.length + update.length + Object.keys(details).length > 0;
-  if (!changed) return false;
+  return { create, update, details, changes };
+}
+
+/** Fills one title. Returns whether anything changed. */
+async function fillItem(
+  record: ItemRecord,
+  title: BackupTitle,
+  isNew: boolean,
+) {
+  const { create, update, details, changes } = planItem(record, title, isNew);
+  if (!changes) return false;
 
   const ticked = [...create, ...update.map((u) => u.data)].some(
     (row) => row.watched,
@@ -226,6 +214,39 @@ async function catalogOf(
   if (budget.fetches <= 0) throw new Error("enough for one turn");
   budget.fetches--;
   return catalogForResult(resultId);
+}
+
+export async function previewRestore(
+  userId: string,
+  backup: Backup,
+): Promise<RestorePreview> {
+  const match = matcher(await itemsOf(userId));
+  const groups = await matchGroups(userId, backup);
+  const groupIds = new Map(groups.map((g) => [g.id, g.existing]));
+  let existingTitles = 0;
+  let updates = 0;
+  for (const title of backup.titles) {
+    const record = match(title);
+    if (!record) continue;
+    existingTitles++;
+    // Joining a group it isn't in counts as gaining something.
+    const joins = (title.groups ?? []).some(
+      (id) =>
+        groupIds.has(id) &&
+        !record.memberships.some((m) => m.groupId === groupIds.get(id)),
+    );
+    if (joins || planItem(record, title, false).changes) updates++;
+  }
+  return {
+    newTitles: backup.titles.length - existingTitles,
+    existingTitles,
+    updates,
+    newGroups: groups.filter((group) => !group.existing).length,
+    watched: backup.titles.reduce(
+      (sum, title) => sum + title.entries.filter((e) => e.watched).length,
+      0,
+    ),
+  };
 }
 
 export async function restoreBackup(
