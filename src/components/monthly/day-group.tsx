@@ -68,7 +68,7 @@ export function MonthRow({
     <button
       type="button"
       onClick={onOpen}
-      className="group flex w-full items-center gap-3.5 rounded-md border border-border bg-surface p-2.5 text-left shadow-sm transition-[translate,border-color,box-shadow] duration-150 ease-out outline-none hover:-translate-y-px hover:border-accent/30 hover:shadow-(--shadow-category-hover) focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-colors motion-reduce:hover:translate-y-0"
+      className="group flex w-full items-center gap-3.5 rounded-md border border-border bg-surface py-2 pr-3.5 pl-2.5 text-left shadow-sm transition-[translate,border-color,box-shadow] duration-150 ease-out outline-none hover:-translate-y-px hover:border-accent/30 hover:shadow-(--shadow-category-hover) focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-colors motion-reduce:hover:translate-y-0"
     >
       <Poster
         id={item.id}
@@ -108,7 +108,11 @@ export function MonthRow({
           </Marquee>
         )}
       </span>
-      <StatusPill done={progress.done} text={progress.text} />
+      {/* Where All Library has its status: a column of one width, so the pills
+          line up. Narrow, they sit against the right edge. */}
+      <span className="flex shrink-0 justify-end min-[900px]:w-32 min-[900px]:justify-start">
+        <StatusPill done={progress.done} text={progress.text} />
+      </span>
       {actions}
     </button>
   );
