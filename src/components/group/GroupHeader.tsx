@@ -107,6 +107,7 @@ export function GroupHeader({
             onSave={rename}
             className="truncate text-base leading-6 font-bold tracking-tight min-[720px]:text-[22px] min-[720px]:leading-tight min-[1128px]:text-[30px]"
             marquee
+            pencilOnDoubleTap
             pencilClassName="max-[720px]:-my-1 max-[720px]:size-6 max-[720px]:[&_svg]:size-3.5"
           />
           {/* Below 720px a long summary slides; wider, it is cut short. */}
