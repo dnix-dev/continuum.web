@@ -21,7 +21,7 @@ export function ProblemScreen({
           <LogoMark size={40} />
           <Wordmark size="lg" />
         </div>
-        <h1 className="text-title font-semibold">{title}</h1>
+        <h1 className="text-[18px] leading-7 font-semibold">{title}</h1>
         <p className="text-secondary">{description}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           {children}

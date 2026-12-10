@@ -9,7 +9,7 @@ export function SettingsView() {
   return (
     <div className="flex w-full flex-col gap-5 max-lg:gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       <header className="max-lg:sr-only">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight max-lg:sr-only">
+        <h1 className="text-[22px] leading-tight font-bold tracking-tight max-lg:sr-only min-[720px]:text-[26px]">
           Settings
         </h1>
         <p className="mt-1.5 mb-4 text-[0.90625rem] text-secondary max-lg:hidden">
@@ -17,7 +17,7 @@ export function SettingsView() {
         </p>
       </header>
       <section aria-labelledby="appearance" className={CARD}>
-        <h2 id="appearance" className="text-[1.0625rem] font-bold">
+        <h2 id="appearance" className="text-body font-bold">
           Appearance
         </h2>
         <p className="mt-[3px] text-[0.84375rem] text-secondary">

@@ -17,7 +17,9 @@ export function InfoPage({
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <h1 className="text-large-title font-semibold text-balance">{title}</h1>
+        <h1 className="text-[22px] leading-tight font-semibold text-balance min-[720px]:text-[26px]">
+          {title}
+        </h1>
         <p className="text-secondary">{intro}</p>
         {draft && (
           <p className="rounded-md border border-border bg-surface px-4 py-3 text-caption text-secondary">
@@ -40,7 +42,7 @@ export function Section({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-title font-semibold">{heading}</h2>
+      <h2 className="text-[18px] leading-7 font-semibold">{heading}</h2>
       {children}
     </section>
   );

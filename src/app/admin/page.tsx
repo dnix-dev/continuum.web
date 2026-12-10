@@ -38,7 +38,7 @@ export default async function AdminPage({
       >
         ← Back to the app
       </Link>
-      <h1 className="mt-2 text-2xl font-bold text-primary">Admin</h1>
+      <h1 className="mt-2 text-[22px] font-bold text-primary">Admin</h1>
       <AdminTabs current={current} />
       {current === "emails" ? (
         <Emails page={Number(page)} />

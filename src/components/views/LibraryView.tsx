@@ -289,7 +289,7 @@ export function LibraryView({
       >
         <h1
           className={cn(
-            "text-[1.875rem] leading-tight font-bold tracking-tight",
+            "text-[22px] leading-tight font-bold tracking-tight min-[720px]:text-[26px]",
             // Below 1024px the top bar names All Library, categories and Groups.
             (!group || groupsPage) && "max-lg:sr-only",
           )}

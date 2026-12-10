@@ -37,7 +37,7 @@ export function GroupBanner({
           </p>
           <h2
             title={name}
-            className="mt-0.5 truncate text-base font-bold text-primary sm:text-[17px]"
+            className="mt-0.5 truncate text-base font-bold text-primary sm:text-base"
           >
             {name}
           </h2>

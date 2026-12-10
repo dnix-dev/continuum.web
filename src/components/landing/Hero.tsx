@@ -8,16 +8,13 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
     // From 1280px this wrapper steps aside, so the words and the slider become
     // separate columns of the page's grid.
     <div className="flex w-full min-w-0 flex-col gap-4 lg:col-start-1 xl:contents">
-      <div className="flex min-w-0 flex-col gap-5 max-[1025px]:text-center xl:col-start-1 xl:row-start-1">
-        <h1 className="text-display-fluid font-semibold tracking-tight text-pretty xl:text-balance">
+      <div className="flex min-w-0 flex-col gap-5 max-lg:text-center xl:col-start-1 xl:row-start-1">
+        <h1 className="text-display-fluid font-semibold tracking-tight text-pretty max-sm:text-[22px] xl:text-balance">
           Tired of forgetting where you left off?
         </h1>
         <p className="text-body text-pretty text-secondary xl:text-balance">
-          Which episode, which chapter, or did you already finish that movie?{" "}
-          <span className="block">
-            Continuum keeps your place. It&apos;s a tracker, not a streaming
-            site.
-          </span>
+          Which episode, which chapter, or did you already finish that movie?
+          Continuum keeps your place. It&apos;s a tracker, not a streaming site.
         </p>
         <div className="mt-3 lg:mt-5">
           <FeatureRow />

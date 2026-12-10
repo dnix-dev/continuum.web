@@ -205,7 +205,7 @@ export function HomeView() {
             <div className="min-w-0">
               <h2
                 id="continue"
-                className="text-body font-bold tracking-[-0.015em] lg:text-[22px]"
+                className="text-body font-bold tracking-[-0.015em] lg:text-[18px]"
               >
                 Pick up where you left off
               </h2>
@@ -240,7 +240,7 @@ export function HomeView() {
 
       {newlyAdded.length > 0 && (
         <section aria-labelledby="added" className="flex flex-col gap-3">
-          <h2 id="added" className="text-body font-semibold lg:text-title">
+          <h2 id="added" className="text-body font-semibold lg:text-[18px]">
             Newly added
           </h2>
           {layout === "list" ? (
@@ -269,7 +269,7 @@ export function HomeView() {
 
       {finished.length > 0 && (
         <section aria-labelledby="finished" className="flex flex-col gap-3">
-          <h2 id="finished" className="text-body font-semibold lg:text-title">
+          <h2 id="finished" className="text-body font-semibold lg:text-[18px]">
             Done and caught up
           </h2>
           {layout === "grid" ? (

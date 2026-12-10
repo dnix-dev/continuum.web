@@ -180,7 +180,7 @@ export function AddToGroup({
             <div className="min-w-0 flex-1">
               <h2
                 id={`${formId}-title`}
-                className="text-[17px] leading-7 font-bold"
+                className="text-body leading-7 font-bold"
               >
                 Add to group
               </h2>

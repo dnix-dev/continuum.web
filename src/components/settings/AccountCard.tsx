@@ -44,7 +44,7 @@ export function AccountCard() {
   return (
     <>
       <section aria-labelledby="account" className={CARD}>
-        <h2 id="account" className="text-[1.0625rem] font-bold">
+        <h2 id="account" className="text-body font-bold">
           Account
         </h2>
         <p className="mt-[3px] mb-3.5 text-[0.84375rem] text-secondary">
@@ -159,7 +159,7 @@ export function AccountCard() {
           )}
         >
           <div>
-            <h2 id="delete" className="text-[1.0625rem] font-bold">
+            <h2 id="delete" className="text-body font-bold">
               Delete account
             </h2>
             <p className="mt-[3px] text-[0.84375rem] text-secondary">

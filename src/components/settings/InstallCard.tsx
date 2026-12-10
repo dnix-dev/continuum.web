@@ -39,7 +39,7 @@ export function InstallCard() {
 
   return (
     <section aria-labelledby="install" className={CARD}>
-      <h2 id="install" className="text-[1.0625rem] font-bold">
+      <h2 id="install" className="text-body font-bold">
         Home screen
       </h2>
       {installed ? (

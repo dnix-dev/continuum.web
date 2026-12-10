@@ -64,7 +64,7 @@ export function SharedGroupView({
           </span>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="line-clamp-2 text-base leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[28px] min-[1024px]:leading-[34px]">
+          <h1 className="line-clamp-2 text-base leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
             {group.name}
           </h1>
           <p className="mt-[3px] flex flex-wrap items-center gap-2 text-[14px] text-muted">

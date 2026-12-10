@@ -27,7 +27,7 @@ export function FilteredEmpty({
       >
         <SearchMinusIcon />
       </span>
-      <h2 className="text-[1.0625rem] font-bold">{title}</h2>
+      <h2 className="text-body font-bold">{title}</h2>
       <p className="text-secondary">{hint}</p>
       <AddButton
         label={action}

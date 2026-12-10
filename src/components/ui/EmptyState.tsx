@@ -36,7 +36,9 @@ export function EmptyState({
       <h2
         className={cn(
           "font-semibold",
-          icon ? "text-[19px] font-bold tracking-[-0.01em]" : "text-title",
+          icon
+            ? "text-[17px] font-bold tracking-[-0.01em]"
+            : "text-[18px] leading-7",
         )}
       >
         {title}

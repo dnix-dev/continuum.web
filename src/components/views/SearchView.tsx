@@ -150,7 +150,9 @@ export function SearchView({
           !groupId && "max-lg:sr-only",
         )}
       >
-        <h1 className="text-large-title font-semibold max-lg:sr-only">Add</h1>
+        <h1 className="text-[22px] leading-tight font-semibold max-lg:sr-only min-[720px]:text-[26px]">
+          Add
+        </h1>
         {groupId && (
           <button
             type="button"
@@ -261,7 +263,7 @@ export function SearchView({
 function AddOwnHeader() {
   return (
     <header className="-mb-2">
-      <h1 className="text-[26px] font-bold tracking-[-0.02em] min-[720px]:text-[30px]">
+      <h1 className="text-[22px] font-bold tracking-[-0.02em] min-[720px]:text-[26px]">
         Add your own
       </h1>
       <p className="mt-1.5 text-[13.5px] text-muted min-[720px]:text-[14.5px]">

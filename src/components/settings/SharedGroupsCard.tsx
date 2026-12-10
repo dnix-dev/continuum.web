@@ -33,7 +33,7 @@ export function SharedGroupsCard() {
     <section aria-labelledby="shared-groups" className={CARD}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 id="shared-groups" className="text-[1.0625rem] font-bold">
+          <h2 id="shared-groups" className="text-body font-bold">
             Shared groups
           </h2>
           <p className="mt-[3px] text-[0.84375rem] text-secondary">
