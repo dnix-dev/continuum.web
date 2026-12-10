@@ -3,6 +3,7 @@ import {
   BoltIcon,
   BookIcon,
   ClapperIcon,
+  ClosedBookIcon,
   FolderIcon,
   LayersIcon,
   ScrollIcon,
@@ -18,6 +19,7 @@ const ICONS: Partial<Record<MediaType, ReactNode>> = {
   manga: <BookIcon />,
   manhwa: <ScrollIcon />,
   manhua: <ScrollIcon />,
+  novel: <ClosedBookIcon />,
 };
 
 /** The icon for a media type, in one place for the Categories cards and the Monthly rows; a folder for types without their own. */

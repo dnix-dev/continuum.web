@@ -174,6 +174,13 @@ export const BookIcon = () => (
     <path d="M12 6.5C10.5 5.2 8.2 4.5 5 4.5v13c3.2 0 5.5.7 7 2 1.5-1.3 3.8-2 7-2v-13c-3.2 0-5.5.7-7 2zM12 6.5v13" />
   </Icon>
 );
+/** A closed book with a ribbon: a novel, apart from the open book of manga. */
+export const ClosedBookIcon = () => (
+  <Icon>
+    <path d="M5 19V5.5A2.5 2.5 0 0 1 7.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5 1.5 1.5 0 0 0 6.5 21H19" />
+    <path d="M12 3v8l2.5-2 2.5 2V3" />
+  </Icon>
+);
 export const EyeIcon = () => (
   <Icon>
     <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
