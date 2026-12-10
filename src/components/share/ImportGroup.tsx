@@ -115,7 +115,8 @@ export function ImportGroup({
             className={cn(
               "flex h-[50px] flex-1 items-center justify-center gap-[9px] rounded-[14px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[1024px]:!h-10 max-[1024px]:rounded-[12px] max-[1024px]:text-[13.5px] min-[720px]:h-12 min-[720px]:flex-none [&_svg]:size-[18px] max-[1024px]:[&_svg]:size-4",
               added
-                ? "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)]"
+                ? // Hover only where it opens the group.
+                  "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] transition-[background-color,translate] duration-(--dur-fast) ease-(--ease) enabled:cursor-pointer enabled:hover:-translate-y-px enabled:hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
                 : "bg-accent text-on-accent shadow-(--shadow-cta) hover:bg-[color-mix(in_srgb,var(--accent)_92%,black)]",
             )}
           >
