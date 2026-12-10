@@ -24,6 +24,8 @@ export interface LibraryData {
   /** Groups copied from a live link, followed or not: whose, and its titles. */
   /** Groups that would not be listed to others: the one listed instead. */
   unlisted: Record<string, { token: string; creator: string; mine: boolean }>;
+  /** Shared groups whose followers get the entries typed in by hand. */
+  sharingEntries: string[];
   follows: Record<
     string,
     {
@@ -56,6 +58,7 @@ export type LibraryOp =
       entries: WatchedState[];
       progressAt: number | null;
     }
+  | { type: "setShareEntries"; groupId: string; on: boolean }
   | {
       type: "addEntry";
       itemId: string;

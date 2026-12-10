@@ -315,6 +315,12 @@ export function parseOp(value: unknown): LibraryOp {
         groupId: id(data.groupId),
         name: text(data.name, 120, "name"),
       };
+    case "setShareEntries":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        on: data.on === true,
+      };
     case "shareGroup":
     case "unshareGroup":
       return { type: data.type, groupId: id(data.groupId) };

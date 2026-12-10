@@ -30,7 +30,7 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-[3px] left-[3px] size-5 rounded-full bg-white shadow-sm transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
+          "absolute top-[3px] left-[3px] size-5 rounded-full bg-(--on-poster) shadow-sm transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
           checked && "translate-x-4",
         )}
       />

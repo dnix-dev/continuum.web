@@ -1,15 +1,140 @@
 // New titles in the shared group an imported group was copied from. Only the
 // owner's title list is read, and only while the link used is still live.
 // Titles are only ever added; what the owner removes stays.
+import { randomUUID } from "node:crypto";
+import { entryRanges, missingEntries, missingFilms } from "@/lib/addedEntries";
+import { entryNoun } from "@/lib/customMedia";
+import { isMovieType } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { db } from "@/server/db";
 import { applyOp } from "@/server/library/apply";
-import { ITEM_INCLUDE, typeOf } from "@/server/library/load";
+import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { pictureOf } from "@/server/sharing/shared";
 import { posterFor } from "@/server/sharing/posters";
 import { itemsFor } from "@/server/sharing/titleItems";
+
+type SourceMembership = {
+  item: Parameters<typeof rowsOf>[0];
+};
+
+/**
+ * The chapters and episodes the creator typed in that the viewer's title lacks.
+ * Only the season, number and name are read: never their progress or notes.
+ * `itemId` is empty for a title the viewer does not have yet.
+ */
+async function typedEntries(
+  userId: string,
+  source: SourceMembership[],
+  token: string,
+) {
+  const theirs = source.flatMap(({ item }) => {
+    const catalog = item.catalogTitle;
+    const type = typeOf(item);
+    if (!catalog || item.customTypeId || isMovieType(type)) return [];
+    const typed = item.entries.flatMap((row) =>
+      row.catalogEntryId || row.hidden || row.number === null
+        ? []
+        : [
+            {
+              season: row.season ?? undefined,
+              number: Number(row.number),
+              title: row.title ?? "",
+            },
+          ],
+    );
+    return typed.length
+      ? [{ catalog, type, typed, poster: posterFor(item, token) }]
+      : [];
+  });
+  if (!theirs.length) return [];
+  const owned = await db.libraryItem.findMany({
+    where: {
+      userId,
+      catalogTitleId: { in: theirs.map(({ catalog }) => catalog.id) },
+    },
+    include: ITEM_INCLUDE,
+  });
+  return theirs.flatMap(({ catalog, type, typed, poster }) => {
+    const mine = owned.find((item) => item.catalogTitleId === catalog.id);
+    if (mine && isMovieType(typeOf(mine))) return [];
+    const have = mine
+      ? rowsOf(mine).map((row) => row.entry)
+      : catalog.entries.map((entry) => ({
+          season: entry.season ?? undefined,
+          number: entry.number === null ? undefined : Number(entry.number),
+        }));
+    const entries = missingEntries(typed, have);
+    return entries.length
+      ? [{ catalogId: catalog.id, title: catalog.title, type, entries, poster }]
+      : [];
+  });
+}
+
+/**
+ * The films the creator added to a movie or collection that the viewer's lacks,
+ * as the "add a film" change takes them. No progress, notes or tags.
+ */
+async function addedFilms(
+  userId: string,
+  source: SourceMembership[],
+  token: string,
+) {
+  const theirs = source.flatMap(({ item }) => {
+    const catalog = item.catalogTitle;
+    if (!catalog || item.customTypeId || !isMovieType(typeOf(item))) return [];
+    const films = item.entries.flatMap((row) =>
+      row.catalogEntryId || row.hidden || !row.title
+        ? []
+        : [
+            {
+              title: row.title,
+              tmdbId: row.tmdbId ?? undefined,
+              date: row.releaseDate?.toISOString().slice(0, 10),
+              year: row.releaseYear ? String(row.releaseYear) : undefined,
+              isShort: row.isShort ?? undefined,
+              isSpecial: row.isSpecial ?? undefined,
+              runtime: row.runtime ?? undefined,
+              // Added from the source's list, it carries no added date.
+              fromSource: row.addedAt === null,
+            },
+          ],
+    );
+    return films.length
+      ? [{ catalog, films, poster: posterFor(item, token) }]
+      : [];
+  });
+  if (!theirs.length) return [];
+  const owned = await db.libraryItem.findMany({
+    where: {
+      userId,
+      catalogTitleId: { in: theirs.map(({ catalog }) => catalog.id) },
+    },
+    include: ITEM_INCLUDE,
+  });
+  return theirs.flatMap(({ catalog, films, poster }) => {
+    const mine = owned.find((item) => item.catalogTitleId === catalog.id);
+    if (mine && !isMovieType(typeOf(mine))) return [];
+    const have = mine
+      ? rowsOf(mine).map((row) => row.entry)
+      : catalog.entries.map((entry) => ({
+          title: entry.title ?? "",
+          tmdbId: Number(entry.externalId) || undefined,
+        }));
+    const missing = missingFilms(films, have);
+    return missing.length
+      ? [
+          {
+            catalogId: catalog.id,
+            title: catalog.title,
+            films: missing,
+            poster,
+          },
+        ]
+      : [];
+  });
+}
 
 /** What the source has that this group of the viewer's does not. */
 async function missing(userId: string, groupId: string) {
@@ -75,7 +200,13 @@ async function missing(userId: string, groupId: string) {
       ? []
       : [item.title ?? item.catalogTitle?.title ?? "Untitled"],
   );
-  return { creator, titles, extra };
+  const entries = source.shareAddedEntries
+    ? await typedEntries(userId, source.memberships, mine.sourceToken)
+    : [];
+  const films = source.shareAddedEntries
+    ? await addedFilms(userId, source.memberships, mine.sourceToken)
+    : [];
+  return { creator, titles, extra, entries, films };
 }
 
 export async function sourceUpdates(
@@ -88,6 +219,29 @@ export async function sourceUpdates(
     ok: true,
     creator: found.creator,
     extra: found.extra,
+    entries: [
+      ...found.entries.map(({ catalogId, title, type, entries, poster }) => ({
+        id: catalogId,
+        name: title,
+        noun: entryNoun(type),
+        posterUrl: poster,
+        label: entryRanges(entryNoun(type), entries),
+        count: entries.length,
+      })),
+      ...found.films.map(({ catalogId, title, films, poster }) => ({
+        id: catalogId,
+        name: title,
+        noun: "film",
+        posterUrl: poster,
+        label: films
+          .map((film) => {
+            const year = film.date?.slice(0, 4) ?? film.year;
+            return year ? `${film.title} (${year})` : film.title;
+          })
+          .join(", "),
+        count: films.length,
+      })),
+    ],
     titles: [...found.titles].map(([id, catalog]) => ({
       id,
       name: catalog.title,
@@ -103,11 +257,51 @@ export async function addSourceTitles(
   groupId: string,
 ): Promise<{ ok: boolean }> {
   try {
-    const titles = (await missing(userId, groupId))?.titles;
-    if (!titles) return { ok: false };
-    if (titles.size === 0) return { ok: true };
-    const itemIds = await itemsFor(userId, titles);
-    await applyOp(userId, parseOp({ type: "addToGroup", groupId, itemIds }));
+    const found = await missing(userId, groupId);
+    if (!found) return { ok: false };
+    if (found.titles.size > 0) {
+      const itemIds = await itemsFor(userId, found.titles);
+      await applyOp(userId, parseOp({ type: "addToGroup", groupId, itemIds }));
+    }
+    // Looked up after the titles, so new ones are the viewer's by now.
+    const after = await missing(userId, groupId);
+    const typed = after?.entries ?? [];
+    for (const { catalogId, films } of after?.films ?? []) {
+      const item = await db.libraryItem.findFirst({
+        where: { userId, catalogTitleId: catalogId },
+        select: { id: true },
+      });
+      if (!item) continue;
+      for (const film of films) {
+        await applyOp(
+          userId,
+          parseOp({
+            type: "addMovie",
+            itemId: item.id,
+            entryId: randomUUID(),
+            ...film,
+          }),
+        );
+      }
+    }
+    for (const { catalogId, entries } of typed) {
+      const item = await db.libraryItem.findFirst({
+        where: { userId, catalogTitleId: catalogId },
+        select: { id: true },
+      });
+      if (!item) continue;
+      for (const entry of entries) {
+        await applyOp(
+          userId,
+          parseOp({
+            type: "addEntry",
+            itemId: item.id,
+            entryId: randomUUID(),
+            ...entry,
+          }),
+        );
+      }
+    }
     return { ok: true };
   } catch (error) {
     console.error("Adding new titles from a shared group failed:", error);

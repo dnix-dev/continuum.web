@@ -32,6 +32,8 @@ export type SharedGroup = {
   imports: number;
   /** Whose group it began as a copy of: their name, or "your". */
   basedOn?: string;
+  /** Followers are also offered the entries the sharer typed in. */
+  addedEntries: boolean;
   /** The viewer has it already, so it can't be added again. */
   added: boolean;
   /** The viewer's group that holds it, to open from this page. */
@@ -140,6 +142,7 @@ export async function loadSharedGroup(
 
   return {
     name: group.name,
+    addedEntries: group.shareAddedEntries,
     basedOn: origin && (origin.userId === viewerId ? "your" : origin.creator),
     sharer: { name: group.user.name, picture },
     titles,

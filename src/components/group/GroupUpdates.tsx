@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { RefreshIcon } from "@/components/ui/icons";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
 import { useToast } from "@/components/ui/toast/ToastProvider";
+import { ViewToggle } from "@/components/ui/view-toggle";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { cn } from "@/lib/cn";
@@ -28,6 +30,29 @@ function onlyYours(names: string[]) {
   );
 }
 
+// Side by side; a long label wraps to a second line, the button growing with it.
+const FOOTER_BUTTON = cn(
+  MODAL_BUTTON,
+  "py-2 text-center leading-snug max-sm:min-h-[46px] max-sm:px-3",
+);
+
+/** A small poster, or a grid tile's; blank while there is no picture. */
+function Cover({ src, tile }: { src?: string; tile?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 overflow-hidden rounded-[8px] bg-hover",
+        tile ? "block aspect-[2/3] w-full" : "h-[60px] w-10",
+      )}
+    >
+      {src && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" className="size-full object-cover" />
+      )}
+    </span>
+  );
+}
+
 /**
  * On a group imported from someone's shared one: looks for titles they added
  * since, and adds them once confirmed. Gone when they stop sharing.
@@ -45,6 +70,8 @@ export function GroupUpdates({
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState<Found>();
   const [adding, setAdding] = useState(false);
+  // The group page's own choice, so the two switches always agree.
+  const [view, setView] = useLayoutChoice("group");
   const button = useRef<HTMLButtonElement>(null);
 
   if (!updatable.has(groupId)) return null;
@@ -80,7 +107,7 @@ export function GroupUpdates({
       }
       return;
     }
-    if (result.titles.length === 0) {
+    if (result.titles.length === 0 && result.entries.length === 0) {
       show({
         id,
         variant: "success",
@@ -112,6 +139,40 @@ export function GroupUpdates({
 
   const titles = found?.ok ? found.titles : [];
   const count = `${titles.length} ${titles.length === 1 ? "title" : "titles"}`;
+  const entries = found?.ok ? found.entries : [];
+  // A new title with typed entries is one row, with both said on it.
+  const addedTo = new Map(entries.map((entry) => [entry.id, entry.label]));
+  // One list: the new titles, then the ones that only gained entries.
+  const rows = [
+    ...titles.map((title) => ({
+      id: title.id,
+      name: title.name,
+      posterUrl: title.posterUrl,
+      facts: [title.type, title.year].filter(Boolean).join(" · "),
+    })),
+    ...entries
+      .filter((entry) => !titles.some((title) => title.id === entry.id))
+      .map(({ id, name, posterUrl }) => ({
+        id,
+        name,
+        posterUrl,
+        facts: undefined,
+      })),
+  ];
+  // "2 titles, 4 episodes and 1 chapter", leaving out what there is none of.
+  const parts = [
+    ...(titles.length > 0 ? [count] : []),
+    ...[...new Set(entries.map((entry) => entry.noun))].map((noun) => {
+      const n = entries
+        .filter((entry) => entry.noun === noun)
+        .reduce((sum, entry) => sum + entry.count, 0);
+      return `${n} ${noun}${n === 1 ? "" : "s"}`;
+    }),
+  ];
+  const what =
+    parts.length > 1
+      ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
+      : (parts[0] ?? "");
 
   return (
     <>
@@ -130,8 +191,9 @@ export function GroupUpdates({
       </button>
       {open && (
         <Modal
-          size="sm"
-          title="New titles"
+          size="md"
+          footerRow
+          title="New from the creator"
           onClose={close}
           dismissible={!adding}
           finalFocus={button}
@@ -139,7 +201,7 @@ export function GroupUpdates({
             found?.ok && (
               <Button
                 variant="soft"
-                className={MODAL_BUTTON}
+                className={FOOTER_BUTTON}
                 disabled={adding}
                 onClick={() => {
                   setOpen(false);
@@ -151,9 +213,9 @@ export function GroupUpdates({
             )
           }
           footer={
-            titles.length > 0 && (
-              <Button className={MODAL_BUTTON} onClick={add} disabled={adding}>
-                {adding ? "Adding…" : `Add ${count}`}
+            what && (
+              <Button className={FOOTER_BUTTON} onClick={add} disabled={adding}>
+                {adding ? "Adding…" : `Add ${what}`}
               </Button>
             )
           }
@@ -170,36 +232,60 @@ export function GroupUpdates({
                 ? found.reason === "gone"
                   ? "The creator has stopped sharing this group."
                   : "That didn’t work. Please try again."
-                : titles.length === 0
-                  ? "You’re up to date. The group’s creator hasn’t added any new titles."
-                  : `The group’s creator has ${count} you don’t have in this group.`}
+                : !what
+                  ? "You’re up to date. The group’s creator hasn’t added anything new."
+                  : `The group’s creator has ${what} you don’t have.`}
           </p>
+          {rows.length > 0 && (
+            <div className="mt-2 flex justify-end">
+              <ViewToggle
+                size="sm"
+                shortcuts={false}
+                value={view}
+                onValueChange={setView}
+              />
+            </div>
+          )}
           {found?.ok && found.extra.length > 0 && (
             <p className="mt-2 rounded-[12px] bg-hover px-3 py-2 text-[13px]">
               {onlyYours(found.extra)} They stay in your group.
             </p>
           )}
-          {titles.length > 0 && (
-            <ul className="mt-3 flex flex-col gap-3">
-              {titles.map((title) => (
-                <li key={title.id} className="flex items-center gap-3">
-                  <span className="h-[60px] w-10 shrink-0 overflow-hidden rounded-[8px] bg-hover">
-                    {title.posterUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={title.posterUrl}
-                        alt=""
-                        className="size-full object-cover"
-                      />
-                    )}
-                  </span>
+          {rows.length > 0 && (
+            <ul
+              className={cn(
+                "mt-3",
+                view === "grid"
+                  ? "grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4"
+                  : "flex flex-col gap-3",
+              )}
+            >
+              {rows.map((row) => (
+                <li
+                  key={row.id}
+                  className={cn(
+                    "flex min-w-0",
+                    view === "grid" ? "flex-col gap-1.5" : "items-center gap-3",
+                  )}
+                >
+                  <Cover src={row.posterUrl} tile={view === "grid"} />
                   <span className="min-w-0">
-                    <span className="block font-semibold break-words text-primary">
-                      {title.name}
+                    <span
+                      className={cn(
+                        "block font-semibold break-words text-primary",
+                        view === "grid" && "text-[13.5px] leading-snug",
+                      )}
+                    >
+                      {row.name}
                     </span>
-                    <span className="block text-[13px]">
-                      {[title.type, title.year].filter(Boolean).join(" · ")}
-                    </span>
+                    {row.facts && (
+                      <span className="block text-[13px]">{row.facts}</span>
+                    )}
+                    {addedTo.has(row.id) && (
+                      <span className="block text-[13px]">
+                        Added: {addedTo.get(row.id)}
+                      </span>
+                    )}
                   </span>
                 </li>
               ))}

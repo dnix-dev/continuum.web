@@ -266,6 +266,14 @@ export async function applyTitleOp(
       await touch(tx, { groupId: op.groupId, userId });
       return;
 
+    case "setShareEntries":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { shareAddedEntries: op.on },
+      });
+      return;
+
     case "shareGroup": {
       const group = await ownGroup(tx, userId, op.groupId);
       // Already shared: the same link stays.
@@ -287,7 +295,8 @@ export async function applyTitleOp(
       await ownGroup(tx, userId, op.groupId);
       await tx.group.update({
         where: { id: op.groupId },
-        data: { shareToken: null, sharedAt: null },
+        // A new link starts without sharing typed-in entries again.
+        data: { shareToken: null, sharedAt: null, shareAddedEntries: false },
       });
       return;
   }

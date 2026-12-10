@@ -41,6 +41,8 @@ export function GroupShare({
     imports,
     follows,
     unlisted,
+    sharingEntries,
+    setShareEntries,
     followers,
     shareGroup,
     unshareGroup,
@@ -97,6 +99,8 @@ export function GroupShare({
       token={token}
       copyOf={copyOf}
       listed={unlisted[groupId]}
+      withEntries={sharingEntries.has(groupId)}
+      onWithEntries={(on) => setShareEntries(groupId, on)}
       imports={imports[groupId] ?? 0}
       followers={followers[groupId] ?? 0}
       sheet={narrow}

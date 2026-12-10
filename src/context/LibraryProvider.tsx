@@ -98,6 +98,9 @@ interface LibraryContextValue {
   follows: LibraryData["follows"];
   /** Groups others would not see listed, for one just like it. */
   unlisted: LibraryData["unlisted"];
+  /** Shared groups whose followers get the entries typed in by hand. */
+  sharingEntries: Set<string>;
+  setShareEntries: (groupId: string, on: boolean) => void;
   /** Copies still following each shared group. */
   followers: Record<string, number>;
   /** Makes the group's link; the link shows once the server has it. */
@@ -153,6 +156,9 @@ export function LibraryProvider({
   const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
   const [follows, setFollows] = useState(initial.follows);
   const [unlisted, setUnlisted] = useState(initial.unlisted);
+  const [sharingEntries, setSharingEntries] = useState(
+    () => new Set(initial.sharingEntries),
+  );
   const [relinkable, setRelinkable] = useState(
     () => new Set(initial.relinkable),
   );
@@ -172,6 +178,7 @@ export function LibraryProvider({
     setUpdatable(new Set(data.updatable));
     setFollows(data.follows);
     setUnlisted(data.unlisted);
+    setSharingEntries(new Set(data.sharingEntries));
     setRelinkable(new Set(data.relinkable));
     setFollowers(data.followers);
     setDismissed(new Set(data.dismissed));
@@ -607,6 +614,21 @@ export function LibraryProvider({
       return next;
     });
     send({ type: "unshareGroup", groupId });
+    setSharingEntries((current) => {
+      const next = new Set(current);
+      next.delete(groupId);
+      return next;
+    });
+  };
+
+  const setShareEntries = (groupId: string, on: boolean) => {
+    setSharingEntries((current) => {
+      const next = new Set(current);
+      if (on) next.add(groupId);
+      else next.delete(groupId);
+      return next;
+    });
+    send({ type: "setShareEntries", groupId, on });
   };
 
   const renameGroup = (groupId: string, name: string) => {
@@ -671,6 +693,8 @@ export function LibraryProvider({
         updatable,
         follows,
         unlisted,
+        sharingEntries,
+        setShareEntries,
         relinkable,
         followers,
         shareGroup,

@@ -164,6 +164,9 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     }),
   );
   return {
+    sharingEntries: groups.flatMap((group) =>
+      group.shareToken && group.shareAddedEntries ? [group.id] : [],
+    ),
     unlisted,
     items: records.map(toMediaItem),
     groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),

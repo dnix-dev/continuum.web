@@ -271,6 +271,8 @@ model Group {
   sourceToken String?
   /// The link it was unlinked from, so following can be taken up again.
   formerSourceToken String?
+  /// Followers are offered the chapters and episodes the sharer typed in.
+  shareAddedEntries Boolean @default(false)
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]

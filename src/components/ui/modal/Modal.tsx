@@ -36,6 +36,7 @@ export function Modal({
   children,
   footer,
   footerStart,
+  footerRow = false,
   media,
   alert = false,
   dismissible = true,
@@ -50,6 +51,8 @@ export function Modal({
   children: ReactNode;
   footer?: ReactNode;
   footerStart?: ReactNode;
+  /** Keeps the footer's buttons side by side on a phone too. */
+  footerRow?: boolean;
   /** A picture for the side (desktop) or top (phone) of the panel; fills its box. */
   media?: ReactNode;
   /** For a confirmation of something that can't be taken back. */
@@ -172,8 +175,8 @@ export function Modal({
                 <footer
                   className={cn(
                     "border-t border-border px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-3.5 sm:pb-5",
-                    media
-                      ? // The detail sheet: source link left, Close right, one row.
+                    media || footerRow
+                      ? // One row: the left button, then the main one.
                         "flex items-center justify-end gap-2.5"
                       : "flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 [&>button]:max-sm:min-h-[46px] [&>button]:max-sm:w-full",
                   )}
@@ -181,10 +184,11 @@ export function Modal({
                   {footerStart && (
                     <div
                       className={cn(
-                        "sm:mr-auto",
+                        !footerRow && "sm:mr-auto",
                         !media &&
+                          !footerRow &&
                           "[&>*]:max-sm:min-h-[46px] [&>*]:max-sm:w-full",
-                        media && "mr-auto",
+                        (media || footerRow) && "mr-auto",
                       )}
                     >
                       {footerStart}

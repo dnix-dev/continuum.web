@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { UnlistedNote } from "@/components/group/UnlistedNote";
+import { Switch } from "@/components/ui/Switch";
 import type { LibraryData } from "@/lib/libraryOps";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useId, useState, type RefObject } from "react";
 import {
   CheckIcon,
   CopyIcon,
@@ -41,6 +42,8 @@ export function ShareBody({
   token,
   copyOf,
   listed,
+  withEntries,
+  onWithEntries,
   imports,
   followers,
   sheet,
@@ -54,6 +57,9 @@ export function ShareBody({
   copyOf?: { creator: string; token: string };
   /** The group listed to others instead of this one, if one is. */
   listed?: LibraryData["unlisted"][string];
+  /** Whether followers also get the chapters and episodes typed in. */
+  withEntries: boolean;
+  onWithEntries: (on: boolean) => void;
   /** How many times people added this group to their library. */
   imports: number;
   /** Copies still linked to this one, offered the titles added to it. */
@@ -66,6 +72,7 @@ export function ShareBody({
 }) {
   const [creating, setCreating] = useState(false);
   const [copied, setCopied] = useState(false);
+  const entriesId = useId();
   const url = token ? `${window.location.origin}/share/${token}` : "";
 
   useEffect(() => {
@@ -192,6 +199,22 @@ export function ShareBody({
           ? "Not imported yet"
           : `Imported ${imports === 1 ? "once" : `${imports} times`} · ${followers} still following`}
       </p>
+      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p id={entriesId} className="text-[13px] font-semibold text-primary">
+            Include entries I add
+          </p>
+          <p className="mt-0.5 text-[12px] leading-snug text-muted">
+            Chapters, episodes and films you added. Followers get them from
+            their refresh button.
+          </p>
+        </div>
+        <Switch
+          checked={withEntries}
+          onCheckedChange={onWithEntries}
+          aria-labelledby={entriesId}
+        />
+      </div>
       <UnlistedNote other={listed} />
       <Privacy />
       <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>

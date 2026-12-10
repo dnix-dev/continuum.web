@@ -140,9 +140,10 @@ export function SharedGroupView({
           <InfoIcon />
           <span>
             Only the titles are shared, not{" "}
-            <b className="font-semibold text-primary">{sharer.name}</b>&apos;s
-            progress, notes or self-added chapters. Updates later add new titles
-            only.
+            <b className="font-semibold text-primary">{sharer.name}</b>&apos;s{" "}
+            {group.addedEntries
+              ? "progress or notes. If you follow them, updates later can also add chapters, episodes and films they added."
+              : "progress, notes or self-added chapters. Updates later add new titles only."}
           </span>
         </p>
       )}
