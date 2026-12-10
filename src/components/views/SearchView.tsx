@@ -195,7 +195,8 @@ export function SearchView({
           />
         </div>
         {!collectionId && (
-          <div className="sm:w-96 sm:shrink-0">
+          // Narrower up to 1127px, so the search box beside it is the wider one.
+          <div className="min-[1128px]:w-96 sm:w-64 sm:shrink-0">
             <SegmentedTabs
               aria-label="Search in"
               items={(groupId ? SEARCH_SCOPES : SEARCH_TABS).map((one) => ({
@@ -204,7 +205,15 @@ export function SearchView({
               }))}
               value={tab}
               onValueChange={setTab}
-              className={SMALL_TABS}
+              // Only the chosen tab shows its word; the others are their icon.
+              className={cn(
+                SMALL_TABS,
+                "[&>button[aria-selected=false]>span:last-child]:sr-only",
+                // Shares by content, and the chosen tab never gives up room, so
+                // its word is whole.
+                "[&>button]:!flex-auto [&>button[aria-selected=true]]:!shrink-0",
+                "[&>button[aria-selected=true]>span:last-child]:overflow-visible",
+              )}
             />
           </div>
         )}
