@@ -28,7 +28,7 @@ export function EditableTitle({
   className?: string;
   /** The pencil button's own classes. */
   pencilClassName?: string;
-  /** Below 720px a name too long for its space slides instead of ending in "…". */
+  /** A name too long for its space slides instead of ending in "…". */
   marquee?: boolean;
   /** Below 720px the pencil stays hidden until the heading is tapped. */
   pencilOnDoubleTap?: boolean;
@@ -112,16 +112,7 @@ export function EditableTitle({
         }
         className={cn("min-w-0", className)}
       >
-        {marquee ? (
-          <>
-            <span className="block min-[720px]:hidden">
-              <Marquee>{name}</Marquee>
-            </span>
-            <span className="hidden truncate min-[720px]:block">{name}</span>
-          </>
-        ) : (
-          name
-        )}
+        {marquee ? <Marquee>{name}</Marquee> : name}
       </h1>
       <button
         type="button"
@@ -129,10 +120,10 @@ export function EditableTitle({
         onClick={start}
         className={cn(
           "inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted opacity-0 transition-[opacity,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-hover hover:text-primary focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4 [@media(hover:hover)]:group-hover/title:opacity-100 [@media(hover:none)]:opacity-100",
-          // Hidden, not removed: its space stays, so the title doesn't move when it shows.
-          pencilOnDoubleTap &&
-            !pencilShown &&
-            "max-[720px]:pointer-events-none max-[720px]:invisible",
+          // While it isn't shown the title has its space. With a mouse that is
+          // until the title is hovered or the pencil focused from the keyboard.
+          "[@media(hover:hover)]:group-[:not(:hover)]/title:not-focus-visible:-ml-2 [@media(hover:hover)]:group-[:not(:hover)]/title:not-focus-visible:w-0 [@media(hover:hover)]:group-[:not(:hover)]/title:not-focus-visible:overflow-hidden",
+          pencilOnDoubleTap && !pencilShown && "max-[720px]:hidden",
           pencilClassName,
         )}
       >

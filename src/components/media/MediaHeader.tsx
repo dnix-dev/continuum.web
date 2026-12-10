@@ -191,7 +191,7 @@ export function MediaHeader({
               onSave={rename}
               marquee
               pencilOnDoubleTap
-              className="text-base leading-4 font-bold tracking-tight min-[720px]:max-[1024px]:text-[26px] min-[720px]:max-[1024px]:leading-tight min-[1024px]:text-2xl min-[1024px]:leading-8"
+              className="text-base leading-6 font-bold tracking-tight min-[720px]:text-xl min-[720px]:leading-7 min-[1128px]:text-2xl min-[1128px]:leading-8"
             />
             {/* Check updates and the menu: two buttons that never wrap. */}
             {(checkButton || menu) && (

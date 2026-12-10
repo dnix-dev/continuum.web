@@ -1,10 +1,10 @@
-import { ExternalIcon, LinkIcon } from "@/components/ui/icons";
+import { LinkIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { SERVICES, sourceLabel, type ItemSource } from "@/lib/sources";
 import { ServiceLogo } from "./ServiceLogo";
 
 /** The mark for a source: a service's logo, or a link icon for your own. */
-function Mark({ source, size }: { source: ItemSource; size: 24 | 20 }) {
+function Mark({ source, size }: { source: ItemSource; size: 20 }) {
   const known = SERVICES.some((service) => service.key === source.key);
   return known ? (
     <ServiceLogo service={source.key} size={size} />
@@ -42,11 +42,12 @@ export function SourceMark({
   );
 }
 
+// The logo alone, no pill behind it: 20px, and 16px on a phone.
 const CHIP =
-  "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-hover pr-3 pl-1 text-[12.5px] font-semibold text-secondary outline-none max-[719px]:h-[18px] max-[719px]:bg-transparent max-[719px]:p-0 max-[719px]:[&>span:first-child]:size-[18px] max-[719px]:[&>span:first-child]:rounded-[5px] focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-7 min-[720px]:text-[13px]";
+  "inline-flex shrink-0 rounded-[6px] outline-none transition-opacity duration-(--dur-fast) ease-(--ease) hover:opacity-80 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none max-[719px]:rounded-[5px] max-[719px]:[&>span]:size-4 max-[719px]:[&>span]:rounded-[5px]";
 
 /**
- * Where it is watched or read, on the title page: the mark and the name. With a
+ * Where it is watched or read, on the title page: the mark alone, its name a tooltip. With a
  * link it opens the site in a new tab; without one it opens the editor.
  */
 export function SourceChip({
@@ -58,34 +59,27 @@ export function SourceChip({
 }) {
   const label = sourceLabel(source);
   if (!label) return null;
-  const inside = (
-    <>
-      <Mark source={source} size={24} />
-      {/* A phone shows the logo alone; the name is still read aloud. */}
-      <span className="truncate max-[719px]:sr-only">{label}</span>
-    </>
-  );
+  const mark = <Mark source={source} size={20} />;
   return source.url ? (
     <a
       href={source.url}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label}, opens in a new tab`}
-      className={cn(CHIP, "hover:bg-selected max-[719px]:hover:bg-transparent")}
+      title={label}
+      className={CHIP}
     >
-      {inside}
-      <span className="max-[719px]:hidden [&_svg]:size-3">
-        <ExternalIcon />
-      </span>
+      {mark}
     </a>
   ) : (
     <button
       type="button"
       onClick={onEdit}
       aria-label={`${label}, change`}
-      className={cn(CHIP, "hover:bg-selected max-[719px]:hover:bg-transparent")}
+      title={label}
+      className={CHIP}
     >
-      {inside}
+      {mark}
     </button>
   );
 }

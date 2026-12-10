@@ -105,12 +105,12 @@ export function GroupHeader({
             name={name}
             label={`Rename ${name} group`}
             onSave={rename}
-            className="truncate text-base leading-4 font-bold tracking-tight min-[720px]:text-[30px] min-[720px]:leading-tight"
+            className="truncate text-base leading-6 font-bold tracking-tight min-[720px]:text-[22px] min-[720px]:leading-tight min-[1128px]:text-[30px]"
             marquee
             pencilClassName="max-[720px]:-my-1 max-[720px]:size-6 max-[720px]:[&_svg]:size-3.5"
           />
           {/* Below 720px a long summary slides; wider, it is cut short. */}
-          <p className="text-[11px] leading-3 text-secondary min-[720px]:hidden">
+          <p className="text-[11px] leading-4 text-secondary min-[720px]:hidden">
             <Marquee>{summary}</Marquee>
           </p>
           <p className="hidden truncate text-[14.5px] text-secondary min-[720px]:block">
