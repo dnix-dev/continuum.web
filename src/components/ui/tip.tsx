@@ -15,9 +15,12 @@ export function Tip({
   label,
   side = "top",
   oneLine = false,
+  detail,
   children,
 }: {
   label: string;
+  /** A second, quieter line under the label. */
+  detail?: string;
   side?: "top" | "bottom";
   /** Keeps a long label on one line, cut short with an ellipsis. */
   oneLine?: boolean;
@@ -41,7 +44,16 @@ export function Tip({
                 "max-w-[min(18rem,calc(100vw-2rem))] truncate whitespace-nowrap",
             )}
           >
-            {label}
+            {detail ? (
+              <>
+                <span className="block">{label}</span>
+                <span className="mt-px block text-[0.75rem] font-medium opacity-70">
+                  {detail}
+                </span>
+              </>
+            ) : (
+              label
+            )}
             <Tooltip.Arrow className="data-[side=bottom]:-top-[3px] data-[side=top]:-bottom-[3px]">
               <span className="block size-2 rotate-45 rounded-[1px] bg-primary" />
             </Tooltip.Arrow>

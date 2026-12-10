@@ -4,7 +4,6 @@ import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { checkEpisodes } from "@/app/app/actions";
 import { Button } from "@/components/ui/Button";
-import { RefreshIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { entryNoun } from "@/lib/customMedia";
@@ -15,6 +14,8 @@ import type {
   NewEpisode,
 } from "@/lib/episodeCheck";
 import type { MediaItem } from "@/types/media";
+import { CheckUpdatesButton } from "./CheckUpdatesButton";
+import { useLastChecked } from "./useLastChecked";
 
 const capital = (word: string) => `${word[0].toUpperCase()}${word.slice(1)}`;
 const count = (n: number, noun: string) =>
@@ -31,6 +32,9 @@ const labelOf =
     ]
       .filter(Boolean)
       .join(" ");
+
+/** Where "n new" in the header scrolls to. */
+export const CHECK_RESULTS_ID = "check-results";
 
 /** Whether a source can be asked about this title's episodes or chapters. */
 export function canCheckEpisodes(item: MediaItem) {
@@ -58,11 +62,16 @@ export function useEpisodeCheck(item: MediaItem) {
   // `undefined` before asking, `null` if the source couldn't be asked.
   const [answer, setAnswer] = useState<EpisodeAnswer | null>();
   const [checking, setChecking] = useState(false);
+  const [lastChecked, markChecked] = useLastChecked(item.id);
+  // What a check added is pointed to until it has been looked at.
+  const [seen, setSeen] = useState(false);
 
   const check = async () => {
     setChecking(true);
+    setSeen(false);
     const found = await checkEpisodes(item.id).catch(() => null);
     setAnswer(found);
+    if (found?.found) markChecked();
     // The new episodes are on the server now; bring them into the list.
     if (found?.found && found.added.length) {
       await reload();
@@ -110,38 +119,48 @@ export function useEpisodeCheck(item: MediaItem) {
     });
   };
 
-  return { noun, answer, checking, check, restoring, restore };
+  const added = answer?.found ? answer.added.length : 0;
+  const fresh =
+    added > 0 && !seen
+      ? {
+          count: added,
+          noun: `${noun}s`,
+          onOpen: () => {
+            setSeen(true);
+            document
+              .getElementById(CHECK_RESULTS_ID)
+              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          },
+        }
+      : undefined;
+
+  return {
+    noun,
+    answer,
+    checking,
+    check,
+    restoring,
+    restore,
+    lastChecked,
+    fresh,
+  };
 }
 
 export type EpisodeCheckState = ReturnType<typeof useEpisodeCheck>;
 
 /** The icon button for the title's header; its words are the tooltip. */
 export function EpisodeCheckButton({
-  state: { checking, check },
+  state: { checking, check, lastChecked, fresh },
 }: {
   state: EpisodeCheckState;
 }) {
-  const label = "Check updates";
   return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-busy={checking}
-      disabled={checking}
-      onClick={() => void check()}
-      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 min-[1025px]:max-[1401px]:w-10 min-[1025px]:max-[1401px]:justify-center min-[1025px]:max-[1401px]:px-0 [&_svg]:size-[18px]"
-    >
-      <span
-        className={
-          checking ? "animate-spin motion-reduce:animate-none" : undefined
-        }
-      >
-        <RefreshIcon />
-      </span>
-      <span className="min-[1025px]:max-[1401px]:sr-only">
-        {checking ? "Checking…" : label}
-      </span>
-    </button>
+    <CheckUpdatesButton
+      checking={checking}
+      onCheck={() => void check()}
+      lastChecked={lastChecked}
+      fresh={fresh}
+    />
   );
 }
 
@@ -160,7 +179,11 @@ export function EpisodeCheckResults({
   if (answer === undefined || !shown) return null;
 
   return (
-    <section aria-label={`${capital(noun)} check`} className="py-6">
+    <section
+      id={CHECK_RESULTS_ID}
+      aria-label={`${capital(noun)} check`}
+      className="scroll-mt-4 py-6"
+    >
       <div role="status" className="flex w-full flex-col gap-2">
         {answer === null && (
           <p className="text-secondary">

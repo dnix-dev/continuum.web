@@ -1,8 +1,7 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import { unlinkCreator } from "@/app/app/actions";
-import { ActionMenu } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
 import { GroupShare } from "@/components/group/GroupShare";
@@ -14,22 +13,13 @@ import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
 import { Marquee } from "@/components/ui/Marquee";
-import { SelectToggle } from "@/components/ui/SelectToggle";
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  TrashIcon,
-  UnlinkIcon,
-} from "@/components/ui/icons";
+import { TitleMenu } from "@/components/media/TitleMenu";
+import { SelectBoxIcon, TrashIcon, UnlinkIcon } from "@/components/ui/icons";
 import type { MediaItem } from "@/types/media";
 
 type Panel = "dissolve" | "delete" | "unlink";
 
-/** Below 1024px the item with an icon is a filled button; desktop keeps its hover. */
-const MENU_TILE =
-  "max-[1024px]:bg-hover max-[1024px]:data-highlighted:bg-selected min-[1024px]:data-highlighted:bg-hover";
-
-/** The group heading: renamed in place, with select and the two deletes in its ⋮ menu. */
+/** The group heading: renamed in place, with its ⋮ menu holds select and the two deletes. */
 export function GroupHeader({
   id,
   name,
@@ -55,16 +45,6 @@ export function GroupHeader({
   const { showView } = useView();
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  // Above 1024px the select button is in the header; up to 1024px, it is in the menu.
-  const wide = useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia("(min-width: 1025px)");
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia("(min-width: 1025px)").matches,
-    () => true,
-  );
   const opening = useRef(false);
 
   const show = (panel: Panel) => {
@@ -140,19 +120,7 @@ export function GroupHeader({
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
           <GroupUpdates groupId={id} onUnlink={() => setOpen("unlink")} />
           <GroupShare groupId={id} name={name} />
-          {/* Up to 1024px the select choice is the first item in the ⋯ menu. */}
-          <span className="max-[1025px]:hidden">
-            <SelectToggle
-              on={selecting}
-              onToggle={onToggleSelecting}
-              label="Select titles to remove"
-              compact
-            />
-          </span>
-          <ActionMenu
-            trigger={<ChevronDownIcon />}
-            label={`Options for ${name} group`}
-            className="inline-flex size-8 items-center justify-center rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px]"
+          <TitleMenu
             triggerRef={menuButton}
             keepFocus={() => {
               const keep = opening.current;
@@ -160,24 +128,15 @@ export function GroupHeader({
               return keep;
             }}
             actions={[
-              // Up to 1024px only: above it the button sits in the header.
-              ...(wide
-                ? []
-                : [
-                    {
-                      icon: <CheckIcon />,
-                      className: MENU_TILE,
-                      label: selecting
-                        ? "Stop selecting"
-                        : "Select titles to remove",
-                      onSelect: onToggleSelecting,
-                    },
-                  ]),
+              {
+                icon: <SelectBoxIcon />,
+                label: selecting ? "Stop selecting" : "Select titles to remove",
+                onSelect: onToggleSelecting,
+              },
               ...(updatable.has(id)
                 ? [
                     {
                       icon: <UnlinkIcon />,
-                      className: `${MENU_TILE} text-pick`,
                       label: "Unlink from creator",
                       onSelect: () => show("unlink"),
                     },
@@ -185,15 +144,16 @@ export function GroupHeader({
                 : []),
               {
                 icon: <TrashIcon />,
-                className: MENU_TILE,
                 label: "Delete group only",
                 onSelect: () => show("dissolve"),
               },
               {
                 icon: <TrashIcon />,
-                className: `${MENU_TILE} text-pick`,
                 label: "Delete group and titles",
                 danger: true,
+                separatorBefore: true,
+                className:
+                  "font-semibold text-pick data-highlighted:bg-pick/10",
                 onSelect: () => show("delete"),
               },
             ]}

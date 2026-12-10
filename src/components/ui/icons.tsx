@@ -54,6 +54,13 @@ export const CheckIcon = () => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Icon>
 );
+/** A rounded square with a tick: pick several. */
+export const SelectBoxIcon = () => (
+  <Icon>
+    <rect x="4" y="4" width="16" height="16" rx="4" />
+    <path d="M8.5 12.3l2.6 2.6 4.6-5" />
+  </Icon>
+);
 export const MoreIcon = () => (
   <Icon fill="currentColor" stroke="none">
     <circle cx="12" cy="5" r="1.7" />

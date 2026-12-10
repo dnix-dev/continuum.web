@@ -257,7 +257,6 @@ function MediaDetails({ item }: { item: MediaItem }) {
         <ItemActions
           item={item}
           canSelect={canSelect}
-          selecting={selecting !== null}
           onToggleSelecting={() =>
             setPicking(selecting ? null : { itemId: item.id, picked: [] })
           }

@@ -106,9 +106,7 @@ export function GroupUpdates({
         title="Check updates"
         aria-haspopup="dialog"
         className={cn(
-          "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px]",
-          // A phone's button looks small but is tapped over 44px.
-          "after:absolute after:-inset-1.5 min-[720px]:after:hidden",
+          "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-9 min-[1025px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
         )}
       >
         <RefreshIcon />

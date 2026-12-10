@@ -1,13 +1,17 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { type MenuAction } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { SelectToggle } from "@/components/ui/SelectToggle";
-import { LinkIcon, PlayIcon, TrashIcon } from "@/components/ui/icons";
+import {
+  LinkIcon,
+  PlayIcon,
+  SelectBoxIcon,
+  TrashIcon,
+} from "@/components/ui/icons";
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -19,7 +23,8 @@ import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
 import { AddSourceChip, SourceChip } from "./SourceChip";
 import { SourceDialog } from "./SourceDialog";
-import { TrailerRow, useTrailer } from "./TrailerLink";
+import { TitleMenu } from "./TitleMenu";
+import { useTrailer } from "./TrailerLink";
 import { TagMenu } from "./TagMenu";
 
 type Panel = "group" | "poster" | "source" | "delete";
@@ -29,7 +34,6 @@ export function ItemActions({
   item,
   checkButton,
   canSelect,
-  selecting,
   onToggleSelecting,
 }: {
   item: MediaItem;
@@ -37,7 +41,6 @@ export function ItemActions({
   checkButton?: ReactNode;
   /** Whether its entries can be picked to delete: more than one, and not a movie. */
   canSelect: boolean;
-  selecting: boolean;
   onToggleSelecting: () => void;
 }) {
   const { library, groups, removeItems, removeFromGroup } = useLibrary();
@@ -80,6 +83,7 @@ export function ItemActions({
     label: "Delete from library",
     danger: true,
     icon: <TrashIcon />,
+    separatorBefore: true,
     className: "font-semibold text-pick data-highlighted:bg-pick/10",
     onSelect: () => show("delete"),
   };
@@ -89,6 +93,16 @@ export function ItemActions({
   const kind = sourceKind(item.type);
   const trailer = useTrailer(item);
   const actions: MenuAction[] = [
+    // Picking entries to delete; the bar over the entries has its own Cancel.
+    ...(canSelect
+      ? [
+          {
+            label: "Select to delete",
+            icon: <SelectBoxIcon />,
+            onSelect: onToggleSelecting,
+          },
+        ]
+      : []),
     ...(trailer
       ? [
           {
@@ -116,21 +130,6 @@ export function ItemActions({
       <MediaHeader
         item={item}
         checkButton={checkButton}
-        selectButton={
-          canSelect ? (
-            <SelectToggle
-              on={selecting}
-              onToggle={onToggleSelecting}
-              text="Select to delete"
-              compact
-              label={
-                selecting
-                  ? "Stop selecting"
-                  : `Select ${item.type === "collection" ? "films" : "entries"} to delete`
-              }
-            />
-          ) : undefined
-        }
         onAddPoster={() => setOpen("poster")}
         onAddToGroup={() => show("group")}
         // Asked about in the groups popup itself.
@@ -148,30 +147,6 @@ export function ItemActions({
           });
         }}
         from={from}
-        phoneAction={
-          // Up to 1024px the menu is not shown, so its actions are here outright.
-          <div className="flex flex-col gap-2">
-            <TrailerRow url={trailer} title={item.title} />
-            {kind && (
-              <button
-                type="button"
-                onClick={() => show("source")}
-                className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
-              >
-                <LinkIcon />
-                {sourceHeading(kind)}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => show("delete")}
-              className="inline-flex h-10 w-full items-center gap-3.5 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-pick outline-none hover:bg-pick/10 focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
-            >
-              <TrashIcon />
-              Delete from library
-            </button>
-          </div>
-        }
         sourceControl={
           kind ? (
             item.source ? (
@@ -183,10 +158,7 @@ export function ItemActions({
         }
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={
-          <ActionMenu
-            label={`Options for ${item.title}`}
-            className="size-9 rounded-[12px] bg-hover hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] data-popup-open:bg-surface data-popup-open:text-accent-hover data-popup-open:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] min-[720px]:size-10 [&_svg]:size-[18px]"
-            popupClassName="min-w-[230px] shadow-(--shadow-popover)"
+          <TitleMenu
             actions={actions}
             triggerRef={menuButton}
             keepFocus={() => {

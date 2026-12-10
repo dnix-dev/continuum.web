@@ -1,7 +1,13 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import {
+  Fragment,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { cn } from "@/lib/cn";
 import { MoreIcon } from "./icons";
 import { IconButton } from "./IconButton";
@@ -15,6 +21,8 @@ export interface MenuAction {
   /** Replaces the default hover colour of the item. */
   className?: string;
   danger?: boolean;
+  /** A hairline above this item, setting it apart from the rest. */
+  separatorBefore?: boolean;
   /** Draws the row as a switch, on or off, in place of a plain action. */
   toggle?: boolean;
   onSelect: () => void;
@@ -32,8 +40,11 @@ export function ActionMenu({
   className,
   trigger,
   popupClassName,
+  itemClassName,
   infoIcon,
 }: {
+  /** For every item, such as a height. */
+  itemClassName?: string;
   /** Shown before the line of facts. */
   infoIcon?: ReactNode;
   /** For the menu itself, such as a width. */
@@ -137,19 +148,24 @@ export function ActionMenu({
                     </span>
                   </Menu.CheckboxItem>
                 ) : (
-                  <Menu.Item
-                    key={action.label}
-                    onClick={action.onSelect}
-                    className={cn(
-                      "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
-                      action.danger && "text-danger",
-                      // Last, so an item can take another red.
-                      action.className ?? "data-highlighted:bg-hover",
+                  <Fragment key={action.label}>
+                    {action.separatorBefore && (
+                      <Menu.Separator className="mx-1 my-px h-px bg-border" />
                     )}
-                  >
-                    {action.icon}
-                    {action.label}
-                  </Menu.Item>
+                    <Menu.Item
+                      onClick={action.onSelect}
+                      className={cn(
+                        "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
+                        itemClassName,
+                        action.danger && "text-danger",
+                        // Last, so an item can take another red.
+                        action.className ?? "data-highlighted:bg-hover",
+                      )}
+                    >
+                      {action.icon}
+                      {action.label}
+                    </Menu.Item>
+                  </Fragment>
                 ),
               )}
             </Menu.Group>

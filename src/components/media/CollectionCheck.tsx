@@ -7,7 +7,7 @@ import { Poster } from "@/components/media/Poster";
 import { ResultRow } from "@/components/search/ResultCard";
 import { useRuntimes } from "@/components/search/useRuntimes";
 import { Button } from "@/components/ui/Button";
-import { GlobeIcon, RefreshIcon } from "@/components/ui/icons";
+import { GlobeIcon } from "@/components/ui/icons";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -20,6 +20,9 @@ import {
   type CollectionAnswer,
 } from "@/lib/collectionCheck";
 import type { MediaItem, SearchResult } from "@/types/media";
+import { CheckUpdatesButton } from "./CheckUpdatesButton";
+import { CHECK_RESULTS_ID } from "./EpisodeCheck";
+import { useLastChecked } from "./useLastChecked";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
@@ -56,12 +59,17 @@ export function useCollectionCheck(item: MediaItem) {
   // `undefined` before asking, `null` if TMDB couldn't be asked.
   const [answer, setAnswer] = useState<CollectionAnswer | null>();
   const [checking, setChecking] = useState(false);
+  const [lastChecked, markChecked] = useLastChecked(item.id);
+  // The films TMDB has that yours lacks are pointed to until looked at.
+  const [seen, setSeen] = useState(false);
 
   const check = async () => {
     setChecking(true);
+    setSeen(false);
     const found = await checkCollection(item.id).catch(() => null);
     setAnswer(found);
     if (found?.found) {
+      markChecked();
       const { missing, outdated } = compareCollection(
         item.entries,
         found.films,
@@ -136,37 +144,49 @@ export function useCollectionCheck(item: MediaItem) {
     });
   };
 
-  return { answer, diff, runtimes, checking, check, adding, add };
+  const missing = diff?.missing.length ?? 0;
+  const fresh =
+    missing > 0 && !seen
+      ? {
+          count: missing,
+          noun: filmWords(item.type)[1],
+          onOpen: () => {
+            setSeen(true);
+            document
+              .getElementById(CHECK_RESULTS_ID)
+              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          },
+        }
+      : undefined;
+
+  return {
+    answer,
+    diff,
+    runtimes,
+    checking,
+    check,
+    adding,
+    add,
+    lastChecked,
+    fresh,
+  };
 }
 
 export type CollectionCheckState = ReturnType<typeof useCollectionCheck>;
 
 /** The icon button for the title's header; its words are the tooltip. */
 export function CollectionCheckButton({
-  state: { checking, check },
+  state: { checking, check, lastChecked, fresh },
 }: {
   state: CollectionCheckState;
 }) {
   return (
-    <button
-      type="button"
-      aria-label="Check updates"
-      aria-busy={checking}
-      disabled={checking}
-      onClick={() => void check()}
-      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold whitespace-nowrap text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 min-[1025px]:max-[1401px]:w-10 min-[1025px]:max-[1401px]:justify-center min-[1025px]:max-[1401px]:px-0 [&_svg]:size-[18px]"
-    >
-      <span
-        className={
-          checking ? "animate-spin motion-reduce:animate-none" : undefined
-        }
-      >
-        <RefreshIcon />
-      </span>
-      <span className="min-[1025px]:max-[1401px]:sr-only">
-        {checking ? "Checking…" : "Check updates"}
-      </span>
-    </button>
+    <CheckUpdatesButton
+      checking={checking}
+      onCheck={() => void check()}
+      lastChecked={lastChecked}
+      fresh={fresh}
+    />
   );
 }
 
@@ -243,7 +263,11 @@ export function CollectionCheckResults({
   const removed = new Set(item.removedFilms ?? []);
 
   return (
-    <section aria-label="Collection check">
+    <section
+      id={CHECK_RESULTS_ID}
+      aria-label="Collection check"
+      className="scroll-mt-4"
+    >
       <div role="status" className="flex w-full flex-col gap-4">
         {answer === null && (
           <p className="text-secondary">

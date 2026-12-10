@@ -41,6 +41,7 @@ export function Modal({
   dismissible = true,
   initialFocus,
   finalFocus,
+  bare = false,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -57,6 +58,8 @@ export function Modal({
   dismissible?: boolean;
   initialFocus?: RefObject<HTMLElement | null>;
   finalFocus?: RefObject<HTMLElement | null>;
+  /** No header or close button: the title is for screen readers only. */
+  bare?: boolean;
 }) {
   const [open, setOpen] = useState(true);
   const popup = useRef<HTMLDivElement>(null);
@@ -127,31 +130,42 @@ export function Modal({
                       "absolute top-0 left-1/2 z-10 -translate-x-1/2 bg-(--lightbox-btn-hover)",
                   )}
                 />
-                <header className="flex items-start gap-3 pt-3 pr-3.5 pb-1.5 pl-5 sm:pt-5 sm:pr-5 sm:pb-2 sm:pl-6">
-                  <div className="min-w-0 flex-1">
-                    <Dialog.Title className="text-[1.125rem] leading-9 font-bold tracking-[-0.01em] break-words">
-                      {title}
-                    </Dialog.Title>
-                    {description && (
-                      <Dialog.Description className="-mt-1 text-[0.84375rem] text-secondary">
-                        {description}
-                      </Dialog.Description>
-                    )}
-                  </div>
-                  <Dialog.Close
-                    aria-label="Close"
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-md bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-(--shadow-add-focus) [&_svg]:size-3.5",
-                      // Over a phone's picture: a glassy circle.
-                      media &&
-                        "max-sm:absolute max-sm:top-3 max-sm:right-3 max-sm:z-10 max-sm:rounded-full max-sm:bg-(--lightbox-btn) max-sm:text-(--lightbox-fg) max-sm:hover:bg-(--lightbox-btn-hover)",
-                    )}
-                  >
-                    <CloseIcon />
-                  </Dialog.Close>
-                </header>
+                {bare ? (
+                  <Dialog.Title className="sr-only">{title}</Dialog.Title>
+                ) : (
+                  <header className="flex items-start gap-3 pt-3 pr-3.5 pb-1.5 pl-5 sm:pt-5 sm:pr-5 sm:pb-2 sm:pl-6">
+                    <div className="min-w-0 flex-1">
+                      <Dialog.Title className="text-[1.125rem] leading-9 font-bold tracking-[-0.01em] break-words">
+                        {title}
+                      </Dialog.Title>
+                      {description && (
+                        <Dialog.Description className="-mt-1 text-[0.84375rem] text-secondary">
+                          {description}
+                        </Dialog.Description>
+                      )}
+                    </div>
+                    <Dialog.Close
+                      aria-label="Close"
+                      className={cn(
+                        "flex size-9 shrink-0 items-center justify-center rounded-md bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-(--shadow-add-focus) [&_svg]:size-3.5",
+                        // Over a phone's picture: a glassy circle.
+                        media &&
+                          "max-sm:absolute max-sm:top-3 max-sm:right-3 max-sm:z-10 max-sm:rounded-full max-sm:bg-(--lightbox-btn) max-sm:text-(--lightbox-fg) max-sm:hover:bg-(--lightbox-btn-hover)",
+                      )}
+                    >
+                      <CloseIcon />
+                    </Dialog.Close>
+                  </header>
+                )}
               </div>
-              <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-1 pb-4 text-[0.90625rem] leading-[1.55] text-secondary sm:px-6 sm:pb-5">
+              <div
+                className={cn(
+                  "min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain text-[0.90625rem] leading-[1.55] text-secondary",
+                  bare
+                    ? "px-2.5 pt-2 pb-[calc(1.375rem+env(safe-area-inset-bottom))]"
+                    : "px-5 pt-1 pb-4 sm:px-6 sm:pb-5",
+                )}
+              >
                 {children}
               </div>
               {(footer || footerStart) && (
