@@ -45,9 +45,11 @@ export function SettingsView() {
           Applies instantly and is saved on this device.
         </div>
       </section>
-      <SharedGroupsCard />
-      <BackupCard />
-      <InstallCard />
+      <div className="flex flex-col gap-4">
+        <SharedGroupsCard />
+        <BackupCard />
+        <InstallCard />
+      </div>
       <AccountCard />
     </div>
   );

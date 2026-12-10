@@ -481,3 +481,21 @@ export const ChevronUpIcon = () => (
     <path d="M6 14.5l6-6 6 6" />
   </Icon>
 );
+export const UsersIcon = () => (
+  <Icon>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M3 19.5a6 6 0 0112 0M16 5a3.5 3.5 0 010 6.5M17.5 14.2a6 6 0 013.5 5.3" />
+  </Icon>
+);
+export const ArchiveIcon = () => (
+  <Icon>
+    <rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2" />
+    <path d="M5 9v9a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 18V9M10 13h4" />
+  </Icon>
+);
+export const PhoneInstallIcon = () => (
+  <Icon>
+    <rect x="6" y="3" width="12" height="18" rx="2.5" />
+    <path d="M12 15V9M9.5 11.5L12 9l2.5 2.5" />
+  </Icon>
+);

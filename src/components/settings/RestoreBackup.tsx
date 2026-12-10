@@ -12,7 +12,7 @@ import {
   type RestoreResult,
 } from "@/lib/backup";
 import { cn } from "@/lib/cn";
-import { ROW_ACTION } from "./card";
+import { PANEL_ACTION } from "./card";
 
 const PROBLEMS = {
   invalid: "That isn’t a Continuum backup file.",
@@ -113,7 +113,10 @@ export function RestoreBackup() {
         type="button"
         disabled={busy}
         onClick={() => input.current?.click()}
-        className={cn(ROW_ACTION, "gap-2 disabled:opacity-50 [&_svg]:size-4")}
+        className={cn(
+          PANEL_ACTION,
+          "bg-hover text-primary hover:bg-selected disabled:opacity-50",
+        )}
       >
         <UploadIcon />
         {busy && !preview ? "Reading…" : "Restore from file"}

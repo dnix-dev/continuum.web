@@ -5,7 +5,10 @@ import {
   loadShowSharedGroups,
   saveShowSharedGroups,
 } from "@/app/app/profileActions";
-import { CARD } from "./card";
+import { Switch } from "@/components/ui/Switch";
+import { UsersIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+import { PanelText, SettingsPanel } from "./SettingsPanel";
 
 /** Whether groups other people share show when adding titles. On by default. */
 export function SharedGroupsCard() {
@@ -30,38 +33,45 @@ export function SharedGroupsCard() {
   };
 
   return (
-    <section aria-labelledby="shared-groups" className={CARD}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 id="shared-groups" className="text-body font-bold">
-            Shared groups
-          </h2>
-          <p className="mt-[3px] text-[0.84375rem] text-secondary">
-            See groups shared by other users when you add titles, and as
-            suggestions on an empty dashboard. Turn this off to hide them. Your
-            own sharing isn&apos;t affected.
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on === true}
-          aria-labelledby="shared-groups"
-          disabled={on === null}
-          onClick={toggle}
-          className={`relative inline-flex h-7 w-12 max-lg:h-6 max-lg:w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-(--dur-fast) ease-(--ease) outline-none focus-visible:shadow-(--shadow-add-focus) disabled:opacity-50 motion-reduce:transition-none ${on ? "bg-accent" : "bg-hover"}`}
-        >
-          <span
-            aria-hidden
-            className={`size-6 max-lg:size-5 rounded-full bg-surface shadow-card transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none ${on ? "translate-x-5 max-lg:translate-x-4" : "translate-x-0"}`}
+    <SettingsPanel
+      id="shared-groups"
+      icon={<UsersIcon />}
+      title="Shared groups"
+      asideClassName="col-start-3 row-start-1 flex items-center gap-2.5 self-center @min-[500px]:row-span-2"
+      aside={
+        <>
+          {on !== null && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "text-[13px] font-semibold",
+                on ? "text-accent" : "text-muted",
+              )}
+            >
+              {on ? "On" : "Off"}
+            </span>
+          )}
+          <Switch
+            checked={on === true}
+            onCheckedChange={toggle}
+            disabled={on === null}
+            aria-labelledby="shared-groups"
+            // A size up from the usual switch: 48 by 28.
+            className="h-7 w-12 focus-visible:shadow-[0_0_0_3px_var(--ring)] [&>span]:size-[22px] [&[aria-checked=true]>span]:translate-x-5"
           />
-        </button>
-      </div>
+        </>
+      }
+    >
+      <PanelText>
+        See groups shared by other users when you add titles, and as suggestions
+        on an empty dashboard. Turn this off to hide them. Your own sharing
+        isn&apos;t affected.
+      </PanelText>
       {failed && (
-        <p role="alert" className="mt-3 text-[0.84375rem] text-danger">
+        <p role="alert" className="mt-2 text-[0.84375rem] text-danger">
           That couldn&apos;t be saved. Try again.
         </p>
       )}
-    </section>
+    </SettingsPanel>
   );
 }

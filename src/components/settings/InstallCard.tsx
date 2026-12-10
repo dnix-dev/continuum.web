@@ -1,24 +1,44 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { MoreIcon, PhoneInstallIcon, ShareIcon } from "@/components/ui/icons";
 import {
   clearInstallPrompt,
   getInstallPrompt,
   subscribeInstallPrompt,
 } from "@/lib/installPrompt";
-import { CARD } from "./card";
+import { PANEL_ACTION } from "./card";
+import { PanelText, SettingsPanel } from "./SettingsPanel";
 
-// Neither answer changes while the page is open.
+// Doesn't change while the page is open.
 const unchanging = () => () => {};
 const isInstalled = () =>
   window.matchMedia("(display-mode: standalone)").matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+/** Where a browser keeps "install"; words only, nothing to press. */
+function Hint({
+  icon,
+  browser,
+  steps,
+}: {
+  icon: ReactNode;
+  browser: string;
+  steps: string;
+}) {
+  return (
+    <li className="flex min-h-7 items-center gap-1.5 rounded-full bg-hover px-3 py-1 text-[12.5px] font-medium text-secondary [&_svg]:size-3.5 [&_svg]:text-accent">
+      {icon}
+      <b className="font-semibold text-primary">{browser}</b>
+      {steps}
+    </li>
+  );
+}
 
 /**
  * How to put Continuum on the home screen: a button where the browser can
- * install it, and the Share steps on an iPhone or iPad, which have no button.
+ * install it, and where to look in the browser otherwise.
  */
 export function InstallCard() {
   const prompt = useSyncExternalStore(
@@ -28,7 +48,6 @@ export function InstallCard() {
   );
   // Read from the browser; the server draws neither.
   const installed = useSyncExternalStore(unchanging, isInstalled, () => false);
-  const ios = useSyncExternalStore(unchanging, isIos, () => false);
 
   const install = async () => {
     if (!prompt) return;
@@ -38,34 +57,46 @@ export function InstallCard() {
   };
 
   return (
-    <section aria-labelledby="install" className={CARD}>
-      <h2 id="install" className="text-body font-bold">
-        Home screen
-      </h2>
+    <SettingsPanel
+      id="install"
+      icon={<PhoneInstallIcon />}
+      title="Home screen"
+      asideClassName="col-span-3 row-start-3 mt-3.5 @min-[500px]:col-span-2 @min-[500px]:col-start-2 @min-[860px]:col-span-1 @min-[860px]:col-start-3 @min-[860px]:row-span-2 @min-[860px]:row-start-1 @min-[860px]:mt-0 @min-[860px]:self-center"
+      aside={
+        !installed &&
+        prompt && (
+          <Button className={PANEL_ACTION} onClick={() => void install()}>
+            Install app
+          </Button>
+        )
+      }
+    >
       {installed ? (
-        <p className="mt-[3px] text-[0.84375rem] text-secondary">
-          Continuum is on your home screen.
-        </p>
+        <PanelText>Continuum is on your home screen.</PanelText>
       ) : prompt ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[0.84375rem] text-secondary">
-            Open Continuum from your home screen, full screen like an app.
-          </p>
-          <Button
-            className="max-lg:min-h-8 max-lg:text-[12.5px]"
-            onClick={() => void install()}
-          >Install app</Button>
-        </div>
-      ) : ios ? (
-        <p className="mt-[3px] text-[0.84375rem] text-secondary">
-          Tap the Share button in Safari, then Add to Home Screen.
-        </p>
+        <PanelText>
+          Open Continuum from your home screen, full screen like an app.
+        </PanelText>
       ) : (
-        <p className="mt-[3px] text-[0.84375rem] text-secondary">
-          Use your browser&apos;s menu to install Continuum, or add it to your
-          home screen.
-        </p>
+        <>
+          <PanelText>
+            Use your browser&apos;s menu to install Continuum, or add it to your
+            home screen.
+          </PanelText>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            <Hint
+              icon={<MoreIcon />}
+              browser="Chrome"
+              steps="Menu → Install app"
+            />
+            <Hint
+              icon={<ShareIcon />}
+              browser="Safari"
+              steps="Share → Add to Home Screen"
+            />
+          </ul>
+        </>
       )}
-    </section>
+    </SettingsPanel>
   );
 }
