@@ -48,6 +48,25 @@ export const ShieldIcon = () => (
   </Icon>
 );
 
+export const ShieldCheckIcon = () => (
+  <Icon>
+    <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" />
+    <path d="M9 12l2 2 4-4" />
+  </Icon>
+);
+
+export const SparkleIcon = () => (
+  <Icon>
+    <path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2" />
+  </Icon>
+);
+
+export const CheckAllIcon = () => (
+  <Icon>
+    <path d="M3 13l4 4 9-10M12 16l1 1 8-10" />
+  </Icon>
+);
+
 export const SettingsIcon = () => (
   <Icon>
     <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
@@ -55,6 +74,12 @@ export const SettingsIcon = () => (
     <circle cx="8" cy="16" r="3" />
   </Icon>
 );
+export const ArrowRightIcon = () => (
+  <Icon>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
+
 export const CheckIcon = () => (
   <Icon>
     <path d="M5 12.5l4.5 4.5L19 7.5" />

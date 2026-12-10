@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chapterExample } from "@/lib/chapterExample";
 import { mixSlides } from "@/lib/landingMix";
 import type { TrendingTitle } from "@/lib/landingData";
 import { pickPopular } from "@/server/search/trendingReading";
@@ -42,25 +41,4 @@ test("the front page takes only well known titles for everyone", () => {
   ];
   assert.equal(pickPopular(list, "manga", 50)?.id, "mangaupdates:series:6");
   assert.equal(pickPopular(list, "novel", 20), undefined);
-});
-
-test("the chapter example is part way through a real count", () => {
-  assert.deepEqual(chapterExample(200), {
-    next: 142,
-    ranges: [
-      { title: "Chapters 1–100", read: 100, size: 100 },
-      { title: "Chapters 101–200", read: 41, size: 100 },
-    ],
-  });
-  assert.deepEqual(chapterExample(80), {
-    next: 57,
-    ranges: [{ title: "Chapters 1–80", read: 56, size: 80 }],
-  });
-  const long = chapterExample(1200);
-  assert.equal(long.next, 847);
-  assert.deepEqual(long.ranges[1], {
-    title: "Chapters 801–900",
-    read: 46,
-    size: 100,
-  });
 });

@@ -58,13 +58,16 @@ export function LandingPage({
             </div>
           </div>
         </section>
-        <PainPoints data={data} />
+        <PainPoints covers={data.covers} />
         {/* Everything after it. */}
         <div className="flex flex-col gap-20 px-4 pt-20 pb-8 lg:gap-24 lg:px-8 lg:pt-24 lg:pb-16 xl:px-16 2xl:px-24">
           <AppPicture titles={showcaseOrder(data.trending)} />
-          <KeepYourPlace />
-          <HowItWorks />
-          <ClosingCta />
+          <KeepYourPlace covers={data.covers} />
+          {/* The banner follows the steps closely. */}
+          <div className="flex flex-col gap-10">
+            <HowItWorks />
+            <ClosingCta />
+          </div>
         </div>
       </main>
       <div className="w-full px-4 lg:px-8 xl:px-16 2xl:px-24">

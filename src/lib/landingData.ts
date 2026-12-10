@@ -26,39 +26,15 @@ export interface TrendingTitle {
 export interface LandingData {
   /** The slider. Empty when the source can't be reached, which hides it. */
   trending: TrendingTitle[];
-  /** The "What episode was I on?" preview. */
-  episodes: { show: string; titles: string[]; posterUrl?: string };
-  /** The "Which chapter did I stop at?" preview. */
-  chapters: {
-    title: string;
-    type: MediaType;
-    posterUrl?: string;
-    total: number;
-  };
-  /** The "What was that movie called?" preview. */
-  movies: {
-    id: string;
-    title: string;
-    year?: number;
-    posterUrl?: string;
-  }[];
+  /** Cover art for the titles written into the sample cards. */
+  covers: SampleCovers;
 }
 
-/** Text for the previews if the source can't be reached. */
-export const LANDING_FALLBACK: LandingData = {
-  trending: [],
-  episodes: {
-    show: "Game of Thrones · Season 2",
-    titles: [
-      "1. The North Remembers",
-      "2. The Night Lands",
-      "3. What Is Dead May Never Die",
-    ],
-  },
-  chapters: { title: "Solo Leveling", type: "manhwa", total: 200 },
-  movies: [
-    { id: "inception", title: "Inception", year: 2010 },
-    { id: "arrival", title: "Arrival", year: 2016 },
-    { id: "hg", title: "The Hunger Games", year: 2012 },
-  ],
-};
+/** Each is missing while its source can't be reached. */
+export interface SampleCovers {
+  series?: string;
+  reader?: string;
+  /** Signal, in "Your place stays with you". */
+  removed?: string;
+  films: (string | undefined)[];
+}

@@ -3,6 +3,7 @@ import type { TrendingTitle } from "@/lib/landingData";
 import {
   mangaUpdatesDetails,
   popularSeries,
+  searchMangaUpdates,
   toSeries,
   type Series,
 } from "./mangaupdates";
@@ -63,36 +64,6 @@ async function withPlace(title: TrendingTitle): Promise<TrendingTitle> {
   }
 }
 
-const MIN_CHAPTERS = 30;
-const TRIES = 3;
-
-/**
- * A popular comic with its chapter count, for the "Which chapter did I stop
- * at?" preview. Not one the slider shows.
- */
-export async function previewChapters() {
-  const all = await popularSeries();
-  let list = all.filter(
-    (series) =>
-      series.series_id !== Number(idOf(pickPopular(all, "manhwa", 50))) &&
-      series.series_id !== Number(idOf(pickPopular(all, "manga", 50))),
-  );
-  for (let tried = 0; tried < TRIES; tried++) {
-    const title =
-      pickPopular(list, "manhwa", 50) ?? pickPopular(list, "manga", 50);
-    if (!title) break;
-    const { entries } = await mangaUpdatesDetails(idOf(title)!);
-    if (entries.length >= MIN_CHAPTERS) {
-      const { type, posterUrl } = title;
-      return { title: title.title, type, posterUrl, total: entries.length };
-    }
-    list = list.filter((series) => series.series_id !== Number(idOf(title)));
-  }
-  return null;
-}
-
-const idOf = (title?: TrendingTitle) => title?.id.split(":")[2];
-
 /** This week's popular manga, manhwa and novel, those that can be found. */
 export async function trendingReading(): Promise<TrendingTitle[]> {
   // Novels rarely rank among everything, so they're asked for on their own.
@@ -106,5 +77,14 @@ export async function trendingReading(): Promise<TrendingTitle[]> {
   const novel = pickPopular(novels, "novel", 20);
   return [manga, manhwa && (await withPlace(manhwa)), novel].filter(
     (title) => title !== undefined,
+  );
+}
+
+/** The cover for the sample manhwa of the "Sound familiar?" cards. */
+export async function readerCover() {
+  const found = await searchMangaUpdates("Omniscient Reader");
+  return (
+    found.find((result) => result.type === "manhwa" && result.posterUrl)
+      ?.posterUrl ?? null
   );
 }

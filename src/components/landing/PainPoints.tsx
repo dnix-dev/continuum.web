@@ -1,94 +1,117 @@
-import { BookIcon, ClapperIcon, TvIcon } from "@/components/ui/icons";
+import {
+  BookIcon,
+  CheckIcon,
+  ClapperIcon,
+  TvIcon,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import type { LandingData } from "@/lib/landingData";
-import { SectionHeading } from "./SectionHeading";
-import { ChapterPreview, EpisodePreview, MoviePreview } from "./PainPreviews";
+import type { SampleCovers } from "@/lib/landingData";
+import { LibraryPreview } from "./LibraryPreview";
+import { ChapterPreview, EpisodePreview } from "./PainPreviews";
+import { Reveal } from "./Reveal";
 
-const PAINS = [
+const pains = (covers: SampleCovers) => [
   {
     question: "“What episode was I on?”",
-    text: "You started that series months ago. Don't hunt for a scene you recognise. Check the last one you watched.",
-    preview: "episode",
+    text: "You started that series months ago. Don’t hunt for a scene you recognise. Check the last one you watched.",
+    benefit: "Jump straight to Episode 3",
     icon: <TvIcon />,
+    preview: <EpisodePreview poster={covers.series} />,
   },
   {
     question: "“Which chapter did I stop at?”",
     text: "Long manga and manhwa blur together. Keep your place by chapter and skip the rereading.",
-    preview: "chapter",
+    benefit: "Pick up at Chapter 225",
     icon: <BookIcon />,
+    preview: <ChapterPreview poster={covers.reader} />,
   },
   {
     question: "“What was that movie called?”",
-    text: "You finished it long ago and can't remember the name. Your watched list still has it.",
-    preview: "movie",
+    text: "You finished it long ago and can’t remember the name. Your watched list still has it.",
+    benefit: "Search everything you’ve watched",
     icon: <ClapperIcon />,
+    preview: <LibraryPreview posters={covers.films} />,
   },
 ];
 
 /** Each frustration beside the screen that answers it, sides alternating. */
-export function PainPoints({ data }: { data: LandingData }) {
-  const previews = {
-    episode: <EpisodePreview {...data.episodes} />,
-    chapter: <ChapterPreview {...data.chapters} />,
-    movie: <MoviePreview movies={data.movies} />,
-  };
-
+export function PainPoints({ covers }: { covers: SampleCovers }) {
   return (
     // Its own full-width section, on the plain page colour.
     <section
       aria-labelledby="pain-points"
-      className="px-4 pt-16 lg:px-8 lg:pt-24 xl:px-16 2xl:px-24"
+      // The same side space and width as the sections below it.
+      className="overflow-x-clip px-4 pt-11 pb-12 min-[720px]:pt-[72px] min-[720px]:pb-20 lg:px-8 xl:px-16 2xl:px-24"
     >
-      <SectionHeading
-        id="pain-points"
-        subtitle="Track your favourite shows, manga and movies, all in one place."
-      >
-        Sound familiar?
-      </SectionHeading>
-      <ul className="mx-auto mt-10 flex max-w-[1160px] flex-col gap-14 lg:mt-16">
-        {PAINS.map(({ question, text, preview, icon }, index) => {
-          const mirrored = index % 2 === 1;
-          return (
-            <li
-              key={question}
-              className={cn(
-                "grid items-center gap-5 md:gap-x-16",
-                // Words 5 parts, example 7; mirrored rows swap sides.
-                mirrored ? "md:grid-cols-[7fr_5fr]" : "md:grid-cols-[5fr_7fr]",
-              )}
-            >
-              <div
+      <div className="mx-auto mb-9 max-w-[620px] text-center min-[720px]:mb-16">
+        <p className="inline-flex h-[30px] items-center gap-2 rounded-full bg-(--soft) px-3.5 text-[12.5px] font-bold tracking-[0.04em] text-(--accent-strong) uppercase shadow-[inset_0_0_0_1px_var(--bord)]">
+          <span
+            aria-hidden="true"
+            className="size-[7px] rounded-full bg-accent"
+          />
+          Sound familiar?
+        </p>
+        <h2
+          id="pain-points"
+          className="mt-4 mb-2.5 text-[30px] leading-[1.1] font-bold tracking-[-0.025em] text-balance min-[720px]:text-[40px]"
+        >
+          Never lose your place again
+        </h2>
+        <p className="text-[15.5px] leading-[1.55] text-secondary min-[720px]:text-[17px]">
+          Track your favourite shows, manga and movies, all in one place.
+        </p>
+      </div>
+
+      <ul className="mx-auto flex max-w-[1160px] flex-col gap-[52px] min-[720px]:gap-[84px]">
+        {pains(covers).map(
+          ({ question, text, benefit, icon, preview }, index) => {
+            const mirrored = index % 2 === 1;
+            return (
+              <Reveal
+                key={question}
                 className={cn(
-                  "flex items-start gap-4",
-                  mirrored && "md:order-last",
+                  "grid items-center gap-[22px] min-[720px]:gap-x-12 min-[1100px]:gap-x-[72px]",
+                  // The words keep 240px on a narrow tablet; the card gives way.
+                  mirrored
+                    ? "min-[720px]:grid-cols-[minmax(0,460px)_minmax(240px,1fr)] min-[1100px]:grid-cols-[540px_1fr]"
+                    : "min-[720px]:grid-cols-[minmax(240px,1fr)_minmax(0,460px)] min-[1100px]:grid-cols-[1fr_540px]",
                 )}
               >
-                <span
-                  aria-hidden="true"
-                  className="flex size-[46px] shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent [&_svg]:size-6 [&_svg]:stroke-2"
+                {/* The words come first in the page, whichever side they sit. */}
+                <div
+                  className={cn(
+                    "max-w-[400px]",
+                    mirrored &&
+                      "min-[720px]:order-2 min-[720px]:justify-self-end",
+                  )}
                 >
-                  {icon}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="text-[1.5rem] leading-tight font-bold text-balance">
+                  <span
+                    aria-hidden="true"
+                    className="mb-3.5 flex size-[46px] items-center justify-center rounded-[14px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] min-[720px]:mb-[18px] min-[720px]:size-[52px] min-[720px]:rounded-[16px] [&_svg]:size-6"
+                  >
+                    {icon}
+                  </span>
+                  <h3 className="text-[24px] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-primary min-[720px]:text-[30px]">
                     {question}
                   </h3>
-                  <p className="mt-2 max-w-md leading-[1.55] text-secondary">
+                  <p className="mt-3 text-[15.5px] leading-[1.6] text-secondary min-[720px]:text-[17px]">
                     {text}
                   </p>
+                  <p className="mt-[18px] inline-flex min-h-9 items-center gap-2 rounded-md bg-(--soft) py-1 pr-3.5 pl-2 text-[14px] font-bold text-(--accent-strong) shadow-[inset_0_0_0_1px_var(--bord)]">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-[22px] shrink-0 items-center justify-center rounded-sm bg-surface text-accent shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-3.5"
+                    >
+                      <CheckIcon />
+                    </span>
+                    {benefit}
+                  </p>
                 </div>
-              </div>
-              <div
-                className={cn(
-                  "flex min-w-0",
-                  mirrored ? "md:justify-start" : "md:justify-end",
-                )}
-              >
-                {previews[preview as keyof typeof previews]}
-              </div>
-            </li>
-          );
-        })}
+                {preview}
+              </Reveal>
+            );
+          },
+        )}
       </ul>
     </section>
   );

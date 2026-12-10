@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { startDemo } from "@/app/demoActions";
 import { Button } from "@/components/ui/Button";
 
@@ -14,9 +14,12 @@ const PROBLEMS = {
 export function DemoButton({
   variant,
   className,
+  trailing,
 }: {
   variant?: "primary" | "soft";
   className?: string;
+  /** Drawn after the words, such as an arrow. */
+  trailing?: ReactNode;
 }) {
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState("");
@@ -43,6 +46,7 @@ export function DemoButton({
         onClick={() => void start()}
       >
         {starting ? "Preparing your demo…" : "Try the demo"}
+        {trailing}
       </Button>
       {problem && (
         <p role="alert" className="text-caption text-danger">

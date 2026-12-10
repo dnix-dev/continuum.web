@@ -1,26 +1,46 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { CARD } from "./InfoCard";
 
-/** One numbered step: a round badge, a bold title and a short line, centred. */
+/**
+ * One numbered step. On a phone the icon sits beside the title; from there up
+ * the icon, title and words stack.
+ */
 export function StepCard({
   number,
+  last,
+  icon,
   title,
   text,
 }: {
   number: number;
+  /** The final step's badge is filled. */
+  last: boolean;
+  icon: ReactNode;
   title: string;
   text: string;
 }) {
   return (
-    <div className={cn(CARD, "h-full px-[22px] py-6 text-center")}>
+    <div className="relative grid h-full grid-cols-[48px_minmax(0,1fr)] content-start items-center gap-3.5 rounded-lg border border-border bg-surface p-[18px] shadow-(--shadow-info) min-[720px]:flex min-[720px]:flex-col min-[720px]:items-start min-[720px]:p-5 min-[1100px]:p-6">
       <span
         aria-hidden="true"
-        className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full bg-accent font-bold text-on-accent"
+        className="flex size-12 items-center justify-center rounded-[14px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-6 [&_svg]:stroke-2"
       >
-        {number}
+        {icon}
       </span>
-      <h3 className="text-[1.0625rem] leading-snug font-bold">{title}</h3>
-      <p className="mx-auto mt-2 max-w-xs text-[0.90625rem] leading-[1.6] text-secondary">
+      {/* The list already numbers the steps for a screen reader. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute top-[18px] right-[18px] flex h-[26px] items-center rounded-full px-2.5 text-[12px] font-bold tracking-[0.04em] uppercase min-[720px]:top-5 min-[720px]:right-5 min-[1100px]:top-6 min-[1100px]:right-6",
+          last ? "bg-accent text-on-accent" : "bg-hover text-secondary",
+        )}
+      >
+        Step {number}
+      </span>
+      <h3 className="pr-[72px] text-[18px] leading-snug font-bold min-[720px]:pr-0">
+        {title}
+      </h3>
+      <p className="col-span-2 text-[14.5px] leading-[1.6] text-secondary">
         {text}
       </p>
     </div>

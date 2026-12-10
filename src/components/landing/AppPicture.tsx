@@ -1,7 +1,8 @@
 import type { TrendingTitle } from "@/lib/landingData";
 import { canDrawDashboard } from "@/lib/exampleLibrary";
+import { LibraryIcon } from "@/components/ui/icons";
+import { Eyebrow } from "./Eyebrow";
 import { LazyAppPreview } from "./LazyAppPreview";
-import { SectionHeading } from "./SectionHeading";
 
 const SHOTS = [
   { mode: "light", hide: "[[data-mode=dark]_&]:hidden" },
@@ -20,10 +21,20 @@ export function AppPicture({ titles }: { titles: TrendingTitle[] }) {
       aria-labelledby="app-picture"
       className="mx-auto w-full max-w-[1160px]"
     >
-      <SectionHeading id="app-picture">
-        One library for what you watch and read
-      </SectionHeading>
-      <div className="mt-10 flex justify-center">
+      <div className="text-center">
+        <Eyebrow icon={<LibraryIcon />}>All your media</Eyebrow>
+        <h2
+          id="app-picture"
+          className="mx-auto mt-4 mb-2.5 max-w-[720px] text-[26px] leading-[1.15] font-bold tracking-[-0.02em] text-balance min-[720px]:text-[30px] min-[1100px]:text-[34px]"
+        >
+          Every show, film and chapter, in one place
+        </h2>
+        <p className="mx-auto max-w-[520px] text-[15.5px] leading-[1.55] text-secondary">
+          Series, movies, anime, manga and novels live in a single library, so
+          you always know what&apos;s next.
+        </p>
+      </div>
+      <div className="mt-6 flex justify-center min-[720px]:mt-8">
         {live ? (
           <LazyAppPreview titles={titles} />
         ) : (

@@ -83,64 +83,34 @@ export async function trendingTitles(): Promise<TrendingTitle[]> {
   return Promise.all(mix.map(withPlace));
 }
 
-// Long out and widely known: films someone could well have finished long ago
-// and lost the name of. Inception, Arrival, The Hunger Games.
-const CLASSICS = [27205, 329865, 70160];
+// The titles written into the "Sound familiar?" cards; only their covers are
+// fetched. Inception, Arrival, The Hunger Games.
+const FILMS = [27205, 329865, 70160];
 
-/** Those films, with their posters, for the "What was that movie?" preview. */
-export async function classicMovies() {
+/** The films' posters, in that order. */
+export async function filmCovers(): Promise<(string | undefined)[]> {
   const found = await Promise.all(
-    CLASSICS.map((id) => tmdbGet<Found>(`/movie/${id}`)),
+    FILMS.map((id) => tmdbGet<Found>(`/movie/${id}`)),
   );
-  return found
-    .map((item) => toResult(item, "movie"))
-    .filter((result) => result.posterUrl);
+  return found.map((item) => toResult(item, "movie").posterUrl);
 }
 
-// Shows tried for the episode preview; a new one may have no episode names.
-const TRIES = 5;
-
-/**
- * Three episodes from a popular series, for the "What episode was I on?"
- * preview. Not the one the slider leads with.
- */
-export async function previewEpisodes() {
-  const pages = await list("tv");
-  const series = ranked(
-    pages.filter((show) => !show.genre_ids?.includes(ANIMATION_GENRE)),
-    "tv",
-  ).filter((show) => show.released);
-  for (const show of series.slice(1, 1 + TRIES)) {
-    const { entries } = await tmdbDetails("tv", show.id.split(":")[2]);
-    const named = entries.filter((entry) => !/^Episode \d+$/.test(entry.title));
-    // The latest season with three episodes to show.
-    const season = named
-      .map((entry) => entry.season)
-      .reverse()
-      .find((n) => named.filter((entry) => entry.season === n).length >= 3);
-    if (season === undefined) continue;
-    return {
-      show: `${show.title} · Season ${season}`,
-      titles: named
-        .filter((entry) => entry.season === season)
-        .slice(0, 3)
-        .map((entry) => `${entry.number}. ${entry.title}`),
-      posterUrl: show.posterUrl,
-    };
-  }
-  return null;
-}
-
-/**
- * Artwork for the chapter preview's stand-in. TMDB has no comics, so this is the
- * poster of the anime made from the same story.
- */
-export async function adaptationPoster(title: string) {
+export async function seriesCover() {
   const found = await tmdbGet<{ results: Found[] }>(
-    `/search/tv?include_adult=false&query=${encodeURIComponent(title)}`,
+    "/search/tv?include_adult=false&query=Maxton%20Hall",
   );
-  const show = found.results
-    .map((item) => toResult(item, "tv"))
-    .find((result) => result.type === "anime" && result.title === title);
-  return show?.posterUrl ?? null;
+  return found.results[0]
+    ? (toResult(found.results[0], "tv").posterUrl ?? null)
+    : null;
+}
+
+/** The Korean series of 2016, which the "Your place stays with you" card names. */
+export async function removedCover() {
+  const found = await tmdbGet<{
+    results: (Found & { origin_country?: string[] })[];
+  }>("/search/tv?include_adult=false&first_air_date_year=2016&query=Signal");
+  const show = found.results.find((item) =>
+    item.origin_country?.includes("KR"),
+  );
+  return show ? (toResult(show, "tv").posterUrl ?? null) : null;
 }
