@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { CheckIcon } from "@/components/ui/icons";
+import { Marquee } from "@/components/ui/Marquee";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { STATUS_LABEL } from "@/lib/status";
 import { cn } from "@/lib/cn";
@@ -17,7 +18,7 @@ function Row({ title }: { title: PreviewTitle }) {
       "outline-[1.5px] outline-offset-2 outline-(--accent-line) outline-dashed",
   );
   return (
-    <li className="flex h-[68px] items-center gap-3 border-t border-border first:border-t-0 sm:h-[72px]">
+    <li className="flex h-[92px] items-center gap-4 border-t border-border first:border-t-0 sm:h-[100px]">
       <span className="relative shrink-0">
         {title.posterUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -56,8 +57,8 @@ function Row({ title }: { title: PreviewTitle }) {
           )}
         </p>
         {!owned ? (
-          <p className="mt-[3px] truncate text-[12.5px] leading-4 text-secondary">
-            Added as Not started
+          <p className="mt-[3px] text-[12.5px] leading-4 text-secondary">
+            <Marquee>Added as Not started</Marquee>
           </p>
         ) : (
           total > 0 && (
@@ -143,11 +144,11 @@ function Tile({ title }: { title: PreviewTitle }) {
       </p>
       <p
         className={cn(
-          "truncate text-[12px] leading-4",
+          "text-[12px] leading-4",
           title.joins ? "font-semibold text-accent-hover" : "text-muted",
         )}
       >
-        {note}
+        <Marquee>{note}</Marquee>
       </p>
     </li>
   );
@@ -187,7 +188,7 @@ export function ImportList({
         className={cn(
           "-mx-1.5 [scrollbar-width:thin] overflow-x-hidden overflow-y-auto rounded-[10px] px-1.5 pb-1.5 outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]",
           view === "grid"
-            ? "grid max-h-[360px] grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-2.5 gap-y-3.5 pt-1.5 sm:max-h-[min(520px,50dvh)] sm:grid-cols-[repeat(auto-fill,minmax(100px,1fr))]"
+            ? "grid max-h-[360px] grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-5 gap-y-7 pt-1.5 sm:max-h-[min(520px,50dvh)] sm:grid-cols-[repeat(auto-fill,minmax(100px,1fr))]"
             : "max-h-[300px] sm:max-h-[min(440px,50dvh)]",
         )}
       >
