@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { Marquee } from "@/components/ui/Marquee";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { StatusMark } from "@/components/ui/StatusMark";
 import {
@@ -259,20 +260,25 @@ export function EntryRow({
 
   const text = (
     <span className="min-w-0 flex-1">
-      <span className="block text-[15px] leading-snug font-semibold break-words">
-        {title}
-        {/* A collection's films the collection had from the source, not ones
+      {isMovieType(type) ? (
+        <span className="block text-[15px] leading-snug font-semibold break-words">
+          {title}
+          {/* A collection's films the collection had from the source, not ones
             added later. A single movie has no check to compare with. */}
-        {/* Only a collection that has a source can say which films it had. */}
-        {type === "collection" &&
-          editing?.sourced &&
-          entry.tmdbId &&
-          !entry.addedAt && <SourceMark label="In the original TMDB list" />}
-        {/* An episode or chapter the source lists, as opposed to one you added. */}
-        {!isMovieType(type) && entry.fromSource && (
-          <SourceMark label="From the online source" />
-        )}
-      </span>
+          {/* Only a collection that has a source can say which films it had. */}
+          {type === "collection" &&
+            editing?.sourced &&
+            entry.tmdbId &&
+            !entry.addedAt && <SourceMark label="In the original TMDB list" />}
+        </span>
+      ) : (
+        // An episode's or chapter's name keeps to one line, sliding when long;
+        // the mark for the online source stays in sight beside it.
+        <span className="flex min-w-0 items-center text-[15px] leading-snug font-semibold">
+          <Marquee className="min-w-0">{title}</Marquee>
+          {entry.fromSource && <SourceMark label="From the online source" />}
+        </span>
+      )}
       {details && (
         <span className="block text-[12.5px] text-secondary">{details}</span>
       )}
