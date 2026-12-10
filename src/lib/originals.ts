@@ -9,6 +9,8 @@ export interface SharedEntry {
   sharedAt: number;
   /** Reached by its link alone, so it is never listed. */
   linkOnly?: boolean;
+  /** Why it may not be listed, whatever its owner chose. */
+  held?: "words" | "reported";
   /** The link it was imported from, if it was. */
   from?: string;
   /** The titles from search it holds. */
@@ -39,6 +41,15 @@ export function basedOn(
     origin = before;
   }
   return origin.userId === entry.userId ? undefined : origin;
+}
+
+/** Every link to leave out of search and presets. */
+export function unlistedTokens(all: Map<string, SharedEntry>): string[] {
+  const out = repeats(all);
+  for (const entry of all.values()) {
+    if (entry.linkOnly) out.add(entry.token);
+  }
+  return [...out];
 }
 
 const titleKey = (entry: SharedEntry) =>

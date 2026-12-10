@@ -42,6 +42,12 @@ export const SearchIcon = () => (
     <path d="M20 20l-3.8-3.8" />
   </Icon>
 );
+export const ShieldIcon = () => (
+  <Icon>
+    <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" />
+  </Icon>
+);
+
 export const SettingsIcon = () => (
   <Icon>
     <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />

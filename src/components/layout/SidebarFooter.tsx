@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
-import { GearIcon, LogoutIcon } from "@/components/ui/icons";
+import { GearIcon, LogoutIcon, ShieldIcon } from "@/components/ui/icons";
 import { LogoutDialog } from "@/components/ui/LogoutDialog";
 import { useAuth } from "@/context/AuthProvider";
+import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
 import { initials } from "@/lib/initials";
@@ -24,6 +26,7 @@ export function SidebarFooter({
 }) {
   const { view, showView } = useView();
   const { user } = useAuth();
+  const { isAdmin } = useLibrary();
   const [leaving, setLeaving] = useState(false);
   // On the Settings page this row is the one active item.
   const active = view.name === "settings";
@@ -34,6 +37,35 @@ export function SidebarFooter({
   const label = cn(
     "min-w-0 flex-1 text-left transition-opacity duration-(--dur-fast) motion-reduce:transition-none",
     collapsed ? "opacity-0" : "opacity-100",
+  );
+
+  // Only admins have it; the page itself turns everyone else away.
+  const admin = isAdmin && (
+    <Link
+      href="/admin"
+      aria-label="Admin"
+      className={cn(
+        "group flex h-12 items-center rounded-md text-secondary transition-colors duration-150 outline-none focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none",
+        collapsed
+          ? "w-full"
+          : "-ml-1.5 w-[calc(100%+6px)] gap-3.5 pr-3 pl-1.5 hover:bg-hover",
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-md [&_svg]:size-5",
+          collapsed && "group-hover:bg-hover",
+        )}
+      >
+        <ShieldIcon />
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(label, "truncate text-sm font-semibold")}
+      >
+        Admin
+      </span>
+    </Link>
   );
 
   const signOut = (
@@ -139,6 +171,7 @@ export function SidebarFooter({
 
   return (
     <div className="flex flex-col gap-[5px] overflow-hidden border-t border-border px-4 py-3">
+      {admin}
       {signOut}
       {account}
       {leaving && <LogoutDialog onCancel={() => setLeaving(false)} />}

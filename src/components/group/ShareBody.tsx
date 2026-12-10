@@ -43,6 +43,8 @@ export function ShareBody({
   copyOf,
   listed,
   findable,
+  held,
+  blocked,
   onFindable,
   withEntries,
   onWithEntries,
@@ -62,6 +64,10 @@ export function ShareBody({
   /** Whether search and presets show it, or only the link reaches it. */
   findable: boolean;
   onFindable: (on: boolean) => void;
+  /** Why it can't be listed, if it can't. */
+  held?: "words" | "reported";
+  /** This account may not share. */
+  blocked: boolean;
   /** Whether followers also get the chapters and episodes typed in. */
   withEntries: boolean;
   onWithEntries: (on: boolean) => void;
@@ -103,6 +109,14 @@ export function ShareBody({
   };
 
   const group = <b className="font-semibold text-primary">{name}</b>;
+
+  if (!token && blocked) {
+    return (
+      <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+        Sharing is turned off for your account.
+      </p>
+    );
+  }
 
   if (!token && copyOf) {
     return (
@@ -211,14 +225,19 @@ export function ShareBody({
             Show in Add → Group
           </p>
           <p className="mt-0.5 text-[12px] leading-snug text-muted">
-            {findable
-              ? "Others can find it by name and on their dashboard. Turn this off to share it privately, by link only."
-              : "Only people you send the link to can find it. Turn this on to share this group publicly."}
+            {held === "words"
+              ? "A name here isn’t allowed in public listings. Rename it to list this group."
+              : held === "reported"
+                ? "This group was reported, so it isn’t listed while it’s reviewed."
+                : findable
+                  ? "Others can find it by name and on their dashboard. Turn this off to share it privately, by link only."
+                  : "Only people you send the link to can find it. Turn this on to share this group publicly."}
           </p>
         </div>
         <Switch
           checked={findable}
           onCheckedChange={onFindable}
+          disabled={Boolean(held)}
           aria-labelledby={findableId}
         />
       </div>

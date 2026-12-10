@@ -163,7 +163,19 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
         : [];
     }),
   );
+  const account = await db.user.findUnique({
+    where: { id: userId },
+    select: { sharingBlocked: true, isAdmin: true },
+  });
   return {
+    sharingBlocked: Boolean(account?.sharingBlocked),
+    isAdmin: Boolean(account?.isAdmin),
+    held: Object.fromEntries(
+      groups.flatMap((group) => {
+        const why = group.shareToken && all.get(group.shareToken)?.held;
+        return why ? [[group.id, why]] : [];
+      }),
+    ),
     linkOnly: groups.flatMap((group) =>
       group.shareToken && !group.listed ? [group.id] : [],
     ),

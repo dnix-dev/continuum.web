@@ -286,6 +286,11 @@ export async function applyTitleOp(
       const group = await ownGroup(tx, userId, op.groupId);
       // Already shared: the same link stays.
       if (group.shareToken) return;
+      const account = await tx.user.findUnique({
+        where: { id: userId },
+        select: { sharingBlocked: true },
+      });
+      if (account?.sharingBlocked) return;
       // A copy with nothing changed would only repeat its creator's link.
       if (await copiesSource(tx, userId, op.groupId)) return;
       await tx.group.update({

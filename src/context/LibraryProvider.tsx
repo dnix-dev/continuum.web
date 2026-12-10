@@ -104,6 +104,10 @@ interface LibraryContextValue {
   /** Shared groups reached by link only. */
   linkOnly: Set<string>;
   setShareListed: (groupId: string, on: boolean) => void;
+  /** Shared groups that may not be listed, and why. */
+  held: LibraryData["held"];
+  sharingBlocked: boolean;
+  isAdmin: boolean;
   /** Copies still following each shared group. */
   followers: Record<string, number>;
   /** Makes the group's link; the link shows once the server has it. */
@@ -160,6 +164,9 @@ export function LibraryProvider({
   const [follows, setFollows] = useState(initial.follows);
   const [unlisted, setUnlisted] = useState(initial.unlisted);
   const [linkOnly, setLinkOnly] = useState(() => new Set(initial.linkOnly));
+  const [held, setHeld] = useState(initial.held);
+  const [sharingBlocked, setSharingBlocked] = useState(initial.sharingBlocked);
+  const [isAdmin, setIsAdmin] = useState(initial.isAdmin);
   const [sharingEntries, setSharingEntries] = useState(
     () => new Set(initial.sharingEntries),
   );
@@ -184,6 +191,9 @@ export function LibraryProvider({
     setUnlisted(data.unlisted);
     setSharingEntries(new Set(data.sharingEntries));
     setLinkOnly(new Set(data.linkOnly));
+    setHeld(data.held);
+    setSharingBlocked(data.sharingBlocked);
+    setIsAdmin(data.isAdmin);
     setRelinkable(new Set(data.relinkable));
     setFollowers(data.followers);
     setDismissed(new Set(data.dismissed));
@@ -720,6 +730,9 @@ export function LibraryProvider({
         setShareEntries,
         linkOnly,
         setShareListed,
+        held,
+        sharingBlocked,
+        isAdmin,
         relinkable,
         followers,
         shareGroup,

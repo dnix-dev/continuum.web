@@ -3,7 +3,7 @@
 // they have turned the setting off.
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
-import { basedOn, repeats, type SharedEntry } from "@/lib/originals";
+import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
 import { db } from "@/server/db";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
@@ -57,8 +57,7 @@ export async function searchSharedGroups(
   const found = await db.group.findMany({
     where: {
       // Of the groups with the very same titles, only one is listed.
-      shareToken: { not: null, notIn: [...repeats(all)] },
-      listed: true,
+      shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
       name: { contains: term, mode: "insensitive" },
     },
@@ -209,8 +208,7 @@ export async function topSharedGroups(
   const all = await sharedEntries();
   const found = await db.group.findMany({
     where: {
-      shareToken: { not: null, notIn: [...repeats(all)] },
-      listed: true,
+      shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
       memberships: {
         some: { item: { catalogTitleId: { not: null }, customTypeId: null } },

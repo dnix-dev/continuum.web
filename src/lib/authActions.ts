@@ -8,6 +8,8 @@ interface AuthFailure {
 /** Plain-language text for what the server reported. */
 function messageFor({ code, status }: AuthFailure) {
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
+  if (code === "ACCOUNT_BANNED") return "This account has been blocked.";
+  if (code === "EMAIL_BLOCKED") return "This email can’t be used.";
   if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
   if (code === "PASSWORD_REQUIRED") return "Enter your password.";
   if (code === "INVALID_EMAIL_OR_PASSWORD") {

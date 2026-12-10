@@ -28,6 +28,12 @@ export interface LibraryData {
   sharingEntries: string[];
   /** Shared groups kept out of search and presets: reached by link only. */
   linkOnly: string[];
+  /** Shared groups that may not be listed, and why, by group id. */
+  held: Record<string, "words" | "reported">;
+  /** A moderator has stopped this account sharing. */
+  sharingBlocked: boolean;
+  /** Shows the way to /admin; the page checks for itself. */
+  isAdmin: boolean;
   follows: Record<
     string,
     {

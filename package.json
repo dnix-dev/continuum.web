@@ -14,7 +14,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "db:admin": "tsx scripts/create-admin.ts"
+    "db:admin": "tsx scripts/create-admin.ts",
+    "moderate": "tsx scripts/moderate.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

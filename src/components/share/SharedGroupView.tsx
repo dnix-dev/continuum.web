@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BackButton } from "@/components/share/BackButton";
+import { ReportGroup } from "@/components/share/ReportGroup";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { SharedTitles } from "@/components/share/SharedTitles";
 import { SharerLine } from "@/components/share/SharerLine";
@@ -147,6 +148,7 @@ export function SharedGroupView({
           </span>
         </p>
       )}
+      {!group.mine && <ReportGroup token={token} />}
     </main>
   );
 }

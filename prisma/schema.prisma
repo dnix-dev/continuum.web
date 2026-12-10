@@ -53,6 +53,13 @@ model User {
   accent           String?
   /// Whether shared groups show under "Group" when adding from search.
   showSharedGroups Boolean  @default(true)
+  /// Can't sign in. The library is kept.
+  banned           Boolean  @default(false)
+  /// May open /admin. Set with `npm run moderate admin <email>`.
+  isAdmin          Boolean  @default(false)
+  /// Set by a moderator: this account can't share groups.
+  sharingBlocked   Boolean  @default(false)
+  reports          GroupReport[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt
 
@@ -278,12 +285,36 @@ model Group {
   creatorTitleIds String[] @default([])
   /// Shown in search and presets while shared; off leaves only the link.
   listed Boolean @default(true)
+  /// Set by a moderator: kept out of search and presets.
+  hiddenByModerator Boolean       @default(false)
+  reports           GroupReport[]
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]
   memberships GroupMembership[]
 
   @@index([userId])
+}
+
+/// An address that may not sign up. Kept in lower case.
+model BlockedEmail {
+  email     String   @id
+  createdAt DateTime @default(now())
+}
+
+/// Someone saying a shared group shouldn't be in front of people.
+model GroupReport {
+  id         String   @id @default(cuid())
+  groupId    String
+  reporterId String
+  reason     String   @db.VarChar(20)
+  createdAt  DateTime @default(now())
+
+  group    Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  reporter User  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, reporterId])
+  @@index([reporterId])
 }
 
 /// A title in a group. A title can be in several groups; the group field on the
