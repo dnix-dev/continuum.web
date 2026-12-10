@@ -97,7 +97,8 @@ export function TitleInfoDialog({
     <Poster id={sourceId} title={title} className="rounded-none" />
   );
 
-  // The trailer is a round button over the picture's top-right corner.
+  // The trailer is a round button over the picture's top-right corner; on a phone the
+  // close button is there, so it takes the bottom-right one.
   const withTrailer =
     media && trailer ? (
       // The modal sizes its direct child to the whole picture, so the link
@@ -109,7 +110,7 @@ export function TitleInfoDialog({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Watch the trailer for ${title}, opens in a new tab`}
-          className="absolute top-3 right-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-full bg-(--pill-bg-solid) px-3 text-[13px] font-semibold text-(--pill-ink-muted) shadow-(--shadow-deck-pill) transition-[background-color,color,translate] duration-150 ease-out outline-none hover:-translate-y-px hover:bg-accent hover:text-on-accent focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 [&_svg]:size-3.5"
+          className="absolute right-3 bottom-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-semibold text-on-accent shadow-(--shadow-deck-pill) transition-[background-color,color,translate] duration-150 ease-out outline-none hover:-translate-y-px hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:top-3 sm:bottom-auto [&_svg]:size-3.5"
         >
           <PlayIcon />
           Trailer

@@ -64,7 +64,7 @@ export function Modal({
   const [open, setOpen] = useState(true);
   const popup = useRef<HTMLDivElement>(null);
   const drag = useSheetDrag(popup, () => dismissible && onClose());
-  // A phone's detail sheet takes nearly the whole screen.
+  // A detail sheet has a picture; on a phone it is as tall as what it says.
   const tall = Boolean(media);
 
   return (
@@ -104,7 +104,7 @@ export function Modal({
               "data-ending-style:opacity-0 data-starting-style:opacity-0",
               WIDTH[size],
               tall &&
-                "max-sm:h-[calc(100dvh-44px)] max-sm:max-h-none sm:h-[min(25rem,88dvh)] sm:flex-row",
+                "max-sm:max-h-[calc(100dvh-44px)] sm:h-[min(25rem,88dvh)] sm:flex-row",
             )}
           >
             {media && (
