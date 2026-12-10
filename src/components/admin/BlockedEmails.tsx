@@ -30,7 +30,7 @@ export function BlockedEmails({ emails }: { emails: string[] }) {
 
   return (
     <>
-      <form onSubmit={add} className="mt-3 flex gap-2">
+      <form onSubmit={add} className="mt-3 flex max-w-md gap-2">
         <Input
           type="email"
           required
@@ -49,7 +49,7 @@ export function BlockedEmails({ emails }: { emails: string[] }) {
         </p>
       )}
       {emails.length ? (
-        <ul className="mt-4 flex flex-col gap-2">
+        <ul className="mt-4 grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
           {emails.map((blocked) => (
             <li
               key={blocked}

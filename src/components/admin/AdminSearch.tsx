@@ -13,7 +13,7 @@ export function AdminSearch({
   label: string;
 }) {
   return (
-    <form action="/admin" className="mt-3 flex gap-2">
+    <form action="/admin" className="mt-3 flex max-w-md gap-2">
       <input type="hidden" name="tab" value={tab} />
       <Input
         key={`${tab}:${query}`}

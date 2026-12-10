@@ -1,9 +1,11 @@
 // What the admin page reads and does. Only what an account chose to share, with
 // its owner's name and email: never a library, notes or progress.
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
+import { pageOf, type Paged } from "@/server/admin/paging";
+import { posterFor } from "@/server/sharing/posters";
 import { sharedEntries } from "@/server/sharing/originals";
-
-const LIMIT = 100;
+import type { MediaType } from "@/types/media";
 
 export type AdminGroup = {
   id: string;
@@ -12,6 +14,8 @@ export type AdminGroup = {
   /** The link, while there is one. */
   token?: string;
   titles: number;
+  /** The first five titles from search, for the stacked posters. */
+  covers: { id: string; title: string; type: MediaType; posterUrl?: string }[];
   imports: number;
   /** Why strangers don't see it in the lists, or that they do. */
   state: "listed" | "link" | "words" | "reports" | "hidden" | "off";
@@ -23,36 +27,42 @@ export type AdminGroup = {
 export async function adminGroups({
   reportedOnly,
   query,
+  page = 1,
 }: {
   reportedOnly?: boolean;
   query?: string;
-}): Promise<AdminGroup[]> {
+  page?: number;
+}): Promise<Paged<AdminGroup>> {
   const match = query && { contains: query, mode: "insensitive" as const };
+  const where = {
+    ...(reportedOnly
+      ? { reports: { some: {} } }
+      : {
+          // A hidden group stays here after its link ends, to be restored.
+          AND: [
+            {
+              OR: [{ shareToken: { not: null } }, { hiddenByModerator: true }],
+            },
+          ],
+        }),
+    ...(match && {
+      OR: [
+        { name: match },
+        { user: { name: match } },
+        { user: { email: match } },
+      ],
+    }),
+  } satisfies Prisma.GroupWhereInput;
+  const { skip, take, ...paging } = pageOf(
+    await db.group.count({ where }),
+    page,
+  );
   const groups = await db.group.findMany({
-    where: {
-      ...(reportedOnly
-        ? { reports: { some: {} } }
-        : {
-            // A hidden group stays here after its link ends, to be restored.
-            AND: [
-              {
-                OR: [
-                  { shareToken: { not: null } },
-                  { hiddenByModerator: true },
-                ],
-              },
-            ],
-          }),
-      ...(match && {
-        OR: [
-          { name: match },
-          { user: { name: match } },
-          { user: { email: match } },
-        ],
-      }),
-    },
-    orderBy: [{ sharedAt: { sort: "desc", nulls: "last" } }],
-    take: LIMIT,
+    where,
+    // The id keeps the order the same from page to page.
+    orderBy: [{ sharedAt: { sort: "desc", nulls: "last" } }, { id: "asc" }],
+    skip,
+    take,
     select: {
       id: true,
       name: true,
@@ -62,10 +72,19 @@ export async function adminGroups({
       user: { select: { name: true, email: true } },
       reports: { select: { reason: true }, orderBy: { createdAt: "asc" } },
       _count: { select: { memberships: true } },
+      memberships: {
+        // Only what sharing shows: titles from search, of built-in types.
+        where: {
+          item: { customTypeId: null, catalogTitleId: { not: null } },
+        },
+        orderBy: { addedAt: "asc" },
+        take: 5,
+        select: { item: { include: { catalogTitle: true } } },
+      },
     },
   });
   const shared = await sharedEntries();
-  return groups.map((group) => {
+  const items = groups.map((group): AdminGroup => {
     const entry = group.shareToken ? shared.get(group.shareToken) : undefined;
     return {
       id: group.id,
@@ -73,6 +92,19 @@ export async function adminGroups({
       owner: group.user,
       token: group.shareToken ?? undefined,
       titles: group._count.memberships,
+      covers: group.memberships.flatMap(({ item }) => {
+        const catalog = item.catalogTitle;
+        if (!catalog) return [];
+        return {
+          id: item.id,
+          title: catalog.title,
+          type: (item.type ?? catalog.type).toLowerCase() as MediaType,
+          // An upload is only served while there is a link.
+          posterUrl: group.shareToken
+            ? posterFor(item, group.shareToken)
+            : (catalog.posterUrl ?? undefined),
+        };
+      }),
       imports: group.importCount,
       hidden: group.hiddenByModerator,
       reports: group.reports.map((report) => report.reason),
@@ -89,6 +121,7 @@ export async function adminGroups({
                 : "listed",
     };
   });
+  return { items, ...paging };
 }
 
 /** Out of search and presets, or back in with its reports cleared. */

@@ -1,9 +1,9 @@
 // Accounts as the admin sees them, and what can be done to one. Also used by
 // `npm run moderate`, so nothing here may need a request.
 import { DEMO_DOMAIN } from "@/lib/demo";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
-
-const LIMIT = 100;
+import { pageOf, type Paged } from "@/server/admin/paging";
 
 export type AdminUser = {
   id: string;
@@ -21,15 +21,24 @@ export type AdminUser = {
 };
 
 /** Newest first. Demo visitors aren't accounts anyone made, so they're left out. */
-export async function adminUsers(query?: string): Promise<AdminUser[]> {
+export async function adminUsers(
+  query?: string,
+  page = 1,
+): Promise<Paged<AdminUser>> {
   const match = query && { contains: query, mode: "insensitive" as const };
+  const where = {
+    NOT: { email: { endsWith: `@${DEMO_DOMAIN}` } },
+    ...(match && { OR: [{ name: match }, { email: match }] }),
+  } satisfies Prisma.UserWhereInput;
+  const { skip, take, ...paging } = pageOf(
+    await db.user.count({ where }),
+    page,
+  );
   const users = await db.user.findMany({
-    where: {
-      NOT: { email: { endsWith: `@${DEMO_DOMAIN}` } },
-      ...(match && { OR: [{ name: match }, { email: match }] }),
-    },
-    orderBy: { createdAt: "desc" },
-    take: LIMIT,
+    where,
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip,
+    take,
     select: {
       id: true,
       name: true,
@@ -47,7 +56,7 @@ export async function adminUsers(query?: string): Promise<AdminUser[]> {
       },
     },
   });
-  return users.map(({ createdAt, _count, image, ...user }) => ({
+  const items = users.map(({ createdAt, _count, image, ...user }) => ({
     ...user,
     // An upload is served to its owner only, so admins have their own address.
     image: image?.startsWith("/api/avatar")
@@ -57,6 +66,7 @@ export async function adminUsers(query?: string): Promise<AdminUser[]> {
     joinedAt: createdAt.getTime(),
     sharedGroups: _count.groups,
   }));
+  return { items, ...paging };
 }
 
 const endLinks = (userId: string) =>
@@ -93,11 +103,14 @@ export async function unbanUser(userId: string) {
   await db.user.updateMany({ where: { id: userId }, data: { banned: false } });
 }
 
-export async function blockedEmails() {
+export async function blockedEmails(page = 1): Promise<Paged<string>> {
+  const { skip, take, ...paging } = pageOf(await db.blockedEmail.count(), page);
   const rows = await db.blockedEmail.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { email: "asc" }],
+    skip,
+    take,
   });
-  return rows.map((row) => row.email);
+  return { items: rows.map((row) => row.email), ...paging };
 }
 
 export type BlockResult = "added" | "invalid" | "account";
