@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SUPPORT_EMAIL } from "@/lib/support";
 
 const LINK = "rounded-sm text-accent underline underline-offset-2";
 
@@ -17,7 +18,9 @@ export function InfoPage({
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <h1 className="text-large-title font-semibold text-balance">{title}</h1>
+        <h1 className="text-[22px] leading-tight font-semibold text-balance min-[720px]:text-[26px]">
+          {title}
+        </h1>
         <p className="text-secondary">{intro}</p>
         {draft && (
           <p className="rounded-md border border-border bg-surface px-4 py-3 text-caption text-secondary">
@@ -40,7 +43,7 @@ export function Section({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-title font-semibold">{heading}</h2>
+      <h2 className="text-[18px] leading-7 font-semibold">{heading}</h2>
       {children}
     </section>
   );
@@ -56,10 +59,10 @@ export function List({ items }: { items: ReactNode[] }) {
   );
 }
 
-/** Where to write about your data, once the host sets CONTACT_EMAIL. */
+/** Where to write about your data. A host can set its own CONTACT_EMAIL. */
 export function Contact() {
-  const address = process.env.CONTACT_EMAIL;
-  return address ? (
+  const address = process.env.CONTACT_EMAIL || SUPPORT_EMAIL;
+  return (
     <>
       For requests, write to{" "}
       <a className={LINK} href={`mailto:${address}`}>
@@ -67,8 +70,6 @@ export function Contact() {
       </a>
       .
     </>
-  ) : (
-    "There is no contact address for requests yet."
   );
 }
 

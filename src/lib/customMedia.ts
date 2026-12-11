@@ -45,7 +45,17 @@ export function buildCustomItem(
           number: first + i,
           watched: i < done,
         }));
-  return { id, type, title, year, notes, tag, entries, custom: true };
+  return {
+    id,
+    type,
+    title,
+    year,
+    notes,
+    tag,
+    entries,
+    custom: true,
+    addedAt: Date.now(),
+  };
 }
 
 /** Places a release before the first later one, or at the end. */

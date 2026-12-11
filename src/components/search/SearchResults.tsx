@@ -1,37 +1,66 @@
 "use client";
 
+import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
+import { LayoutToggle } from "@/components/views/LayoutToggle";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
-import { CARD_COLUMNS } from "@/components/ui/cardColumns";
+import { SearchIcon, SortIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/Select";
+import { MediaCardSkeleton } from "@/components/ui/media-card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { ResultRowSkeleton } from "@/components/search/ResultRowSkeleton";
+import { fetchRuntime } from "@/app/app/actions";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { isShortRuntime } from "@/lib/shortFilm";
 import { cn } from "@/lib/cn";
+import { SMALL_SELECT } from "@/components/views/smallControls";
+
+/** Sort without its value, whatever the width. */
+const COMPACT_SORT =
+  "w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only [&_[role=combobox]>span:first-child]:gap-1";
 import { typeInfo } from "@/lib/mediaTypes";
+import { sortResults, type SearchSort } from "@/lib/searchSort";
 import { SCOPE_HINTS, type SearchScope } from "@/lib/searchScope";
 import { ChapterPrompt } from "./ChapterPrompt";
-import { ResultCard } from "./ResultCard";
+import { ResultCard, ResultRow } from "./ResultCard";
 import { TypeChoices, typesIn } from "./TypeFilter";
+import { useCompactSort } from "./useCompactSort";
 import { useRuntimes } from "./useRuntimes";
 import { useSeen } from "./useSeen";
 import { EVERYTHING, isTicked } from "@/lib/typeFilter";
 import type { SearchResult } from "@/types/media";
 import type { SearchState } from "./useTitleSearch";
 
+const SORTS: { value: SearchSort; label: string }[] = [
+  { value: "best", label: "Best match" },
+  { value: "az", label: "A to Z" },
+  { value: "za", label: "Z to A" },
+  { value: "year-new", label: "Year, newest first" },
+  { value: "year-old", label: "Year, oldest first" },
+  { value: "rating", label: "Rating, highest first" },
+];
+
 export function SearchResults({
   state,
   scope,
   groupId,
+  collectionId,
   onRetry,
 }: {
   state: SearchState;
   scope: SearchScope;
   groupId?: string;
+  /** Films added here join this collection instead of the library. */
+  collectionId?: string;
   onRetry: () => void;
 }) {
-  const { findInLibrary, addItem, addToGroup } = useLibrary();
+  const { findInLibrary, addItem, addToGroup, addMovie, library } =
+    useLibrary();
   const { showView } = useView();
+  const { show } = useToast();
   const [adding, setAdding] = useState<string>();
 
   // The comic or novel whose chapter total is being asked for.
@@ -45,18 +74,102 @@ export function SearchResults({
   );
   // The kinds ticked. Kept while you retype.
   const [filter, setFilter] = useState(EVERYTHING);
+  const [sort, setSort] = useState<SearchSort>("best");
+  const {
+    chips: chipsRef,
+    sort: sortRef,
+    compact: compactSort,
+  } = useCompactSort([state, filter]);
+  const [layout] = useLayoutChoice("search");
+
+  // In a collection, a film already in it is shown as there, not as addable.
+  const collection = collectionId
+    ? library.find((item) => item.id === collectionId)
+    : undefined;
+  const inCollection = (result: SearchResult) =>
+    Boolean(
+      collection?.entries.some(
+        (entry) => entry.tmdbId === Number(result.id.split(":")[2]),
+      ),
+    );
+
+  // A film from search becomes one of the collection's films, not a title.
+  const addFilm = async (result: SearchResult) => {
+    if (!collectionId) return;
+    const title = result.title;
+    if (result.type !== "movie") {
+      return show({
+        variant: "info",
+        title: "Only films join a collection",
+        description: <BoldNames names={[title]} />,
+      });
+    }
+    const tmdbId = Number(result.id.split(":")[2]);
+    const collection = library.find((item) => item.id === collectionId);
+    if (collection?.entries.some((entry) => entry.tmdbId === tmdbId)) {
+      return show({
+        variant: "info",
+        title: "Already in the collection",
+        description: <BoldNames names={[title]} />,
+      });
+    }
+    setAdding(result.id);
+    const runtime = await fetchRuntime(result.id).catch(() => undefined);
+    setAdding(undefined);
+    addMovie(
+      collectionId,
+      title,
+      result.year ? String(result.year) : undefined,
+      {
+        tmdbId,
+        runtime,
+        isShort: isShortRuntime(runtime),
+      },
+    );
+    show({
+      variant: "success",
+      title: "Added to collection",
+      description: <BoldNames names={[title]} />,
+    });
+    showView({ name: "media", id: collectionId });
+  };
 
   const add = async (result: SearchResult, chapters?: number) => {
+    if (collectionId) return addFilm(result);
     setAdding(result.id);
     const id = await addItem(result, chapters);
     setAdding(undefined);
     if (!id) return; // The save error is already on screen.
-    if (groupId) addToGroup(groupId, [id]);
-    showView({ name: "media", id });
+    if (groupId) {
+      addToGroup(groupId, [id]);
+      // Adding to a group is often several in a row, so the page stays put.
+      show({
+        variant: "success",
+        title: "Added to group",
+        description: <BoldNames names={[result.title]} />,
+      });
+      return;
+    }
+    // The page stays put: the result now says "Open in library" when you want it.
+    show({
+      variant: "success",
+      title: "Added to library",
+      description: <BoldNames names={[result.title]} />,
+      action: {
+        label: "Open",
+        onSelect: () => showView({ name: "media", id }),
+      },
+    });
   };
 
   if (state.status === "idle") {
-    return (
+    // A collection holds films only, so the copy says so.
+    return collectionId ? (
+      <EmptyState
+        title="Add something new"
+        description="Type the name of a movie or film."
+      />
+    ) : (
       <EmptyState
         title="Add something new"
         description={`Type the name of ${SCOPE_HINTS[scope].kinds}. Add anything else yourself, below.`}
@@ -75,11 +188,19 @@ export function SearchResults({
       <div
         role="status"
         aria-label="Searching"
-        className={cn(CARD_COLUMNS, "gap-4 lg:gap-5")}
+        className={
+          layout === "grid"
+            ? "grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
+            : "flex flex-col gap-3"
+        }
       >
-        {[1, 2, 3, 4].map((row) => (
-          <Skeleton key={row} className="h-64 rounded-lg" />
-        ))}
+        {[1, 2, 3, 4].map((row) =>
+          layout === "grid" ? (
+            <MediaCardSkeleton key={row} />
+          ) : (
+            <ResultRowSkeleton key={row} />
+          ),
+        )}
       </div>
     );
   }
@@ -120,9 +241,11 @@ export function SearchResults({
     return (
       <div role="status">
         <EmptyState
+          icon={<SearchIcon />}
           title="No results"
           description={
-            scope === "all"
+            // A collection has no switch to All, so only the spelling is left.
+            scope === "all" || collectionId
               ? "Check the spelling or try another title."
               : "Check the spelling, or switch to All."
           }
@@ -131,10 +254,14 @@ export function SearchResults({
     );
   }
   // With one kind there are no boxes, so nothing is filtered out.
-  const shown =
+  const shown = sortResults(
     typesIn(state.results).length < 2
       ? state.results
-      : state.results.filter((result) => isTicked(filter, result.type));
+      : state.results.filter((result) => isTicked(filter, result.type)),
+    sort,
+  );
+
+  const Result = layout === "grid" ? ResultCard : ResultRow;
 
   return (
     <div className="flex flex-col gap-5">
@@ -151,11 +278,47 @@ export function SearchResults({
           </Button>
         </div>
       )}
-      <TypeChoices
-        results={state.results}
-        filter={filter}
-        onChange={setFilter}
-      />
+      {state.note && (
+        <p role="status" className="text-caption text-secondary">
+          {state.note === "close"
+            ? "No exact match, so close titles are shown. Check the spelling."
+            : "Nothing from that year. Showing other years."}
+        </p>
+      )}
+      {/* The kinds to show on the left; how the results are ordered and laid
+          out on the right, on the same line. */}
+      <div className="flex items-center gap-3">
+        <div ref={chipsRef} className="min-w-0 flex-1">
+          <TypeChoices
+            results={state.results}
+            filter={filter}
+            onChange={setFilter}
+          />
+        </div>
+        <div
+          ref={sortRef}
+          className={cn(
+            "w-56 max-lg:w-auto",
+            SMALL_SELECT,
+            // Out of room beside the chips: only "Sort", at any width.
+            compactSort && COMPACT_SORT,
+            // As tall as the list / grid switch beside it (32px).
+            "max-lg:[&_[role=combobox]]:!h-8",
+            "shrink-0",
+          )}
+        >
+          <Select
+            prefix="Sort"
+            size="lg"
+            leadingIcon={<SortIcon />}
+            aria-label="Sort by"
+            value={sort}
+            onValueChange={(next) => setSort(next as SearchSort)}
+            options={SORTS}
+          />
+        </div>
+        <LayoutToggle name="search" />
+      </div>
       {!shown.length && (
         <p role="status" className="text-center text-secondary">
           Nothing ticked here. Tick a type, or All, to see results.
@@ -163,7 +326,11 @@ export function SearchResults({
       )}
       <ul
         aria-label="Search results"
-        className={cn(CARD_COLUMNS, "gap-4 lg:gap-5")}
+        className={
+          layout === "grid"
+            ? "grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
+            : "flex flex-col gap-2"
+        }
       >
         {shown.map((result) => (
           <li
@@ -172,12 +339,27 @@ export function SearchResults({
             data-id={result.id}
             className="@container"
           >
-            <ResultCard
+            <Result
               result={result}
               runtime={runtimes[result.id]}
-              added={Boolean(findInLibrary(result))}
+              added={
+                collectionId
+                  ? inCollection(result)
+                  : Boolean(findInLibrary(result))
+              }
               adding={adding === result.id}
               busy={Boolean(adding)}
+              addLabel={collectionId ? "Add" : undefined}
+              addedLabel={collectionId ? "Already added" : undefined}
+              // In a collection there's no library title to open.
+              onOpen={
+                collectionId
+                  ? undefined
+                  : () => {
+                      const item = findInLibrary(result);
+                      if (item) showView({ name: "media", id: item.id });
+                    }
+              }
               onAdd={() =>
                 typeInfo(result.type).unit === "chapter"
                   ? setAsking(result.id)
@@ -193,7 +375,7 @@ export function SearchResults({
                   onCancel={() => setAsking(undefined)}
                 />
               ) : undefined}
-            </ResultCard>
+            </Result>
           </li>
         ))}
       </ul>

@@ -1,0 +1,245 @@
+// Shared groups that others made, found by name when adding titles. A
+// person's own groups never show to them here, and nothing shows at all when
+// they have turned the setting off.
+import type { MediaType as DbType } from "@/generated/prisma/client";
+import type { MediaType } from "@/types/media";
+import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
+import { db } from "@/server/db";
+import { sharedEntries } from "@/server/sharing/originals";
+import { posterFor } from "@/server/sharing/posters";
+import { pictureOf } from "@/server/sharing/shared";
+import { addedCheck } from "@/server/sharing/alreadyAdded";
+
+export type SharedGroupHit = {
+  token: string;
+  name: string;
+  /** Titles from search, as the shared page lists them. */
+  count: number;
+  /** How many times it has been copied: anonymous, shown as a number. */
+  imports: number;
+  /** Whose group it began as a copy of: their name, or "your". */
+  basedOn?: string;
+  /** The viewer has it already, so it can't be added again. */
+  added: boolean;
+  /**
+   * Not added by name, but one of the viewer's groups already holds every one of
+   * these titles: its name, so the card can say nothing here is new.
+   */
+  identicalGroup?: string;
+  /**
+   * The viewer has a group of this name, but it lacks some of these titles:
+   * adding would join it, and bring this many new titles.
+   */
+  sameName?: { name: string; fresh: number };
+  /** How many of each kind of title, from search only. */
+  kinds: { type: MediaType; count: number }[];
+  /** The first five titles from search, for the stacked covers. */
+  covers: { id: string; title: string; posterUrl?: string }[];
+  sharer: { name: string; picture?: { src: string } };
+};
+
+export type GroupAnswer =
+  { status: "ok"; groups: SharedGroupHit[] } | { status: "off" };
+
+const LIMIT = 20;
+
+export async function searchSharedGroups(
+  viewerId: string,
+  term: string,
+): Promise<GroupAnswer> {
+  const viewer = await db.user.findUniqueOrThrow({
+    where: { id: viewerId },
+    select: { showSharedGroups: true },
+  });
+  if (!viewer.showSharedGroups) return { status: "off" };
+
+  const all = await sharedEntries();
+  const found = await db.group.findMany({
+    where: {
+      // Of the groups with the very same titles, only one is listed.
+      shareToken: { not: null, notIn: unlistedTokens(all) },
+      userId: { not: viewerId },
+      name: { contains: term, mode: "insensitive" },
+    },
+    orderBy: { sharedAt: "desc" },
+    take: LIMIT,
+    include: {
+      user: { select: { name: true, image: true } },
+      memberships: { select: MEMBERSHIP_SELECT },
+    },
+  });
+
+  const credit = creditFor(all, viewerId);
+  return {
+    status: "ok",
+    groups: toHits(found, await addedCheck(viewerId), credit),
+  };
+}
+
+// The fields a hit needs: whether a title is from search, and its cover.
+const MEMBERSHIP_SELECT = {
+  item: {
+    select: {
+      id: true,
+      type: true,
+      posterUrl: true,
+      catalogTitleId: true,
+      customTypeId: true,
+      catalogTitle: { select: { title: true, posterUrl: true, type: true } },
+    },
+  },
+} as const;
+
+type Found = {
+  name: string;
+  shareToken: string | null;
+  importCount: number;
+  user: { name: string; image: string | null };
+  memberships: {
+    item: {
+      id: string;
+      type: DbType | null;
+      posterUrl: string | null;
+      catalogTitleId: string | null;
+      customTypeId: string | null;
+      catalogTitle: {
+        title: string;
+        posterUrl: string | null;
+        type: DbType;
+      } | null;
+    };
+  }[];
+}[];
+
+/** What to say a shared group is based on, for this viewer. */
+function creditFor(all: Map<string, SharedEntry>, viewerId: string) {
+  return (token: string) => {
+    const entry = all.get(token);
+    const origin = entry && basedOn(entry, all);
+    if (!origin) return undefined;
+    return origin.userId === viewerId ? "your" : origin.creator;
+  };
+}
+
+/** Counts of each kind, from the titles a group has from search. */
+function kindsOf(
+  shareable: { type: MediaType }[],
+): { type: MediaType; count: number }[] {
+  const counts = new Map<MediaType, number>();
+  for (const { type } of shareable)
+    counts.set(type, (counts.get(type) ?? 0) + 1);
+  return [...counts].map(([type, count]) => ({ type, count }));
+}
+
+// A group with nothing from search has nothing to add, so it is left out.
+function toHits(
+  found: Found,
+  has: Awaited<ReturnType<typeof addedCheck>>,
+  credit: (token: string) => string | undefined,
+): SharedGroupHit[] {
+  return found.flatMap((group): SharedGroupHit[] => {
+    const shareable = group.memberships.flatMap(({ item }) =>
+      item.catalogTitleId && !item.customTypeId && item.catalogTitle
+        ? [
+            {
+              id: item.id,
+              catalogId: item.catalogTitleId,
+              type: (
+                item.type ?? item.catalogTitle.type
+              ).toLowerCase() as MediaType,
+              catalog: item.catalogTitle,
+              item,
+            },
+          ]
+        : [],
+    );
+    if (!group.shareToken || shareable.length === 0) return [];
+    return [
+      {
+        token: group.shareToken,
+        name: group.name,
+        count: shareable.length,
+        imports: group.importCount,
+        basedOn: credit(group.shareToken),
+        added: Boolean(
+          has(
+            group.name,
+            shareable.map((title) => title.catalogId),
+            group.shareToken ?? undefined,
+          ),
+        ),
+        sameName: has.sameName(
+          group.name,
+          shareable.map((title) => title.catalogId),
+        ),
+        identicalGroup: has.identical(
+          shareable.map((title) => title.catalogId),
+        ),
+        kinds: kindsOf(shareable),
+        covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({
+          id,
+          title: catalog.title,
+          posterUrl: posterFor(item, group.shareToken!),
+        })),
+        sharer: {
+          name: group.user.name,
+          picture: pictureOf(group.user.image, group.shareToken),
+        },
+      },
+    ];
+  });
+}
+
+/**
+ * The presets on an empty dashboard: the most-imported groups shared right now.
+ * No minimum count, so a new group can show; only groups with titles from
+ * search are offered.
+ */
+export async function topSharedGroups(
+  viewerId: string,
+  limit = 20,
+): Promise<GroupAnswer> {
+  const viewer = await db.user.findUniqueOrThrow({
+    where: { id: viewerId },
+    select: { showSharedGroups: true },
+  });
+  if (!viewer.showSharedGroups) return { status: "off" };
+
+  const all = await sharedEntries();
+  const found = await db.group.findMany({
+    where: {
+      shareToken: { not: null, notIn: unlistedTokens(all) },
+      userId: { not: viewerId },
+      memberships: {
+        some: { item: { catalogTitleId: { not: null }, customTypeId: null } },
+      },
+    },
+    orderBy: [{ importCount: "desc" }, { sharedAt: "desc" }],
+    take: limit,
+    include: {
+      user: { select: { name: true, image: true } },
+      memberships: { select: MEMBERSHIP_SELECT },
+    },
+  });
+  const credit = creditFor(all, viewerId);
+  return {
+    status: "ok",
+    groups: toHits(found, await addedCheck(viewerId), credit),
+  };
+}
+
+/** The viewer's setting: whether shared groups show when they add titles. */
+export async function setShowSharedGroups(userId: string, on: boolean) {
+  await db.user.update({
+    where: { id: userId },
+    data: { showSharedGroups: on },
+  });
+}
+
+export async function readShowSharedGroups(userId: string) {
+  const user = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { showSharedGroups: true },
+  });
+  return user.showSharedGroups;
+}

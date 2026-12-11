@@ -1,8 +1,16 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import {
+  CheckIcon,
+  CloseIcon,
+  InfoIcon,
+  MinusIcon,
+  PlusIcon,
+} from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+import { progressWords } from "@/lib/entries";
 import { entryNoun, MAX_ENTRIES } from "@/lib/customMedia";
 import { numberAfter, readEntryNumber } from "@/lib/entryNumber";
 import type { Entry, MediaType } from "@/types/media";
@@ -18,19 +26,41 @@ export function AddEntry({
   season,
   entries,
   groupName,
+  part = "both",
+  compact = false,
+  open: openProp,
+  onOpenChange,
 }: {
   type: MediaType;
   season?: number;
   entries: Entry[];
   groupName: string;
+  /** Which piece to draw: the button, the form, or both as one. */
+  part?: "trigger" | "form" | "both";
+  /** The button drawn small, to sit in a season's header. */
+  compact?: boolean;
+  /** Controlled by a parent, which can draw the button and the form apart. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const editing = useEntryEditing();
-  const [open, setOpen] = useState(false);
-  const [number, setNumber] = useState("");
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean) => (onOpenChange ?? setOpenState)(next);
+  const [number, setNumber] = useState(() => String(nextNumber(entries)));
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
-  const [added, setAdded] = useState("");
+  // What was added since the form opened, newest first.
+  const [added, setAdded] = useState<string[]>([]);
+  const formId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  // Picking to delete closes an open form; it opens again only when asked.
+  const selecting = Boolean(editing?.selection);
+  useEffect(() => {
+    if (selecting && open) setOpen(false);
+    // Only when picking starts, not on every change to the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selecting]);
   if (!editing) return null;
 
   const noun = entryNoun(type);
@@ -39,7 +69,7 @@ export function AddEntry({
     setNumber(String(nextNumber(entries)));
     setTitle("");
     setError("");
-    setAdded("");
+    setAdded([]);
     setOpen(true);
   };
 
@@ -64,60 +94,232 @@ export function AddEntry({
     if (problem || value === undefined) return;
 
     editing.add(season, value, title.trim());
-    setAdded(`Added ${noun} ${value}.`);
+    setAdded((now) =>
+      [
+        season !== undefined
+          ? `S${season} · E${value}`
+          : `${noun[0].toUpperCase()}${noun.slice(1)} ${value}`,
+        ...now,
+      ].slice(0, 3),
+    );
     setNumber(String(numberAfter(value)));
     setTitle("");
   };
 
   if (!open) {
-    return (
-      <div className="px-2 py-2">
-        <Button
-          ref={trigger}
-          variant="secondary"
-          className="w-full"
-          aria-label={`Add ${noun}: ${groupName}`}
-          onClick={start}
+    if (part === "form") return null;
+    // While entries are picked to delete, there is nothing to add.
+    if (editing.selection) return null;
+    const button = (
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={`Add ${noun}: ${groupName}`}
+        onClick={start}
+        className={cn(
+          "flex items-center justify-center gap-2.5 border-[1.5px] border-dashed border-accent/30 bg-transparent font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
+          compact
+            ? "h-8 shrink-0 justify-center gap-1 rounded-[12px] px-1 text-[12px] min-[640px]:gap-1.5 min-[640px]:px-6 min-[640px]:text-[13px] min-[720px]:h-12 min-[720px]:px-8 min-[720px]:text-[13.5px] [&_span]:size-6 [&_span_svg]:size-3.5"
+            : "h-11 w-full rounded-[16px] text-[12px] min-[720px]:h-14 min-[720px]:text-[14.5px]",
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-7 items-center justify-center rounded-[9px] bg-accent-soft [&_svg]:size-4"
         >
-          Add {noun}
-        </Button>
-      </div>
+          <PlusIcon />
+        </span>
+        {compact ? `${noun[0].toUpperCase()}${noun.slice(1)}` : `Add ${noun}`}
+      </button>
     );
+    return compact ? button : <div className="px-3 py-2.5">{button}</div>;
   }
+  if (part === "trigger") return null;
+
+  const value = readEntryNumber(number);
+  // What will be added, following the Number field as you change it.
+  const label =
+    value === undefined
+      ? undefined
+      : season !== undefined
+        ? `S${season} · E${value}`
+        : `${noun[0].toUpperCase()}${noun.slice(1)} ${value}`;
+  const { done } = progressWords(type);
+  const unmarked = done === "read" ? "unread" : `not ${done}`;
+  const heading =
+    season !== undefined ? `Add ${noun} to ${groupName}` : `Add ${noun}`;
+  // The small names on the chips of what was added in this sitting.
+  const chip = (text: string) =>
+    noun === "chapter" ? text.replace("Chapter ", "Ch. ") : text;
+  // Steps by the last place written, as Add does: 552.2 after 552.1.
+  const step = (direction: 1 | -1) => {
+    if (value === undefined) return setNumber("1");
+    const places = String(value).split(".")[1]?.length ?? 0;
+    const by = 1 / 10 ** places;
+    const next = Math.round((value + direction * by) * 100) / 100;
+    setNumber(String(Math.max(direction < 0 ? 1 : 0, next)));
+  };
+  const field =
+    "rounded-[12px] bg-raised shadow-[inset_0_0_0_1px_var(--border)] transition-shadow duration-(--dur-fast) focus-within:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] motion-reduce:transition-none";
+  const stepper =
+    "flex h-9 w-10 shrink-0 items-center justify-center rounded-[9px] bg-hover text-secondary transition-colors duration-(--dur-fast) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-[34px] [&_svg]:size-3.5";
 
   return (
     <form
       noValidate
       onSubmit={submit}
       onKeyDown={(event) => event.key === "Escape" && close()}
-      aria-label={`Add ${noun}: ${groupName}`}
-      className="my-2 flex flex-col gap-3 rounded-md bg-hover p-3"
+      role="group"
+      aria-labelledby={`${formId}-title`}
+      className="mb-2 rounded-[16px] bg-accent-soft p-3.5 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] min-[720px]:p-4"
     >
-      <div className="grid gap-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
-        <Field
-          label="Number"
-          inputMode="decimal"
-          autoFocus
-          value={number}
-          onChange={(event) => setNumber(event.target.value.trim())}
-          error={error}
-        />
-        <Field
-          label="Title (optional)"
-          maxLength={160}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-        />
+      <div className="mb-3.5 flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-raised text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] [&_svg]:size-4"
+        >
+          <PlusIcon />
+        </span>
+        <h3
+          id={`${formId}-title`}
+          className="min-w-0 flex-1 truncate text-[15px] font-bold text-accent-hover"
+        >
+          {heading}
+        </h3>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={close}
+          className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-muted transition-colors duration-(--dur-fast) outline-none hover:bg-raised/70 focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-8 [&_svg]:size-4"
+        >
+          <CloseIcon />
+        </button>
       </div>
-      <div className="flex items-center gap-2">
-        <p role="status" className="min-w-0 flex-1 text-caption text-secondary">
-          {added}
+
+      <div className="flex flex-col gap-3 min-[720px]:flex-row min-[720px]:items-end">
+        <div className="min-[720px]:w-[172px] min-[720px]:shrink-0">
+          <label
+            htmlFor={`${formId}-number`}
+            className="mb-1.5 block text-[12.5px] font-semibold text-secondary"
+          >
+            Number
+          </label>
+          <div className={cn("flex h-11 items-center px-1", field)}>
+            <button
+              type="button"
+              aria-label="Decrease number"
+              onClick={() => step(-1)}
+              className={stepper}
+            >
+              <MinusIcon />
+            </button>
+            <input
+              id={`${formId}-number`}
+              inputMode="decimal"
+              autoFocus
+              value={number}
+              onChange={(event) => setNumber(event.target.value.trim())}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${formId}-error` : undefined}
+              className="min-w-0 flex-1 bg-transparent text-center text-base font-semibold text-primary tabular-nums outline-none"
+            />
+            <button
+              type="button"
+              aria-label="Increase number"
+              onClick={() => step(1)}
+              className={stepper}
+            >
+              <PlusIcon />
+            </button>
+          </div>
+          {error && (
+            <p
+              id={`${formId}-error`}
+              role="alert"
+              className="mt-1.5 text-caption text-danger"
+            >
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <label
+            htmlFor={`${formId}-title-field`}
+            className="mb-1.5 block text-[12.5px] font-semibold text-secondary"
+          >
+            Title <span className="font-medium text-muted">(optional)</span>
+          </label>
+          <div className={cn("h-11", field)}>
+            <input
+              id={`${formId}-title-field`}
+              maxLength={160}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder={
+                noun === "chapter" ? "e.g. The Final Test" : "e.g. Finale"
+              }
+              className="size-full min-w-0 rounded-[12px] bg-transparent px-3.5 text-base font-medium text-primary outline-none placeholder:text-muted min-[720px]:text-[15px]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3.5 flex flex-col-reverse gap-3 min-[720px]:flex-row min-[720px]:items-center">
+        <p
+          aria-live="polite"
+          className="flex min-w-0 flex-1 items-start gap-1.5 text-[12.5px] text-secondary max-[720px]:justify-center max-[720px]:text-center [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
+        >
+          <span aria-hidden="true" className="max-[720px]:hidden">
+            <InfoIcon />
+          </span>
+          <span>
+            {label ? (
+              <>
+                Adds <b className="font-semibold text-accent-hover">{label}</b>{" "}
+                as {unmarked}.
+              </>
+            ) : (
+              <>Enter a number such as 12 or 12.1.</>
+            )}
+            <span className="max-[720px]:hidden">
+              {" "}
+              The form stays open for the next one.
+            </span>
+          </span>
         </p>
-        <Button variant="secondary" onClick={close}>
+        <Button
+          variant="secondary"
+          onClick={close}
+          className="h-[46px] min-h-0 w-full rounded-[12px] bg-raised px-4 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--border)] hover:bg-hover min-[720px]:h-10 min-[720px]:w-auto"
+        >
           Done
         </Button>
-        <Button type="submit">Add</Button>
+        <Button
+          type="submit"
+          disabled={value === undefined}
+          className="h-[46px] min-h-0 w-full rounded-[12px] px-[18px] text-sm font-semibold focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-4"
+        >
+          <span aria-hidden="true" className="max-[720px]:hidden">
+            <PlusIcon />
+          </span>
+          Add {noun}
+        </Button>
       </div>
+
+      {added.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed border-accent/30 pt-3 text-[12.5px] text-secondary">
+          Just added
+          {added.map((text) => (
+            <span
+              key={text}
+              className="inline-flex h-6 items-center gap-1 rounded-full bg-raised px-[9px] text-xs font-semibold text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] [&_svg]:size-3"
+            >
+              <CheckIcon />
+              {chip(text)}
+            </span>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

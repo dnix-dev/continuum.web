@@ -15,6 +15,8 @@ import {
   type Errors,
 } from "./validation";
 
+const LINK = "rounded-sm text-accent underline underline-offset-2";
+
 export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +29,11 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
       name: name.trim() ? undefined : "Enter your name.",
       email: validateEmail(email),
       password: validatePassword(password),
-      confirm: confirm === password ? undefined : "Passwords don't match.",
+      confirm: !confirm
+        ? "Enter your password again."
+        : confirm === password
+          ? undefined
+          : "Passwords don't match.",
     };
     // Rendered first, so the focused field already points at its message.
     flushSync(() => setErrors(next));
@@ -66,6 +72,12 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         label="Password"
         name="password"
         autoComplete="new-password"
+        // Only once the password is refused; the error already gives the length.
+        hint={
+          errors.password
+            ? "There is no password reset, so keep it somewhere safe."
+            : undefined
+        }
         value={password}
         onChange={(event) => setPassword(event.target.value)}
         error={errors.password}
@@ -81,6 +93,18 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
       <Button type="submit" disabled={busy !== null}>
         {busy === "form" ? "Creating account…" : "Create account"}
       </Button>
+      {/* In a new tab, so what's typed isn't lost. */}
+      <p className="text-center text-caption text-pretty text-secondary">
+        By creating an account you agree to the{" "}
+        <a href="/terms" target="_blank" className={LINK}>
+          Terms
+        </a>{" "}
+        and the{" "}
+        <a href="/privacy" target="_blank" className={LINK}>
+          Privacy notice
+        </a>
+        .
+      </p>
     </form>
   );
 }

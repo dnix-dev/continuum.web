@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { PlusIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { MAX_ENTRIES } from "@/lib/customMedia";
 import type { Entry, FilmDetails } from "@/types/media";
@@ -13,6 +14,7 @@ import { useAboveKeyboard } from "./useAboveKeyboard";
 const KINDS = [
   { value: "movie", label: "Movie" },
   { value: "short", label: "Short film" },
+  { value: "special", label: "Special" },
 ] as const;
 
 /** A release left out of the list: searched for, or typed in. */
@@ -82,7 +84,10 @@ export function AddMovie({
     setErrors(next);
     if (next.title || next.year) return;
 
-    add(name, year || undefined, { isShort: kind === "short" });
+    add(name, year || undefined, {
+      isShort: kind === "short",
+      isSpecial: kind === "special",
+    });
     setTitle("");
     setYear("");
     setKind("movie");
@@ -90,16 +95,22 @@ export function AddMovie({
 
   if (!open) {
     return (
-      <div className="px-2 py-2">
-        <Button
+      <div className="px-0 pt-2.5 pb-1">
+        <button
           ref={trigger}
-          variant="secondary"
-          className="w-full"
+          type="button"
           aria-label={`Add missing or unlisted: ${groupName}`}
           onClick={start}
+          className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[16px] border-[1.5px] border-dashed border-accent/30 bg-transparent text-[12px] font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:h-14 min-[720px]:text-[14.5px]"
         >
+          <span
+            aria-hidden="true"
+            className="flex size-7 items-center justify-center rounded-[9px] bg-accent-soft [&_svg]:size-4"
+          >
+            <PlusIcon />
+          </span>
           Add missing or unlisted
-        </Button>
+        </button>
       </div>
     );
   }

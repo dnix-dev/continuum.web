@@ -1,12 +1,12 @@
-import { Dialog } from "@base-ui/react/dialog";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/lib/cn";
+import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
 import type { TitleInfo } from "@/lib/titleInfo";
 import { Poster } from "./Poster";
 import { FactGrid } from "./FactGrid";
 import { Overview } from "./Overview";
 import { SourceLink } from "./SourceLink";
+import { PlayIcon } from "@/components/ui/icons";
 
 export function InfoBody({
   info,
@@ -48,9 +48,14 @@ export function InfoBody({
       ) : (
         <dl className="flex flex-col divide-y divide-border">
           {info.facts.map(({ label, value }) => (
-            <div key={label} className="flex gap-3 py-2">
-              <dt className="w-32 shrink-0 text-secondary">{label}</dt>
-              <dd className="min-w-0 font-medium break-words">{value}</dd>
+            <div
+              key={label}
+              className="flex min-h-11 items-center justify-between gap-4 py-2"
+            >
+              <dt className="shrink-0 text-secondary">{label}</dt>
+              <dd className="min-w-0 text-right font-semibold break-words text-primary">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
@@ -59,7 +64,6 @@ export function InfoBody({
   );
 }
 
-/** Escape, a backdrop tap and focus are handled by Base UI. */
 export function TitleInfoDialog({
   open,
   onOpenChange,
@@ -68,6 +72,7 @@ export function TitleInfoDialog({
   info,
   onRetry,
   withPoster,
+  trailer,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -77,81 +82,70 @@ export function TitleInfoDialog({
   onRetry: () => void;
   /** For a film in a list; a title's page already shows its poster. */
   withPoster?: boolean;
+  /** A link to the trailer, when there is one. */
+  trailer?: string | null;
 }) {
+  if (!open) return null;
   const poster = withPoster ? info?.posterUrl : undefined;
-  // For a film from 640px: the poster fills the left side, and only the words
-  // beside it scroll. On phones the whole window scrolls.
-  const column = withPoster && "sm:col-start-2 sm:px-5";
-  const art = "sm:col-start-1 sm:row-span-3 sm:row-start-1 sm:size-full";
-  return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-30 bg-backdrop" />
-        <Dialog.Popup
-          className={cn(
-            "fixed top-1/2 left-1/2 z-30 flex max-h-[85dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto overscroll-contain rounded-lg bg-raised p-5 shadow-lg",
-            // A set size from the start, so it doesn't jump on loading.
-            withPoster &&
-              "sm:grid sm:h-[min(30rem,85dvh)] sm:w-[min(46rem,calc(100vw-2rem))] sm:grid-cols-[min(20rem,45%)_minmax(0,1fr)] sm:grid-rows-[auto_minmax(0,1fr)_auto] sm:gap-x-0 sm:overflow-hidden sm:p-0",
-          )}
+  // The picture fills the side of the panel (the top of a phone's sheet); a
+  // blank one stands in while loading, so the panel never changes size.
+  const media = !withPoster ? undefined : poster ? (
+    <Poster id={sourceId} title={title} src={poster} className="rounded-none" />
+  ) : info === undefined ? (
+    <Skeleton className="rounded-none" />
+  ) : (
+    <Poster id={sourceId} title={title} className="rounded-none" />
+  );
+
+  // The trailer is a round button over the picture's top-right corner; on a phone the
+  // close button is there, so it takes the bottom-right one.
+  const withTrailer =
+    media && trailer ? (
+      // The modal sizes its direct child to the whole picture, so the link
+      // goes inside a wrapper that does the same.
+      <div className="relative [&>:first-child]:size-full">
+        {media}
+        <a
+          href={trailer}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch the trailer for ${title}, opens in a new tab`}
+          className="absolute right-3 bottom-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-semibold text-on-accent shadow-(--shadow-deck-pill) transition-[background-color,color,translate] duration-150 ease-out outline-none hover:-translate-y-px hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:top-3 sm:bottom-auto [&_svg]:size-3.5"
         >
-          <Dialog.Title
-            className={cn(
-              "text-title font-semibold break-words",
-              column,
-              withPoster && "sm:pt-5",
-            )}
-          >
-            {title}
-          </Dialog.Title>
-          {poster ? (
-            <Poster
-              id={sourceId}
-              title={title}
-              src={poster}
-              className={cn("w-36 self-center rounded-md sm:rounded-none", art)}
-            />
-          ) : (
-            withPoster &&
-            (info === undefined ? (
-              <Skeleton className={cn("hidden sm:block", art)} />
-            ) : (
-              <Poster
-                id={sourceId}
-                title={title}
-                className={cn("hidden rounded-none sm:inline-flex", art)}
-              />
-            ))
-          )}
-          <div
-            // Focusable, so a keyboard can scroll it.
-            tabIndex={withPoster ? 0 : undefined}
-            role={withPoster ? "group" : undefined}
-            aria-label={withPoster ? `About ${title}` : undefined}
-            className={cn(
-              "flex flex-col gap-3",
-              column,
-              withPoster && "sm:overflow-y-auto sm:overscroll-contain",
-            )}
-          >
-            <InfoBody info={info} onRetry={onRetry} />
-          </div>
-          <div
-            className={cn(
-              "flex shrink-0 items-center justify-between gap-3",
-              column,
-              withPoster && "sm:pb-5",
-            )}
-          >
-            <SourceLink sourceId={sourceId} />
-            <Dialog.Close
-              render={<Button variant="secondary" className="ml-auto" />}
-            >
-              Close
-            </Dialog.Close>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+          <PlayIcon />
+          Trailer
+        </a>
+      </div>
+    ) : (
+      media
+    );
+
+  return (
+    <Modal
+      size={withPoster ? "lg" : "md"}
+      title={title}
+      media={withTrailer}
+      onClose={() => onOpenChange(false)}
+      footerStart={<SourceLink sourceId={sourceId} />}
+      footer={
+        <Button
+          variant="soft"
+          className={MODAL_BUTTON}
+          onClick={() => onOpenChange(false)}
+        >
+          Close
+        </Button>
+      }
+    >
+      <div
+        // Focusable, so a keyboard can scroll it.
+        tabIndex={withPoster ? 0 : undefined}
+        role={withPoster ? "group" : undefined}
+        aria-label={withPoster ? `About ${title}` : undefined}
+        className="flex flex-col gap-3"
+      >
+        <InfoBody info={info} onRetry={onRetry} />
+      </div>
+    </Modal>
   );
 }

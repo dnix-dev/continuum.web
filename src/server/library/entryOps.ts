@@ -28,8 +28,10 @@ type EntryOpType =
   | "setShort"
   | "setPosition"
   | "setEntryNote"
+  | "setEntryTag"
   | "removeEntry"
-  | "restoreEntry";
+  | "restoreEntry"
+  | "restoreHidden";
 export type EntryOp = Extract<LibraryOp, { type: EntryOpType }>;
 
 const yearOf = (date?: string) => (date ? Number(date.slice(0, 4)) : null);
@@ -120,28 +122,45 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       const added: Entry = {
         id: op.entryId,
         title: op.title,
-        releaseDate: op.year,
+        releaseDate: op.date ?? op.year,
         number: rows.length + 1,
         watched: false,
       };
       const index = insertByYear(entries, added).indexOf(added);
+      // Adding a film that was removed replaces its hidden row.
+      if (op.tmdbId) {
+        await tx.userEntry.deleteMany({
+          where: {
+            itemId: item.id,
+            hidden: true,
+            catalogEntryId: null,
+            tmdbId: op.tmdbId,
+          },
+        });
+      }
       await tx.userEntry.create({
         data: {
           id: added.id,
           itemId: item.id,
           title: added.title,
           number: added.number,
-          releaseYear: yearOf(op.year),
+          releaseYear: yearOf(op.date ?? op.year),
+          releaseDate: op.date ? new Date(op.date) : null,
+          // A film from the source's list has no added date, so it reads as
+          // one that was there from the start.
+          addedAt: op.fromSource ? null : new Date(),
           isShort: op.isShort,
+          isSpecial: op.isSpecial,
           tmdbId: op.tmdbId,
           runtime: op.runtime,
           sortKey: await keyAt(tx, item.id, rows, index),
         },
       });
-      // A movie with a second release becomes a collection, for this user.
+      // A movie with a second release becomes a collection, for this user. The
+      // time is kept so the collection shows under "Newly added".
       await tx.libraryItem.update({
         where: { id: item.id },
-        data: { type: "COLLECTION" },
+        data: { type: "COLLECTION", entriesAddedAt: new Date() },
       });
       break;
     }
@@ -170,6 +189,8 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       if (!isMovieType(type)) throw new NotAllowed("not a movie list");
       await writeRow(tx, item.id, findRow(rows, op.entryId), {
         isShort: op.isShort,
+        // Choosing movie or short says it is no longer a special.
+        isSpecial: false,
       });
       break;
 
@@ -195,17 +216,43 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       });
       break;
 
+    case "setEntryTag":
+      // A collection's films are tagged; other titles are tagged as a whole.
+      if (type !== "collection") throw new NotAllowed("not a collection");
+      await writeRow(tx, item.id, findRow(rows, op.entryId), {
+        tag: op.tag || null,
+      });
+      break;
+
     case "removeEntry": {
       const row = findRow(rows, op.entryId);
       if (rows.length <= 1) throw new NotAllowed("the last entry stays");
       // Catalog entries are hidden; the user's own are really deleted.
       if (row.catalog) {
         await writeRow(tx, item.id, row, { hidden: true });
+      } else if (row.user?.tmdbId) {
+        // A film from TMDB is kept as a hidden row, so a check can offer it back.
+        await tx.userEntry.update({
+          where: { id: row.user.id },
+          data: { hidden: true },
+        });
       } else {
         await tx.userEntry.delete({ where: { id: row.user!.id } });
       }
       break;
     }
+
+    case "restoreHidden":
+      // Only this title's own hidden rows, by the source entries they cover.
+      await tx.userEntry.updateMany({
+        where: {
+          itemId: item.id,
+          hidden: true,
+          catalogEntryId: { in: op.entryIds },
+        },
+        data: { hidden: false },
+      });
+      break;
 
     case "restoreEntry": {
       const { entry, index } = op;
@@ -234,6 +281,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           positionMinutes: entry.position,
           positionAt: entry.positionAt ? new Date(entry.positionAt) : null,
           note: entry.note,
+          tag: entry.tag,
           watched: entry.watched,
           watchedAt: entry.watchedAt ? new Date(entry.watchedAt) : null,
           sortKey: await keyAt(tx, item.id, rows, Math.min(index, rows.length)),

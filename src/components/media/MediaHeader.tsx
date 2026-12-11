@@ -1,88 +1,316 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { StatusMark } from "@/components/ui/StatusMark";
-import { progressWords, titleLastInfo } from "@/lib/entries";
+import { StatusPill } from "@/components/ui/StatusPill";
+import {
+  BookIcon,
+  ChevronLeftIcon,
+  DoneIcon,
+  PlusIcon,
+  TvIcon,
+} from "@/components/ui/icons";
+import { useLibrary } from "@/context/LibraryProvider";
+import { useView } from "@/context/ViewProvider";
+import { cn } from "@/lib/cn";
+import { groupsOf, inGroup } from "@/lib/membership";
+import {
+  lastChangedInfo,
+  lastChangedLabel,
+  progressWords,
+} from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
+import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
+import { EditableTitle } from "@/components/ui/EditableTitle";
+import { GroupsPopup } from "./GroupsPopup";
 import { Poster } from "./Poster";
 import { PosterButton } from "./PosterButton";
+import { PosterViewer } from "./PosterViewer";
+import { groupPill } from "@/components/group/groupPill";
+import { SourceLink, sourceTarget } from "./SourceLink";
 import { TitleDetails } from "./TitleDetails";
-import { TitleInfoButton } from "./TitleInfoButton";
-import { useWideScreen } from "./useWideScreen";
 
+/** A book for reading, a screen for watching, a tick for the rest. */
+function ProgressIcon({ done }: { done: string }) {
+  if (done === "read") return <BookIcon />;
+  if (done === "watched") return <TvIcon />;
+  return <DoneIcon />;
+}
+
+/**
+ * The top of a title's page, as one card: the poster, then the name, where it
+ * stands and how far along, and what its source says. On a phone the poster
+ * sits beside the name and the rest runs the full width under them.
+ */
 export function MediaHeader({
   item,
   menu,
+  checkButton,
   onAddPoster,
+  onAddToGroup,
+  onRemoveFromGroup,
+  from,
+  tagControl,
+  sourceControl,
 }: {
   item: MediaItem;
   menu?: ReactNode;
+  /** Checks the source for new episodes; only where that can be done. */
+  checkButton?: ReactNode;
   /** Opens the poster choices, from the poster itself. */
   onAddPoster?: () => void;
+  /** Adds the title to a group: from the groups pill, or "Add to group" when it has none. */
+  onAddToGroup?: () => void;
+  /** Takes the title out of one of its groups, from the groups pill. */
+  onRemoveFromGroup?: (groupId: string) => void;
+  /** The group the title was opened from: the back pill goes there. */
+  from?: string;
+  /** The title's tag, beside its status: a menu. Not for a collection's films. */
+  tagControl?: ReactNode;
+  /** Where it is watched or read, beside its status. */
+  sourceControl?: ReactNode;
 }) {
+  const total = item.entries.length;
   const watched = item.entries.filter((entry) => entry.watched).length;
-  const note = titleLastInfo(item);
+  const words = progressWords(item.type);
+  const note = lastChangedInfo(item, true);
+  const fullNote = lastChangedInfo(item);
+  const lead = lastChangedLabel(item);
+  const { groups, library, renameTitle, updateDetails } = useLibrary();
+  const [enlarged, setEnlarged] = useState(false);
+  // Renamed where the title stands. A name another title of its type has is
+  // refused; a title you added keeps its year.
+  const rename = (next: string) => {
+    const taken = library.some(
+      (other) =>
+        other.id !== item.id &&
+        other.type === item.type &&
+        other.title.toLowerCase() === next.toLowerCase(),
+    );
+    if (taken) return "That's already in your library.";
+    if (item.custom) updateDetails(item.id, next, item.year);
+    else renameTitle(item.id, next);
+    return undefined;
+  };
 
-  // Beside that poster the details are written out, so none are asked for twice.
-  const wide = useWideScreen();
+  const { showView } = useView();
+  // The groups the title is in, by name; a group that no longer exists is left out.
+  const memberGroups = groupsOf(item).flatMap((id) =>
+    groups[id] ? [{ id, name: groups[id] }] : [],
+  );
+  const backGroup =
+    from && groups[from] ? { id: from, name: groups[from] } : undefined;
+  // Back to the group the title was opened from, and only then.
+  const backPill = backGroup && (
+    <a
+      href={viewToHash({ name: "group", id: backGroup.id })}
+      aria-label={`Back to ${backGroup.name}`}
+      title={backGroup.name}
+      // Below 1024px the groups pill stands in for it: its rows open each.
+      className={cn(groupPill, "max-lg:hidden")}
+    >
+      <ChevronLeftIcon />
+      <span className="max-w-[180px] truncate">{backGroup.name}</span>
+    </a>
+  );
+  // Every group the title is in, and the way into another.
+  const groupsPill = (memberGroups.length > 0 || onAddToGroup) && (
+    <GroupsPopup
+      title={item.title}
+      groups={memberGroups.map((group) => ({
+        ...group,
+        items: library.filter((other) => inGroup(other, group.id)),
+      }))}
+      onOpen={(id) => showView({ name: "group", id })}
+      onLeave={onRemoveFromGroup}
+      onAdd={onAddToGroup}
+    />
+  );
+  const grouping =
+    backPill || groupsPill ? (
+      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {backPill}
+        {groupsPill}
+      </span>
+    ) : undefined;
 
   return (
-    <header className="flex items-start gap-3 sm:gap-4">
-      <div className="relative flex self-stretch lg:self-start">
+    <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-1 rounded-[20px] border border-border bg-surface p-3 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
+      <div
+        className={cn(
+          "relative self-start min-[720px]:max-h-[320px]",
+          // On a phone the poster is the only thing on the left: it spans the
+          // title, the description and the tiles, which all sit to its right.
+          item.sourceId && "max-[720px]:row-span-3",
+          "min-[720px]:min-h-[252px] min-[720px]:self-stretch",
+        )}
+      >
         <Poster
           id={item.id}
           title={item.title}
           src={item.posterUrl}
-          // On phones as tall as the text beside it, trimming its sides if it
-          // must; from 1024px a full-size poster.
-          className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md lg:aspect-2/3 lg:w-60 lg:text-large-title"
+          className="aspect-2/3 w-full rounded-[14px] object-top text-large-title shadow-[0_8px_24px_rgb(28_24_48/0.18)] min-[720px]:absolute min-[720px]:inset-0 min-[720px]:aspect-auto min-[720px]:size-full"
         />
         {onAddPoster && (
-          // The whole poster is the button.
+          // The whole poster is the button: it shows the poster larger, and the
+          // pencil on it opens the choices.
           <PosterButton
             key={item.id}
             hasPoster={Boolean(item.posterUrl)}
             onOpen={onAddPoster}
+            onEnlarge={() => setEnlarged(true)}
+            className="[&>button:first-child]:rounded-[14px]"
+          />
+        )}
+        {enlarged && item.posterUrl && (
+          <PosterViewer
+            title={item.title}
+            src={item.posterUrl}
+            onClose={() => setEnlarged(false)}
+            onChange={
+              onAddPoster &&
+              (() => {
+                setEnlarged(false);
+                onAddPoster();
+              })
+            }
           />
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col items-start justify-center self-stretch lg:justify-start">
-        {/* Smaller on phones, where it shares the line with the poster. */}
-        <h1 className="text-title font-semibold text-balance break-words sm:text-large-title">
-          {item.title}
-        </h1>
-        <p className="text-secondary">
-          {typeLabel(item.type)}
-          {item.year && ` · ${item.year}`}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Badge className="gap-1.5 pl-1">
-            <StatusMark status={statusOf(item.entries)} size="sm" />
-            {watched} of {item.entries.length} {progressWords(item.type).done}
-          </Badge>
-          {item.tag && <Badge>{item.tag}</Badge>}
-          {item.custom && <Badge>Added by you</Badge>}
+
+      {/* One column beside the poster on a desktop, so the foot can sit at its
+          bottom; on a phone its two parts are grid items of their own. */}
+      <div className="contents min-[720px]:flex min-[720px]:min-w-0 min-[720px]:flex-col">
+        <div className="flex min-w-0 flex-col">
+          <div className="flex items-start gap-2">
+            <EditableTitle
+              name={item.title}
+              label={`Rename ${item.title}`}
+              onSave={rename}
+              marquee
+              pencilOnDoubleTap
+              className="text-base leading-6 font-bold tracking-tight min-[720px]:text-xl min-[720px]:leading-7 min-[1128px]:text-[22px] min-[1128px]:leading-8"
+            />
+            {/* Check updates and the menu: two buttons that never wrap. */}
+            {(checkButton || menu) && (
+              <div className="flex flex-none shrink-0 items-start gap-2">
+                {checkButton}
+                {menu}
+              </div>
+            )}
+          </div>
+          <div className="mt-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 max-[720px]:mt-1 max-[720px]:gap-x-2">
+            <p className="text-[12px] text-secondary min-[720px]:text-[14.5px]">
+              {typeLabel(item.type)}
+              {item.year && ` · ${item.year}`}
+            </p>
+            {grouping && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="size-1 rounded-full bg-border max-[720px]:hidden"
+                />
+                <span className="min-w-0">{grouping}</span>
+              </>
+            )}
+          </div>
+          {/* One line, never wrapped: the source's name gives way first. */}
+          <div className="mt-1.5 flex min-w-0 flex-nowrap items-center gap-x-3 *:shrink-0">
+            <StatusPill
+              status={statusOf(item.entries)}
+              size="md"
+              className="max-[720px]:h-[18px] max-[720px]:px-1.5 max-[720px]:text-[10px] max-[720px]:[&_svg]:size-2"
+            />
+            {/* A single movie is one film, so "0 of 1" says nothing. */}
+            {total > 0 && item.type !== "movie" && (
+              <div className="flex min-w-0 shrink! items-center gap-2.5">
+                <div
+                  role="progressbar"
+                  aria-label={`${watched} of ${total} ${words.done}`}
+                  aria-valuemin={0}
+                  aria-valuemax={total}
+                  aria-valuenow={watched}
+                  className="h-1.5 w-[60px] min-w-4 shrink overflow-hidden rounded-[3px] bg-border min-[720px]:w-[140px]"
+                >
+                  <div
+                    className="h-full rounded-[3px] bg-accent"
+                    style={{ width: `${(watched / total) * 100}%` }}
+                  />
+                </div>
+                <span className="text-[11px] font-semibold whitespace-nowrap text-secondary min-[720px]:text-[13px]">
+                  {watched} of {total}
+                  <span className="max-[720px]:hidden"> {words.done}</span>
+                </span>
+              </div>
+            )}
+            {sourceControl && (
+              <span className="flex min-w-0 shrink! items-center">
+                {sourceControl}
+              </span>
+            )}
+            {tagControl}
+            {item.custom && <Badge>Added by you</Badge>}
+          </div>
+          {/* One line of small print; left out beside a phone's poster. */}
+          {(note || item.addedAt || sourceTarget(item.sourceId)) && (
+            <div className="mt-1.5 flex items-baseline gap-4 text-[12.5px] text-secondary max-[720px]:hidden">
+              <p
+                title={[
+                  fullNote,
+                  item.addedAt &&
+                    `Added to library on ${new Date(item.addedAt).toLocaleDateString("en-US", { dateStyle: "medium" })}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                className="flex min-w-0 items-center gap-4"
+              >
+                {note && (
+                  <span className="inline-flex min-w-0 items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+                    <ProgressIcon done={words.done} />
+                    <span className="truncate">
+                      {lead && note?.startsWith(lead) ? (
+                        <>
+                          <strong className="font-semibold text-primary">
+                            {lead}
+                          </strong>
+                          {note.slice(lead.length)}
+                        </>
+                      ) : (
+                        note
+                      )}
+                    </span>
+                  </span>
+                )}
+                {item.addedAt && (
+                  <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0">
+                    <PlusIcon />
+                    <span className="sr-only">Added</span>
+                    <time dateTime={new Date(item.addedAt).toISOString()}>
+                      {new Date(item.addedAt).toLocaleDateString("en-US", {
+                        dateStyle: "medium",
+                      })}
+                    </time>
+                  </span>
+                )}
+                {sourceTarget(item.sourceId) && (
+                  <SourceLink
+                    sourceId={item.sourceId}
+                    className="min-h-0 shrink-0 text-[12.5px] whitespace-nowrap"
+                  />
+                )}
+              </p>
+            </div>
+          )}
         </div>
-        {note && <p className="mt-3 text-caption text-secondary">{note}</p>}
-        {item.sourceId &&
-          (wide ? (
-            <TitleDetails
-              key={item.id}
-              itemId={item.id}
-              sourceId={item.sourceId}
-            />
-          ) : (
-            <TitleInfoButton
-              itemId={item.id}
-              title={item.title}
-              sourceId={item.sourceId}
-            />
-          ))}
+
+        {item.sourceId && (
+          <div className="col-span-2 flex min-w-0 flex-col max-[720px]:contents min-[720px]:flex-1">
+            <TitleDetails key={item.id} itemId={item.id} />
+          </div>
+        )}
       </div>
-      {menu}
     </header>
   );
 }

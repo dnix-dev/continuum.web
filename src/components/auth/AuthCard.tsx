@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { useCallback, useRef, useState } from "react";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { signInWithGoogle } from "@/lib/authActions";
 import { DemoButton } from "./DemoButton";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
 import type { AuthFormProps, Busy } from "./types";
+import type { AuthTab } from "./openAuth";
+import { useOpenAuth } from "./useOpenAuth";
 import { useReturnError } from "./useReturnError";
 
 const TABS = [
@@ -16,13 +18,19 @@ const TABS = [
 ] as const;
 
 export function AuthCard({ google }: { google: boolean }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("sign-in");
+  const [tab, setTab] = useState<AuthTab>("sign-in");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
   // `null` until the form reports something of its own.
   const [formError, setError] = useState<string | null>(null);
   const returnError = useReturnError();
   const error = formError ?? returnError;
+  const card = useRef<HTMLElement>(null);
+  const show = useCallback((next: AuthTab) => {
+    setTab(next);
+    setError("");
+  }, []);
+  useOpenAuth(card, show);
 
   const run: AuthFormProps["run"] = async (source, action) => {
     setBusy(source);
@@ -40,16 +48,21 @@ export function AuthCard({ google }: { google: boolean }) {
 
   return (
     <section
+      ref={card}
       id="sign-in"
+      // So "Skip the examples" moves the keyboard here too.
+      tabIndex={-1}
       aria-label="Sign in or sign up"
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg bg-surface p-5 shadow-md sm:p-6"
+      // The same shell as the demo cards below it: surface, hairline border, wide
+      // soft shadow. The fields are quiet fills with no outline, like the
+      // library card's search box.
+      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card outline-hidden sm:p-6"
     >
-      <SegmentedControl
-        name="auth-tab"
-        options={TABS}
+      <SegmentedTabs
+        aria-label="Choose a form"
+        items={TABS.map((one) => ({ ...one, disabled: busy !== null }))}
         value={tab}
-        disabled={busy !== null}
-        onChange={(value) => {
+        onValueChange={(value) => {
           setTab(value);
           setError("");
         }}
@@ -77,7 +90,13 @@ export function AuthCard({ google }: { google: boolean }) {
         </p>
       )}
       <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
-      <DemoButton disabled={busy !== null} />
+      {/* A way to look around first, without an account. */}
+      <div className="flex flex-col gap-2 border-t border-border pt-4">
+        <DemoButton variant="soft" className="w-full" />
+        <p className="text-center text-caption text-secondary">
+          No sign-up. A sample library, removed after a day.
+        </p>
+      </div>
     </section>
   );
 }

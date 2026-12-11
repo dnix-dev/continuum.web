@@ -1,9 +1,10 @@
-import { cn } from "@/lib/cn";
+import { Marquee } from "@/components/ui/Marquee";
 import { listHeading } from "@/lib/entries";
 import { RANGE_SIZE, toRanges, watchedCount } from "@/lib/ranges";
 import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
-import { EntryRows, type EntriesProps } from "./EntryRows";
+import { EntryBody } from "./EntryBody";
+import type { EntriesProps } from "./EntryRows";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
 import { statusOf } from "@/lib/status";
 
@@ -14,8 +15,9 @@ export function GroupedEntries(props: EntriesProps) {
 
   if (entries.length <= RANGE_SIZE) {
     return (
-      <EntryRows
+      <EntryBody
         {...props}
+        scope={entries}
         entries={newestFirst ? entries.toReversed() : entries}
       />
     );
@@ -33,25 +35,31 @@ export function GroupedEntries(props: EntriesProps) {
   if (newestFirst) order.reverse();
 
   return (
-    <ul className="pl-2">
-      {order.map((index, position) => {
+    <ul>
+      {order.map((index) => {
         const range = ranges[index];
         const shown = newestFirst ? range.toReversed() : range;
         // Lowest to highest, since rows can be rearranged.
         const numbers = range.map((entry) => entry.number ?? 0);
-        const title = `${unit} ${Math.min(...numbers)}–${Math.max(...numbers)}`;
+        const span = `${Math.min(...numbers)}–${Math.max(...numbers)}`;
+        const title = `${unit} ${span}`;
         return (
-          // Newest first puts the add button above the list, so the first
-          // range has no line between them.
-          <li
-            key={index}
-            className={cn(
-              "border-border",
-              !(newestFirst && position === 0) && "border-t",
-            )}
-          >
+          <li key={index}>
             <DisclosureGroup
-              title={title}
+              title={
+                // One line, sliding if long; a phone shortens "Chapters".
+                <Marquee>
+                  {unit === "Chapters" ? (
+                    <>
+                      <span className="max-[719px]:hidden">{unit}</span>
+                      <span className="min-[720px]:hidden">Ch.</span>
+                    </>
+                  ) : (
+                    unit
+                  )}{" "}
+                  {span}
+                </Marquee>
+              }
               headingLevel="h3"
               stacked
               summary={watchedCount(range)}
@@ -68,7 +76,7 @@ export function GroupedEntries(props: EntriesProps) {
                 )
               }
             >
-              <EntryRows {...props} entries={shown} />
+              <EntryBody {...props} scope={entries} entries={shown} />
             </DisclosureGroup>
           </li>
         );

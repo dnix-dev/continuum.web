@@ -1,3 +1,4 @@
+import type { ItemSource } from "@/lib/sources";
 export type BuiltInType =
   | "series"
   | "movie"
@@ -20,17 +21,28 @@ export interface Entry {
   number?: number; // episode, chapter, or order in a collection
   releaseDate?: string; // ISO date; unknown for chapters
   isShort?: boolean; // a short film; films only
+  isSpecial?: boolean; // a special, set when typed in; films only
   tmdbId?: number; // the film on TMDB, when known; films only
   runtime?: number; // minutes; films only
   position?: number; // minutes in, while unwatched; films only
   positionAt?: string; // when that was set
   note?: string;
+  tag?: string; // a collection's films only, such as Original or OVA
+  addedAt?: string; // when a film was added to a collection; none if it was there from the start
+  /** Listed by the online source (an episode or chapter the source has). */
+  fromSource?: boolean;
   watched: boolean; // means "read" for comics and novels
   watchedAt?: string;
 }
 
 /** What a search knows about a film being added. */
-export type FilmDetails = Pick<Entry, "isShort" | "tmdbId" | "runtime">;
+export type FilmDetails = Pick<
+  Entry,
+  "isShort" | "isSpecial" | "tmdbId" | "runtime" | "releaseDate"
+> & {
+  /** From the source's own list (Check for new films), not picked by hand. */
+  fromSource?: boolean;
+};
 
 export interface MediaItem {
   id: string;
@@ -38,9 +50,13 @@ export interface MediaItem {
   title: string;
   year?: number; // may be unknown for your own titles
   custom?: boolean; // added by hand, not from search
-  groupId?: string; // titles that belong together
+  groupId?: string; // the first group the title is in
+  groupIds?: string[]; // every group the title is in
   tag?: string; // "Live action", "Fan-made" and so on
+  source?: ItemSource; // where it is watched or read
+  addedAt?: number; // when it was added to the library, in ms
   updatedAt?: number; // last change, in ms; the sidebar sorts by it
+  newEntriesAt?: number; // when a film was last added to a collection, in ms
   progressAt?: number; // last time something was marked watched or read
   posterUrl?: string; // chosen, uploaded or from the source; else a placeholder
   ownPoster?: boolean; // the user chose it, so it can be reset
@@ -48,6 +64,8 @@ export interface MediaItem {
   rating?: number;
   notes?: string;
   entries: Entry[]; // already in release order
+  /** TMDB ids of films you removed from a collection, so a check can offer them back. */
+  removedFilms?: number[];
 }
 
 export interface SearchResult {
@@ -68,4 +86,5 @@ export interface User {
   email: string;
   image?: string; // avatar, for example from Google
   provider?: "credentials" | "google";
+  joinedAt?: number; // when the account was made, in ms
 }

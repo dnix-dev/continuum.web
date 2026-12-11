@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { External, InfoPage, List, Section } from "@/components/info/InfoPage";
+import { SUPPORT_EMAIL, SUPPORT_LINK } from "@/lib/support";
 
 export const metadata: Metadata = { title: "About · Continuum" };
 
@@ -55,6 +56,18 @@ export default function About() {
           Posters and titles belong to their owners. The information can be
           incomplete or wrong, so you can rename, add and remove entries in your
           own library.
+        </p>
+      </Section>
+      <Section heading="Contact support">
+        <p>
+          Something not working, or a question or idea? Write to{" "}
+          <a
+            href={SUPPORT_LINK}
+            className="rounded-sm break-all text-accent underline underline-offset-2"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          .
         </p>
       </Section>
     </InfoPage>

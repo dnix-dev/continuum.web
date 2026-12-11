@@ -1,0 +1,281 @@
+"use client";
+
+import Link from "next/link";
+import { UnlistedNote } from "@/components/group/UnlistedNote";
+import { Switch } from "@/components/ui/Switch";
+import type { LibraryData } from "@/lib/libraryOps";
+import { useEffect, useId, useState, type RefObject } from "react";
+import {
+  CheckIcon,
+  CopyIcon,
+  LinkIcon,
+  LockIcon,
+  PlusIcon,
+  UnlinkIcon,
+} from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+
+const ring = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
+const primary = cn(
+  ring,
+  "flex items-center justify-center gap-2 rounded-[12px] bg-accent font-semibold text-on-accent hover:bg-accent-hover [&_svg]:size-[17px]",
+);
+
+function Privacy() {
+  return (
+    <p className="mt-3 flex items-start gap-2 text-[12.5px] text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
+      <LockIcon />
+      <span>
+        Your progress and notes stay private. Posters you uploaded or chose are
+        shared with the titles.
+      </span>
+    </p>
+  );
+}
+
+/**
+ * What the share popover and sheet hold: how to make a link, or the link with
+ * Copy and Stop sharing. `sheet` is the phone's larger targets.
+ */
+export function ShareBody({
+  name,
+  token,
+  copyOf,
+  listed,
+  findable,
+  held,
+  blocked,
+  onFindable,
+  withEntries,
+  onWithEntries,
+  imports,
+  followers,
+  sheet,
+  first,
+  onCreate,
+  onStop,
+}: {
+  name: string;
+  token?: string;
+  /** The creator and their link, while this group holds only what theirs does. */
+  copyOf?: { creator: string; token: string };
+  /** The group listed to others instead of this one, if one is. */
+  listed?: LibraryData["unlisted"][string];
+  /** Whether search and presets show it, or only the link reaches it. */
+  findable: boolean;
+  onFindable: (on: boolean) => void;
+  /** Why it can't be listed, if it can't. */
+  held?: "words" | "reported";
+  /** This account may not share. */
+  blocked: boolean;
+  /** Whether followers also get the chapters and episodes typed in. */
+  withEntries: boolean;
+  onWithEntries: (on: boolean) => void;
+  /** How many times people added this group to their library. */
+  imports: number;
+  /** Copies still linked to this one, offered the titles added to it. */
+  followers: number;
+  sheet: boolean;
+  /** The control focus goes to on opening. */
+  first: RefObject<HTMLElement | null>;
+  onCreate: () => Promise<void>;
+  onStop: () => void;
+}) {
+  const [creating, setCreating] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const entriesId = useId();
+  const findableId = useId();
+  const url = token ? `${window.location.origin}/share/${token}` : "";
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      // Clipboard refused (e.g. not a secure page): the link is still shown.
+    }
+  };
+
+  const create = async () => {
+    setCreating(true);
+    await onCreate();
+    setCreating(false);
+  };
+
+  const group = <b className="font-semibold text-primary">{name}</b>;
+
+  if (!token && blocked) {
+    return (
+      <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+        Sharing is turned off for your account.
+      </p>
+    );
+  }
+
+  if (!token && copyOf) {
+    return (
+      <>
+        <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+          Same titles as{" "}
+          <b className="font-semibold text-primary">{copyOf.creator}</b>&apos;s
+          group. Add or remove a title to share your own.
+        </p>
+        <Link
+          ref={first as RefObject<HTMLAnchorElement>}
+          href={`/share/${copyOf.token}`}
+          className={cn(
+            primary,
+            "mt-3 w-full text-[14.5px]",
+            sheet ? "h-12" : "h-11",
+          )}
+        >
+          <LinkIcon />
+          View their shared group
+        </Link>
+      </>
+    );
+  }
+
+  if (!token) {
+    return (
+      <>
+        <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+          Share the titles in {group} with a link. Anyone signed in can add them
+          to their own library.
+        </p>
+        <button
+          ref={first as RefObject<HTMLButtonElement>}
+          type="button"
+          onClick={create}
+          disabled={creating}
+          aria-busy={creating}
+          className={cn(
+            primary,
+            "mt-3 w-full text-[14.5px] disabled:opacity-70",
+            sheet ? "h-12" : "h-11",
+          )}
+        >
+          {creating ? (
+            <span
+              aria-hidden="true"
+              className="size-[17px] animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+            />
+          ) : (
+            <LinkIcon />
+          )}
+          Create share link
+        </button>
+        <UnlistedNote other={listed} />
+        <Privacy />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
+        Anyone signed in with this link can see the titles in {group}.
+      </p>
+      <div className="mt-3 flex gap-1.5">
+        <input
+          ref={first as RefObject<HTMLInputElement>}
+          readOnly
+          value={url}
+          aria-label="Share link"
+          onFocus={(event) => event.target.select()}
+          className={cn(
+            ring,
+            "min-w-0 flex-1 truncate rounded-[12px] bg-hover px-3 font-mono text-[12.5px] font-medium text-secondary",
+            sheet ? "h-[46px]" : "h-10",
+          )}
+        />
+        <button
+          type="button"
+          onClick={copy}
+          className={cn(
+            primary,
+            "shrink-0 px-3.5 text-[13.5px] [&_svg]:size-[15px]",
+            sheet ? "h-[46px]" : "h-10",
+            copied &&
+              "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] hover:bg-(--cover-wash)",
+          )}
+        >
+          {copied ? <CheckIcon /> : <CopyIcon />}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <span role="status" className="sr-only">
+        {copied ? "Link copied" : ""}
+      </span>
+      <p className="mt-3 flex items-center gap-2 text-[12.5px] font-semibold text-secondary [&_svg]:size-3.5 [&_svg]:shrink-0">
+        <PlusIcon />
+        {imports === 0
+          ? "Not imported yet"
+          : `Imported ${imports === 1 ? "once" : `${imports} times`} · ${followers} still following`}
+      </p>
+      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p id={findableId} className="text-[13px] font-semibold text-primary">
+            Show in Add → Group
+          </p>
+          <p className="mt-0.5 text-[12px] leading-snug text-muted">
+            {held === "words"
+              ? "A name here isn’t allowed in public listings. Rename it to list this group."
+              : held === "reported"
+                ? "This group was reported, so it isn’t listed while it’s reviewed."
+                : findable
+                  ? "Others can find it by name and on their dashboard. Turn this off to share it privately, by link only."
+                  : "Only people you send the link to can find it. Turn this on to share this group publicly."}
+          </p>
+        </div>
+        <Switch
+          checked={findable}
+          onCheckedChange={onFindable}
+          disabled={Boolean(held)}
+          aria-labelledby={findableId}
+        />
+      </div>
+      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p id={entriesId} className="text-[13px] font-semibold text-primary">
+            Include entries I add
+          </p>
+          <p className="mt-0.5 text-[12px] leading-snug text-muted">
+            Chapters, episodes and films you added. Followers get them from
+            their refresh button.
+          </p>
+        </div>
+        <Switch
+          checked={withEntries}
+          onCheckedChange={onWithEntries}
+          aria-labelledby={entriesId}
+        />
+      </div>
+      <UnlistedNote other={listed} />
+      <Privacy />
+      <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>
+        <button
+          type="button"
+          onClick={onStop}
+          className={cn(
+            ring,
+            "flex items-center gap-2 font-semibold text-danger [&_svg]:size-4",
+            "hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]",
+            sheet
+              ? "h-[46px] w-full justify-center rounded-[12px] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[14px]"
+              : "h-9 rounded-[10px] px-2.5 text-[13.5px]",
+          )}
+        >
+          <UnlinkIcon />
+          Stop sharing
+        </button>
+      </div>
+    </>
+  );
+}

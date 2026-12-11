@@ -1,5 +1,8 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { DeletedNotice } from "@/components/landing/DeletedNotice";
 import { LandingPage } from "@/components/landing/LandingPage";
+import { auth } from "@/server/auth";
 import { googleKeys } from "@/server/google";
 import { landingData } from "@/server/landing";
 
@@ -11,6 +14,10 @@ export default async function Home({
 }: {
   searchParams: Promise<{ deleted?: string }>;
 }) {
+  // Someone signed in goes straight to the app, rather than seeing this page
+  // first and being moved on once the browser knows who they are.
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session) redirect("/app");
   const { deleted } = await searchParams;
   return (
     <>

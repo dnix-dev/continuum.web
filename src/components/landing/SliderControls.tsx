@@ -1,6 +1,12 @@
-import { PauseIcon, PlayIcon } from "@/components/ui/icons";
+import { ChevronIcon, PauseIcon, PlayIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
+
+// Round, light buttons with a soft shadow, as in the mockup.
+// Sizes follow the deck (--deck-w, set in Showcase), so a small deck gets
+// smaller controls.
+const ROUND =
+  "size-[clamp(2rem,calc(var(--deck-w)*0.14),2.75rem)] rounded-full border border-border bg-surface text-primary shadow-md hover:bg-surface hover:shadow-lg [&_svg]:size-[clamp(0.875rem,calc(var(--deck-w)*0.07),1.25rem)]";
 
 export function SliderControls({
   labels,
@@ -18,28 +24,49 @@ export function SliderControls({
   onTogglePaused: () => void;
 }) {
   return (
-    <div className="flex items-center justify-center">
-      {labels.map((label, i) => (
-        <button
-          key={label}
-          type="button"
-          aria-label={`Show ${label}`}
-          aria-current={i === index ? "true" : undefined}
-          onClick={() => onSelect(i)}
-          className="flex size-11 items-center justify-center rounded-full"
-        >
-          <span
-            className={cn(
-              "h-2 rounded-full transition-all duration-(--dur-base) ease-(--ease)",
-              i === index ? "w-5 bg-accent" : "w-2 bg-(--text-muted)",
-            )}
-          />
-        </button>
-      ))}
+    <div className="relative mx-auto flex w-fit items-center justify-center gap-[clamp(0.5rem,calc(var(--deck-w)*0.07),1.25rem)]">
+      <IconButton
+        label="Previous"
+        onClick={() => onSelect(index - 1)}
+        className={cn("rotate-180", ROUND)}
+      >
+        <ChevronIcon />
+      </IconButton>
+      <div className="flex items-center">
+        {labels.map((label, i) => (
+          <button
+            // By place: two titles can share a name (One Piece, twice).
+            key={i}
+            type="button"
+            aria-label={`Show ${label}`}
+            aria-current={i === index ? "true" : undefined}
+            onClick={() => onSelect(i)}
+            className="flex h-[clamp(1.5rem,calc(var(--deck-w)*0.08),2rem)] w-[clamp(1.25rem,calc(var(--deck-w)*0.075),1.5rem)] items-center justify-center rounded-full"
+          >
+            <span
+              className={cn(
+                "h-[clamp(0.375rem,calc(var(--deck-w)*0.03),0.5rem)] rounded-full transition-all duration-(--dur-base) ease-(--ease)",
+                i === index
+                  ? "w-[clamp(0.9rem,calc(var(--deck-w)*0.06),1.25rem)] bg-accent"
+                  : "w-[clamp(0.375rem,calc(var(--deck-w)*0.03),0.5rem)] bg-(--text-muted)/45",
+              )}
+            />
+          </button>
+        ))}
+      </div>
+      <IconButton
+        label="Next"
+        onClick={() => onSelect(index + 1)}
+        className={ROUND}
+      >
+        <ChevronIcon />
+      </IconButton>
       {canPlay && (
+        // Beside the row, not in it, so the arrows and dots stay centred.
         <IconButton
           label={paused ? "Play slideshow" : "Pause slideshow"}
           onClick={onTogglePaused}
+          className="absolute left-full ml-2"
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
         </IconButton>

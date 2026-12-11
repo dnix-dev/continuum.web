@@ -72,7 +72,34 @@ export const auth = betterAuth({
           }
           // Signing up can't bring a picture address; Google still can.
           const image = context?.path === "/sign-up/email" ? null : user.image;
+          // Covers password and Google sign-ups alike.
+          const blocked = await db.blockedEmail.findUnique({
+            where: { email: user.email.toLowerCase() },
+          });
+          if (blocked) {
+            throw new APIError("FORBIDDEN", {
+              code: "EMAIL_BLOCKED",
+              message: "This email can't be used.",
+            });
+          }
           return { data: { ...user, name, image } };
+        },
+      },
+    },
+    session: {
+      create: {
+        // Every way of signing in ends here.
+        before: async (session) => {
+          const user = await db.user.findUnique({
+            where: { id: session.userId },
+            select: { banned: true },
+          });
+          if (user?.banned) {
+            throw new APIError("FORBIDDEN", {
+              code: "ACCOUNT_BANNED",
+              message: "This account has been blocked.",
+            });
+          }
         },
       },
     },

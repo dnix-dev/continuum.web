@@ -1,11 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { saveDisplayName } from "@/app/app/profileActions";
-import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
 import { useAuth } from "@/context/AuthProvider";
+import { cn } from "@/lib/cn";
 import { cleanName, MAX_NAME } from "@/lib/names";
 
-/** Replaces the "Change name" button while the name is edited. */
+/**
+ * The name, edited where it stands: the text itself becomes the field. Enter or
+ * leaving the field saves; Escape cancels. A name that can't be saved stays in
+ * the field with the reason under it.
+ */
 export function NameForm({
   name,
   onClose,
@@ -17,10 +20,16 @@ export function NameForm({
   const [draft, setDraft] = useState(name);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Escape sets this, so the blur that follows doesn't save.
+  const cancelled = useRef(false);
+  // Enter and the blur that follows it must not both save.
+  const saving = useRef(false);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const save = async () => {
+    if (cancelled.current || saving.current) return;
     if (!cleanName(draft)) return setError("Enter your name.");
+    if (draft.trim() === name) return onClose();
+    saving.current = true;
     setBusy(true);
     setError("");
     try {
@@ -28,36 +37,47 @@ export function NameForm({
       await refreshUser();
       onClose();
     } catch {
+      saving.current = false;
       setError("Couldn't save your name. Try again.");
       setBusy(false);
     }
   };
 
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void save();
+  };
+
   return (
-    <form
-      noValidate
-      onSubmit={submit}
-      onKeyDown={(event) => event.key === "Escape" && onClose()}
-      aria-label="Change name"
-      className="flex flex-col gap-3 rounded-md bg-hover p-3"
-    >
-      <Field
-        label="Display name"
+    <form noValidate onSubmit={submit} className="flex min-w-0 flex-col">
+      <input
+        autoFocus
+        aria-label="Display name"
+        aria-invalid={Boolean(error)}
         autoComplete="name"
         maxLength={MAX_NAME}
-        autoFocus
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        error={error}
+        disabled={busy}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setError("");
+        }}
+        onBlur={() => void save()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            cancelled.current = true;
+            onClose();
+          }
+        }}
+        className={cn(
+          "w-full min-w-0 rounded-[10px] bg-surface px-2 py-0.5 text-[0.9375rem] font-bold max-lg:text-base shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] disabled:opacity-60",
+        )}
       />
-      <div className="flex justify-end gap-2">
-        <Button variant="secondary" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save"}
-        </Button>
-      </div>
+      {error && (
+        <p role="alert" className="mt-1 text-caption text-danger">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

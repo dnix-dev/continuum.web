@@ -1,11 +1,50 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/Button";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/IconButton";
 import { PencilIcon } from "@/components/ui/icons";
-import { Textarea } from "@/components/ui/Textarea";
+import { cn } from "@/lib/cn";
 import { LinkedText } from "./LinkedText";
+import { NoteEditor } from "./NoteEditor";
+import { NoteTile } from "./NoteTile";
+
+/** A note's text, clamped to three lines with Show more when it runs over. */
+function NoteText({ value }: { value: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // Measured while clamped; left alone while expanded, when it can't be told.
+  useLayoutEffect(() => {
+    const text = box.current?.firstElementChild;
+    if (expanded || !(text instanceof HTMLElement)) return;
+    const measure = () =>
+      setOverflowing(text.scrollHeight > text.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(text);
+    return () => observer.disconnect();
+  }, [value, expanded]);
+
+  return (
+    <div ref={box}>
+      <LinkedText
+        value={value}
+        className={cn(!expanded && "line-clamp-3")}
+      />
+      {(overflowing || expanded) && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="mt-1 block rounded-[8px] text-[13px] font-semibold text-accent-hover outline-none hover:underline focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+        >
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
+  );
+}
 
 /**
  * The note on a title: shown with clickable links, or edited as plain text.
@@ -23,11 +62,10 @@ export function NotesCard({
   onSave: (notes: string) => void;
   onClose: () => void;
 }) {
+  const headingId = useId();
   const [editing, setEditing] = useState(!notes);
-  const [draft, setDraft] = useState(notes);
   const [saved, setSaved] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
-  const changed = draft.trim() !== notes;
 
   const stopEditing = () => {
     setEditing(false);
@@ -35,19 +73,15 @@ export function NotesCard({
     requestAnimationFrame(() => editButton.current?.focus());
   };
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const next = draft.trim();
+  const save = (next: string) => {
     onSave(next);
     if (!next) return onClose();
-    setDraft(next);
     setSaved(true);
     stopEditing();
   };
 
   // Drops unsaved text; an unsaved new note closes altogether.
   const cancel = () => {
-    setDraft(notes);
     if (!notes) return onClose();
     stopEditing();
   };
@@ -55,57 +89,46 @@ export function NotesCard({
   if (!editing && notes) {
     return (
       <section
-        aria-label="Note"
-        className="rounded-lg bg-surface px-4 pb-3 shadow-sm"
+        aria-labelledby={headingId}
+        className="flex gap-3 rounded-[20px] border border-border bg-surface px-3.5 py-3 shadow-sm min-[720px]:px-4 min-[720px]:py-3.5"
       >
-        <div className="flex min-h-11 items-center gap-2">
-          <h2 className="text-caption font-medium">Notes</h2>
-          <p role="status" className="ml-auto text-caption text-secondary">
-            {saved ? "Saved" : ""}
-          </p>
-          <IconButton
-            ref={editButton}
-            label="Edit note"
-            // Into the card's padding, so the row stays short.
-            className="-mr-3"
-            onClick={() => {
-              setDraft(notes);
-              setSaved(false);
-              setEditing(true);
-            }}
-          >
-            <PencilIcon />
-          </IconButton>
+        <NoteTile />
+        <div className="min-w-0 flex-1">
+          <div className="flex min-h-8 items-center gap-2">
+            <h2 id={headingId} className="text-[14px] font-bold">
+              Notes
+            </h2>
+            <p role="status" className="text-caption text-secondary">
+              {saved ? "Saved" : ""}
+            </p>
+            <IconButton
+              ref={editButton}
+              label="Edit notes"
+              // A 44px tap area on a phone around the 32px visible button.
+              className="-my-1.5 -mr-1.5 ml-auto size-11 rounded-[10px] [&_svg]:size-4 min-[720px]:m-0 min-[720px]:ml-auto min-[720px]:size-8"
+              onClick={() => {
+                setSaved(false);
+                setEditing(true);
+              }}
+            >
+              <PencilIcon />
+            </IconButton>
+          </div>
+          <div className="mt-1 text-[14.5px] leading-[1.55]">
+            <NoteText value={notes} />
+          </div>
         </div>
-        <LinkedText value={notes} />
       </section>
     );
   }
 
   return (
-    <form
-      onSubmit={submit}
-      aria-label="Note"
-      className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-sm"
-    >
-      <Textarea
-        label="Notes"
-        placeholder="Anything you want to remember about it, including links"
-        autoFocus={autoFocus || Boolean(notes)}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-      />
-      <div className="flex items-center justify-end gap-2">
-        <p role="status" className="mr-auto text-caption text-secondary">
-          {changed ? "Not saved yet" : ""}
-        </p>
-        <Button variant="secondary" onClick={cancel}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={!changed}>
-          Save note
-        </Button>
-      </div>
-    </form>
+    <NoteEditor
+      notes={notes}
+      autoFocus={autoFocus || Boolean(notes)}
+      label="Note"
+      onSave={save}
+      onCancel={cancel}
+    />
   );
 }

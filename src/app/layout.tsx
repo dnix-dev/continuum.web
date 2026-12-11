@@ -1,15 +1,40 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { InlineScript } from "@/components/ui/InlineScript";
+import { ToastProvider } from "@/components/ui/toast/ToastProvider";
 import { AuthProvider } from "@/context/AuthProvider";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { ThemeSync } from "@/components/ThemeSync";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
+
+// Self-hosted by Next at build time, so no request goes to Google when the page loads.
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+// For the name "Continuum" and the h1 and h2 headings only.
+const brand = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-brand-face",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Continuum",
   description:
     "Stop forgetting the last episode or chapter you got to, or whether you finished that movie.",
+  applicationName: "Continuum",
+  // iPhone and iPad: open full screen from the home screen, with the app's name under its icon.
+  appleWebApp: {
+    capable: true,
+    title: "Continuum",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
@@ -20,13 +45,20 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${brand.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <InlineScript html={themeScript} />
       </head>
       <body>
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ThemeSync />
+            <ToastProvider>{children}</ToastProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

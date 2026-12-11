@@ -30,7 +30,7 @@ const isWhole = (value: string, min: number, max: number) =>
 /** The fields that can also be edited later. */
 export function validateDetails(title: string, year: string) {
   const errors: Pick<CustomErrors, "title" | "year"> = {};
-  if (!title.trim()) errors.title = "Enter a title.";
+  if (!title.trim()) errors.title = "Enter a title to continue.";
   if (year && !isWhole(year, 1880, 2100)) {
     errors.year = "Enter a year from 1880 to 2100, or leave it empty.";
   }

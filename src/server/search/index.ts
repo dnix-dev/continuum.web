@@ -1,22 +1,49 @@
 // Search order and fallback: TMDB, then TVmaze for TV. Comics and novels come
 // from MangaUpdates, asked at the same time unless the search is narrowed.
 import { MAX_ENTRIES } from "@/lib/customMedia";
+import type { SearchNote } from "@/lib/searchAnswer";
 import type { SearchScope } from "@/lib/searchScope";
+import { joinedWords, looksFound, plain, splitYear } from "@/lib/titleMatch";
 import type { SearchResult } from "@/types/media";
+import { closeTitles, nearest, unique } from "./forgiving";
 import { SourceError } from "./http";
 import { mangaUpdatesDetails, searchMangaUpdates } from "./mangaupdates";
 import { rankResults } from "./rank";
-import { searchTmdb, tmdbConfigured, tmdbDetails } from "./tmdb";
+import {
+  searchTmdb,
+  searchTmdbYear,
+  tmdbConfigured,
+  tmdbDetails,
+} from "./tmdb";
 import { searchTvmaze, tvmazeDetails } from "./tvmaze";
 import type { CatalogData, SourceName } from "./types";
 
+interface Found {
+  results: SearchResult[];
+  readingMissing: boolean;
+  note?: SearchNote;
+}
+
 /** TV and films; `null` if no source for them answered. */
-async function searchScreen(query: string): Promise<SearchResult[] | null> {
+async function searchScreen(
+  query: string,
+  year?: number,
+): Promise<SearchResult[] | null> {
   let results: SearchResult[] = [];
   let failed = !tmdbConfigured();
   if (!failed) {
     try {
-      results = await searchTmdb(query);
+      // With a year, that year's come first: they may be far down the list.
+      results = year
+        ? unique(
+            (
+              await Promise.all([
+                searchTmdbYear(query, year),
+                searchTmdb(query),
+              ])
+            ).flat(),
+          )
+        : await searchTmdb(query);
     } catch (error) {
       console.error("TMDB search failed:", (error as Error).message);
       failed = true;
@@ -34,12 +61,21 @@ async function searchScreen(query: string): Promise<SearchResult[] | null> {
   return results;
 }
 
+/** TMDB's titles with this word in the name; none if it can't be asked. */
+async function containing(name: string, year?: number) {
+  if (!tmdbConfigured()) return [];
+  const results = await (
+    year ? searchTmdbYear(name, year) : searchTmdb(name)
+  ).catch(() => []);
+  return results.filter((result) => plain(result.title).includes(plain(name)));
+}
+
 // With TV and films also wanted, comics aren't waited for longer than this.
 const READING_DEADLINE_MS = 3500;
 
 /** Comics and novels; `null` if they couldn't be searched, or not in time. */
-function searchReading(query: string, deadline?: number) {
-  const search = searchMangaUpdates(query).catch((error: Error) => {
+function searchReading(query: string, deadline?: number, year?: number) {
+  const search = searchMangaUpdates(query, year).catch((error: Error) => {
     console.error("MangaUpdates search failed:", error.message);
     return null;
   });
@@ -52,22 +88,83 @@ function searchReading(query: string, deadline?: number) {
   return Promise.race([search, late]).finally(() => clearTimeout(timer));
 }
 
-export async function searchSources(query: string, scope: SearchScope = "all") {
+/** Both sides of one search, for the words as given. */
+async function ask(query: string, scope: SearchScope, year?: number) {
   // Only the sources the scope needs are asked. `undefined` means not asked.
   const [screen, reading] = await Promise.all([
-    scope === "read" ? undefined : searchScreen(query),
+    scope === "read" ? undefined : searchScreen(query, year),
     scope === "watch"
       ? undefined
-      : searchReading(query, scope === "all" ? READING_DEADLINE_MS : undefined),
+      : searchReading(
+          query,
+          scope === "all" ? READING_DEADLINE_MS : undefined,
+          year,
+        ),
   ]);
   // One side failing is no reason to show nothing.
   if (screen === null && !reading?.length) {
     throw new SourceError("no source answered");
   }
   return {
-    results: rankResults(query, screen ?? [], reading ?? []),
+    screen: screen ?? [],
+    reading: reading ?? [],
     readingMissing: reading === null,
   };
+}
+
+export async function searchSources(
+  query: string,
+  scope: SearchScope = "all",
+): Promise<Found> {
+  const dated = splitYear(query);
+  // A year that is part of the name ("Blade Runner 2049") is found as typed.
+  let found = await ask(query, scope);
+  let words = query;
+  let year: number | undefined;
+  const named = [...found.screen, ...found.reading].some(
+    (result) => plain(result.title) === plain(query),
+  );
+  if (dated && !named) {
+    ({ words, year } = dated);
+    found = await ask(words, scope, year);
+  }
+
+  let { screen } = found;
+  // "clay face" may be one word, "Clayface", which the sources won't find.
+  // Tried even when something matched: "Super Girl" isn't only "Supergirl".
+  const joined = joinedWords(words);
+  if (joined && scope !== "read") {
+    const more = await containing(joined, year);
+    const exact = [...screen, ...found.reading].some(
+      (result) => plain(result.title) === plain(words),
+    );
+    // Where the spelling as typed matched, it keeps its place and only the
+    // identical joined ones are added; otherwise the joined ones lead.
+    screen = exact
+      ? unique([
+          ...screen,
+          ...more.filter((result) => plain(result.title) === plain(joined)),
+        ])
+      : unique([...more, ...screen]);
+  }
+  let note: Found["note"];
+  const hit = [...screen, ...found.reading].some((result) =>
+    looksFound(words, result.title),
+  );
+  if (!hit) {
+    // Nothing like the words as typed: likely a misspelling.
+    const close = scope === "read" ? [] : await closeTitles(words);
+    screen = unique([...close, ...screen]);
+    if (close.length || nearest(words, found.reading).length) note = "close";
+  }
+
+  let results = rankResults(words, screen, found.reading);
+  if (year) {
+    const dated = results.filter((result) => result.year === year);
+    if (dated.length) results = dated;
+    else if (results.length) note = "other-years";
+  }
+  return { results, readingMissing: found.readingMissing, note };
 }
 
 const RESULT_ID =

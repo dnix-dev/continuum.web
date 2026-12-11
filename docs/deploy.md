@@ -14,15 +14,15 @@ longer apply.
 4. In Vercel's environment variables, enter these yourself. Never commit them,
    and don't import your local `.env`.
 
-| Name | Value |
-|---|---|
-| `DATABASE_URL` | Neon's pooled address |
-| `BETTER_AUTH_SECRET` | A new one: `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | The site's address exactly as listed under Domains, with no slash at the end. Redeploy after changing it |
-| `TMDB_ACCESS_TOKEN` | Your TMDB token |
-| `CRON_SECRET` | A new one: `openssl rand -base64 32` |
-| `CONTACT_EMAIL` | Shown on Privacy and Terms. Not your personal address |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional |
+| Name                                       | Value                                                                                                    |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                             | Neon's pooled address                                                                                    |
+| `BETTER_AUTH_SECRET`                       | A new one: `openssl rand -base64 32`                                                                     |
+| `BETTER_AUTH_URL`                          | The site's address exactly as listed under Domains, with no slash at the end. Redeploy after changing it |
+| `TMDB_ACCESS_TOKEN`                        | Your TMDB token                                                                                          |
+| `CRON_SECRET`                              | A new one: `openssl rand -base64 32`                                                                     |
+| `CONTACT_EMAIL`                            | Optional: replaces the support address on Privacy and Terms. Not your personal address                   |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional                                                                                                 |
 
 For Google sign-in, register `<site address>/api/auth/callback/google` as a
 redirect address.

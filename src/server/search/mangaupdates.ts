@@ -95,9 +95,10 @@ const genreNames = ({ genres }: Series) =>
 
 export async function searchMangaUpdates(
   query: string,
+  year?: number,
 ): Promise<SearchResult[]> {
   const { results } = await remembered(
-    `search:${query.toLowerCase()}`,
+    `search:${year ?? ""}:${query.toLowerCase()}`,
     SEARCH_WAIT_MS,
     () =>
       getJson<{ results: { record: Series }[] }>(
@@ -105,7 +106,7 @@ export async function searchMangaUpdates(
         {},
         undefined,
         // More than are shown, as some are filtered out.
-        { search: query, perpage: 40 },
+        { search: query, perpage: 40, ...(year && { year: String(year) }) },
       ),
   );
   return results

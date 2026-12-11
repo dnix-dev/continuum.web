@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { isMovieType } from "@/lib/entries";
+import { isEmptySource, type ItemSource } from "@/lib/sources";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { fetchLibrary } from "@/app/app/actions";
 import {
   buildCustomItem,
   defaultEntryTitle,
@@ -11,16 +21,19 @@ import {
 import type { Groups } from "@/lib/group";
 import { newId } from "@/lib/ids";
 import type { LibraryData, LibraryOp } from "@/lib/libraryOps";
+import { groupsOf, inGroup, withGroups } from "@/lib/membership";
 import type {
   Entry,
   MediaItem,
   SearchResult,
   FilmDetails,
 } from "@/types/media";
-import { useSaveQueue } from "./saveQueue";
+import { savesSettled, useSaveQueue } from "./saveQueue";
 
 interface LibraryContextValue {
   library: MediaItem[];
+  /** Fetches the library again, for what changed on the server. */
+  reload: () => Promise<void>;
   /** Set when a change could not be saved. */
   saveError: string;
   dismissSaveError: () => void;
@@ -48,24 +61,59 @@ interface LibraryContextValue {
   setPosition: (itemId: string, entryId: string, position?: number) => void;
   /** An empty string removes the note. */
   setEntryNote: (itemId: string, entryId: string, note: string) => void;
+  /** An empty string removes the tag. */
+  setEntryTag: (itemId: string, entryId: string, tag: string) => void;
   moveEntry: (itemId: string, entryId: string, targetId: string) => void;
   renameEntry: (itemId: string, entryId: string, title: string) => void;
   removeEntry: (itemId: string, entryId: string) => void;
   /** Puts a deleted entry back where it was, for Undo. */
   insertEntry: (itemId: string, entry: Entry, index: number) => void;
+  /** Brings back source episodes you deleted, then fetches the list again. */
+  restoreDeleted: (itemId: string, entryIds: string[]) => Promise<void>;
   setNotes: (itemId: string, notes: string) => void;
+  /** Where it is watched or read; nothing clears it. */
+  setSource: (itemId: string, source?: ItemSource) => void;
   updateDetails: (itemId: string, title: string, year?: number) => void;
   renameTitle: (itemId: string, title: string) => void;
   /** Shows a poster the server has already saved. */
   showPoster: (itemId: string, url: string | undefined, own: boolean) => void;
   removeItems: (itemIds: string[]) => void;
   groups: Groups;
-  createGroup: (name: string, itemIds: string[]) => void;
+  /** Returns the new group's id. */
+  createGroup: (name: string, itemIds: string[]) => string;
   addToGroup: (groupId: string, itemIds: string[]) => void;
-  removeFromGroup: (itemId: string) => void;
+  removeFromGroup: (groupId: string, itemId: string) => void;
   renameGroup: (groupId: string, name: string) => void;
   /** Keeps every title, without the group. */
   dissolveGroup: (groupId: string) => void;
+  /** Link token of each shared group, for the owner. */
+  shares: Record<string, string>;
+  /** Times each shared group was imported, as of the last load. */
+  imports: Record<string, number>;
+  /** Imported groups that can be checked for new titles. */
+  updatable: Set<string>;
+  /** Unlinked groups whose creator can be followed again. */
+  relinkable: Set<string>;
+  /** Followed groups, with what their creator has in them. */
+  follows: LibraryData["follows"];
+  /** Groups others would not see listed, for one just like it. */
+  unlisted: LibraryData["unlisted"];
+  /** Shared groups whose followers get the entries typed in by hand. */
+  sharingEntries: Set<string>;
+  setShareEntries: (groupId: string, on: boolean) => void;
+  /** Shared groups reached by link only. */
+  linkOnly: Set<string>;
+  setShareListed: (groupId: string, on: boolean) => void;
+  /** Shared groups that may not be listed, and why. */
+  held: LibraryData["held"];
+  sharingBlocked: boolean;
+  isAdmin: boolean;
+  /** Copies still following each shared group. */
+  followers: Record<string, number>;
+  /** Makes the group's link; the link shows once the server has it. */
+  shareGroup: (groupId: string) => Promise<void>;
+  /** Kills the group's link; copies people made are not affected. */
+  unshareGroup: (groupId: string) => void;
   setTag: (itemId: string, tag?: string) => void;
   /** Titles whose group suggestion was turned down. */
   dismissedSuggestions: Set<string>;
@@ -89,6 +137,9 @@ const touch = (item: MediaItem): MediaItem => ({
   updatedAt: Date.now(),
 });
 
+/** Away from the app for longer than this, and it fetches again on return. */
+const AWAY_MS = 5 * 60 * 1000;
+
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
 /**
@@ -97,13 +148,32 @@ const LibraryContext = createContext<LibraryContextValue | null>(null);
  */
 export function LibraryProvider({
   initial,
+  readOnly = false,
   children,
 }: {
   initial: LibraryData;
+  /** Changes show on screen but are never sent: for pictures of the app. */
+  readOnly?: boolean;
   children: ReactNode;
 }) {
   const [library, setLibrary] = useState(initial.items);
   const [groups, setGroups] = useState(initial.groups);
+  const [shares, setShares] = useState(initial.shares);
+  const [imports, setImports] = useState(initial.imports);
+  const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
+  const [follows, setFollows] = useState(initial.follows);
+  const [unlisted, setUnlisted] = useState(initial.unlisted);
+  const [linkOnly, setLinkOnly] = useState(() => new Set(initial.linkOnly));
+  const [held, setHeld] = useState(initial.held);
+  const [sharingBlocked, setSharingBlocked] = useState(initial.sharingBlocked);
+  const [isAdmin, setIsAdmin] = useState(initial.isAdmin);
+  const [sharingEntries, setSharingEntries] = useState(
+    () => new Set(initial.sharingEntries),
+  );
+  const [relinkable, setRelinkable] = useState(
+    () => new Set(initial.relinkable),
+  );
+  const [followers, setFollowers] = useState(initial.followers);
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -111,13 +181,67 @@ export function LibraryProvider({
     () => new Set(initial.newestFirst),
   );
 
-  const { save, error, dismissError } = useSaveQueue((data) => {
+  const apply = (data: LibraryData) => {
     setLibrary(data.items);
     setGroups(data.groups);
+    setShares(data.shares);
+    setImports(data.imports);
+    setUpdatable(new Set(data.updatable));
+    setFollows(data.follows);
+    setUnlisted(data.unlisted);
+    setSharingEntries(new Set(data.sharingEntries));
+    setLinkOnly(new Set(data.linkOnly));
+    setHeld(data.held);
+    setSharingBlocked(data.sharingBlocked);
+    setIsAdmin(data.isAdmin);
+    setRelinkable(new Set(data.relinkable));
+    setFollowers(data.followers);
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
+  };
+  const { save, error, dismissError } = useSaveQueue(apply);
+
+  const busy = useRef(false);
+  // Waits for changes still on their way, so the fetch can't undo them.
+  const refresh = async () => {
+    if (readOnly || busy.current) return;
+    busy.current = true;
+    try {
+      await savesSettled();
+      const data = await fetchLibrary();
+      // Signed out meanwhile: a full load, which drops the data from memory.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      if (!data) return window.location.assign("/");
+      apply(data);
+    } catch {
+      // Quietly: it tries again the next time you come back.
+    } finally {
+      busy.current = false;
+    }
+  };
+
+  // Back to the app after a while away, perhaps from another device's changes:
+  // fetch again by itself.
+  const hiddenAt = useRef(0);
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
   });
-  const send = (op: LibraryOp) => void save(op);
+  useEffect(() => {
+    if (readOnly) return;
+    const onChange = () => {
+      if (document.visibilityState === "hidden") hiddenAt.current = Date.now();
+      else if (hiddenAt.current && Date.now() - hiddenAt.current > AWAY_MS) {
+        hiddenAt.current = 0;
+        void refreshRef.current();
+      }
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, [readOnly]);
+  const send = (op: LibraryOp) => {
+    if (!readOnly) void save(op);
+  };
 
   const find = (itemId: string) => library.find((item) => item.id === itemId);
 
@@ -143,6 +267,7 @@ export function LibraryProvider({
   const addItem = async (result: SearchResult, chapters?: number) => {
     const existing = findInLibrary(result);
     if (existing) return existing.id;
+    if (readOnly) return undefined;
     const outcome = await save({
       type: "addFromSearch",
       itemId: newId(),
@@ -192,16 +317,33 @@ export function LibraryProvider({
     updateItem(itemId, (item) => ({
       ...item,
       type: "collection",
+      newEntriesAt: Date.now(),
+      removedFilms: item.removedFilms?.filter((id) => id !== film?.tmdbId),
       entries: insertByYear(item.entries, {
         id: entryId,
         title,
-        releaseDate: year,
         ...film,
+        // The whole date when the source gave one, else the year.
+        releaseDate: film?.releaseDate ?? year,
         number: item.entries.length + 1,
+        // A film from the source's list has no added date (see the globe mark).
+        addedAt: film?.fromSource ? undefined : new Date().toISOString(),
         watched: false,
       }),
     }));
-    send({ type: "addMovie", itemId, entryId, title, year, ...film });
+    send({
+      type: "addMovie",
+      itemId,
+      entryId,
+      title,
+      year,
+      date: film?.releaseDate,
+      isShort: film?.isShort,
+      isSpecial: film?.isSpecial,
+      tmdbId: film?.tmdbId,
+      runtime: film?.runtime,
+      fromSource: film?.fromSource,
+    });
   };
 
   const moveEntry = (itemId: string, entryId: string, targetId: string) => {
@@ -233,7 +375,7 @@ export function LibraryProvider({
     updateItem(itemId, (item) => ({
       ...item,
       entries: item.entries.map((entry) =>
-        entry.id === entryId ? { ...entry, isShort } : entry,
+        entry.id === entryId ? { ...entry, isShort, isSpecial: false } : entry,
       ),
     }));
     send({ type: "setShort", itemId, entryId, isShort });
@@ -267,11 +409,23 @@ export function LibraryProvider({
     send({ type: "setEntryNote", itemId, entryId, note });
   };
 
+  const setEntryTag = (itemId: string, entryId: string, tag: string) => {
+    patchEntry(itemId, entryId, { tag: tag || undefined });
+    send({ type: "setEntryTag", itemId, entryId, tag });
+  };
+
   const removeEntry = (itemId: string, entryId: string) => {
-    updateItem(itemId, (item) => ({
-      ...item,
-      entries: item.entries.filter((entry) => entry.id !== entryId),
-    }));
+    updateItem(itemId, (item) => {
+      const tmdbId = item.entries.find((entry) => entry.id === entryId)?.tmdbId;
+      return {
+        ...item,
+        entries: item.entries.filter((entry) => entry.id !== entryId),
+        removedFilms:
+          tmdbId && !item.removedFilms?.includes(tmdbId)
+            ? [...(item.removedFilms ?? []), tmdbId]
+            : item.removedFilms,
+      };
+    });
     send({ type: "removeEntry", itemId, entryId });
   };
 
@@ -281,6 +435,12 @@ export function LibraryProvider({
       entries: item.entries.toSpliced(index, 0, entry),
     }));
     send({ type: "restoreEntry", itemId, entry, index });
+  };
+
+  const restoreDeleted = async (itemId: string, entryIds: string[]) => {
+    send({ type: "restoreHidden", itemId, entryIds });
+    // They are not in the list here, so fetch it as the server now has it.
+    await refresh();
   };
 
   /** Sets exact watched values; used for ticks, bulk marking and Undo. */
@@ -331,11 +491,14 @@ export function LibraryProvider({
     );
   };
 
-  // No watched date: bulk catch-up wasn't all watched just now.
+  // Films get the date they are marked, as one by one would; a run of
+  // episodes or chapters caught up in bulk wasn't all watched just now.
   const setWatched = (itemId: string, entryIds: string[], watched: boolean) => {
     const item = find(itemId);
     if (!item) return;
     const ids = new Set(entryIds);
+    const films = isMovieType(item.type);
+    const now = new Date();
     applyWatched(
       itemId,
       item.entries
@@ -343,17 +506,23 @@ export function LibraryProvider({
         .map((entry) => ({
           ...entry,
           watched,
-          watchedAt: undefined,
+          watchedAt: watched && films ? now.toISOString() : undefined,
           position: watched ? undefined : entry.position,
           positionAt: watched ? undefined : entry.positionAt,
         })),
-      watched ? Date.now() : item.progressAt,
+      watched ? now.getTime() : item.progressAt,
     );
   };
 
   const setNotes = (itemId: string, notes: string) => {
     updateItem(itemId, (item) => ({ ...item, notes }));
     send({ type: "updateItem", itemId, notes: notes || null });
+  };
+
+  const setSource = (itemId: string, source?: ItemSource) => {
+    const next = isEmptySource(source) ? undefined : source;
+    updateItem(itemId, (item) => ({ ...item, source: next }));
+    send({ type: "updateItem", itemId, source: next ?? null });
   };
 
   const setTag = (itemId: string, tag?: string) => {
@@ -392,43 +561,113 @@ export function LibraryProvider({
     send({ type: "removeItems", itemIds });
   };
 
-  const setGroup = (itemIds: string[], groupId: string | undefined) => {
+  // Adds the group to each title's groups; a title keeps the others it is in.
+  const joinGroup = (groupId: string, itemIds: string[]) => {
     setLibrary((items) =>
       items.map((item) =>
-        itemIds.includes(item.id) ? touch({ ...item, groupId }) : item,
+        itemIds.includes(item.id) && !inGroup(item, groupId)
+          ? touch(withGroups(item, [...groupsOf(item), groupId]))
+          : item,
       ),
     );
   };
 
   const addToGroup = (groupId: string, itemIds: string[]) => {
-    setGroup(itemIds, groupId);
-    send({ type: "setGroup", itemIds, groupId });
+    joinGroup(groupId, itemIds);
+    send({ type: "addToGroup", groupId, itemIds });
   };
 
   const createGroup = (name: string, itemIds: string[]) => {
     const groupId = newId();
     setGroups((current) => ({ ...current, [groupId]: name }));
-    setGroup(itemIds, groupId);
+    joinGroup(groupId, itemIds);
     send({ type: "createGroup", groupId, name, itemIds });
+    return groupId;
   };
 
-  const removeFromGroup = (itemId: string) => {
-    setGroup([itemId], undefined);
-    send({ type: "setGroup", itemIds: [itemId], groupId: null });
+  // Takes the title out of this group only.
+  const leaveGroup = (groupId: string, itemIds: string[]) =>
+    setLibrary((items) =>
+      items.map((item) =>
+        itemIds.includes(item.id) && inGroup(item, groupId)
+          ? touch(
+              withGroups(
+                item,
+                groupsOf(item).filter((id) => id !== groupId),
+              ),
+            )
+          : item,
+      ),
+    );
+
+  const removeFromGroup = (groupId: string, itemId: string) => {
+    leaveGroup(groupId, [itemId]);
+    send({ type: "removeFromGroup", groupId, itemIds: [itemId] });
   };
 
   const dissolveGroup = (groupId: string) => {
     const itemIds = library
-      .filter((item) => item.groupId === groupId)
+      .filter((item) => inGroup(item, groupId))
       .map((item) => item.id);
-    setGroup(itemIds, undefined);
-    send({ type: "setGroup", itemIds, groupId: null });
+    leaveGroup(groupId, itemIds);
+    send({ type: "removeFromGroup", groupId, itemIds });
+  };
+
+  const shareGroup = async (groupId: string) => {
+    if (readOnly) return;
+    const outcome = await save({ type: "shareGroup", groupId });
+    if (outcome.ok && outcome.shareToken) {
+      const token = outcome.shareToken;
+      // As the server makes a new link: link only, typed entries included.
+      setLinkOnly((current) => new Set(current).add(groupId));
+      setSharingEntries((current) => new Set(current).add(groupId));
+      setShares((current) => ({ ...current, [groupId]: token }));
+    }
+  };
+
+  const unshareGroup = (groupId: string) => {
+    setShares((current) => {
+      const next = { ...current };
+      delete next[groupId];
+      return next;
+    });
+    send({ type: "unshareGroup", groupId });
+    setLinkOnly((current) => {
+      const next = new Set(current);
+      next.delete(groupId);
+      return next;
+    });
+    setSharingEntries((current) => {
+      const next = new Set(current);
+      next.delete(groupId);
+      return next;
+    });
+  };
+
+  const setShareEntries = (groupId: string, on: boolean) => {
+    setSharingEntries((current) => {
+      const next = new Set(current);
+      if (on) next.add(groupId);
+      else next.delete(groupId);
+      return next;
+    });
+    send({ type: "setShareEntries", groupId, on });
+  };
+
+  const setShareListed = (groupId: string, on: boolean) => {
+    setLinkOnly((current) => {
+      const next = new Set(current);
+      if (on) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+    send({ type: "setShareListed", groupId, on });
   };
 
   const renameGroup = (groupId: string, name: string) => {
     setGroups((current) => ({ ...current, [groupId]: name }));
     setLibrary((items) =>
-      items.map((item) => (item.groupId === groupId ? touch(item) : item)),
+      items.map((item) => (inGroup(item, groupId) ? touch(item) : item)),
     );
     send({ type: "renameGroup", groupId, name });
   };
@@ -465,9 +704,12 @@ export function LibraryProvider({
         setShort,
         setPosition,
         setEntryNote,
+        setEntryTag,
         removeEntry,
         insertEntry,
+        restoreDeleted,
         setNotes,
+        setSource,
         updateDetails,
         renameTitle,
         showPoster,
@@ -475,9 +717,26 @@ export function LibraryProvider({
         groups,
         createGroup,
         addToGroup,
+        reload: refresh,
         removeFromGroup,
         renameGroup,
         dissolveGroup,
+        shares,
+        imports,
+        updatable,
+        follows,
+        unlisted,
+        sharingEntries,
+        setShareEntries,
+        linkOnly,
+        setShareListed,
+        held,
+        sharingBlocked,
+        isAdmin,
+        relinkable,
+        followers,
+        shareGroup,
+        unshareGroup,
         setTag,
         dismissedSuggestions,
         dismissSuggestion,

@@ -1,82 +1,124 @@
 "use client";
 
-import { useState } from "react";
+import { inGroup } from "@/lib/membership";
+import { useState, type RefObject } from "react";
+import {
+  GroupPicker as TitleList,
+  type PickerRow,
+} from "@/components/group/GroupPicker";
 import { Button } from "@/components/ui/Button";
-import { Select } from "@/components/ui/Select";
+import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
-import { libraryRows, normalizeName } from "@/lib/group";
-import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 
-/** Puts a title in a group, or starts one with another title. */
+// The footer's buttons stay on one line and take a smaller size from 640px up,
+// where the three of them share a row.
+const FOOTER_BUTTON =
+  "font-semibold whitespace-nowrap sm:px-3.5 sm:text-[13px]";
+
+/**
+ * Puts this title in an existing group, or starts a new group with just this
+ * title. Only the existing groups are listed.
+ */
 export function GroupPicker({
   item,
   onClose,
-  onCancel,
+  returnFocus,
 }: {
   item: MediaItem;
+  /** Closes the dialog, whether it was added to or dismissed. */
   onClose: () => void;
-  onCancel: () => void;
+  /** Where focus goes once the dialog closes. */
+  returnFocus?: RefObject<HTMLElement | null>;
 }) {
   const { library, groups, addToGroup, createGroup } = useLibrary();
-  const name = normalizeName(item.title);
-
-  // The first option is the default: a same-named group if there is one,
-  // otherwise a new group with only this title.
-  const options = libraryRows(library, groups)
-    .filter((row) => row.kind === "group" || row.item.id !== item.id)
-    .map((row) =>
-      row.kind === "group"
-        ? {
-            value: row.id,
-            label: `${row.name} group`,
-            rank: normalizeName(row.name) === name ? 0 : 2,
-            apply: () => addToGroup(row.id, [item.id]),
-          }
-        : {
-            value: row.item.id,
-            label: `New group with ${row.item.title} (${typeLabel(row.item.type)})`,
-            rank: normalizeName(row.item.title) === name ? 1 : 3,
-            apply: () => createGroup(item.title, [item.id, row.item.id]),
-          },
+  const [layout, setLayout] = useLayoutChoice("picker");
+  const [chosen, setChosen] = useState<string[]>([]);
+  const toggle = (id: string) =>
+    setChosen((current) =>
+      current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
     );
-  options.push({
-    value: "alone",
-    label: "New group with just this title",
-    rank: 0.5,
-    apply: () => createGroup(item.title, [item.id]),
-  });
-  options.sort((a, b) => a.rank - b.rank);
 
-  const [choice, setChoice] = useState(options[0].value);
+  // Existing groups, each with its first title's cover.
+  const existing: PickerRow[] = Object.entries(groups)
+    .map(([id, name]) => ({
+      id,
+      name,
+      members: library.filter((other) => inGroup(other, id)),
+    }))
+    .filter((group) => group.members.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((group) => ({
+      id: group.id,
+      title: group.name,
+      meta: `Group · ${group.members.length} ${group.members.length === 1 ? "title" : "titles"}`,
+      posterUrl: group.members[0].posterUrl,
+      covers: group.members,
+      inGroup: false,
+    }));
+  const rows = existing;
+
+  const submit = () => {
+    const ids = chosen.filter((id) => groups[id]);
+    if (ids.length === 0) return;
+    for (const id of ids) addToGroup(id, [item.id]);
+    onClose();
+  };
 
   return (
-    <div
-      role="group"
-      aria-label="Add to group"
-      onKeyDown={(event) => event.key === "Escape" && onCancel()}
-      className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-sm"
-    >
-      <Select
-        label="Add to"
-        autoFocus
-        value={choice}
-        onChange={(event) => setChoice(event.target.value)}
-        options={options.map(({ value, label }) => ({ value, label }))}
-      />
-      <div className="flex justify-end gap-2">
-        <Button variant="secondary" onClick={onCancel}>
-          Cancel
-        </Button>
+    <Modal
+      title="Add to group"
+      description={`Link another title to ${item.title}.`}
+      size="xl"
+      onClose={onClose}
+      finalFocus={returnFocus}
+      // A group of just this title, with no other title to pick.
+      footerStart={
         <Button
+          variant="soft"
+          className={`${FOOTER_BUTTON} bg-transparent px-2.5 text-accent-hover hover:bg-accent-soft`}
           onClick={() => {
-            options.find((option) => option.value === choice)?.apply();
+            createGroup(item.title, [item.id]);
             onClose();
           }}
         >
-          Add
+          New group with just this title
         </Button>
-      </div>
-    </div>
+      }
+      footer={
+        <>
+          <Button
+            variant="soft"
+            className={`${MODAL_BUTTON} ${FOOTER_BUTTON}`}
+            onClick={onClose}
+          >
+            Cancel
+          </Button>
+          <Button
+            className={`${MODAL_BUTTON} ${FOOTER_BUTTON} disabled:pointer-events-none`}
+            disabled={chosen.length === 0}
+            onClick={submit}
+          >
+            {chosen.length > 1
+              ? `Add to ${chosen.length} groups`
+              : "Add to group"}
+          </Button>
+        </>
+      }
+    >
+      <TitleList
+        rows={rows}
+        chosen={chosen}
+        onChoose={toggle}
+        multiple
+        layout={layout}
+        onLayout={setLayout}
+        empty={<p>No groups yet. Start one with just this title.</p>}
+        // Tall enough that the list scrolls only when it has more than fits.
+        // The grid's tiles are wider here, so its covers are bigger too.
+        listClassName="max-h-[min(560px,62dvh)] max-[640px]:max-h-[max(10rem,calc(100dvh-27rem))] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] min-[641px]:max-[1024px]:grid-cols-3"
+      />
+    </Modal>
   );
 }

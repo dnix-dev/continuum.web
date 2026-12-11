@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { searchTitles } from "@/app/app/actions";
-import type { SearchAnswer } from "@/lib/searchAnswer";
+import type { SearchAnswer, SearchNote } from "@/lib/searchAnswer";
 import type { SearchScope } from "@/lib/searchScope";
 import type { SearchResult } from "@/types/media";
 
@@ -11,14 +11,17 @@ export const MIN_LENGTH = 3;
 const KEEP_MS = 10 * 60_000;
 
 // Answers kept while the page is open, so going back to words costs nothing.
-const answers = new Map<string, { at: number; results: SearchResult[] }>();
+const answers = new Map<
+  string,
+  { at: number; results: SearchResult[]; note?: SearchNote }
+>();
 
 const keyOf = (scope: SearchScope, term: string) =>
   `${scope}:${term.toLowerCase()}`;
 
 function remembered(key: string) {
   const hit = answers.get(key);
-  return hit && Date.now() - hit.at < KEEP_MS ? hit.results : undefined;
+  return hit && Date.now() - hit.at < KEEP_MS ? hit : undefined;
 }
 
 export type SearchState =
@@ -29,7 +32,12 @@ export type SearchState =
   | { status: "error" }
   /** Searched too often this minute. */
   | { status: "limited" }
-  | { status: "done"; results: SearchResult[]; readingMissing?: boolean };
+  | {
+      status: "done";
+      results: SearchResult[];
+      readingMissing?: boolean;
+      note?: SearchNote;
+    };
 
 export function useTitleSearch(
   query: string,
@@ -37,10 +45,13 @@ export function useTitleSearch(
   /** The words Enter was last pressed on; searched at once. */
   entered: string,
   scope: SearchScope,
+  /** Off while another tab is showing: no source is asked. */
+  enabled = true,
 ): SearchState {
   const term = query.trim();
   const asked = term === entered.trim();
-  const wanted = Boolean(term) && (asked || term.length >= MIN_LENGTH);
+  const wanted =
+    enabled && Boolean(term) && (asked || term.length >= MIN_LENGTH);
   const key = keyOf(scope, term);
   const request = `${attempt}:${key}`;
   const [answer, setAnswer] = useState<{
@@ -68,7 +79,8 @@ export function useTitleSearch(
         const reply = await searchTitles(term, scope).catch(() => null);
         // Only a whole answer is worth keeping.
         if (reply?.status === "ok" && !reply.readingMissing) {
-          answers.set(key, { at: Date.now(), results: reply.results });
+          const { results, note } = reply;
+          answers.set(key, { at: Date.now(), results, note });
         }
         // A slower, older search must not replace a newer one.
         if (current) setAnswer({ request, term, reply });
@@ -82,7 +94,9 @@ export function useTitleSearch(
   }, [term, scope, key, request, wanted, now, known, answered]);
 
   if (!term) return { status: "idle" };
-  if (known) return { status: "done", results: known };
+  if (known) {
+    return { status: "done", results: known.results, note: known.note };
+  }
   if (!wanted) return { status: "short" };
   if (answer?.request !== request) return { status: "loading" };
   const { reply } = answer;
@@ -92,5 +106,6 @@ export function useTitleSearch(
     status: "done",
     results: reply.results,
     readingMissing: reply.readingMissing,
+    note: reply.note,
   };
 }

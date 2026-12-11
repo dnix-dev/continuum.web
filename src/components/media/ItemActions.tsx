@@ -1,30 +1,53 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { useRef, useState, type ReactNode } from "react";
+import { type MenuAction } from "@/components/ui/ActionMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import {
+  LinkIcon,
+  PlayIcon,
+  SelectBoxIcon,
+  TrashIcon,
+} from "@/components/ui/icons";
+import { groupsOf, inGroup } from "@/lib/membership";
+import { BoldNames } from "@/components/ui/BoldNames";
+import { typeLabel } from "@/lib/mediaTypes";
+import { sourceHeading, sourceKind } from "@/lib/sources";
 import type { MediaItem } from "@/types/media";
-import { EditDetailsForm } from "./EditDetailsForm";
 import { GroupPicker } from "./GroupPicker";
 import { MediaHeader } from "./MediaHeader";
+import { Poster } from "./Poster";
 import { PosterDialog } from "./PosterDialog";
-import { TagForm } from "./TagForm";
+import { SourceChip } from "./SourceChip";
+import { SourceDialog } from "./SourceDialog";
+import { TitleMenu } from "./TitleMenu";
+import { useTrailer } from "./TrailerLink";
+import { TagMenu } from "./TagMenu";
 
-type Panel = "edit" | "tag" | "group" | "poster" | "delete";
+type Panel = "group" | "poster" | "source" | "delete";
 
 /** The title header, with its actions in a ⋮ menu. */
 export function ItemActions({
   item,
-  onAddNote,
+  checkButton,
+  canSelect,
+  onToggleSelecting,
 }: {
   item: MediaItem;
-  /** Offered in the menu only while there is no note. */
-  onAddNote?: () => void;
+  /** The icon button that checks the source for new episodes, if it can. */
+  checkButton?: ReactNode;
+  /** Whether its entries can be picked to delete: more than one, and not a movie. */
+  canSelect: boolean;
+  onToggleSelecting: () => void;
 }) {
-  const { library, removeItems, removeFromGroup } = useLibrary();
-  const { showView } = useView();
+  const { library, groups, removeItems, removeFromGroup } = useLibrary();
+  const { view, showView } = useView();
+  const { show: toast } = useToast();
+  // The group this title was opened from, if it came from one.
+  const from = view.name === "media" ? view.from : undefined;
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   // A panel takes focus itself, so the menu must not pull it back.
@@ -42,56 +65,104 @@ export function ItemActions({
 
   const remove = () => {
     removeItems([item.id]);
+    toast({
+      variant: "success",
+      title: "Deleted from library",
+      description: <BoldNames names={[item.title]} />,
+    });
     // Stay in the group if it still has titles.
     const rest = library.filter((other) => other.id !== item.id);
-    if (rest.some((other) => other.groupId === item.groupId) && item.groupId) {
-      showView({ name: "group", id: item.groupId });
+    if (from && rest.some((other) => inGroup(other, from))) {
+      showView({ name: "group", id: from });
+    } else if (item.type === "movie") {
+      showView({ name: "library", type: "movie" });
     } else {
       showView(rest[0] ? { name: "media", id: rest[0].id } : { name: "home" });
     }
   };
 
+  const memberOf = groupsOf(item).flatMap((id) =>
+    groups[id] ? [groups[id]] : [],
+  );
+
+  // Adding to and leaving a group are beside the type in the header.
+  const deleteFromLibrary: MenuAction = {
+    label: "Delete from library",
+    danger: true,
+    icon: <TrashIcon />,
+    separatorBefore: true,
+    className: "font-semibold text-pick data-highlighted:bg-pick/10",
+    onSelect: () => show("delete"),
+  };
+  // A collection's films are tagged one by one, so its menu has no tag item.
+  // Renaming is on the title itself, not in this menu.
+  // Where it is watched or read, for the types that are one or the other.
+  const kind = sourceKind(item.type);
+  const trailer = useTrailer(item);
   const actions: MenuAction[] = [
-    ...(onAddNote
+    // Picking entries to delete; the bar over the entries has its own Cancel.
+    ...(canSelect
       ? [
           {
-            label: "Add note",
-            onSelect: () => {
-              // The note box takes focus, like the panels here.
-              opening.current = true;
-              setOpen(null);
-              onAddNote();
-            },
+            label: "Select to delete",
+            icon: <SelectBoxIcon />,
+            onSelect: onToggleSelecting,
           },
         ]
       : []),
-    { label: "Set tag", onSelect: () => show("tag") },
-    {
-      label: item.posterUrl ? "Change poster" : "Add poster",
-      onSelect: () => show("poster"),
-    },
-    item.groupId
-      ? {
-          label: "Remove from group",
-          onSelect: () => removeFromGroup(item.id),
-        }
-      : { label: "Add to group", onSelect: () => show("group") },
-    { label: "Rename", onSelect: () => show("edit") },
-    {
-      label: "Delete from library",
-      danger: true,
-      onSelect: () => show("delete"),
-    },
+    ...(trailer
+      ? [
+          {
+            label: "Watch trailer",
+            icon: <PlayIcon />,
+            onSelect: () =>
+              window.open(trailer, "_blank", "noopener,noreferrer"),
+          },
+        ]
+      : []),
+    ...(kind
+      ? [
+          {
+            label: sourceHeading(kind),
+            icon: <LinkIcon />,
+            onSelect: () => show("source"),
+          },
+        ]
+      : []),
+    deleteFromLibrary,
   ];
 
   return (
     <div className="flex flex-col gap-3">
       <MediaHeader
         item={item}
+        checkButton={checkButton}
         onAddPoster={() => setOpen("poster")}
+        onAddToGroup={() => show("group")}
+        // Asked about in the groups popup itself.
+        onRemoveFromGroup={(groupId) => {
+          removeFromGroup(groupId, item.id);
+          toast({
+            variant: "success",
+            title: "Removed from group",
+            description: (
+              <>
+                <BoldNames names={[item.title]} /> from{" "}
+                <BoldNames names={[groups[groupId]]} />
+              </>
+            ),
+          });
+        }}
+        from={from}
+        // Shown once set; setting it is in the menu.
+        sourceControl={
+          kind && item.source ? (
+            <SourceChip source={item.source} onEdit={() => show("source")} />
+          ) : undefined
+        }
+        tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}
         menu={
-          <ActionMenu
-            label={`Options for ${item.title}`}
+          <TitleMenu
             actions={actions}
             triggerRef={menuButton}
             keepFocus={() => {
@@ -102,21 +173,62 @@ export function ItemActions({
           />
         }
       />
-      {open === "edit" && <EditDetailsForm item={item} onClose={close} />}
-      {open === "tag" && <TagForm item={item} onClose={close} />}
       {open === "poster" && <PosterDialog item={item} onClose={close} />}
-      {open === "group" && !item.groupId && (
+      {open === "source" && kind && (
+        <SourceDialog
+          item={item}
+          kind={kind}
+          onClose={() => setOpen(null)}
+          returnFocus={menuButton}
+        />
+      )}
+      {open === "group" && (
         <GroupPicker
           item={item}
           onClose={() => setOpen(null)}
-          onCancel={close}
+          returnFocus={menuButton}
         />
       )}
       {open === "delete" && (
         <ConfirmDialog
           title="Delete from library?"
-          message={`“${item.title}” will be removed. Your progress and notes for it will be lost.`}
-          confirmLabel="Delete"
+          message={
+            <>
+              <div className="mb-3.5 flex items-center gap-3 rounded-[16px] bg-pick/10 px-3 py-2.5">
+                <Poster
+                  id={item.id}
+                  title={item.title}
+                  src={item.posterUrl}
+                  className="aspect-auto h-[54px] w-9 shrink-0 rounded-sm text-caption"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-[14.5px] font-semibold text-primary">
+                    {item.title}
+                  </p>
+                  <p className="text-[12.5px] text-secondary">
+                    {[typeLabel(item.type), item.year]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              </div>
+              This removes it from your library together with its progress,
+              notes and tag
+              {memberOf.length > 0 && (
+                <>
+                  , and it leaves <BoldNames names={memberOf} />
+                </>
+              )}
+              . You can add it again later, but this can&apos;t be undone.
+            </>
+          }
+          confirmLabel={
+            <>
+              <TrashIcon />
+              Delete from library
+            </>
+          }
+          confirmClassName="bg-pick text-on-pick"
           onConfirm={remove}
           onCancel={() => setOpen(null)}
           returnFocus={menuButton}

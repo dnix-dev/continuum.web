@@ -1,4 +1,5 @@
 // Saving added, edited, deleted and grouped titles.
+import { randomBytes } from "node:crypto";
 import type {
   MediaType as DbType,
   TypeAction,
@@ -6,6 +7,9 @@ import type {
 import { buildCustomItem } from "@/lib/customMedia";
 import type { LibraryOp } from "@/lib/libraryOps";
 import { isCustomType, typeInfo } from "@/lib/mediaTypes";
+import { sameTitles } from "@/lib/sameTitles";
+import { sourceKind } from "@/lib/sources";
+import { sharedSources } from "@/server/sharing/sourceTitles";
 import type { MediaType } from "@/types/media";
 import {
   NotAllowed,
@@ -50,7 +54,7 @@ async function customTypeId(tx: Tx, userId: string, type: MediaType) {
 
 /** Groups and custom types exist only while a title uses them. */
 async function tidy(tx: Tx, userId: string) {
-  await tx.group.deleteMany({ where: { userId, items: { none: {} } } });
+  await tx.group.deleteMany({ where: { userId, memberships: { none: {} } } });
   await tx.customType.deleteMany({ where: { userId, items: { none: {} } } });
 }
 
@@ -83,6 +87,38 @@ async function setChapters(tx: Tx, item: ItemRecord, total?: number) {
     where: { id: item.id },
     include: ITEM_INCLUDE,
   });
+}
+
+/** Whether a copied group still holds exactly its creator's titles. */
+async function copiesSource(tx: Tx, userId: string, groupId: string) {
+  const mine = await tx.group.findFirst({
+    where: { id: groupId, userId },
+    select: {
+      sourceToken: true,
+      formerSourceToken: true,
+      memberships: {
+        select: {
+          item: {
+            select: {
+              catalogTitle: { select: { source: true, externalId: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+  const token = mine?.sourceToken ?? mine?.formerSourceToken;
+  if (!mine || !token) return false;
+  const source = (await sharedSources(tx, [token])).get(token);
+  if (!source) return false;
+  return sameTitles(
+    mine.memberships.map(
+      ({ item }) =>
+        item.catalogTitle &&
+        `${item.catalogTitle.source.toLowerCase()}:${item.catalogTitle.externalId}`,
+    ) as (string | undefined)[],
+    source.titles,
+  );
 }
 
 export async function applyTitleOp(
@@ -132,11 +168,23 @@ export async function applyTitleOp(
 
     case "updateItem": {
       const item = await ownItem(tx, userId, op.itemId);
+      // Only what is watched or read has somewhere it is watched or read.
+      if (op.source && !sourceKind(typeOf(item))) {
+        throw new NotAllowed("This type has no source.");
+      }
       await tx.libraryItem.update({
         where: { id: item.id },
         data: {
           notes: op.notes === "" ? null : op.notes,
           tag: op.tag,
+          // `null` clears all three parts; undefined leaves them alone.
+          ...(op.source === undefined
+            ? {}
+            : {
+                sourceKey: op.source?.key ?? null,
+                sourceName: op.source?.name ?? null,
+                sourceUrl: op.source?.url ?? null,
+              }),
           title: op.title,
           year: op.year,
           newestFirst: op.newestFirst,
@@ -171,19 +219,40 @@ export async function applyTitleOp(
       await tx.group.create({
         data: { id: op.groupId, userId, name: op.name },
       });
+      await tx.groupMembership.createMany({
+        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
+        skipDuplicates: true,
+      });
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
-        data: { groupId: op.groupId, updatedAt: new Date() },
+        data: { updatedAt: new Date() },
       });
       await tidy(tx, userId);
       return;
 
-    case "setGroup":
+    case "addToGroup":
       await ownItems(tx, userId, op.itemIds);
-      if (op.groupId) await ownGroup(tx, userId, op.groupId);
+      await ownGroup(tx, userId, op.groupId);
+      await tx.groupMembership.createMany({
+        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
+        skipDuplicates: true,
+      });
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
-        data: { groupId: op.groupId, updatedAt: new Date() },
+        data: { updatedAt: new Date() },
+      });
+      return;
+
+    case "removeFromGroup":
+      await ownItems(tx, userId, op.itemIds);
+      await ownGroup(tx, userId, op.groupId);
+      // Only this group's place goes; the title stays in any other group.
+      await tx.groupMembership.deleteMany({
+        where: { groupId: op.groupId, itemId: { in: op.itemIds } },
+      });
+      await tx.libraryItem.updateMany({
+        where: { id: { in: op.itemIds }, userId },
+        data: { updatedAt: new Date() },
       });
       await tidy(tx, userId);
       return;
@@ -195,6 +264,61 @@ export async function applyTitleOp(
         data: { name: op.name },
       });
       await touch(tx, { groupId: op.groupId, userId });
+      return;
+
+    case "setShareEntries":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { shareAddedEntries: op.on },
+      });
+      return;
+
+    case "setShareListed":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { listed: op.on },
+      });
+      return;
+
+    case "shareGroup": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      // Already shared: the same link stays.
+      if (group.shareToken) return;
+      const account = await tx.user.findUnique({
+        where: { id: userId },
+        select: { sharingBlocked: true },
+      });
+      if (account?.sharingBlocked) return;
+      // A copy with nothing changed would only repeat its creator's link.
+      if (await copiesSource(tx, userId, op.groupId)) return;
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: {
+          shareToken: randomBytes(24).toString("base64url"),
+          sharedAt: new Date(),
+          // A new link starts private (not listed), with typed entries on.
+          listed: false,
+          shareAddedEntries: true,
+        },
+      });
+      return;
+    }
+
+    case "unshareGroup":
+      // Clearing the token kills the link; copies people made stay.
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        // A new link starts without sharing typed-in entries again.
+        data: {
+          shareToken: null,
+          sharedAt: null,
+          shareAddedEntries: false,
+          listed: true,
+        },
+      });
       return;
   }
 }

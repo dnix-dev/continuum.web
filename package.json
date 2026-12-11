@@ -14,7 +14,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "db:admin": "tsx scripts/create-admin.ts"
+    "db:admin": "tsx scripts/create-admin.ts",
+    "moderate": "tsx scripts/moderate.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -26,6 +27,7 @@
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
@@ -35,6 +37,7 @@
     "@types/react-dom": "^19.2.1",
     "eslint": "^9.39.1",
     "eslint-config-next": "^16.3.4",
+    "playwright": "^1.65.2",
     "postcss": "^8.5.6",
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",

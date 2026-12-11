@@ -82,6 +82,19 @@ export function entryLabel(type: MediaType, entry: Entry) {
   return `${prefix} ${ownTitle(type, entry)}`.trim();
 }
 
+/**
+ * An entry in two parts: its code ("S1 · E8", "Chapter 100", a film's title)
+ * and, when it has one, its own name ("Khun's Strategy").
+ */
+export function entryParts(type: MediaType, entry: Entry) {
+  const unit = unitLabel(type);
+  if (!unit) return { code: entry.title, name: undefined };
+  const code = entry.season
+    ? `S${entry.season} · E${entry.number}`
+    : `${unit} ${entry.number}`;
+  return { code, name: ownTitle(type, entry) || undefined };
+}
+
 /** The name of a row inside its own list. */
 export function rowTitle(type: MediaType, entry: Entry) {
   const unit = unitLabel(type);
@@ -100,11 +113,28 @@ export function formatDate(iso: string) {
 }
 
 /** A moment in the reader's own time zone. */
-const formatWhen = (time: number | string) =>
+export const formatWhen = (time: number | string) =>
   new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(time));
+
+/** When a finished entry was finished, or nothing if it wasn't saved. */
+export const watchedWhen = (entry: Entry) =>
+  entry.watchedAt ? formatWhen(entry.watchedAt) : undefined;
+
+/** The same, shorter: no year while it is this one ("Dec 3, 8:21 PM"). */
+const formatWhenShort = (time: number) => {
+  const date = new Date(time);
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(thisYear ? {} : { year: "numeric" }),
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+};
 
 const timeOf = (iso?: string) => (iso ? Date.parse(iso) : 0);
 
@@ -144,6 +174,60 @@ function markedInfo(item: MediaItem) {
     entry,
     `Last changed to ${done} on ${formatWhen(item.progressAt)}`,
   );
+}
+
+/**
+ * The entry the last mark was made on, as its label ("S1 · E2 Title"), for
+ * lists of more than one; `undefined` otherwise.
+ */
+export function lastChangedLabel(item: MediaItem) {
+  const watched = item.entries.filter((entry) => entry.watched);
+  if (!watched.length || !item.progressAt || item.entries.length < 2) {
+    return undefined;
+  }
+  const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
+  if (latest < item.progressAt) return undefined;
+  const entry = watched.find((one) => timeOf(one.watchedAt) === latest);
+  return entry && entryLabel(item.type, entry);
+}
+
+/**
+ * The line under a title's name: the last mark with the entry it was made on
+ * ("Last changed to watched S1 · E8 on Dec 3, 2026, 8:13 PM"), or where you
+ * stopped, whichever was later; `null` when there is neither.
+ */
+export function lastChangedInfo(
+  item: MediaItem,
+  /** "Changed to watched S1 · E8 Dec 3, 8:21 PM", for a tight line. */
+  short = false,
+) {
+  const stopped = stoppedInfo(item);
+  const watched = item.entries.filter((entry) => entry.watched);
+  const { done, Done } = progressWords(item.type);
+  let marked: string | null = null;
+  if (watched.length && !item.progressAt) {
+    marked =
+      watched.length === item.entries.length
+        ? `${Done}, date not recorded`
+        : null;
+  } else if (watched.length && item.progressAt) {
+    // Bulk marking dates no entry, so then none is named.
+    const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
+    const entry =
+      latest >= item.progressAt
+        ? watched.find((one) => timeOf(one.watchedAt) === latest)
+        : undefined;
+    const which =
+      entry && item.entries.length > 1 ? entryLabel(item.type, entry) : "";
+    marked = short
+      ? // The short line has an icon for the word, so it is left out here.
+        [which, formatWhenShort(item.progressAt)].filter(Boolean).join(" ")
+      : `Last changed to ${done}${which && ` ${which}`} on <i>${formatWhen(item.progressAt)}</i>`;
+  }
+  if (!marked || !stopped) return stopped ?? marked;
+  const stoppedLater =
+    timeOf(lastStopped(item).positionAt) > (item.progressAt ?? 0);
+  return stoppedLater ? stopped : marked;
 }
 
 /** Where you stopped, in the entry you did that for last. */

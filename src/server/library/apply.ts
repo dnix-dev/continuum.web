@@ -27,8 +27,10 @@ export async function applyOp(userId: string, op: LibraryOp) {
         case "setShort":
         case "setPosition":
         case "setEntryNote":
+        case "setEntryTag":
         case "removeEntry":
         case "restoreEntry":
+        case "restoreHidden":
           await applyEntryOp(tx, userId, op);
           return undefined;
         default:

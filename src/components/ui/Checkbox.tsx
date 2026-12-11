@@ -9,12 +9,15 @@ import { StatusMark } from "./StatusMark";
 export function Checkbox({
   next,
   className,
+  markClassName,
   checked,
   ...props
 }: Omit<ComponentProps<"input">, "type"> & {
   checked: boolean;
   /** Where you're up to: shows a bookmark until it is ticked. */
   next?: boolean;
+  /** Extra classes for the drawn icon, for a page that styles it its own way. */
+  markClassName?: string;
 }) {
   const status = checked ? "done" : next ? "progress" : "new";
 
@@ -33,6 +36,7 @@ export function Checkbox({
           "transition-colors duration-(--dur-fast) ease-(--ease) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
           status === "progress" && "border border-accent",
           status === "new" && "border border-(--text-muted)",
+          markClassName,
         )}
       />
     </span>

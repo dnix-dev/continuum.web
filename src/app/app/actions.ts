@@ -7,17 +7,36 @@ import { parseScope } from "@/lib/searchScope";
 import { auth } from "@/server/auth";
 import { allowed } from "@/server/allowed";
 import { applyOp } from "@/server/library/apply";
+import {
+  searchSharedGroups as findSharedGroups,
+  topSharedGroups,
+  type GroupAnswer,
+} from "@/server/sharing/searchGroups";
+import {
+  addSourceTitles,
+  sourceUpdates,
+  relinkSource,
+  settleRemoved,
+  unlinkSource,
+} from "@/server/sharing/updates";
+import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { db } from "@/server/db";
 import { searchSources } from "@/server/search";
-import { catalogForResult } from "@/server/search/catalog";
+import { catalogForResult, storeCatalog } from "@/server/search/catalog";
+import { fetchCatalog } from "@/server/search/index";
 import { sourceInfo } from "@/server/search/info";
+import { jikanTrailer, tmdbTrailer } from "@/server/search/trailer";
 import {
   searchTmdbMovies,
+  tmdbCollectionFilms,
   tmdbConfigured,
+  tmdbPoster,
   tmdbRuntime,
 } from "@/server/search/tmdb";
+import type { CollectionAnswer } from "@/lib/collectionCheck";
+import type { EpisodeAnswer } from "@/lib/episodeCheck";
 import type { SourceName } from "@/server/search/types";
 import type { TitleInfo } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
@@ -32,12 +51,50 @@ export async function saveLibrary(change: unknown): Promise<SaveResult> {
   const userId = await currentUserId();
   if (!userId) return { ok: false, reason: "signed-out" };
   try {
-    const item = await applyOp(userId, parseOp(change));
+    const op = parseOp(change);
+    const item = await applyOp(userId, op);
+    // The link is made on the server; the owner's page needs it back.
+    if (op.type === "shareGroup" || op.type === "unshareGroup") {
+      const group = await db.group.findFirst({
+        where: { id: op.groupId, userId },
+        select: { shareToken: true },
+      });
+      return { ok: true, shareToken: group?.shareToken ?? undefined };
+    }
     return { ok: true, item: item ?? undefined };
   } catch (error) {
     // Details stay in the server log.
     console.error("Library change rejected:", error);
     return { ok: false, reason: "failed" };
+  }
+}
+
+/** Shared groups by name, for the Group tab. `null` when it could not run. */
+export async function searchSharedGroups(
+  query: unknown,
+): Promise<GroupAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return { status: "ok", groups: [] };
+  if (!(await allowed(userId, "search"))) return null;
+  try {
+    return await findSharedGroups(userId, term);
+  } catch (error) {
+    console.error("Shared group search failed:", error);
+    return null;
+  }
+}
+
+/** The most-added shared groups, for an empty dashboard. `null` if it could not run. */
+export async function loadSharedPresets(): Promise<GroupAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId) return null;
+  try {
+    return await topSharedGroups(userId);
+  } catch (error) {
+    console.error("Loading shared presets failed:", error);
+    return null;
   }
 }
 
@@ -108,6 +165,32 @@ export async function fetchEntryInfo(
   }
 }
 
+/** The link to the trailer of one film in your list; `null` if there is none. */
+export async function fetchEntryTrailer(
+  itemId: unknown,
+  entryId: unknown,
+): Promise<string | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string" || typeof entryId !== "string") {
+    return null;
+  }
+  // Filtered by user, and the film's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    include: ITEM_INCLUDE,
+  });
+  const row = item && rowsOf(item).find((other) => other.id === entryId);
+  const tmdbId = row?.entry.tmdbId;
+  if (!tmdbId || !tmdbConfigured() || !(await allowed(userId, "details")))
+    return null;
+  try {
+    return (await tmdbTrailer("movie", String(tmdbId))) ?? null;
+  } catch (error) {
+    console.error("Film trailer failed:", (error as Error).message);
+    return null;
+  }
+}
+
 /**
  * The source's chapter count for a comic or novel about to be added: 0 if it
  * doesn't know, `null` if it can't be asked.
@@ -154,6 +237,27 @@ export async function fetchRuntimes(
   return Object.fromEntries(found.flat());
 }
 
+/**
+ * Posters for films in a collection, by TMDB id; unknown ones are left out.
+ * `null` means they weren't asked, so try again later.
+ */
+export async function fetchFilmPosters(
+  tmdbIds: unknown,
+): Promise<Record<string, string> | null> {
+  const userId = await currentUserId();
+  if (!userId || !Array.isArray(tmdbIds)) return null;
+  if (!(await allowed(userId, "runtimes"))) return null;
+  const found = await Promise.all(
+    // No more than a collection shows at once.
+    tmdbIds.slice(0, 50).map(async (value) => {
+      const id = /^\d{1,10}$/.test(String(value)) ? String(value) : "";
+      const url = id && (await tmdbPoster(id));
+      return url ? [[id, url] as const] : [];
+    }),
+  );
+  return Object.fromEntries(found.flat());
+}
+
 /** A searched film's length in minutes; `undefined` if that isn't known. */
 export async function fetchRuntime(resultId: unknown) {
   const userId = await currentUserId();
@@ -182,4 +286,206 @@ export async function fetchTitleInfo(
     console.error("Title details failed:", (error as Error).message);
     return null;
   }
+}
+
+/**
+ * The link to a title's trailer on YouTube; `null` when it has none or can't be
+ * asked. Only titles from TMDB (movies and shows) have one.
+ */
+export async function fetchTrailer(itemId: unknown): Promise<string | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string") return null;
+  // Filtered by user, and the source's id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    select: {
+      catalogTitle: {
+        select: {
+          source: true,
+          externalId: true,
+          type: true,
+          title: true,
+          year: true,
+        },
+      },
+    },
+  });
+  const title = item?.catalogTitle;
+  if (!title) return null;
+  // A movie or show from TMDB has its videos there; a collection has none.
+  const [kind, id] = title.externalId.split(":");
+  const fromTmdb =
+    title.source === "TMDB" &&
+    tmdbConfigured() &&
+    (kind === "movie" || kind === "tv") &&
+    /^\d{1,10}$/.test(id);
+  // Any other anime is looked up on Jikan by its name.
+  const fromJikan = !fromTmdb && title.type === "ANIME";
+  if (!fromTmdb && !fromJikan) return null;
+  if (!(await allowed(userId, "details"))) return null;
+  try {
+    return (
+      (fromTmdb
+        ? await tmdbTrailer(kind as "movie" | "tv", id)
+        : await jikanTrailer(title.title, title.year)) ?? null
+    );
+  } catch (error) {
+    console.error("Trailer lookup failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
+ * TMDB's current list of films for one of your collections, to compare with
+ * yours; `null` if it couldn't be asked.
+ */
+export async function checkCollection(
+  itemId: unknown,
+): Promise<CollectionAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string") return null;
+  // Filtered by user, and every id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    include: ITEM_INCLUDE,
+  });
+  if (!item || !(await allowed(userId, "details"))) return null;
+  const catalog = item.catalogTitle;
+  const collectionId =
+    catalog?.source === "TMDB" && catalog.externalId.startsWith("collection:")
+      ? catalog.externalId.slice("collection:".length)
+      : undefined;
+  const filmId = rowsOf(item).find((row) => row.entry.tmdbId)?.entry.tmdbId;
+  try {
+    const set = await tmdbCollectionFilms({ collectionId, filmId });
+    return set ? { found: true, ...set } : { found: false };
+  } catch (error) {
+    console.error("Collection check failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Asks the source for a show's episodes again, now rather than at the next
+ * visit, and says which are new. They are in the title from then on; `null`
+ * if the source couldn't be asked.
+ */
+export async function checkEpisodes(
+  itemId: unknown,
+): Promise<EpisodeAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof itemId !== "string") return null;
+  // Filtered by user, and every id comes from the database.
+  const item = await db.libraryItem.findFirst({
+    where: { id: itemId, userId },
+    include: ITEM_INCLUDE,
+  });
+  if (!item || !(await allowed(userId, "details"))) return null;
+  const catalog = item.catalogTitle;
+  // Shows, and reading that MangaUpdates tracks; films have their own check.
+  const show =
+    ["TMDB", "TVMAZE"].includes(catalog?.source ?? "") &&
+    ["SERIES", "ANIME"].includes(catalog?.type ?? "");
+  const reading =
+    catalog?.source === "MANGAUPDATES" &&
+    ["MANGA", "MANHWA", "MANHUA", "NOVEL"].includes(catalog.type);
+  if (!catalog || !(show || reading)) return { found: false };
+  // A chapter you typed in that the source now lists too is not new to you.
+  const typedChapters = new Set(
+    reading
+      ? item.entries
+          .filter((row) => !row.catalogEntryId && !row.hidden)
+          .map((row) => Number(row.number))
+      : [],
+  );
+  const known = new Set(
+    catalog.entries
+      .filter((row) => !row.removedAt)
+      .map((row) => row.externalId),
+  );
+  try {
+    const data = await fetchCatalog(
+      catalog.source as SourceName,
+      catalog.externalId,
+    );
+    const stored = await storeCatalog(data);
+    // Entries of yours that were deleted but the source still lists.
+    const hidden = new Set(
+      item.entries
+        .filter((row) => row.hidden && row.catalogEntryId)
+        .map((row) => row.catalogEntryId as string),
+    );
+    const listed = new Set(data.entries.map((entry) => entry.externalId));
+    const deleted = hidden.size
+      ? (
+          await db.catalogEntry.findMany({
+            where: { titleId: stored.id, id: { in: [...hidden] } },
+            orderBy: { sortKey: "asc" },
+          })
+        )
+          .filter((row) => row.externalId && listed.has(row.externalId))
+          .map((row) => ({
+            id: row.id,
+            season: row.season ?? undefined,
+            number: row.number == null ? undefined : Number(row.number),
+            title: row.title,
+            date: row.releaseDate?.toISOString().slice(0, 10),
+          }))
+      : [];
+    return {
+      found: true,
+      deleted,
+      added: data.entries
+        .filter(
+          (entry) =>
+            !known.has(entry.externalId) &&
+            !(entry.number !== undefined && typedChapters.has(entry.number)),
+        )
+        .map((entry) => ({
+          season: entry.season,
+          number: entry.number,
+          title: entry.title,
+          date: entry.releaseDate,
+        })),
+    };
+  } catch (error) {
+    console.error("Episode check failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/** Titles the source of an imported group has that the group doesn't. */
+export async function checkNewTitles(groupId: unknown): Promise<SourceUpdates> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") {
+    return { ok: false, reason: "gone" };
+  }
+  return sourceUpdates(userId, groupId);
+}
+
+export async function addNewTitles(groupId: unknown): Promise<{ ok: boolean }> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return { ok: false };
+  return addSourceTitles(userId, groupId);
+}
+
+export async function unlinkCreator(groupId: unknown): Promise<void> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return;
+  await unlinkSource(userId, groupId);
+}
+
+export async function settleRemovedTitles(
+  groupId: unknown,
+  keep: unknown,
+): Promise<void> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return;
+  await settleRemoved(userId, groupId, keep === true);
+}
+
+export async function relinkCreator(groupId: unknown): Promise<void> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return;
+  await relinkSource(userId, groupId);
 }

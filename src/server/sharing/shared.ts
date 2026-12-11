@@ -1,0 +1,167 @@
+// A shared group as someone else may see it: its titles and who shared it.
+// Only titles from search go out, with the posters the sharer set for them.
+// Progress, notes and custom titles are never read here.
+import type { MediaType } from "@/types/media";
+import { basedOn } from "@/lib/originals";
+import { db } from "@/server/db";
+import { sharedEntries } from "@/server/sharing/originals";
+import { posterFor } from "@/server/sharing/posters";
+import { addedCheck } from "@/server/sharing/alreadyAdded";
+
+export type SharedTitle = {
+  id: string;
+  title: string;
+  type: MediaType;
+  year?: number;
+  posterUrl?: string;
+  /** The viewer already tracks this title. */
+  owned: boolean;
+};
+
+export type SharedGroup = {
+  name: string;
+  sharer: {
+    name: string;
+    /** Where the picture is: a drawing, a Google photo, or the sharer's upload. */
+    picture?: { src: string };
+  };
+  titles: SharedTitle[];
+  /** When the current link was made. */
+  sharedAt?: number;
+  /** How many times it has been copied. */
+  imports: number;
+  /** Whose group it began as a copy of: their name, or "your". */
+  basedOn?: string;
+  /** Followers are also offered the entries the sharer typed in. */
+  addedEntries: boolean;
+  /** The viewer has it already, so it can't be added again. */
+  added: boolean;
+  /** The viewer's group that holds it, to open from this page. */
+  addedGroupId?: string;
+  /** A group of the viewer's with this name that lacks some of these titles. */
+  sameName?: { name: string; fresh: number };
+  /** Another group of the viewer's that holds every one of these titles. */
+  identicalGroup?: string;
+  /** The viewer is the one who shared it: there is nothing to add. */
+  mine: boolean;
+};
+
+const PRIVATE_AVATAR = "/api/avatar";
+
+/** Where a sharer's picture comes from: a drawing, a Google photo, or the upload. */
+export function pictureOf(image: string | null, token: string) {
+  if (image === null) return undefined;
+  return {
+    src: image.startsWith(PRIVATE_AVATAR)
+      ? `/api/share/${token}/picture`
+      : image,
+  };
+}
+
+/** `null` when the link is unknown or has been stopped. */
+export async function loadSharedGroup(
+  token: string,
+  viewerId?: string,
+): Promise<SharedGroup | null> {
+  if (!token) return null;
+  const group = await db.group.findUnique({
+    where: { shareToken: token },
+    include: {
+      user: { select: { name: true, image: true } },
+      memberships: {
+        orderBy: { addedAt: "asc" },
+        include: {
+          item: {
+            include: {
+              catalogTitle: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!group) return null;
+
+  const picture = pictureOf(group.user.image, token);
+
+  // The viewer's own titles among these, to say which they already have.
+  const have = new Set(
+    viewerId
+      ? (
+          await db.libraryItem.findMany({
+            where: {
+              userId: viewerId,
+              catalogTitleId: {
+                in: group.memberships.flatMap(
+                  ({ item }) => item.catalogTitleId ?? [],
+                ),
+              },
+            },
+            select: { catalogTitleId: true },
+          })
+        ).map((row) => row.catalogTitleId)
+      : [],
+  );
+
+  const titles = group.memberships.flatMap(({ item }): SharedTitle[] => {
+    // Only titles that came from search; "Add your own" titles stay private.
+    const catalog = item.catalogTitle;
+    // A type the user made is theirs, so it stays private too.
+    if (!catalog || item.customTypeId) return [];
+    return [
+      {
+        id: item.id,
+        title: catalog.title,
+        type: (item.type ?? catalog.type).toLowerCase() as MediaType,
+        year: catalog.year ?? undefined,
+        // The sharer's poster if they set one, else the source's.
+        posterUrl: posterFor(item, token),
+        owned: have.has(item.catalogTitleId),
+      },
+    ];
+  });
+
+  const catalogIds = group.memberships.flatMap(({ item }) =>
+    item.catalogTitleId && !item.customTypeId ? item.catalogTitleId : [],
+  );
+  const has =
+    viewerId && group.userId !== viewerId
+      ? await addedCheck(viewerId)
+      : undefined;
+  const addedGroupId = has?.(group.name, catalogIds, token);
+  // Not added, but a group of theirs is alike: said on the page, as in search.
+  const sameName = addedGroupId
+    ? undefined
+    : has?.sameName(group.name, catalogIds);
+  const identicalGroup =
+    addedGroupId || sameName ? undefined : has?.identical(catalogIds);
+
+  const all = await sharedEntries();
+  const entry = all.get(token);
+  const origin = entry && basedOn(entry, all);
+
+  return {
+    name: group.name,
+    addedEntries: group.shareAddedEntries,
+    basedOn: origin && (origin.userId === viewerId ? "your" : origin.creator),
+    sharer: { name: group.user.name, picture },
+    titles,
+    imports: group.importCount,
+    sharedAt: group.sharedAt?.getTime(),
+    added: Boolean(addedGroupId),
+    addedGroupId,
+    sameName,
+    identicalGroup,
+    mine: group.userId === viewerId,
+  };
+}
+
+/** The sharer's own uploaded picture, while the group is shared. */
+export async function sharedPicture(token: string) {
+  if (!token) return null;
+  const group = await db.group.findUnique({
+    where: { shareToken: token },
+    select: { user: { select: { avatar: { select: { data: true } } } } },
+  });
+  return group?.user.avatar?.data ?? null;
+}

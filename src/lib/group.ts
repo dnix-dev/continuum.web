@@ -1,3 +1,4 @@
+import { inGroup } from "@/lib/membership";
 import { lastProgress, titleLastInfo } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem, MediaType } from "@/types/media";
@@ -41,7 +42,7 @@ export const normalizeName = (name: string) => name.trim().toLowerCase();
 
 export const groupMembers = (library: MediaItem[], id: string) =>
   library
-    .filter((item) => item.groupId === id)
+    .filter((item) => inGroup(item, id))
     .sort((a, b) => tagRank(a) - tagRank(b) || typeRank(a) - typeRank(b));
 
 export type LibraryRow =
@@ -76,6 +77,64 @@ export function libraryRows(
     }
   }
   return rows.sort((a, b) => lastEdited(b) - lastEdited(a));
+}
+
+const lastMarked = (row: LibraryRow) =>
+  Math.max(
+    ...(row.kind === "item" ? [row.item] : row.members).map(
+      (item) => item.progressAt ?? 0,
+    ),
+  );
+
+/**
+ * The sidebar's "Recently updated": titles you last marked watched or read,
+ * latest first. Only adding a title doesn't count; see `newlyAddedRows`.
+ */
+export function recentRows(library: MediaItem[], groups: Groups): LibraryRow[] {
+  return libraryRows(library, groups)
+    .filter((row) => lastMarked(row) > 0)
+    .sort((a, b) => lastMarked(b) - lastMarked(a));
+}
+
+/** When a row last became new: added, or given another film. */
+const addedAt = (row: LibraryRow) =>
+  Math.max(
+    ...(row.kind === "item" ? [row.item] : row.members).map((item) =>
+      Math.max(item.addedAt ?? 0, item.newEntriesAt ?? 0),
+    ),
+  );
+
+const filmAddedAt = (row: LibraryRow) =>
+  Math.max(
+    ...(row.kind === "item" ? [row.item] : row.members).map(
+      (item) => item.newEntriesAt ?? 0,
+    ),
+  );
+
+/** How long a title counts as newly added if nothing is marked in it. */
+export const NEWLY_ADDED_DAYS = 30;
+
+/**
+ * The sidebar's "Newly added": titles added (or, for a collection, given a new
+ * film) in the last 30 days that you haven't marked anything in yet, or not since
+ * the film came, newest first. The first mark moves one to
+ * "Recently updated"; after the 30 days it drops out (it is still in All
+ * library).
+ */
+export function newlyAddedRows(
+  library: MediaItem[],
+  groups: Groups,
+  now: number,
+): LibraryRow[] {
+  const since = now - NEWLY_ADDED_DAYS * 24 * 60 * 60 * 1000;
+  return libraryRows(library, groups)
+    .filter(
+      (row) =>
+        addedAt(row) > since &&
+        // Nothing marked yet, or a film arrived after the last mark.
+        (lastMarked(row) === 0 || filmAddedAt(row) > lastMarked(row)),
+    )
+    .sort((a, b) => addedAt(b) - addedAt(a));
 }
 
 export type Suggestion =

@@ -1,71 +1,274 @@
 "use client";
 
+import { groupsOf } from "@/lib/membership";
+import { BoldNames } from "@/components/ui/BoldNames";
+import { useState } from "react";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupHeader } from "@/components/group/GroupHeader";
-import { ContinueItem } from "@/components/home/ContinueItem";
+import { GroupTitleCard } from "@/components/group/GroupTitleCard";
+import { GroupTitleRow } from "@/components/group/GroupTitleRow";
+import { LayoutToggle } from "@/components/views/LayoutToggle";
 import { useQuickMark } from "@/components/group/useQuickMark";
+import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
-import { NoticeBar } from "@/components/ui/NoticeBar";
+import { Locked } from "@/components/ui/Locked";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { NoticeToast } from "@/components/ui/toast/NoticeToast";
+import { useToast } from "@/components/ui/toast/ToastProvider";
+import { useRangePick } from "@/hooks/useRangePick";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { ACTIONS, typeInfo, typeLabel } from "@/lib/mediaTypes";
+import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
 import { groupMembers } from "@/lib/group";
+import { statusOf } from "@/lib/status";
+import { cn } from "@/lib/cn";
+import { CountBadge } from "@/components/ui/CountBadge";
+import type { Entry } from "@/types/media";
 
 export function GroupView({ id }: { id: string }) {
-  const { library, groups } = useLibrary();
+  const { library, groups, removeFromGroup, removeItems } = useLibrary();
   const { showView } = useView();
+  const { show } = useToast();
   const quick = useQuickMark();
+  // Selecting titles to take out of the group, from the header's menu.
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [layout] = useLayoutChoice("group");
+  const rangePick = useRangePick(selecting);
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
 
-  const sections = Object.entries(ACTIONS)
-    .map(([action, title]) => ({
-      // "Complete" is a button word; as a heading it reads better as "Other".
-      title: action === "complete" ? "Other" : title,
-      items: members.filter((item) => typeInfo(item.type).action === action),
-    }))
-    .filter((section) => section.items.length);
+  // Titles you watch first, then those you read, as in one list.
+  const ordered = Object.keys(ACTIONS).flatMap((action) =>
+    members.filter((item) => typeInfo(item.type).action === action),
+  );
+  // The first title not yet done is the one up next.
+  const upNextId = ordered.find(
+    (item) => statusOf(item.entries) !== "done",
+  )?.id;
+
+  const toggle = (itemId: string) => {
+    const order = ordered.map((item) => item.id);
+    setPicked(new Set(rangePick(order, [...picked], itemId)));
+  };
+
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
+
+  const remove = () => {
+    const ids = [...picked];
+    ids.forEach((itemId) => removeFromGroup(id, itemId));
+    setConfirming(false);
+    show({
+      variant: "success",
+      title: "Removed from group",
+      description: (
+        <>
+          {ids.length} {ids.length === 1 ? "title" : "titles"} from{" "}
+          <BoldNames names={[name]} />
+        </>
+      ),
+    });
+    // Every title gone means the group is gone too.
+    if (ids.length === members.length) {
+      showView({ name: "home" });
+    } else {
+      stopSelecting();
+    }
+  };
+
+  // Deleting takes the titles out of the library altogether: progress and notes go.
+  const deleteTitles = () => {
+    const ids = [...picked];
+    removeItems(ids);
+    setDeleting(false);
+    show({
+      variant: "success",
+      title: "Deleted from library",
+      description: `${ids.length} ${ids.length === 1 ? "title" : "titles"}`,
+    });
+    if (ids.length === members.length) {
+      showView({ name: "home" });
+    } else {
+      stopSelecting();
+    }
+  };
+
+  const count = picked.size;
+  const everyone = count === members.length;
+  // The other groups the picked titles are in: deleting them leaves those too.
+  const elsewhere = [
+    ...new Set(
+      library
+        .filter((item) => picked.has(item.id))
+        .flatMap((item) => groupsOf(item))
+        .filter((gid) => gid !== id && groups[gid])
+        .map((gid) => groups[gid]),
+    ),
+  ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <GroupHeader id={id} name={name} members={members} />
-      {sections.map((section) => (
-        <section
-          key={section.title}
-          aria-label={section.title}
-          className="flex flex-col gap-3"
+    // Below 1024px there is room under the last title, so it clears the
+    // back-to-top button and the browser's bar.
+    <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
+      <Locked locked={selecting}>
+        <GroupHeader
+          id={id}
+          name={name}
+          members={members}
+          selecting={selecting}
+          onToggleSelecting={() =>
+            selecting ? stopSelecting() : setSelecting(true)
+          }
+        />
+      </Locked>
+      {selecting && (
+        <div
+          role="region"
+          aria-label="Selected titles"
+          className="flex flex-wrap items-center justify-between gap-3 py-1"
         >
-          <h2 className="text-title font-semibold">{section.title}</h2>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
-            {section.items.map((item) => (
-              // The same card as on the dashboard.
-              <li key={item.id} className="@container">
-                <ContinueItem
-                  item={item}
-                  posterId={item.id}
-                  title={item.title}
-                  detail={[typeLabel(item.type), item.tag]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  onOpen={() => showView({ name: "media", id: item.id })}
-                  onMarkNext={(entry) => quick.mark(item, entry)}
-                />
+          <p className="pl-1 text-sm font-semibold text-primary">
+            {count} selected
+            {everyone && (
+              <span className="font-medium text-secondary">
+                {" "}
+                · deleting them deletes the group too, so keep one title
+              </span>
+            )}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {!everyone && (
+              <Button
+                variant="soft"
+                className="min-h-10 px-3.5 text-sm"
+                onClick={() =>
+                  setPicked(new Set(members.map((item) => item.id)))
+                }
+              >
+                Select all
+              </Button>
+            )}
+            <Button
+              variant="soft"
+              className="min-h-10 px-3.5 text-sm"
+              onClick={stopSelecting}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="min-h-10 px-3.5 text-sm"
+              disabled={!count}
+              onClick={() => setConfirming(true)}
+            >
+              Remove from group
+              {count > 0 && <CountBadge count={count} />}
+            </Button>
+            <Button
+              variant="danger"
+              className="min-h-10 bg-pick px-3.5 text-sm text-on-pick"
+              disabled={!count}
+              onClick={() => setDeleting(true)}
+            >
+              Delete titles
+              {count > 0 && <CountBadge count={count} />}
+            </Button>
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-3">
+        <Locked
+          locked={selecting}
+          className={cn(
+            "flex justify-end",
+            // Up toward the header's buttons, which sit mid-height beside the
+            // covers. The selection bar keeps its own room.
+            !selecting && "-mt-2 min-[720px]:-mt-3",
+          )}
+        >
+          <LayoutToggle name="group" />
+        </Locked>
+        <ul
+          aria-label={`Titles in ${name}`}
+          className={
+            layout !== "grid"
+              ? "flex flex-col gap-3"
+              : "grid grid-cols-2 items-stretch gap-x-3 gap-y-8 min-[620px]:grid-cols-3 min-[620px]:gap-x-2.5 min-[720px]:grid-cols-[repeat(auto-fill,minmax(184px,1fr))] min-[720px]:gap-x-3 min-[720px]:gap-y-10 min-[1024px]:gap-x-4"
+          }
+        >
+          {ordered.map((item) => {
+            const selection = selecting
+              ? {
+                  checked: picked.has(item.id),
+                  onToggle: () => toggle(item.id),
+                }
+              : undefined;
+            const shared = {
+              item,
+              upNext: item.id === upNextId,
+              onOpen: () => showView({ name: "media", id: item.id, from: id }),
+              onMarkNext: (entry: Entry) => quick.mark(item, entry),
+              selection,
+            };
+            return (
+              <li
+                key={item.id}
+                className={layout === "grid" ? "flex min-w-0" : "min-w-0"}
+              >
+                {layout !== "grid" ? (
+                  <GroupTitleRow {...shared} />
+                ) : (
+                  <GroupTitleCard {...shared} />
+                )}
               </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <AddToGroup groupId={id} />
-      <NoticeBar
-        message={quick.notice?.message}
-        onDismiss={quick.dismiss}
-        action={
-          <Button variant="secondary" onClick={quick.undo}>
-            Undo
-          </Button>
-        }
-      />
+            );
+          })}
+          {!selecting && <AddToGroup groupId={id} name={name} />}
+        </ul>
+      </div>
+      {confirming && (
+        <ConfirmDialog
+          title={`Remove ${count === 1 ? "this title" : `${count} titles`} from ${name}?`}
+          message="They keep their progress and notes. A group with no titles left is removed."
+          confirmLabel="Remove"
+          destructive={false}
+          onConfirm={remove}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title={`Delete ${count === 1 ? "this title" : `${count} titles`} from your library?`}
+          message={
+            <>
+              Their progress and notes will be lost. This can&apos;t be undone.
+              {everyone && (
+                <>
+                  {" "}
+                  Every title in <BoldNames names={[name]} /> is picked, so the
+                  group is deleted too.
+                </>
+              )}
+              {elsewhere.length > 0 && (
+                <>
+                  {" "}
+                  They also leave <BoldNames names={elsewhere} />.
+                </>
+              )}
+            </>
+          }
+          confirmLabel="Delete"
+          confirmClassName="bg-pick text-on-pick"
+          onConfirm={deleteTitles}
+          onCancel={() => setDeleting(false)}
+        />
+      )}
+      <NoticeToast notice={quick.toast} onDismiss={quick.dismiss} />
     </div>
   );
 }

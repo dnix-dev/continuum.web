@@ -33,6 +33,13 @@ export default function Privacy() {
           library. There is no advertising and no analytics, and we don&apos;t
           sell your information.
         </p>
+        <p>
+          To deal with abuse, an administrator can see your name, email, profile
+          picture, join date, how many titles you track and the groups you
+          share, and can hide a shared group, stop an account sharing or block
+          it. The admin pages don&apos;t show your titles, progress or notes
+          unless you put titles in a group you share.
+        </p>
       </Section>
       <Section heading="The demo">
         <p>
@@ -57,7 +64,8 @@ export default function Privacy() {
       <Section heading="Cookies and browser storage">
         <p>
           A cookie keeps you signed in. Your browser also remembers your theme,
-          accent colour and what you last searched in (All, Watch or Read), and
+          accent colour and what you last searched in (All, Watch or Read), how
+          often you have opened the app and when you declined to install it, and
           a short-lived note used to recover from an out-of-date page. None of
           these are used to track you.
         </p>

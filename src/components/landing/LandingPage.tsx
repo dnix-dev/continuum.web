@@ -6,6 +6,8 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { useAuth } from "@/context/AuthProvider";
 import type { LandingData } from "@/lib/landingData";
+import { showcaseOrder } from "@/lib/showcaseOrder";
+import { AppPicture } from "./AppPicture";
 import { ClosingCta } from "./ClosingCta";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
@@ -13,6 +15,7 @@ import { KeepYourPlace } from "./KeepYourPlace";
 import { LandingFooter } from "./LandingFooter";
 import { LandingTopBar } from "./LandingTopBar";
 import { PainPoints } from "./PainPoints";
+import { WaveBackground } from "./WaveBackground";
 
 export function LandingPage({
   data,
@@ -32,22 +35,42 @@ export function LandingPage({
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <LandingTopBar />
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 py-8 outline-hidden lg:gap-32 lg:px-8 lg:py-16"
+        // The waves are wider than the page, so the edges are trimmed here.
+        className="flex w-full flex-1 flex-col overflow-x-clip outline-hidden"
       >
-        <div className="mx-auto grid w-full max-w-md gap-8 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-16">
-          <Hero trending={data.trending} />
-          <AuthCard google={google} />
+        {/* The banner: the top bar and the first screen, on the waves. The bar
+            scrolls away with it. Below it, a column on phones, two columns
+            from 1024px (words and slider on the left, the form on the right)
+            and three from 1280px, with the slider in the exact middle. */}
+        <section
+          aria-label="Introduction"
+          className="relative isolate flex min-h-svh flex-col"
+        >
+          <WaveBackground className="-z-10" />
+          <LandingTopBar />
+          <div className="relative z-10 flex flex-1 [transform:translateZ(0)] flex-col justify-center gap-10 px-4 pt-6 pb-24 min-[1440px]:gap-x-24 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 lg:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] xl:gap-x-16 xl:px-16 2xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] 2xl:gap-x-24 2xl:px-24">
+            <Hero trending={data.trending} />
+            <div className="mx-auto w-full max-w-md lg:col-start-2 lg:row-start-1 lg:max-w-none xl:col-start-3 xl:max-w-md xl:justify-self-end">
+              <AuthCard google={google} />
+            </div>
+          </div>
+        </section>
+        <PainPoints covers={data.covers} />
+        {/* Everything after it. */}
+        <div className="flex flex-col gap-20 px-4 pt-20 pb-8 lg:gap-24 lg:px-8 lg:pt-24 lg:pb-16 xl:px-16 2xl:px-24">
+          <AppPicture titles={showcaseOrder(data.trending)} />
+          <KeepYourPlace covers={data.covers} />
+          {/* The banner follows the steps closely. */}
+          <div className="flex flex-col gap-10">
+            <HowItWorks />
+            <ClosingCta />
+          </div>
         </div>
-        <PainPoints data={data} />
-        <KeepYourPlace />
-        <HowItWorks />
-        <ClosingCta />
       </main>
-      <div className="mx-auto w-full max-w-6xl px-4 lg:px-8">
+      <div className="w-full px-4 lg:px-8 xl:px-16 2xl:px-24">
         <LandingFooter />
       </div>
     </div>

@@ -46,3 +46,6 @@ next-env.d.ts
 
 # generated database client
 /src/generated/
+
+# Personal to-do list, not part of the project
+TODO.local.md

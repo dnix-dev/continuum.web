@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { fetchLibrary, saveLibrary } from "@/app/app/actions";
 import type { LibraryData, LibraryOp, SaveResult } from "@/lib/libraryOps";
 
-const FAILED = "That change couldn't be saved, so it was undone.";
-const OFFLINE = "Couldn't save. Check your connection, then refresh.";
+export const FAILED = "That change couldn't be saved, so it was undone.";
+export const OFFLINE = "Couldn't save. Check your connection, then refresh.";
 
 // Lets log out wait for changes still on their way.
 let latest: Promise<unknown> = Promise.resolve();

@@ -10,9 +10,12 @@
   --radius-md: 12px;
   --radius-lg: 20px;
 
+  /* Inter (loaded in layout.tsx), then the device's own font while it loads. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
-    sans-serif;
+    var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", Roboto, sans-serif;
+  /* Plus Jakarta Sans: the name "Continuum" and the h1 and h2 headings. */
+  --font-brand: var(--font-brand-face), var(--font-sans);
 
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;
@@ -22,6 +25,11 @@
   --text-title--line-height: 1.75rem;
   --text-large-title: 1.75rem;
   --text-large-title--line-height: 2.125rem;
+  /* The landing page's headline only: phones, then from 1024px. */
+  /* The landing headline grows with the screen: 26px on a phone, about 34px
+     at 1440px wide and 39px at 1920px. */
+  --text-display-fluid: clamp(1.625rem, 1.3rem + 0.95vw, 2.75rem);
+  --text-display-fluid--line-height: 1.12;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --blur-glass: 20px;
@@ -38,10 +46,14 @@
   --color-secondary: var(--text-secondary);
   --color-muted: var(--text-muted);
   --color-border: var(--border);
+  --color-field: var(--field-border);
   --color-hover: var(--hover);
+  --color-tint: var(--tint);
   --color-selected: var(--selected);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
+  --color-pick: var(--pick);
+  --color-on-pick: var(--on-pick);
   --color-done: var(--done-bg);
   --color-done-border: var(--done-border);
   --color-backdrop: var(--backdrop);
@@ -55,7 +67,10 @@
 :root {
   --dur-fast: 120ms;
   --dur-base: 240ms;
-  --sidebar-w: 280px;
+  /* The floating cards of the landing banner. */
+  --dur-deck: 700ms;
+  --ease-deck: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --sidebar-w: 288px;
   --sidebar-w-collapsed: 72px;
 
   --poster-1: linear-gradient(150deg, #3a4a63, #141b26);
@@ -64,6 +79,42 @@
   --poster-4: linear-gradient(150deg, #5a4570, #1d1626);
   --poster-5: linear-gradient(150deg, #6a5530, #231c0f);
   --on-poster: #ffffff;
+  --poster-pill: rgb(0 0 0 / 0.45);
+  /* The frosted rim round the banner's floating cards. */
+  --poster-rim: rgb(255 255 255 / 0.5);
+  --poster-rim-line: rgb(255 255 255 / 0.75);
+  --poster-rim-glow: rgb(255 255 255 / 0.45);
+  /* Darkens the foot of a poster so words on it can be read. */
+  --poster-scrim: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.9),
+    rgb(0 0 0 / 0.55) 60%,
+    transparent
+  );
+}
+
+/* The landing page's "Sound familiar?" cards. The tints follow the accent. */
+:root {
+  --soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --soft2: color-mix(in srgb, var(--accent) 14%, transparent);
+  --bord: color-mix(in srgb, var(--accent) 26%, transparent);
+  /* Accent words on a soft tint: deeper than the accent in light, paler in dark. */
+  --accent-strong: var(--accent-hover);
+  --shadow-demo:
+    0 0 0 1px var(--border), 0 24px 48px -12px rgb(28 24 48 / 0.18);
+  --shadow-demo-poster: 0 2px 6px rgb(28 24 48 / 0.25);
+  /* Made-up covers for the sample titles. */
+  --demo-series: linear-gradient(160deg, #7b2c6f, #d0527a 55%, #2b1537);
+  --demo-reader: linear-gradient(160deg, #221f4d, #6a59cc 55%, #2c2456);
+  --demo-film-1: linear-gradient(160deg, #101c38, #3d6c8a);
+  --demo-film-2: linear-gradient(160deg, #cbbd9c, #2c2a2a);
+  --demo-film-3: linear-gradient(160deg, #e8772c, #26120a);
+  --demo-signal: linear-gradient(160deg, #3a3360, #1c1830);
+  --shadow-info: 0 8px 24px rgb(28 24 48 / 0.06);
+}
+:root[data-mode="dark"] {
+  --shadow-info: 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-demo: 0 0 0 1px var(--border), 0 24px 48px -12px rgb(0 0 0 / 0.6);
 }
 
 /* Mode: light (default) */
@@ -77,16 +128,130 @@
   --text-secondary: #48484c;
   --text-muted: #636368;
   --border: rgb(0 0 0 / 0.08);
+  /* The edge of something to type in: 3:1 on every surface. */
+  --field-border: #85858a;
   --hover: rgb(0 0 0 / 0.05);
+  /* A lighter wash than hover, for tiles of facts. */
+  --tint: rgb(0 0 0 / 0.03);
   --selected: rgb(0 0 0 / 0.07);
   --danger: #b3261e;
   --on-danger: #ffffff;
+  /* The bright red of a title picked to be deleted; the danger red is deeper. */
+  --pick: #ff3b30;
+  --on-pick: #ffffff;
   --done-bg: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  /* The landing page's first screen, tinted by the accent. */
+  --banner-bg: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  /* The donate heart: pink in every theme, because a heart means that. */
+  --heart: #e0457b;
+  /* Something held back but not gone, such as sharing blocked. Amber in every
+     accent. */
+  --warn-text: #8a5a00;
+  --warn-bg: #fff4e0;
+  --warn-border: #f2d9a6;
+  --warn-dot: #e09a1a;
+  /* The closing panel: a wash of the accent, lightest at the top. */
+  --cta-bg: radial-gradient(
+    120% 140% at 50% 0%,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--accent) 10%, var(--surface)) 45%,
+    color-mix(in srgb, var(--accent) 14%, var(--surface)) 100%
+  );
+  --shadow-cta-glow: 0 8px 20px
+    color-mix(in srgb, var(--accent) 32%, transparent);
+  /* Soft frosted tiles behind the banner's icons: white, but only a veil. */
+  --tile-glass: rgb(255 255 255 / 0.6);
+  --tile-glass-line: rgb(255 255 255 / 0.7);
   --backdrop: rgb(0 0 0 / 0.32);
+  /* Modals: a veil, a deep soft shadow for the panel and the sheet. */
+  --modal-scrim: rgb(28 24 48 / 0.45);
+  /* A brand mark's chip stays white, with dark ink, in every theme. */
+  --logo-chip: #ffffff;
+  --logo-ink: #1c1830;
+  --logo-chip-line: rgb(28 24 48 / 0.08);
+  --shadow-modal: 0 24px 64px rgb(28 24 48 / 0.22);
+  /* A panel opened in the page, softer than a dialog over a scrim. */
+  --shadow-panel:
+    0 1px 2px rgb(28 24 48 / 0.04), 0 12px 32px rgb(28 24 48 / 0.08);
+  --shadow-toast:
+    0 12px 32px rgb(28 24 48 / 0.14), 0 2px 6px rgb(28 24 48 / 0.06);
+  --shadow-sheet: 0 -12px 40px rgb(28 24 48 / 0.2);
+  --sheet-handle: #d4d3e0;
+  /* The image viewer: near-black, with glassy buttons. */
+  --lightbox-scrim: rgb(14 12 24 / 0.92);
+  --lightbox-fg: #ffffff;
+  --lightbox-btn: rgb(255 255 255 / 0.16);
+  --lightbox-btn-hover: rgb(255 255 255 / 0.24);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.07);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08);
   --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.16);
+  /* A wide, soft, faintly blue lift for the landing page's main cards. */
+  --shadow-card:
+    0 24px 64px rgb(40 60 140 / 0.14), 0 2px 8px rgb(40 60 140 / 0.06);
+  /* Shared-group entries: the cover panel, its posters and the lift on hover. */
+  --cover-wash: color-mix(in srgb, var(--accent) 10%, transparent);
+  --cover-glow: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 26%, transparent);
+  --shadow-entry: 0 1px 2px rgb(28 24 48 / 0.04);
+  --shadow-entry-hover: 0 6px 18px rgb(28 24 48 / 0.1), 0 0 0 3px var(--ring);
+  /* The same hover looks, in soft red, for a title picked to be deleted. */
+  --shadow-entry-danger:
+    0 6px 18px rgb(28 24 48 / 0.1),
+    0 0 0 3px color-mix(in srgb, var(--pick) 30%, transparent);
+  --shadow-media-danger:
+    0 0 0 2px var(--surface), 0 0 0 4px var(--pick),
+    0 18px 30px -14px color-mix(in srgb, var(--pick) 50%, transparent);
+  --shadow-fan: 0 0 0 2px var(--surface), 0 6px 16px rgb(28 24 48 / 0.28);
+  /* The Groups page's deck of posters, its count badge and its lift. */
+  --shadow-deck:
+    0 6px 14px rgb(28 24 48 / 0.26), 0 0 0 1.5px rgb(255 255 255 / 0.95);
+  --shadow-deck-solo:
+    0 2px 8px rgb(28 24 48 / 0.18), 0 0 0 1px rgb(28 24 48 / 0.06);
+  --shadow-deck-hover:
+    inset 0 0 0 1px var(--accent-line), 0 0 0 3px var(--ring),
+    0 10px 24px rgb(28 24 48 / 0.12);
+  --deck-badge: rgb(28 24 48 / 0.72);
+  --shadow-deck-pill: 0 1px 4px rgb(28 24 48 / 0.22);
+  /* A shared group's posters and its one main button. */
+  --shadow-poster-row: 0 2px 8px rgb(28 24 48 / 0.18);
+  --shadow-cta: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
+  --shadow-popover: 0 14px 36px rgb(28 24 48 / 0.18), 0 0 0 1px var(--border);
+  /* The top bar's search and Add, all from the accent. */
+  --ring: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* The Ongoing part of a progress bar: the accent, lightened toward the surface. */
+  --mid: color-mix(in srgb, var(--accent) 38%, var(--surface));
+  --shadow-field-focus: 0 0 0 4px var(--ring);
+  --shadow-pop: 0 18px 40px -12px
+    color-mix(in srgb, var(--accent) 30%, transparent);
+  --shadow-add:
+    inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.2),
+    0 8px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+  --shadow-category:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 14px 30px -18px color-mix(in srgb, var(--accent) 35%, transparent);
+  --shadow-category-hover:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 18px 36px -16px color-mix(in srgb, var(--accent) 50%, transparent);
+  /* The poster tile: a hairline ring so pale covers don't blend into the page. */
+  --shadow-media:
+    0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.08),
+    0 12px 24px -16px rgb(0 0 0 / 0.4);
+  --shadow-media-hover:
+    0 0 0 2px var(--surface), 0 0 0 4px var(--accent),
+    0 18px 30px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Text on the tile's white status pill, which is white in both modes. */
+  --pill-ink: color-mix(in srgb, var(--accent) 72%, black);
+  --pill-ink-muted: #5d5a73;
+  --pill-bg: rgb(255 255 255 / 0.95);
+  --pill-bg-solid: rgb(255 255 255);
+  --pill-track: rgb(255 255 255 / 0.3);
+  --card-scrim: linear-gradient(to top, rgb(10 8 24 / 0.55), transparent);
+  --shadow-tab: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 10px -4px rgb(0 0 0 / 0.12);
+  --shadow-add-pressed: inset 0 2px 4px rgb(0 0 0 / 0.2);
+  --shadow-add-focus: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent);
+  --shadow-field-invalid: 0 0 0 4px
+    color-mix(in srgb, var(--danger) 22%, transparent);
 }
 
 :root[data-mode="dark"] {
@@ -99,16 +264,40 @@
   --text-secondary: #c7c7cc;
   --text-muted: #a1a1a6;
   --border: rgb(255 255 255 / 0.1);
+  --field-border: #76767b;
   --hover: rgb(255 255 255 / 0.07);
+  --tint: rgb(255 255 255 / 0.04);
   --selected: rgb(255 255 255 / 0.1);
   --danger: #ff8a80;
   --on-danger: #330806;
+  --pick: #ff453a;
+  --on-pick: #ffffff;
   --done-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --done-border: color-mix(in srgb, var(--accent) 42%, var(--surface));
+  --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  --warn-text: #f5c46b;
+  --warn-bg: #33260c;
+  --warn-border: #5c4617;
+  --tile-glass: rgb(255 255 255 / 0.1);
+  --tile-glass-line: rgb(255 255 255 / 0.18);
   --backdrop: rgb(0 0 0 / 0.6);
+  --modal-scrim: rgb(0 0 0 / 0.6);
+  --shadow-modal: 0 24px 64px rgb(0 0 0 / 0.6);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
+  --shadow-toast: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+  --shadow-sheet: 0 -12px 40px rgb(0 0 0 / 0.55);
+  --sheet-handle: #4a4860;
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 24px 64px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+  --shadow-popover: 0 14px 36px rgb(0 0 0 / 0.55), 0 0 0 1px var(--border);
+  --shadow-entry: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-entry-hover: 0 6px 18px rgb(0 0 0 / 0.45), 0 0 0 3px var(--ring);
+  --shadow-entry-danger:
+    0 6px 18px rgb(0 0 0 / 0.45),
+    0 0 0 3px color-mix(in srgb, var(--pick) 30%, transparent);
+  --shadow-fan: 0 0 0 2px var(--surface-raised), 0 6px 16px rgb(0 0 0 / 0.55);
 }
 
 /*
@@ -144,6 +333,18 @@
   --accent: #bd1f66;
   --accent-hover: #9d1753;
   --accent-soft: rgb(189 31 102 / 0.12);
+  --on-accent: #ffffff;
+}
+[data-accent="maroon"] {
+  --accent: #800000;
+  --accent-hover: #660000;
+  --accent-soft: rgb(128 0 0 / 0.12);
+  --on-accent: #ffffff;
+}
+[data-accent="teal"] {
+  --accent: #00777d;
+  --accent-hover: #005f64;
+  --accent-soft: rgb(0 119 125 / 0.12);
   --on-accent: #ffffff;
 }
 
@@ -182,6 +383,20 @@
   --accent-soft: rgb(255 122 178 / 0.2);
   --on-accent: #330817;
 }
+:root[data-mode="dark"][data-accent="maroon"],
+:root[data-mode="dark"] [data-accent="maroon"] {
+  --accent: #e5737c;
+  --accent-hover: #f09aa1;
+  --accent-soft: rgb(229 115 124 / 0.2);
+  --on-accent: #2b0a0d;
+}
+:root[data-mode="dark"][data-accent="teal"],
+:root[data-mode="dark"] [data-accent="teal"] {
+  --accent: #4fd1d6;
+  --accent-hover: #7ae3e7;
+  --accent-soft: rgb(79 209 214 / 0.18);
+  --on-accent: #04272a;
+}
 
 @utility shadow-sm {
   box-shadow: var(--shadow-sm);
@@ -192,6 +407,9 @@
 @utility shadow-lg {
   box-shadow: var(--shadow-lg);
 }
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
 
 @layer base {
   body {
@@ -199,6 +417,10 @@
     color: var(--text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-brand);
   }
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -230,5 +452,194 @@ li[data-settling] {
   *::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+  }
+}
+
+/* The landing banner's waves (WaveBackground.tsx). Colours are tokens, so
+   every accent and both modes follow. */
+.wave-bg {
+  /* Repaints inside the waves never touch what is on top of them. */
+  contain: paint;
+  --wave-base: var(--banner-bg);
+  --wave-accent: color-mix(in srgb, var(--accent) 40%, var(--bg));
+  --wave-soft: color-mix(in srgb, var(--accent) 18%, var(--bg));
+}
+.wave-stop-base {
+  stop-color: var(--wave-base);
+}
+.wave-stop-soft {
+  stop-color: var(--wave-soft);
+}
+.wave-stop-accent {
+  stop-color: var(--wave-accent);
+}
+.wave-edge {
+  stroke: var(--surface);
+  /* A hairline that stays sharp however far the picture is scaled. */
+  vector-effect: non-scaling-stroke;
+}
+/* Fades the banner's waves into the page colour, which is what the section
+   below sits on, so the two meet without a seam. */
+.wave-fade {
+  background: linear-gradient(to bottom, transparent, var(--bg));
+}
+/* Each picture is one layer the browser paints once and only slides. */
+.wave-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.wave-glows,
+.wave-layer {
+  /* Wider than the banner, so a layer sliding sideways never shows its edge. */
+  left: -8%;
+  width: 116%;
+}
+.wave-glows {
+  animation: wave-glow-drift 13s ease-in-out infinite alternate;
+}
+.wave-layer {
+  will-change: transform;
+}
+.wave-layer-one {
+  animation: wave-one 11s ease-in-out infinite alternate;
+}
+.wave-layer-two {
+  animation: wave-two 14s ease-in-out infinite alternate;
+}
+.wave-layer-three {
+  animation: wave-three 12s ease-in-out infinite alternate;
+}
+.wave-layer-four {
+  animation: wave-four 16s ease-in-out infinite alternate;
+}
+
+/* Slides only, no stretching, so nothing has to be repainted. */
+@keyframes wave-one {
+  0% {
+    transform: translate3d(-2.5%, -1.5%, 0);
+  }
+  100% {
+    transform: translate3d(3%, 1.2%, 0);
+  }
+}
+@keyframes wave-two {
+  0% {
+    transform: translate3d(2%, 1%, 0);
+  }
+  100% {
+    transform: translate3d(-3%, -1.2%, 0);
+  }
+}
+@keyframes wave-three {
+  0% {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  100% {
+    transform: translate3d(2.5%, -1.2%, 0);
+  }
+}
+@keyframes wave-four {
+  0% {
+    transform: translate3d(2%, -1%, 0);
+  }
+  100% {
+    transform: translate3d(-2.5%, 1.2%, 0);
+  }
+}
+@keyframes wave-glow-drift {
+  0% {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  100% {
+    transform: translate3d(2%, -1%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-glows,
+  .wave-layer {
+    animation: none;
+  }
+}
+
+/* An inline panel opening where a strip was: fades and settles 6px. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Toasts: in and out, the countdown bar, and a gentler version for reduced motion. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.98;
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes toast-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+/* A line too long for its space slides to its end and back; see Marquee. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--marquee-shift));
+  }
+}
+.marquee-run {
+  animation: marquee 9s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-run {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* iPhone Safari zooms the page when a text box under 16px is focused. On
+   touch screens the boxes are at least 16px, so focusing one never zooms.
+   Not in a layer, so it wins over the size utilities. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
   }
 }

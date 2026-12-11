@@ -113,9 +113,31 @@ async function askTmdb(query: string): Promise<SearchResult[]> {
   return [...titles.slice(0, 1), ...sets, ...titles.slice(1, 15)];
 }
 
+/** Films and shows of one year, which the search above can't ask for. */
+export const searchTmdbYear = (query: string, year: number) =>
+  cached(`tmdb:year:${year}:${query.toLowerCase()}`, async () => {
+    const q = `?include_adult=false&query=${encodeURIComponent(query)}`;
+    const [films, shows] = await Promise.all([
+      tmdbGet<{ results: Found[] }>(
+        `/search/movie${q}&primary_release_year=${year}`,
+      ),
+      tmdbGet<{ results: Found[] }>(
+        `/search/tv${q}&first_air_date_year=${year}`,
+      ),
+    ]);
+    return [
+      ...films.results
+        .filter((found) => !found.adult)
+        .map((found) => described(found, "movie")),
+      ...shows.results
+        .filter((found) => !found.adult)
+        .map((found) => described(found, "tv")),
+    ];
+  });
+
 /** Films only, short ones included, for adding to a list. */
 export const searchTmdbMovies = (query: string) =>
-  cached(`tmdb:movies:${query.toLowerCase()}`, () => askTmdbMovies(query));
+  cached(`tmdb:movies:v2:${query.toLowerCase()}`, () => askTmdbMovies(query));
 
 async function askTmdbMovies(query: string): Promise<SearchResult[]> {
   const { results } = await tmdbGet<{ results: Found[] }>(
@@ -124,7 +146,7 @@ async function askTmdbMovies(query: string): Promise<SearchResult[]> {
   return results
     .filter((found) => !found.adult)
     .slice(0, 10)
-    .map((found) => toResult(found, "movie"));
+    .map((found) => described(found, "movie"));
 }
 
 interface Episode {
@@ -190,6 +212,9 @@ interface Movie {
   title?: string;
   release_date?: string;
   poster_path?: string | null;
+  overview?: string;
+  vote_average?: number;
+  vote_count?: number;
   /** Minutes. Only on a film's own page, not in lists. */
   runtime?: number | null;
 }
@@ -202,6 +227,17 @@ const movieEntry = (movie: Movie, number: number): CatalogEntryData => ({
   isShort: isShortRuntime(movie.runtime),
   runtime: movie.runtime || undefined,
 });
+
+/** A film's poster address; `undefined` if it has none or TMDB can't say. */
+export const tmdbPoster = (id: string | number) =>
+  cached(`tmdb:poster:${id}`, () =>
+    tmdbGet<Movie>(`/movie/${id}`).then(
+      (movie) => poster(movie.poster_path) ?? null,
+    ),
+  ).then(
+    (url) => url ?? undefined,
+    () => undefined,
+  );
 
 /** A film's length in minutes; `undefined` if TMDB can't say. */
 export const tmdbRuntime = (id: string | number) =>
@@ -256,4 +292,47 @@ export function tmdbDetails(kind: string, id: string) {
   if (kind === "tv") return tvDetails(id);
   if (kind === "movie") return movieDetails(id);
   return collectionDetails(id);
+}
+
+/**
+ * TMDB's list of films in a collection: the one given, or the one a film of
+ * yours belongs to. `null` if there is none. Released films only, as in the
+ * catalog, and no running times, so it is two requests at most.
+ */
+export async function tmdbCollectionFilms(from: {
+  collectionId?: string;
+  filmId?: number;
+}) {
+  let id = from.collectionId;
+  if (!id && from.filmId) {
+    const film = await tmdbGet<{
+      belongs_to_collection?: { id: number } | null;
+    }>(`/movie/${from.filmId}`);
+    id = film.belongs_to_collection
+      ? String(film.belongs_to_collection.id)
+      : undefined;
+  }
+  if (!id) return null;
+  const set = await tmdbGet<{ name?: string; parts?: Movie[] }>(
+    `/collection/${id}`,
+  );
+  const parts = (set.parts ?? []).toSorted((a, b) =>
+    (a.release_date || "9999").localeCompare(b.release_date || "9999"),
+  );
+  return {
+    name: clean(set.name, "Untitled", 300),
+    films: released(parts.map((part, i) => movieEntry(part, i + 1))).map(
+      (entry) => {
+        const part = parts.find((one) => String(one.id) === entry.externalId);
+        return {
+          tmdbId: Number(entry.externalId),
+          title: entry.title,
+          releaseDate: entry.releaseDate,
+          posterUrl: poster(part?.poster_path),
+          overview: summary(part?.overview),
+          rating: rated(part?.vote_average, part?.vote_count ?? 0),
+        };
+      },
+    ),
+  };
 }

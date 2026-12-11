@@ -47,9 +47,11 @@ type UserFields = {
   hidden?: boolean;
   watched?: boolean;
   isShort?: boolean;
+  isSpecial?: boolean;
   positionMinutes?: number | null;
   positionAt?: Date | null;
   note?: string | null;
+  tag?: string | null;
 };
 
 /** Changes the user's row for an entry, creating it for a catalog one. */

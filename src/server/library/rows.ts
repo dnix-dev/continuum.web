@@ -38,10 +38,11 @@ function toEntry(
     season,
     number,
     releaseDate: releaseOf(
-      catalog?.releaseDate,
+      catalog?.releaseDate ?? user?.releaseDate,
       catalog?.releaseYear ?? user?.releaseYear,
     ),
     isShort: user?.isShort ?? catalog?.isShort ?? undefined,
+    isSpecial: user?.isSpecial ?? undefined,
     // A film list's catalog entries come from TMDB, one film each.
     tmdbId: isMovieType(type)
       ? (user?.tmdbId ?? (Number(catalog?.externalId) || undefined))
@@ -50,6 +51,9 @@ function toEntry(
     position: user?.positionMinutes ?? undefined,
     positionAt: user?.positionAt?.toISOString(),
     note: user?.note ?? undefined,
+    tag: user?.tag ?? undefined,
+    addedAt: user?.addedAt?.toISOString(),
+    fromSource: catalog ? true : undefined,
     watched: user?.watched ?? false,
     watchedAt: user?.watchedAt?.toISOString(),
   };

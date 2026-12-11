@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { NoticeBar } from "@/components/ui/NoticeBar";
+import { useEffect } from "react";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 
 /** Says the account is gone, on arriving here from deleting it. */
 export function DeletedNotice() {
-  const [shown, setShown] = useState(true);
+  const { show } = useToast();
 
-  // So a reload or a shared address doesn't say it again.
   useEffect(() => {
+    // So a reload or a shared address doesn't say it again.
     window.history.replaceState(null, "", window.location.pathname);
-  }, []);
+    show({
+      id: "account-deleted",
+      variant: "info",
+      title: "Your account was deleted",
+      duration: 6000,
+    });
+  }, [show]);
 
-  return (
-    <div className="fixed inset-x-4 bottom-4 z-20 mx-auto max-w-md">
-      <NoticeBar
-        message={shown ? "Your account was deleted." : undefined}
-        onDismiss={() => setShown(false)}
-      />
-    </div>
-  );
+  return null;
 }

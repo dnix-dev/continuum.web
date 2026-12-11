@@ -84,11 +84,22 @@ export function ChapterPrompt({
         error={error}
       />
       <p className="text-caption text-secondary">{hint}</p>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" disabled={adding} onClick={onCancel}>
+      {/* In a narrow grid card the buttons stack, Add on top, each on one line;
+          with room (a list row) they sit side by side at the right. */}
+      <div className="flex flex-col-reverse gap-2 @[24rem]:flex-row @[24rem]:justify-end">
+        <Button
+          variant="secondary"
+          disabled={adding}
+          onClick={onCancel}
+          className="w-full justify-center whitespace-nowrap @[24rem]:w-auto"
+        >
           Cancel
         </Button>
-        <Button type="submit" disabled={adding}>
+        <Button
+          type="submit"
+          disabled={adding}
+          className="w-full justify-center whitespace-nowrap @[24rem]:w-auto"
+        >
           {adding ? "Adding…" : "Add to library"}
         </Button>
       </div>

@@ -1,13 +1,13 @@
 "use client";
 
 import { Avatar } from "@/components/ui/Avatar";
-import { PosterButton } from "@/components/media/PosterButton";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ChevronIcon, PencilIcon } from "@/components/ui/icons";
 import { useAuth } from "@/context/AuthProvider";
 import { isDemoEmail } from "@/lib/demo";
 import { useState } from "react";
+import { useToast } from "@/components/ui/toast/ToastProvider";
+import { cn } from "@/lib/cn";
+import { initials } from "@/lib/initials";
+import { CARD, ROW_ACTION } from "./card";
 import { AvatarDialog } from "./AvatarDialog";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { NameForm } from "./NameForm";
@@ -15,107 +15,166 @@ import { PasswordForm } from "./PasswordForm";
 import { useHasPassword } from "./useHasPassword";
 
 export function AccountCard() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const [changing, setChanging] = useState(false);
   // Which form has taken the buttons' place.
   const [form, setForm] = useState<"name" | "password">();
-  const [saved, setSaved] = useState("");
+  const { show } = useToast();
   const [deleting, setDeleting] = useState(false);
   const hasPassword = useHasPassword();
   const close = () => setForm(undefined);
   const open = (next: "name" | "password") => {
-    setSaved("");
     setForm(next);
   };
   if (!user) return null;
   // Nobody knows a demo's password, and it goes by itself.
   const demo = isDemoEmail(user.email);
 
+  const joined = user.joinedAt ? new Date(user.joinedAt) : undefined;
+  const month = joined?.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+  });
+  const details = demo
+    ? "Demo account"
+    : [user.email, month && `Member since ${month}`]
+        .filter(Boolean)
+        .join(" · ");
+
   return (
-    <section className="rounded-lg bg-surface p-4 shadow-sm">
-      <h2 className="mb-2 font-semibold">Account</h2>
-      <div className="flex items-center gap-3">
-        {/* The same pencil as on a title's poster. */}
-        <div className="relative shrink-0">
-          <Avatar name={user.name} image={user.image} className="size-14" />
-          <PosterButton
-            hasPoster
-            label="Change picture"
-            className="items-center rounded-full p-0 [&>span]:ml-0"
-            onOpen={() => setChanging(true)}
-          />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1">
-            <p className="truncate font-medium">{user.name}</p>
-            {/* Always shown: text doesn't invite a hover. */}
-            <IconButton
-              label="Change name"
-              className="-my-2 shrink-0"
-              onClick={() => open("name")}
-            >
-              <PencilIcon />
-            </IconButton>
-          </div>
-          <p className="truncate text-caption text-secondary">
-            {demo ? "Demo account" : user.email}
-          </p>
-        </div>
-      </div>
-      {form === "name" && (
-        <div className="mt-3">
-          <NameForm name={user.name} onClose={close} />
-        </div>
-      )}
-      {demo && (
-        <p className="mt-3 rounded-md bg-hover px-3 py-2 text-caption text-secondary">
-          This is a demo, removed after a day. To keep a library, log out and
-          sign up.
+    <>
+      <section aria-labelledby="account" className={CARD}>
+        <h2 id="account" className="text-body font-bold">
+          Account
+        </h2>
+        <p className="mt-[3px] mb-3.5 text-[0.84375rem] text-secondary">
+          Your profile details.
         </p>
-      )}
-      <div className={demo ? "hidden" : "mt-3 border-t border-border pt-2"}>
-        {form === "password" ? (
-          <PasswordForm
-            onClose={close}
-            onChanged={() => {
-              setSaved("Password changed.");
-              close();
-            }}
-          />
-        ) : (
-          hasPassword && (
+        {/* Row A: who you are, in one line. */}
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3 border-t border-border py-3.5">
+          {user.image ? (
+            <Avatar
+              name={user.name}
+              image={user.image}
+              className="size-[52px] rounded-[14px] max-lg:size-11"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-base font-bold text-accent-hover max-lg:size-11"
+            >
+              {initials(user.name)}
+            </span>
+          )}
+          {form === "name" ? (
+            <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
+              <NameForm name={user.name} onClose={close} />
+              <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
+                {details}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
+                <p className="truncate text-[0.9375rem] font-bold">
+                  {user.name}
+                </p>
+                <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
+                  {details}
+                </p>
+              </div>
+              <div className="flex gap-2 max-sm:w-full [&>button]:max-sm:flex-1">
+                <button
+                  type="button"
+                  onClick={() => setChanging(true)}
+                  className={ROW_ACTION}
+                >
+                  Change photo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => open("name")}
+                  className={ROW_ACTION}
+                >
+                  Edit name
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+        {demo && (
+          <p className="border-t border-border py-3.5 text-caption text-secondary">
+            This is a demo, removed after a day. To keep a library, log out and
+            sign up.
+          </p>
+        )}
+        {/* Row B: the password. */}
+        {!demo && form === "password" && (
+          <div className="border-t border-border py-3.5">
+            <PasswordForm
+              email={user.email}
+              onClose={close}
+              onChanged={() => {
+                show({
+                  variant: "success",
+                  title: "Password changed",
+                  description: "Your other devices were signed out.",
+                });
+                close();
+              }}
+            />
+          </div>
+        )}
+        {!demo && form !== "password" && hasPassword && (
+          <div className="flex min-h-14 items-center gap-3.5 border-t border-border max-lg:min-h-12">
+            <span className="w-[110px] shrink-0 text-[0.8125rem] font-semibold text-muted max-sm:w-auto">
+              Password
+            </span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] font-semibold">
+              ••••••••••
+            </span>
             <button
               type="button"
               onClick={() => open("password")}
-              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover"
+              className={ROW_ACTION}
             >
               Change password
-              <ChevronIcon />
             </button>
-          )
+          </div>
         )}
-        {hasPassword === false && (
-          <p className="px-2 py-2 text-caption text-secondary">
+        {!demo && hasPassword === false && (
+          <p className="border-t border-border py-3.5 text-caption text-secondary">
             You sign in with Google, so your password is managed in your Google
             account.
           </p>
         )}
-        <p role="status" className="px-2 text-caption text-secondary">
-          {saved}
-        </p>
-      </div>
-      <Button variant="danger" className="mt-2 w-full" onClick={signOut}>
-        Log out
-      </Button>
-      {/* Quieter than Log out, and last, so it isn't pressed by habit. */}
+      </section>
+      {/* Its own card, last, so it isn't pressed by habit. */}
       {!demo && hasPassword !== undefined && (
-        <button
-          type="button"
-          onClick={() => setDeleting(true)}
-          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-md text-caption font-medium text-danger transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover"
+        <section
+          aria-labelledby="delete"
+          className={cn(
+            CARD,
+            "flex flex-col gap-4 border-pick/25 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between",
+          )}
         >
-          Delete account
-        </button>
+          <div>
+            <h2 id="delete" className="text-body font-bold">
+              Delete account
+            </h2>
+            <p className="mt-[3px] text-[0.84375rem] text-secondary">
+              Permanently removes your account and library. This cannot be
+              undone.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDeleting(true)}
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-md border border-pick/40 bg-raised px-4 text-sm font-semibold text-pick transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-pick/10 focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--pick)_20%,transparent)] motion-reduce:transition-none max-lg:min-h-8 max-lg:text-[12.5px]"
+          >
+            Delete account
+          </button>
+        </section>
       )}
       {deleting && hasPassword !== undefined && (
         <DeleteAccountDialog
@@ -126,6 +185,6 @@ export function AccountCard() {
       {changing && (
         <AvatarDialog image={user.image} onClose={() => setChanging(false)} />
       )}
-    </section>
+    </>
   );
 }

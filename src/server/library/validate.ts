@@ -4,6 +4,13 @@ import { MAX_ENTRIES, type CustomMediaInput } from "@/lib/customMedia";
 import { isEntryNumber } from "@/lib/entryNumber";
 import type { LibraryOp, WatchedState } from "@/lib/libraryOps";
 import { BUILT_IN } from "@/lib/mediaTypes";
+import {
+  cleanUrl,
+  isEmptySource,
+  NAME_MAX,
+  SERVICE_KEYS,
+  type ItemSource,
+} from "@/lib/sources";
 import type { Entry, MediaType } from "@/types/media";
 
 export class InvalidInput extends Error {}
@@ -50,6 +57,24 @@ const optional = <T>(value: unknown, read: (v: unknown) => T) =>
 function clearable<T>(value: unknown, read: (v: unknown) => T) {
   if (value === undefined) return undefined;
   return value === null || value === "" ? null : read(value);
+}
+
+/** Where a title is watched or read: a known service, a name, a safe link. */
+function source(value: unknown): ItemSource | null {
+  const data = object(value);
+  const key = optional(data.key, (v) => text(v, 30, "source", 0)) || undefined;
+  check(
+    key === undefined || key === "other" || SERVICE_KEYS.includes(key),
+    "source",
+  );
+  const name =
+    optional(data.name, (v) => text(v, NAME_MAX, "source", 0)) || undefined;
+  const raw = optional(data.url, (v) => text(v, 500, "source", 0)) || undefined;
+  const url = raw === undefined ? undefined : cleanUrl(raw);
+  // A link that isn't a safe web address is refused, not dropped quietly.
+  check(raw === undefined || url !== undefined, "source");
+  const result = { key, name, url };
+  return isEmptySource(result) ? null : result;
 }
 
 function list<T>(value: unknown, read: (v: unknown) => T, max = MAX_ENTRIES) {
@@ -183,9 +208,21 @@ export function parseOp(value: unknown): LibraryOp {
           year(Number(v));
           return v;
         }),
+        date: optional(data.date, (v) => {
+          check(
+            typeof v === "string" &&
+              /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+              !Number.isNaN(Date.parse(v)),
+            "date",
+          );
+          year(Number((v as string).slice(0, 4)));
+          return v as string;
+        }),
         isShort: optional(data.isShort, flag),
+        isSpecial: optional(data.isSpecial, flag),
         tmdbId: optional(data.tmdbId, tmdbId),
         runtime: optional(data.runtime, minutes),
+        fromSource: optional(data.fromSource, flag),
       };
     case "setPosition":
       return {
@@ -200,6 +237,13 @@ export function parseOp(value: unknown): LibraryOp {
         itemId: itemId(),
         entryId: entryId(),
         note: entryNote(data.note),
+      };
+    case "setEntryTag":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryId: entryId(),
+        tag: text(data.tag, 40, "tag", 0),
       };
     case "setShort":
       return {
@@ -224,6 +268,12 @@ export function parseOp(value: unknown): LibraryOp {
       };
     case "removeEntry":
       return { type: data.type, itemId: itemId(), entryId: entryId() };
+    case "restoreHidden":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryIds: list(data.entryIds, id, 500),
+      };
     case "restoreEntry":
       return {
         type: data.type,
@@ -237,6 +287,7 @@ export function parseOp(value: unknown): LibraryOp {
         itemId: itemId(),
         notes: clearable(data.notes, (v) => text(v, 1000, "notes", 0)),
         tag: clearable(data.tag, (v) => text(v, 40, "tag")),
+        source: clearable(data.source, source),
         title: optional(data.title, (v) => text(v, 120, "title")),
         year: clearable(data.year, year),
         newestFirst: optional(data.newestFirst, flag),
@@ -251,11 +302,12 @@ export function parseOp(value: unknown): LibraryOp {
         name: text(data.name, 120, "name"),
         itemIds: itemIds(),
       };
-    case "setGroup":
+    case "addToGroup":
+    case "removeFromGroup":
       return {
         type: data.type,
+        groupId: id(data.groupId),
         itemIds: itemIds(),
-        groupId: data.groupId === null ? null : id(data.groupId),
       };
     case "renameGroup":
       return {
@@ -263,6 +315,16 @@ export function parseOp(value: unknown): LibraryOp {
         groupId: id(data.groupId),
         name: text(data.name, 120, "name"),
       };
+    case "setShareListed":
+    case "setShareEntries":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        on: data.on === true,
+      };
+    case "shareGroup":
+    case "unshareGroup":
+      return { type: data.type, groupId: id(data.groupId) };
     default:
       throw new InvalidInput("unknown change");
   }

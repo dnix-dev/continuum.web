@@ -1,7 +1,7 @@
+import { plain, similarity } from "@/lib/titleMatch";
 import type { SearchResult } from "@/types/media";
 
-const plain = (title: string) =>
-  title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+const NEARLY = 0.85;
 
 /** Takes from each list in turn. */
 function alternate<T>(first: T[], second: T[]) {
@@ -13,8 +13,8 @@ function alternate<T>(first: T[], second: T[]) {
 
 /**
  * Titles named exactly what was typed come first, so a show and the comic it
- * came from sit together at the top. The rest follow: TV and films, then
- * comics and novels.
+ * came from sit together at the top, then those a letter or so off. The rest
+ * follow: TV and films, then comics and novels.
  */
 export function rankResults(
   query: string,
@@ -22,11 +22,19 @@ export function rankResults(
   reading: SearchResult[],
 ) {
   const wanted = plain(query);
-  const exact = (result: SearchResult) => plain(result.title) === wanted;
-  const rest = (list: SearchResult[]) => list.filter((r) => !exact(r));
+  // 2 is identical, 1 nearly so.
+  const tier = (result: SearchResult) =>
+    plain(result.title) === wanted
+      ? 2
+      : similarity(query, result.title) >= NEARLY
+        ? 1
+        : 0;
+  const of = (list: SearchResult[], level: number) =>
+    list.filter((result) => tier(result) === level);
   return [
-    ...alternate(screen.filter(exact), reading.filter(exact)),
-    ...rest(screen),
-    ...rest(reading),
+    ...alternate(of(screen, 2), of(reading, 2)),
+    ...alternate(of(screen, 1), of(reading, 1)),
+    ...of(screen, 0),
+    ...of(reading, 0),
   ];
 }

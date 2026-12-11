@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { startDemo } from "@/app/demoActions";
 import { Button } from "@/components/ui/Button";
 
@@ -11,7 +11,16 @@ const PROBLEMS = {
 };
 
 /** A filled library to look around in, without signing up. */
-export function DemoButton({ disabled }: { disabled: boolean }) {
+export function DemoButton({
+  variant,
+  className,
+  trailing,
+}: {
+  variant?: "primary" | "soft";
+  className?: string;
+  /** Drawn after the words, such as an arrow. */
+  trailing?: ReactNode;
+}) {
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -29,19 +38,18 @@ export function DemoButton({ disabled }: { disabled: boolean }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-4">
+    <div className="flex flex-col gap-1">
       <Button
-        variant="secondary"
-        disabled={disabled || starting}
+        variant={variant}
+        className={className ?? "sm:px-8"}
+        disabled={starting}
         onClick={() => void start()}
       >
         {starting ? "Preparing your demo…" : "Try the demo"}
+        {trailing}
       </Button>
-      <p className="text-center text-caption text-secondary">
-        No sign-up. A sample library that is removed after a day.
-      </p>
       {problem && (
-        <p role="alert" className="text-center text-caption text-danger">
+        <p role="alert" className="text-caption text-danger">
           {problem}
         </p>
       )}

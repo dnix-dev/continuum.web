@@ -1,6 +1,10 @@
 // Reads one user's library. Every query is filtered by that user.
+import { listedInstead } from "@/lib/originals";
+import { sharedEntries } from "@/server/sharing/originals";
+import { sharedSources } from "@/server/sharing/sourceTitles";
 import type { Prisma } from "@/generated/prisma/client";
 import type { LibraryData } from "@/lib/libraryOps";
+import { isMovieType } from "@/lib/entries";
 import { makeCustomType } from "@/lib/mediaTypes";
 import { db } from "@/server/db";
 import type { MediaItem, MediaType, TypeAction } from "@/types/media";
@@ -9,6 +13,7 @@ import { mergeRows } from "./rows";
 export const ITEM_INCLUDE = {
   customType: true,
   entries: true,
+  memberships: { orderBy: { addedAt: "asc" } },
   catalogTitle: { include: { entries: true } },
 } satisfies Prisma.LibraryItemInclude;
 
@@ -35,8 +40,31 @@ export const rowsOf = (record: ItemRecord) =>
       : { limit: record.chapterLimit, of: record.chapterLimitOf },
   );
 
+/**
+ * The films a collection's user removed: their own hidden rows, and the source's
+ * films they hid. Only films have TMDB ids, so other titles have none.
+ */
+export function removedFilmsOf(record: ItemRecord): number[] | undefined {
+  if (!isMovieType(typeOf(record))) return undefined;
+  const sourceIds = new Map(
+    (record.catalogTitle?.entries ?? []).map((entry) => [
+      entry.id,
+      entry.externalId,
+    ]),
+  );
+  const ids = record.entries.flatMap((row) => {
+    if (!row.hidden) return [];
+    const tmdbId = row.catalogEntryId
+      ? Number(sourceIds.get(row.catalogEntryId))
+      : row.tmdbId;
+    return tmdbId ? [tmdbId] : [];
+  });
+  return [...new Set(ids)];
+}
+
 export function toMediaItem(record: ItemRecord): MediaItem {
   const catalog = record.catalogTitle;
+  const groupIds = record.memberships.map((membership) => membership.groupId);
   return {
     id: record.id,
     type: typeOf(record),
@@ -49,13 +77,25 @@ export function toMediaItem(record: ItemRecord): MediaItem {
     sourceId: catalog
       ? `${catalog.source.toLowerCase()}:${catalog.externalId}`
       : undefined,
-    groupId: record.groupId ?? undefined,
+    groupId: groupIds[0],
+    groupIds,
     tag: record.tag ?? undefined,
+    source:
+      record.sourceKey || record.sourceName || record.sourceUrl
+        ? {
+            key: record.sourceKey ?? undefined,
+            name: record.sourceName ?? undefined,
+            url: record.sourceUrl ?? undefined,
+          }
+        : undefined,
     notes: record.notes ?? undefined,
     rating: record.rating ?? undefined,
+    addedAt: record.createdAt.getTime(),
     updatedAt: record.updatedAt.getTime(),
     progressAt: record.progressAt?.getTime(),
+    newEntriesAt: record.entriesAddedAt?.getTime(),
     entries: rowsOf(record).map((row) => row.entry),
+    removedFilms: removedFilmsOf(record),
   };
 }
 
@@ -68,9 +108,118 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     }),
     db.group.findMany({ where: { userId } }),
   ]);
+  const sources = groups.flatMap(
+    (group) => group.sourceToken ?? group.formerSourceToken ?? [],
+  );
+  const live = sources.length
+    ? await sharedSources(db, sources)
+    : (new Map() as Awaited<ReturnType<typeof sharedSources>>);
+  // How many copies follow each of their links: counted, never who.
+  const shared = groups.flatMap((group) => group.shareToken ?? []);
+  const following = new Map(
+    shared.length
+      ? (
+          await db.group.groupBy({
+            by: ["sourceToken"],
+            where: { sourceToken: { in: shared } },
+            _count: true,
+          })
+        ).map((row) => [row.sourceToken, row._count])
+      : [],
+  );
+  // Which of their groups others won't see listed, for one just like it.
+  const all = groups.length ? await sharedEntries() : new Map();
+  const unlisted = Object.fromEntries(
+    groups.flatMap((group) => {
+      const token = group.shareToken ?? `new:${group.id}`;
+      const other = listedInstead(
+        all.get(token) ?? {
+          token,
+          userId,
+          creator: "",
+          sharedAt: Date.now(),
+          from: group.sourceToken ?? group.formerSourceToken ?? undefined,
+          titles: records.flatMap((record) =>
+            record.catalogTitleId &&
+            !record.customTypeId &&
+            record.memberships.some((m) => m.groupId === group.id)
+              ? record.catalogTitleId
+              : [],
+          ),
+        },
+        all,
+      );
+      return other
+        ? [
+            [
+              group.id,
+              {
+                token: other.token,
+                creator: other.creator,
+                mine: other.userId === userId,
+              },
+            ],
+          ]
+        : [];
+    }),
+  );
+  const account = await db.user.findUnique({
+    where: { id: userId },
+    select: { sharingBlocked: true, isAdmin: true },
+  });
   return {
+    sharingBlocked: Boolean(account?.sharingBlocked),
+    isAdmin: Boolean(account?.isAdmin),
+    held: Object.fromEntries(
+      groups.flatMap((group) => {
+        const why = group.shareToken && all.get(group.shareToken)?.held;
+        return why ? [[group.id, why]] : [];
+      }),
+    ),
+    linkOnly: groups.flatMap((group) =>
+      group.shareToken && !group.listed ? [group.id] : [],
+    ),
+    sharingEntries: groups.flatMap((group) =>
+      group.shareToken && group.shareAddedEntries ? [group.id] : [],
+    ),
+    unlisted,
     items: records.map(toMediaItem),
     groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),
+    shares: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.shareToken ? [[group.id, group.shareToken]] : [],
+      ),
+    ),
+    imports: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.shareToken ? [[group.id, group.importCount]] : [],
+      ),
+    ),
+    followers: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.shareToken
+          ? [[group.id, following.get(group.shareToken) ?? 0]]
+          : [],
+      ),
+    ),
+    updatable: groups.flatMap((group) =>
+      group.sourceToken && live.has(group.sourceToken) ? [group.id] : [],
+    ),
+    relinkable: groups.flatMap((group) =>
+      !group.sourceToken &&
+      group.formerSourceToken &&
+      live.has(group.formerSourceToken)
+        ? [group.id]
+        : [],
+    ),
+    follows: Object.fromEntries(
+      groups.flatMap((group) => {
+        // Unlinked or not: a copy of theirs is still their titles.
+        const token = group.sourceToken ?? group.formerSourceToken;
+        const source = token ? live.get(token) : undefined;
+        return source ? [[group.id, { token: token!, ...source }]] : [];
+      }),
+    ),
     newestFirst: records.filter((r) => r.newestFirst).map((r) => r.id),
     dismissed: records.filter((r) => r.suggestionDismissed).map((r) => r.id),
   };

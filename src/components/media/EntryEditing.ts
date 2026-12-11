@@ -4,6 +4,8 @@ import type { Entry, FilmDetails } from "@/types/media";
 export interface EntryEditing {
   /** The title these entries belong to. */
   itemId: string;
+  /** The title comes from an online source, so its films can be marked as from it. */
+  sourced: boolean;
   /** Entries already in the title, used to stop duplicates. */
   all: Entry[];
   rename: (entry: Entry, title: string) => void;
@@ -15,6 +17,20 @@ export interface EntryEditing {
   setShort: (entry: Entry, isShort: boolean) => void;
   setPosition: (entry: Entry, position?: number) => void;
   setNote: (entry: Entry, note: string) => void;
+  setTag: (entry: Entry, tag: string) => void;
+  /** Picking entries to delete, while it is on: the picked ids and toggling one. */
+  selection?: {
+    picked: string[];
+    /** How many entries the title has, and their plural noun. */
+    total: number;
+    noun: string;
+    toggle: (entryId: string) => void;
+    selectAll: () => void;
+    /** Picks these entries, or lets them go, such as a season's or a range's. */
+    setMany: (entryIds: string[], picked: boolean) => void;
+    cancel: () => void;
+    remove: () => void;
+  };
   /** How grouped lists are shown. The stored order doesn't change. */
   newestFirst: boolean;
   toggleSort: () => void;

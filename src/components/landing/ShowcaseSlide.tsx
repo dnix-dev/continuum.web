@@ -1,35 +1,96 @@
 import { Poster } from "@/components/media/Poster";
+import { cn } from "@/lib/cn";
+import { progressWords } from "@/lib/entries";
 import type { TrendingTitle } from "@/lib/landingData";
 import { typeLabel } from "@/lib/mediaTypes";
-import { ShowcaseStatus } from "./ShowcaseStatus";
+import { showcaseStatus } from "@/lib/showcaseOrder";
 
+/** What the card says about where you are: a label, and how far if known. */
+function standing(item: TrendingTitle, index: number) {
+  const status = showcaseStatus(item, index);
+  const { done } = progressWords(item.type);
+  const { place } = item;
+
+  if (status === "watching" && place) {
+    return {
+      label: "Continue",
+      percent: place.total
+        ? Math.round(((place.total - place.unwatched) / place.total) * 100)
+        : undefined,
+    };
+  }
+  if (status === "done") {
+    return {
+      label: done.charAt(0).toUpperCase() + done.slice(1),
+      percent: 100,
+    };
+  }
+  return { label: "Saved", percent: undefined };
+}
+
+/**
+ * One card of the floating stack: the cover fills it, a label sits at the top
+ * right, and the title and progress are written over a darkened foot.
+ */
 export function ShowcaseSlide({
   item,
   index,
+  front,
 }: {
   item: TrendingTitle;
   index: number;
+  /** Only the front card's words are shown; the others are a backdrop. */
+  front: boolean;
 }) {
+  const { label, percent } = standing(item, index);
+
   return (
-    <div className="flex h-full items-center gap-4 rounded-lg bg-surface p-4 shadow-md lg:gap-6 lg:p-6">
+    <div className="[container-type:inline-size] relative isolate size-full overflow-hidden rounded-lg bg-surface text-(--on-poster)">
       <Poster
         id={item.id}
         title={item.title}
         src={item.posterUrl}
-        // As tall as the card, whatever its text needs.
-        className="aspect-auto h-auto min-h-36 w-24 self-stretch rounded-md lg:min-h-72 lg:w-48"
+        eager
+        className="absolute inset-0 aspect-auto size-full rounded-none object-top"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div>
-          <p className="line-clamp-3 text-title font-semibold text-balance">
+      <div
+        className={cn(
+          "transition-opacity duration-(--dur-deck) ease-(--ease)",
+          !front && "opacity-0",
+        )}
+      >
+        <span className="absolute top-[4cqw] right-[4cqw] rounded-full bg-(--poster-pill) px-[4cqw] py-[1.2cqw] text-[clamp(0.6875rem,4.5cqw,0.8125rem)] font-medium">
+          {label}
+        </span>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-(image:--poster-scrim) p-[clamp(0.625rem,5cqw,1rem)] pt-[clamp(2.5rem,16cqw,4rem)]">
+          <p className="line-clamp-2 text-[clamp(0.875rem,7cqw,1.25rem)] leading-tight font-semibold text-balance">
             {item.title}
           </p>
-          <p className="text-caption text-secondary">
+          <p className="text-[clamp(0.6875rem,4.5cqw,0.8125rem)] opacity-85">
             {typeLabel(item.type)}
             {item.year && ` · ${item.year}`}
           </p>
+          {percent !== undefined && (
+            <div className="mt-2 flex items-center gap-3">
+              <div
+                role="img"
+                aria-label={`${percent}% ${progressWords(item.type).done}`}
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--on-poster)/30"
+              >
+                <div
+                  className="h-full rounded-full bg-accent"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              <span
+                aria-hidden="true"
+                className="text-[clamp(0.6875rem,4.5cqw,0.8125rem)] font-semibold"
+              >
+                {percent}%
+              </span>
+            </div>
+          )}
         </div>
-        <ShowcaseStatus item={item} index={index} />
       </div>
     </div>
   );
