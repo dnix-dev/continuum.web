@@ -21,7 +21,7 @@ longer apply.
 | `BETTER_AUTH_URL`                          | The site's address exactly as listed under Domains, with no slash at the end. Redeploy after changing it |
 | `TMDB_ACCESS_TOKEN`                        | Your TMDB token                                                                                          |
 | `CRON_SECRET`                              | A new one: `openssl rand -base64 32`                                                                     |
-| `CONTACT_EMAIL`                            | Shown on Privacy and Terms. Not your personal address                                                    |
+| `CONTACT_EMAIL`                            | Optional: replaces the support address on Privacy and Terms. Not your personal address                   |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional                                                                                                 |
 
 For Google sign-in, register `<site address>/api/auth/callback/google` as a

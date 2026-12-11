@@ -5,6 +5,7 @@ import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
 import { InstallCard } from "@/components/settings/InstallCard";
 import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
+import { SUPPORT_EMAIL, SUPPORT_LINK } from "@/lib/support";
 
 export function SettingsView() {
   return (
@@ -51,6 +52,16 @@ export function SettingsView() {
         <InstallCard />
       </div>
       <AccountCard />
+      {/* The address is shown, for a device with no mail app to open. */}
+      <p className="text-center text-[0.8125rem] text-secondary">
+        Need help? Write to{" "}
+        <a
+          href={SUPPORT_LINK}
+          className="rounded-sm font-semibold break-all text-accent underline underline-offset-2"
+        >
+          {SUPPORT_EMAIL}
+        </a>
+      </p>
     </div>
   );
 }

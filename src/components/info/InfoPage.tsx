@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SUPPORT_EMAIL } from "@/lib/support";
 
 const LINK = "rounded-sm text-accent underline underline-offset-2";
 
@@ -58,10 +59,10 @@ export function List({ items }: { items: ReactNode[] }) {
   );
 }
 
-/** Where to write about your data, once the host sets CONTACT_EMAIL. */
+/** Where to write about your data. A host can set its own CONTACT_EMAIL. */
 export function Contact() {
-  const address = process.env.CONTACT_EMAIL;
-  return address ? (
+  const address = process.env.CONTACT_EMAIL || SUPPORT_EMAIL;
+  return (
     <>
       For requests, write to{" "}
       <a className={LINK} href={`mailto:${address}`}>
@@ -69,8 +70,6 @@ export function Contact() {
       </a>
       .
     </>
-  ) : (
-    "There is no contact address for requests yet."
   );
 }
 

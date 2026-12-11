@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SUPPORT_LINK } from "@/lib/support";
 
 const LINKS = [
   { href: "/about", label: "About" },
@@ -36,6 +37,14 @@ export function FooterLinks() {
           )}
         </li>
       ))}
+      <li>
+        <a
+          href={SUPPORT_LINK}
+          className={`inline-flex min-h-6 items-center text-[0.90625rem] text-primary ${LINK_STYLE}`}
+        >
+          Contact support
+        </a>
+      </li>
     </ul>
   );
 }

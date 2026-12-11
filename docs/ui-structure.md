@@ -52,7 +52,7 @@ Inside `/app` the screen you are on is kept in the address after the `#` (nothin
 7. **Progress that never gets lost / "Your place stays with you":** two cards (a title removed from a streaming service; watching or reading downloads), each with a small demo, side by side from 720px
 8. **Three quick steps / "How it works":** Search a title, Add it, Tick off what you've finished, with an arrow from each to the next
 9. **Closing panel:** "Ready to keep your place?" with "Try the demo" and "Create account" (which switches the card to Sign up and scrolls to it)
-10. **Footer:** brand and one-line description; Company links (`/about`, `/privacy`, `/terms`; Privacy and Terms are marked as drafts); credits (TMDB, with TVmaze and MangaUpdates linked); a bottom bar with the year and, only when `NEXT_PUBLIC_DONATE_URL` is set, a "Support Continuum" button. The information pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
+10. **Footer:** brand and one-line description; "Help & info" links (`/about`, `/privacy`, `/terms`, and "Contact support", which emails continuum@ndcls.dev; Privacy and Terms are marked as drafts); credits (TMDB, with TVmaze and MangaUpdates linked); a bottom bar with the year and, only when `NEXT_PUBLIC_DONATE_URL` is set, a "Support Continuum" button. The information pages share the landing page's top bar and footer; "Continuum" in the bar returns to `/`
 
 **Covers** in sections 5 and 7 are real ones fetched with the slider's titles; a gradient stands in when a source is down.
 

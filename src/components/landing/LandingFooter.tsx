@@ -26,7 +26,7 @@ export function LandingFooter() {
         </div>
 
         <nav aria-label="Footer">
-          <h2 className={HEADING}>Company</h2>
+          <h2 className={HEADING}>Help &amp; info</h2>
           <FooterLinks />
         </nav>
 
