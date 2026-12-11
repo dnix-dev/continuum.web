@@ -30,8 +30,14 @@ export default function Privacy() {
         />
         <p>
           We use this only to sign you in, protect accounts and show you your
-          library. There is no advertising and no analytics, and we don&apos;t
-          sell your information.
+          library. There is no advertising, and we don&apos;t sell your
+          information.
+        </p>
+        <p>
+          We count visits with Vercel Web Analytics: the page opened, the site
+          you came from, your country, and your kind of device and browser.
+          Vercel Speed Insights also measures how quickly pages load and
+          respond. Neither sets a cookie or follows you to other sites.
         </p>
         <p>
           To deal with abuse, an administrator can see your name, email, profile

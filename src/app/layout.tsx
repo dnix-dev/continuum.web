@@ -5,6 +5,7 @@ import { InlineScript } from "@/components/ui/InlineScript";
 import { ToastProvider } from "@/components/ui/toast/ToastProvider";
 import { AuthProvider } from "@/context/AuthProvider";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { Analytics } from "@/components/Analytics";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { ThemeSync } from "@/components/ThemeSync";
 import { themeScript } from "@/lib/theme";
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

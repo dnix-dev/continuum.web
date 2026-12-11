@@ -1,6 +1,6 @@
 // Reads one user's library. Every query is filtered by that user.
 import { listedInstead } from "@/lib/originals";
-import { sharedEntries } from "@/server/sharing/originals";
+import { recentSharedEntries } from "@/server/sharing/originals";
 import { sharedSources } from "@/server/sharing/sourceTitles";
 import type { Prisma } from "@/generated/prisma/client";
 import type { LibraryData } from "@/lib/libraryOps";
@@ -128,7 +128,7 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
       : [],
   );
   // Which of their groups others won't see listed, for one just like it.
-  const all = groups.length ? await sharedEntries() : new Map();
+  const all = groups.length ? await recentSharedEntries(shared) : new Map();
   const unlisted = Object.fromEntries(
     groups.flatMap((group) => {
       const token = group.shareToken ?? `new:${group.id}`;
