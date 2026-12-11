@@ -59,7 +59,9 @@ export function SharedGroupSearch({
   }, [trimmed, wanted, asked]);
 
   // Nothing typed: the same list as on an empty dashboard.
-  if (!trimmed) return <SharedPresets />;
+  if (!trimmed) {
+    return <SharedPresets emptyNote="No shared groups to suggest yet." />;
+  }
   if (!wanted) {
     return (
       <p className="text-secondary">

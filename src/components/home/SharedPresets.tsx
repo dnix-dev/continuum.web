@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { loadSharedPresets } from "@/app/app/actions";
 import {
   SharedGroupList,
-  SharedGroupSkeletons,
   SharedViewToggle,
   useSharedView,
 } from "@/components/shared-groups/SharedGroupList";
@@ -14,7 +13,12 @@ import type { GroupAnswer } from "@/server/sharing/searchGroups";
  * On an empty dashboard and the Add page's Group tab: the groups other people
  * share most, so there is somewhere to start.
  */
-export function SharedPresets() {
+export function SharedPresets({
+  emptyNote,
+}: {
+  /** Said when there are none; without it, nothing is drawn. */
+  emptyNote?: string;
+}) {
   // `undefined` while loading; `null` when it could not be loaded.
   const [reply, setReply] = useState<GroupAnswer | null | undefined>();
   const [view, setView] = useSharedView();
@@ -29,8 +33,9 @@ export function SharedPresets() {
     };
   }, []);
 
-  if (reply === null) return null;
-  if (reply?.status === "off") {
+  // No placeholders while asking: there may be nothing to hold a place for.
+  if (!reply) return null;
+  if (reply.status === "off") {
     return (
       <p className="text-center text-[0.84375rem] text-secondary">
         Shared groups are turned off. Turn them on in Settings to see groups
@@ -38,7 +43,9 @@ export function SharedPresets() {
       </p>
     );
   }
-  if (reply && reply.groups.length === 0) return null;
+  if (reply.groups.length === 0) {
+    return emptyNote ? <p className="text-secondary">{emptyNote}</p> : null;
+  }
 
   return (
     <section aria-labelledby="start-shared" className="w-full text-left">
@@ -62,11 +69,7 @@ export function SharedPresets() {
         </div>
         <SharedViewToggle value={view} onChange={setView} />
       </div>
-      {reply ? (
-        <SharedGroupList groups={reply.groups} view={view} />
-      ) : (
-        <SharedGroupSkeletons view={view} />
-      )}
+      <SharedGroupList groups={reply.groups} view={view} />
     </section>
   );
 }
