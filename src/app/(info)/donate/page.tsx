@@ -1,10 +1,16 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import { QrCard } from "@/components/info/QrCard";
 import { InfoPage, Section } from "@/components/info/InfoPage";
 
-export const metadata: Metadata = { title: "Support Continuum" };
+export const metadata: Metadata = pageMeta({
+  title: "Support Continuum",
+  description:
+    "Continuum is free to use. If it keeps your place well, you can help keep it going. Any amount helps, and nothing is locked behind it.",
+  path: "/donate",
+});
 
 // Drawn when the app is built, when the pictures in public/ are at hand.
 export const dynamic = "force-static";

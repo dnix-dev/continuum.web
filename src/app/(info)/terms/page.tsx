@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import { Contact, InfoPage, List, Section } from "@/components/info/InfoPage";
 
-export const metadata: Metadata = { title: "Terms · Continuum" };
+export const metadata: Metadata = pageMeta({
+  title: "Terms · Continuum",
+  description:
+    "The basic rules for using Continuum. By creating an account you agree to them.",
+  path: "/terms",
+});
 
 export default function Terms() {
   return (

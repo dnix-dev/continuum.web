@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import { External, InfoPage, List, Section } from "@/components/info/InfoPage";
 import { SUPPORT_EMAIL, SUPPORT_LINK } from "@/lib/support";
 
-export const metadata: Metadata = { title: "About · Continuum" };
+export const metadata: Metadata = pageMeta({
+  title: "About · Continuum",
+  description:
+    "Continuum remembers where you left off: the last episode of a series, the last chapter of a comic or novel, or whether you already finished a movie.",
+  path: "/about",
+});
 
 export default function About() {
   return (
