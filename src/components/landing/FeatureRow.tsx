@@ -14,7 +14,7 @@ export function FeatureRow() {
     <ul className="flex flex-col gap-1.5 max-lg:mx-auto max-lg:w-fit">
       {FEATURES.map(({ icon, text }) => (
         <li key={text} className="flex items-center gap-3">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-(--tile-glass-line) bg-(--tile-glass) text-accent lg:size-9 lg:rounded-md [&_svg]:size-3 [&_svg]:stroke-[2.5] lg:[&_svg]:size-5">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-(--tile-glass-line) bg-(--tile-glass) text-accent lg:size-8 lg:rounded-md [&_svg]:size-3 [&_svg]:stroke-[2.5] lg:[&_svg]:size-[18px]">
             {icon}
           </span>
           <span className="text-body font-medium text-primary">{text}</span>
