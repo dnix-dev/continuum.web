@@ -9,6 +9,9 @@ interface AuthFailure {
 function messageFor({ code, status }: AuthFailure) {
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
   if (code === "ACCOUNT_BANNED") return "This account has been blocked.";
+  if (code === "EMAIL_NOT_VERIFIED") {
+    return "Confirm your email first. We’ve sent you a new link.";
+  }
   if (code === "EMAIL_BLOCKED") return "This email can’t be used.";
   if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
   if (code === "PASSWORD_REQUIRED") return "Enter your password.";
@@ -46,15 +49,35 @@ async function run(
 export const signIn = (email: string, password: string) =>
   run(() => authClient.signIn.email({ email, password }));
 
-export const signUpWithEmail = (
+/** `"confirm"` when a link was sent and nobody is signed in yet. */
+export async function signUpWithEmail(
   name: string,
   email: string,
   password: string,
-) =>
-  run(
-    () => authClient.signUp.email({ name, email, password }),
+) {
+  let token: string | null | undefined;
+  await run(
+    async () => {
+      const { data, error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+      });
+      token = data?.token;
+      return { error };
+    },
     undefined,
     "Too many sign-ups from your connection. Try again in an hour.",
+  );
+  return token ? undefined : ("confirm" as const);
+}
+
+/** A new link for an address that signed up but hasn't confirmed it. */
+export const resendConfirmation = (email: string) =>
+  run(
+    () => authClient.sendVerificationEmail({ email, callbackURL: "/" }),
+    undefined,
+    "Too many tries. Wait a minute and try again.",
   );
 
 /** Also signs out every other device. */

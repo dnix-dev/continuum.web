@@ -4,5 +4,9 @@ export interface AuthFormProps {
   email: string;
   onEmailChange: (email: string) => void;
   busy: Busy;
-  run: (source: Exclude<Busy, null>, action: () => Promise<void>) => void;
+  /** An action may answer `"confirm"`: a link was sent, and nobody is signed in. */
+  run: (
+    source: Exclude<Busy, null>,
+    action: () => Promise<void | "confirm">,
+  ) => void;
 }
