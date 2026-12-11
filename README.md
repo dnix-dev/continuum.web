@@ -2,7 +2,7 @@
 
 Remembers where you left off: the last episode of a series, the last chapter of a comic or novel, or whether you already finished that movie.
 
-**Live: [continuum-web-two.vercel.app](https://continuum-web-two.vercel.app)**. Press **Try the demo** for a filled library, with no sign-up.
+**Live: [continuum.ndcls.dev](https://continuum.ndcls.dev)**. Press **Try the demo** for a filled library, with no sign-up.
 
 > **Work in progress:** the app works, but the design is still changing.
 
