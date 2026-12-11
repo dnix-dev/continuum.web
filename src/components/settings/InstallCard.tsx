@@ -6,6 +6,7 @@ import { MoreIcon, PhoneInstallIcon, ShareIcon } from "@/components/ui/icons";
 import {
   clearInstallPrompt,
   getInstallPrompt,
+  isInstalled,
   subscribeInstallPrompt,
 } from "@/lib/installPrompt";
 import { PANEL_ACTION } from "./card";
@@ -13,9 +14,6 @@ import { PanelText, SettingsPanel } from "./SettingsPanel";
 
 // Doesn't change while the page is open.
 const unchanging = () => () => {};
-const isInstalled = () =>
-  window.matchMedia("(display-mode: standalone)").matches ||
-  (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** Where a browser keeps "install"; words only, nothing to press. */
 function Hint({

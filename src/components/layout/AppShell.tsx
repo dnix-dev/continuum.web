@@ -7,6 +7,7 @@ import { MenuOpenProvider } from "@/context/MenuOpenContext";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { DesktopSidebar } from "./DesktopSidebar";
 import { DesktopTopBar } from "./DesktopTopBar";
+import { InstallSuggestion } from "./InstallSuggestion";
 import { MainPane } from "./MainPane";
 import { MobileSearch } from "./MobileSearch";
 import { MobileTopBar } from "./MobileTopBar";
@@ -71,6 +72,7 @@ export function AppShell() {
       <div className="relative flex h-dvh overflow-hidden">
         <SkipLink />
         <SaveError />
+        <InstallSuggestion />
         <DesktopSidebar pinned={pinned} opening={opening} />
 
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Menu">

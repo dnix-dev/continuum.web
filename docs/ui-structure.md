@@ -107,6 +107,8 @@ Everything keeps the same place whether the sidebar is an icon strip or open: ic
 
 4. **Bottom:** an "Admin" link (admins only), "Sign out" (which asks first; a demo is warned it can't be signed back in to), then the account row (picture, name and a small cog), which opens Settings. In the strip they are icons only
 
+**Install suggestion:** from the second visit, a small card at the bottom offers to install the app ("Install" where the browser can do it, the Share → Add to Home Screen steps on iPhone and iPad). "Not now" hides it for 30 days. Never shown to demo accounts or once installed.
+
 ## Component tree
 
 ```

@@ -37,3 +37,8 @@ export function subscribeInstallPrompt(listener: () => void) {
     listeners.delete(listener);
   };
 }
+
+/** Opened from the home screen, as an app. */
+export const isInstalled = () =>
+  window.matchMedia("(display-mode: standalone)").matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;

@@ -64,7 +64,8 @@ export default function Privacy() {
       <Section heading="Cookies and browser storage">
         <p>
           A cookie keeps you signed in. Your browser also remembers your theme,
-          accent colour and what you last searched in (All, Watch or Read), and
+          accent colour and what you last searched in (All, Watch or Read), how
+          often you have opened the app and when you declined to install it, and
           a short-lived note used to recover from an out-of-date page. None of
           these are used to track you.
         </p>
