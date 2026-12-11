@@ -4,6 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { CheckIcon, LayersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
+import { Marquee } from "@/components/ui/Marquee";
 
 const count = (n: number) => `${n} new ${n === 1 ? "title" : "titles"}`;
 
@@ -55,7 +56,9 @@ export function CoverNote({
         <span aria-hidden="true" className="shrink-0">
           {note.icon}
         </span>
-        <span className="truncate">{note.short}</span>
+        <span className="min-w-0">
+          <Marquee>{note.short}</Marquee>
+        </span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner

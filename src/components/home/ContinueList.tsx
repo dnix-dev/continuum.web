@@ -3,6 +3,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { ContinueTile } from "@/components/home/ContinueTile";
 import { Poster } from "@/components/media/Poster";
+import { Marquee } from "@/components/ui/Marquee";
 
 export interface ContinueRow {
   key: string;
@@ -71,8 +72,8 @@ export function ContinueList({
             className="aspect-auto h-[66px] w-11 shrink-0 rounded-[10px] text-caption shadow-(--shadow-poster-row) min-[720px]:h-[68px] min-[720px]:w-[46px]"
           />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15.5px] leading-[21px] font-bold">
-              {row.title}
+            <p className="min-w-0 text-[15.5px] leading-[21px] font-bold">
+              <Marquee>{row.title}</Marquee>
             </p>
             <p className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-[18px] text-muted min-[720px]:flex-nowrap min-[720px]:whitespace-nowrap">
               <span className="inline-flex h-[22px] shrink-0 items-center rounded-[7px] bg-hover px-2 text-[12px] font-semibold whitespace-nowrap text-secondary">

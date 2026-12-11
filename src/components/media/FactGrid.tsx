@@ -25,7 +25,9 @@ export function FactGrid({ facts }: { facts: TitleInfo["facts"] }) {
             <span className="block min-[1025px]:hidden">
               <Marquee>{label}</Marquee>
             </span>
-            <span className="hidden truncate min-[1025px]:block">{label}</span>
+            <span className="hidden min-w-0 min-[1025px]:block">
+              <Marquee>{label}</Marquee>
+            </span>
           </dt>
           <dd
             title={value}
@@ -35,7 +37,9 @@ export function FactGrid({ facts }: { facts: TitleInfo["facts"] }) {
             <span className="block min-[1025px]:hidden">
               <Marquee>{value}</Marquee>
             </span>
-            <span className="hidden truncate min-[1025px]:block">{value}</span>
+            <span className="hidden min-w-0 min-[1025px]:block">
+              <Marquee>{value}</Marquee>
+            </span>
           </dd>
         </div>
       ))}

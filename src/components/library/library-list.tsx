@@ -116,10 +116,12 @@ export function LibraryList({
                     {/* Narrow: what the columns would say, under the title. */}
                     <span className="mt-0.5 flex flex-col gap-0.5 text-[0.8125rem] text-secondary min-[900px]:hidden">
                       <span className="flex items-center gap-1.5">
-                        <span className="truncate">
-                          {[hideType ? undefined : type, item.year]
-                            .filter(Boolean)
-                            .join(" · ")}
+                        <span className="min-w-0">
+                          <Marquee>
+                            {[hideType ? undefined : type, item.year]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </Marquee>
                         </span>
                         {!hideSource && <SourceMark source={item.source} />}
                       </span>
@@ -150,7 +152,9 @@ export function LibraryList({
                     <span className="shrink-0 text-muted [&_svg]:size-[15px]">
                       <TypeIcon type={item.type} />
                     </span>
-                    <span className="truncate">{type}</span>
+                    <span className="min-w-0">
+                      <Marquee>{type}</Marquee>
+                    </span>
                     {!hideSource && <SourceMark source={item.source} />}
                   </span>
                 )}

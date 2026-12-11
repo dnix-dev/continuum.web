@@ -11,6 +11,7 @@ import type { SharedGroupHit } from "@/server/sharing/searchGroups";
 import { CoverNote } from "./CoverNote";
 import { FanCover } from "./FanCover";
 import { KindChips } from "./KindChips";
+import { Marquee } from "@/components/ui/Marquee";
 
 const times = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
 
@@ -74,9 +75,11 @@ function Author({
           {name.charAt(0).toUpperCase()}
         </span>
       )}
-      <span className="truncate">
-        {lead && `${lead} `}
-        <b className="font-semibold text-primary">{name}</b>
+      <span className="min-w-0">
+        <Marquee>
+          {lead && `${lead} `}
+          <b className="font-semibold text-primary">{name}</b>
+        </Marquee>
       </span>
     </span>
   );
@@ -107,9 +110,9 @@ function Title({
         href={`/share/${group.token}`}
         title={group.name}
         aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
-        className="block truncate outline-none after:absolute after:inset-0"
+        className="block min-w-0 outline-none after:absolute after:inset-0"
       >
-        {group.name}
+        <Marquee>{group.name}</Marquee>
       </Link>
     </h3>
   );

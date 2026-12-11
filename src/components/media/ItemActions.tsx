@@ -26,6 +26,7 @@ import { SourceDialog } from "./SourceDialog";
 import { TitleMenu } from "./TitleMenu";
 import { useTrailer } from "./TrailerLink";
 import { TagMenu } from "./TagMenu";
+import { Marquee } from "@/components/ui/Marquee";
 
 type Panel = "group" | "poster" | "source" | "delete";
 
@@ -202,8 +203,8 @@ export function ItemActions({
                   className="aspect-auto h-[54px] w-9 shrink-0 rounded-sm text-caption"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-[14.5px] font-semibold text-primary">
-                    {item.title}
+                  <p className="min-w-0 text-[14.5px] font-semibold text-primary">
+                    <Marquee>{item.title}</Marquee>
                   </p>
                   <p className="text-[12.5px] text-secondary">
                     {[typeLabel(item.type), item.year]

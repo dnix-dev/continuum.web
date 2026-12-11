@@ -184,8 +184,8 @@ export function ResultRow({
             </p>
           )}
           {result.overview && (
-            <p className="mt-1 truncate text-caption text-secondary">
-              {result.overview}
+            <p className="mt-1 min-w-0 text-caption text-secondary">
+              <Marquee>{result.overview}</Marquee>
             </p>
           )}
         </div>
@@ -329,8 +329,8 @@ export function ResultCard({
           </button>
         </h2>
         {meta && (
-          <p className="mt-[3px] truncate text-[0.75rem] text-secondary">
-            {meta}
+          <p className="mt-[3px] min-w-0 text-[0.75rem] text-secondary">
+            <Marquee>{meta}</Marquee>
           </p>
         )}
       </div>

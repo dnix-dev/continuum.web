@@ -28,8 +28,13 @@ export function Marquee({
     const boxEl = box.current;
     const textEl = text.current;
     if (!boxEl || !textEl) return;
+    // A label folded away has next to no width, and nothing to slide.
     const measure = () =>
-      setShift(Math.max(0, textEl.offsetWidth - boxEl.clientWidth));
+      setShift(
+        boxEl.clientWidth > 8
+          ? Math.max(0, textEl.offsetWidth - boxEl.clientWidth)
+          : 0,
+      );
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(boxEl);
@@ -45,7 +50,17 @@ export function Marquee({
       <span
         ref={text}
         className={cn("inline-block", shift > 0 && "marquee-run")}
-        style={{ "--marquee-shift": `-${shift}px` } as CSSProperties}
+        style={
+          {
+            "--marquee-shift": `-${shift}px`,
+            // The travel is 60% of this: 30px a second, so it reads steadily.
+            "--marquee-time": `${Math.max(3, shift / 18)}s`,
+            // One step for each screen pixel: between two, text looks blurred.
+            "--marquee-steps": Math.round(
+              shift * (globalThis.devicePixelRatio || 1),
+            ),
+          } as CSSProperties
+        }
       >
         {children}
       </span>

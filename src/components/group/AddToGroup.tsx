@@ -12,6 +12,7 @@ import { useView } from "@/context/ViewProvider";
 import { GroupPicker, titleMeta, type PickerRow } from "./GroupPicker";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useWide } from "@/hooks/useWide";
+import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * Adds a title you already have, or goes to search for a new one. On a wide
@@ -158,8 +159,8 @@ export function AddToGroup({
         <span className="block text-[15px] font-semibold text-accent-hover">
           Add to group
         </span>
-        <span className="block truncate text-[12.5px] text-secondary max-[480px]:hidden">
-          Link another title to {name}
+        <span className="block min-w-0 text-[12.5px] text-secondary max-[480px]:hidden">
+          <Marquee>Link another title to {name}</Marquee>
         </span>
       </span>
     </button>

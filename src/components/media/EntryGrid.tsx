@@ -29,6 +29,7 @@ import type { Entry } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { SelectMark } from "@/components/ui/SelectMark";
 import type { EntriesProps } from "./EntryRows";
+import { Marquee } from "@/components/ui/Marquee";
 
 type Via = "hover" | "focus" | "key" | "menu";
 interface Open {
@@ -323,7 +324,9 @@ export function EntryGrid({
                   picked && "outline-2 outline-offset-2 outline-pick",
                 )}
               >
-                <span className="truncate">{text}</span>
+                <span className="min-w-0">
+                  <Marquee>{text}</Marquee>
+                </span>
                 {selection && (
                   <span aria-hidden="true" className="absolute top-1 left-1">
                     <SelectMark

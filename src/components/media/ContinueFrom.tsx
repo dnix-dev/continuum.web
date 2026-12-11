@@ -6,6 +6,7 @@ import { duration } from "@/lib/titleInfo";
 import { entryLabel, getLastWatched, progressWords } from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import type { Entry, MediaItem } from "@/types/media";
+import { Marquee } from "@/components/ui/Marquee";
 
 /** Marks what's next; nothing when there is nothing left. */
 export function MarkNextButton({
@@ -64,21 +65,21 @@ function Tile({
     >
       <dt
         className={cn(
-          "truncate text-[9px] font-bold tracking-[0.05em] uppercase min-[720px]:text-[10.5px]",
+          "min-w-0 text-[9px] font-bold tracking-[0.05em] uppercase min-[720px]:text-[10.5px]",
           !next && "text-muted",
         )}
       >
-        {label}
+        <Marquee>{label}</Marquee>
       </dt>
       <dd
         title={value}
         className={cn(
-          "mt-0.5 truncate text-[13px] leading-snug min-[720px]:text-[15px]",
+          "mt-0.5 min-w-0 text-[13px] leading-snug min-[720px]:text-[15px]",
           muted ? "font-medium text-muted" : "font-bold",
           !next && !muted && "text-primary",
         )}
       >
-        {value}
+        <Marquee>{value}</Marquee>
       </dd>
     </div>
   );

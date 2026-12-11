@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/cn";
 import { duration } from "@/lib/titleInfo";
 import type { Entry } from "@/types/media";
+import { Marquee } from "@/components/ui/Marquee";
 
 const MAX_MINUTES = 1000;
 
@@ -74,13 +75,15 @@ export function PositionEditor({
         <div className="min-w-0 flex-1">
           <h3
             id={`${formId}-title`}
-            className="truncate text-[15px] font-bold text-accent-hover"
+            className="min-w-0 text-[15px] font-bold text-accent-hover"
           >
-            Where you stopped
+            <Marquee>Where you stopped</Marquee>
           </h3>
-          <p className="truncate text-[12.5px] text-secondary">
-            {title}
-            {entry.runtime ? ` · runs ${duration(entry.runtime)}` : ""}
+          <p className="min-w-0 text-[12.5px] text-secondary">
+            <Marquee>
+              {title}
+              {entry.runtime ? ` · runs ${duration(entry.runtime)}` : ""}
+            </Marquee>
           </p>
         </div>
         <button

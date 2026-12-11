@@ -13,6 +13,7 @@ import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { NameForm } from "./NameForm";
 import { PasswordForm } from "./PasswordForm";
 import { useHasPassword } from "./useHasPassword";
+import { Marquee } from "@/components/ui/Marquee";
 
 export function AccountCard() {
   const { user } = useAuth();
@@ -69,18 +70,18 @@ export function AccountCard() {
           {form === "name" ? (
             <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
               <NameForm name={user.name} onClose={close} />
-              <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
-                {details}
+              <p className="mt-0.5 min-w-0 text-[0.8125rem] text-muted">
+                <Marquee>{details}</Marquee>
               </p>
             </div>
           ) : (
             <>
               <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
-                <p className="truncate text-[0.9375rem] font-bold">
-                  {user.name}
+                <p className="min-w-0 text-[0.9375rem] font-bold">
+                  <Marquee>{user.name}</Marquee>
                 </p>
-                <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
-                  {details}
+                <p className="mt-0.5 min-w-0 text-[0.8125rem] text-muted">
+                  <Marquee>{details}</Marquee>
                 </p>
               </div>
               <div className="flex gap-2 max-sm:w-full [&>button]:max-sm:flex-1">

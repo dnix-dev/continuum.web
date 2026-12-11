@@ -8,6 +8,7 @@ import { SelectSheet } from "./SelectSheet";
 import { cn } from "@/lib/cn";
 import { FieldLabel } from "./FieldLabel";
 import { CheckIcon, ChevronDownIcon } from "./icons";
+import { Marquee } from "@/components/ui/Marquee";
 
 export interface SelectOption {
   value: string;
@@ -184,15 +185,15 @@ export function Select({
           {prefix}
         </span>
       )}
-      <span
-        className={cn("min-w-0 flex-1 truncate", prefix && "font-semibold")}
-      >
-        {/* Filled in by the control; the placeholder is muted. */}
-        <Value
-          placeholder={placeholder}
-          searchable={searchable || phone}
-          text={text}
-        />
+      <span className={cn("min-w-0 flex-1", prefix && "font-semibold")}>
+        <Marquee>
+          {/* Filled in by the control; the placeholder is muted. */}
+          <Value
+            placeholder={placeholder}
+            searchable={searchable || phone}
+            text={text}
+          />
+        </Marquee>
       </span>
     </span>
   );

@@ -6,6 +6,7 @@ import { STATUS_LABEL, type Status } from "@/lib/status";
 import { Dot } from "./FilmCard";
 import { FilmNote } from "./FilmNote";
 import { Poster } from "./Poster";
+import { Marquee } from "@/components/ui/Marquee";
 
 const PILL =
   "inline-flex h-7 justify-self-start items-center gap-[5px] rounded-full px-[11px] text-[12.5px] font-semibold whitespace-nowrap shadow-(--shadow-deck-pill) [&_svg]:size-[13px]";
@@ -170,9 +171,9 @@ export function FilmTile({
         <p className="flex items-center gap-1.5">
           <span
             title={title}
-            className="truncate text-[14.5px] leading-5 font-bold"
+            className="min-w-0 text-[14.5px] leading-5 font-bold"
           >
-            {title}
+            <Marquee>{title}</Marquee>
           </span>
           {mark && (
             <span className="relative z-[2] -ml-1.5 shrink-0">{mark}</span>
@@ -191,13 +192,15 @@ export function FilmTile({
                 marked ? "bg-surface/70" : "bg-hover",
               )}
             >
-              <span className="truncate">{tag}</span>
+              <span className="min-w-0">
+                <Marquee>{tag}</Marquee>
+              </span>
             </span>
           </p>
         ) : (
           (stoppedAt || added) && (
-            <p className="mt-1.5 truncate text-[12.5px] text-muted">
-              {stoppedAt || added}
+            <p className="mt-1.5 min-w-0 text-[12.5px] text-muted">
+              <Marquee>{stoppedAt || added}</Marquee>
             </p>
           )
         )}

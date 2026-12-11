@@ -80,12 +80,16 @@ export function MobileTopBar({
         <p
           aria-hidden={centred ? true : undefined}
           className={cn(
-            "min-w-0 flex-1 truncate font-semibold",
+            "min-w-0 flex-1 font-semibold",
             centred && "text-center",
           )}
         >
-          {view.name === "home" && "Dashboard"}
-          {centred}
+          {(view.name === "home" || centred) && (
+            <Marquee>
+              {view.name === "home" && "Dashboard"}
+              {centred}
+            </Marquee>
+          )}
           {subtitle && (
             // Slides to its end and back when it is wider than its space.
             <Marquee className="text-[12px] leading-4 font-normal text-secondary">

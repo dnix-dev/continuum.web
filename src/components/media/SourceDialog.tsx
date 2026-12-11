@@ -25,6 +25,7 @@ import {
 } from "@/lib/sources";
 import type { MediaItem } from "@/types/media";
 import { ServiceLogo } from "./ServiceLogo";
+import { Marquee } from "@/components/ui/Marquee";
 
 /** Quick picks: sources you have set on your other titles, each once. */
 function usedSources(library: MediaItem[], current: string) {
@@ -241,9 +242,9 @@ export function SourceDialog({
                     setUrl(pick.url ?? "");
                     setError(undefined);
                   }}
-                  className="h-8 max-w-full truncate rounded-full bg-surface px-3 text-[13px] font-medium text-secondary shadow-[inset_0_0_0_1px_var(--border)] outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+                  className="h-8 max-w-full min-w-0 rounded-full bg-surface px-3 text-[13px] font-medium text-secondary shadow-[inset_0_0_0_1px_var(--border)] outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
                 >
-                  {sourceLabel(pick)}
+                  <Marquee>{sourceLabel(pick)}</Marquee>
                 </button>
               </li>
             ))}

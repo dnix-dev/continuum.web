@@ -13,7 +13,7 @@ export function LandingFooter() {
   return (
     // The extra room under it is for the back-to-top arrow, until the page is
     // wide enough for the arrow to sit beside it.
-    <footer className="mx-auto mt-8 w-full max-w-[1160px] border-t border-border px-[18px] pt-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:px-7 sm:pt-8 lg:px-12 lg:pt-10 xl:pb-7">
+    <footer className="mt-8 w-full border-t border-border pt-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pt-8 lg:pt-10 2xl:pb-7">
       <div className="grid gap-[26px] pb-8 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-8 lg:grid-cols-[1.3fr_0.8fr_1.1fr] lg:gap-12">
         <div>
           <Logo className="[&>svg]:size-[34px]" />

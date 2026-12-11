@@ -268,9 +268,9 @@ export function MediaCard({
             <span className="block px-0.5">
               <span
                 title={title}
-                className="block truncate text-[14.5px] leading-5 font-semibold"
+                className="block min-w-0 text-[14.5px] leading-5 font-semibold"
               >
-                {title}
+                <Marquee>{title}</Marquee>
               </span>
               <span className="mt-px flex items-center gap-1.5 text-[12.5px] leading-[18px] whitespace-nowrap text-muted">
                 {metaParts.map((part, index) => (
@@ -278,8 +278,8 @@ export function MediaCard({
                     {index > 0 && (
                       <span className="size-[3px] shrink-0 rounded-full bg-muted/50" />
                     )}
-                    <span className={cn(index > 0 && "min-w-0 truncate")}>
-                      {part}
+                    <span className={cn(index > 0 && "min-w-0")}>
+                      {index > 0 ? <Marquee>{part}</Marquee> : part}
                     </span>
                   </Fragment>
                 ))}
@@ -313,12 +313,12 @@ export function MediaCard({
             >
               <span
                 className={cn(
-                  "block min-w-0 truncate pr-8 text-secondary",
+                  "block min-w-0 pr-8 text-secondary",
                   look.meta,
                   compactMeta && "leading-[14px]",
                 )}
               >
-                {meta}
+                <Marquee>{meta}</Marquee>
               </span>
               <span className="ml-auto shrink-0">{metaAction}</span>
             </span>
@@ -331,7 +331,9 @@ export function MediaCard({
                   look.meta,
                 )}
               >
-                <span className="truncate">{meta}</span>
+                <span className="min-w-0">
+                  <Marquee>{meta}</Marquee>
+                </span>
                 <SourceMark source={source} />
               </span>
             )

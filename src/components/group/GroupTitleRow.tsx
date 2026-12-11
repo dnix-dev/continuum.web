@@ -154,15 +154,17 @@ export function GroupTitleRow({
           />
         )}
         {facts.date !== undefined && line && status !== "new" && (
-          <p className="mt-[5px] truncate text-[13px] text-muted">
-            {line.label}{" "}
-            <b className="font-semibold text-secondary">
-              {dateOnly(facts.date)}
-            </b>
+          <p className="mt-[5px] min-w-0 text-[13px] text-muted">
+            <Marquee>
+              {line.label}{" "}
+              <b className="font-semibold text-secondary">
+                {dateOnly(facts.date)}
+              </b>
+            </Marquee>
           </p>
         )}
         {!facts.film && line && (
-          <DetailLine line={line} className="mt-[5px] truncate text-[13px]" />
+          <DetailLine line={line} className="mt-[5px] text-[13px]" marquee />
         )}
       </div>
 

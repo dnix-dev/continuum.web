@@ -5,6 +5,7 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import type { Category } from "@/lib/libraryFilter";
+import { Marquee } from "@/components/ui/Marquee";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
@@ -156,11 +157,11 @@ export function CategoryCard({
   const mark = <Tile icon={icon ?? <TypeIcon type={category.type} />} />;
   const name = (
     <span aria-hidden="true" className="min-w-0">
-      <span className="block truncate text-base leading-tight font-bold">
-        {label}
+      <span className="block min-w-0 text-base leading-tight font-bold">
+        <Marquee>{label}</Marquee>
       </span>
-      <span className="mt-0.5 block truncate text-[13.5px] text-secondary">
-        {count}
+      <span className="mt-0.5 block min-w-0 text-[13.5px] text-secondary">
+        <Marquee>{count}</Marquee>
       </span>
     </span>
   );

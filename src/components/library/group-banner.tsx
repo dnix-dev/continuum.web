@@ -3,6 +3,7 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
+import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * The group the filter is on, above the results: its covers, name and a count,
@@ -37,13 +38,15 @@ export function GroupBanner({
           </p>
           <h2
             title={name}
-            className="mt-0.5 truncate text-base font-bold text-primary sm:text-base"
+            className="mt-0.5 min-w-0 text-base font-bold text-primary sm:text-base"
           >
-            {name}
+            <Marquee>{name}</Marquee>
           </h2>
-          <p className="truncate text-[13px] text-secondary">
-            {items.length} {items.length === 1 ? "title" : "titles"} ·{" "}
-            {types.join(", ")} · {done} of {items.length} done
+          <p className="min-w-0 text-[13px] text-secondary">
+            <Marquee>
+              {items.length} {items.length === 1 ? "title" : "titles"} ·{" "}
+              {types.join(", ")} · {done} of {items.length} done
+            </Marquee>
           </p>
         </div>
       </div>

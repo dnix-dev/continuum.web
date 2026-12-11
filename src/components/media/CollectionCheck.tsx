@@ -23,6 +23,7 @@ import type { MediaItem, SearchResult } from "@/types/media";
 import { CheckUpdatesButton } from "./CheckUpdatesButton";
 import { CHECK_RESULTS_ID } from "./EpisodeCheck";
 import { useLastChecked } from "./useLastChecked";
+import { Marquee } from "@/components/ui/Marquee";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
@@ -219,12 +220,12 @@ function CheckGridTile({
         />
       </span>
       <span className="mt-2.5 flex min-w-0 flex-col">
-        <span className="truncate text-[0.84375rem] leading-[1.3] font-semibold">
-          {film.title}
+        <span className="min-w-0 text-[0.84375rem] leading-[1.3] font-semibold">
+          <Marquee>{film.title}</Marquee>
         </span>
         {meta && (
-          <span className="mt-[3px] truncate text-[0.75rem] text-secondary">
-            {meta}
+          <span className="mt-[3px] min-w-0 text-[0.75rem] text-secondary">
+            <Marquee>{meta}</Marquee>
           </span>
         )}
       </span>

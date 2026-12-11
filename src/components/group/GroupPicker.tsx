@@ -8,6 +8,7 @@ import { ViewToggle } from "@/components/ui/view-toggle";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
+import { Marquee } from "@/components/ui/Marquee";
 
 /** One choice in the picker: a title, or a group. */
 export interface PickerRow {
@@ -234,18 +235,18 @@ export function GroupPicker({
                       "block font-semibold text-primary",
                       grid
                         ? "line-clamp-2 text-[13px] leading-tight"
-                        : "truncate text-[14.5px] leading-snug",
+                        : "text-[14.5px] leading-snug",
                     )}
                   >
-                    {title}
+                    {grid ? title : <Marquee>{title}</Marquee>}
                   </span>
                   <span
                     className={cn(
-                      "mt-0.5 block truncate text-secondary",
+                      "mt-0.5 block min-w-0 text-secondary",
                       grid ? "text-xs" : "text-[12.5px]",
                     )}
                   >
-                    {meta}
+                    <Marquee>{meta}</Marquee>
                   </span>
                 </span>
                 {inGroup ? tag : mark}

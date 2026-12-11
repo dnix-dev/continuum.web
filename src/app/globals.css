@@ -611,20 +611,29 @@ li[data-settling] {
   }
 }
 /* A line too long for its space slides to its end and back; see Marquee. */
+/* It rests at each end before turning back. */
 @keyframes marquee {
-  from {
+  0%,
+  20% {
     transform: translateX(0);
   }
-  to {
+  80%,
+  100% {
     transform: translateX(var(--marquee-shift));
   }
 }
 .marquee-run {
-  animation: marquee 9s ease-in-out infinite alternate;
+  animation: marquee var(--marquee-time) steps(var(--marquee-steps, 1)) infinite
+    alternate;
 }
+/* With motion turned down it stays put, cut short with "…". */
 @media (prefers-reduced-motion: reduce) {
   .marquee-run {
     animation: none;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
   }
 }
 @media (prefers-reduced-motion: reduce) {

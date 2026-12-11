@@ -31,6 +31,7 @@ import { PosterViewer } from "./PosterViewer";
 import { groupPill } from "@/components/group/groupPill";
 import { SourceLink, sourceTarget } from "./SourceLink";
 import { TitleDetails } from "./TitleDetails";
+import { Marquee } from "@/components/ui/Marquee";
 
 /** A book for reading, a screen for watching, a tick for the rest. */
 function ProgressIcon({ done }: { done: string }) {
@@ -112,7 +113,9 @@ export function MediaHeader({
       className={cn(groupPill, "max-lg:hidden")}
     >
       <ChevronLeftIcon />
-      <span className="max-w-[180px] truncate">{backGroup.name}</span>
+      <span className="max-w-[180px] min-w-0">
+        <Marquee>{backGroup.name}</Marquee>
+      </span>
     </a>
   );
   // Every group the title is in, and the way into another.
@@ -269,17 +272,19 @@ export function MediaHeader({
                 {note && (
                   <span className="inline-flex min-w-0 items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
                     <ProgressIcon done={words.done} />
-                    <span className="truncate">
-                      {lead && note?.startsWith(lead) ? (
-                        <>
-                          <strong className="font-semibold text-primary">
-                            {lead}
-                          </strong>
-                          {note.slice(lead.length)}
-                        </>
-                      ) : (
-                        note
-                      )}
+                    <span className="min-w-0">
+                      <Marquee>
+                        {lead && note?.startsWith(lead) ? (
+                          <>
+                            <strong className="font-semibold text-primary">
+                              {lead}
+                            </strong>
+                            {note.slice(lead.length)}
+                          </>
+                        ) : (
+                          note
+                        )}
+                      </Marquee>
                     </span>
                   </span>
                 )}

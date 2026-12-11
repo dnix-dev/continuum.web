@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { SUPPORT_EMAIL, SUPPORT_LINK } from "@/lib/support";
+import { Marquee } from "@/components/ui/Marquee";
 
 const FOCUS = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 const BUTTON = `inline-flex h-12 min-h-0 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold whitespace-nowrap sm:h-10 sm:w-auto [&_svg]:size-[18px] ${FOCUS}`;
@@ -87,8 +88,8 @@ function EmailChip() {
 
   return (
     <span className="flex h-12 w-full min-w-0 items-center justify-between gap-2.5 rounded-[12px] bg-hover pr-1.5 pl-3.5 text-[13.5px] font-medium text-secondary sm:h-10 sm:w-auto">
-      <span ref={address} className="truncate">
-        {SUPPORT_EMAIL}
+      <span ref={address} className="min-w-0">
+        <Marquee>{SUPPORT_EMAIL}</Marquee>
       </span>
       <button
         type="button"
