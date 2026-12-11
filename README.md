@@ -6,6 +6,8 @@ Remembers where you left off: the last episode of a series, the last chapter of 
 
 > **Work in progress:** the app works, but the design is still changing.
 
+> **Vibe coded:** this project was built mostly by prompting an AI coding assistant.
+
 Continuum is **not a streaming or reading site**. It only tracks progress. It is a non-commercial portfolio project.
 
 ![Dashboard showing titles to continue](docs/screenshots/dashboard.png)
