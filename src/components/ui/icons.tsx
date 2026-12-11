@@ -272,6 +272,13 @@ export const CircleCheckIcon = () => (
     <path d="M8.5 12l2.5 2.5 4.5-5" />
   </Icon>
 );
+export const LifebuoyIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="3.5" />
+    <path d="M6 6l3.5 3.5M14.5 14.5L18 18M18 6l-3.5 3.5M9.5 14.5L6 18" />
+  </Icon>
+);
 export const GlobeIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9.5" />

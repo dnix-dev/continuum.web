@@ -5,6 +5,7 @@ import { InlineScript } from "@/components/ui/InlineScript";
 import { ToastProvider } from "@/components/ui/toast/ToastProvider";
 import { AuthProvider } from "@/context/AuthProvider";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { ThemeSync } from "@/components/ThemeSync";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
@@ -57,7 +58,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <AuthProvider>
             <ThemeSync />
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              {children}
+              {/* For every page that scrolls the window; the app brings its own. */}
+              <BackToTop />
+            </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>
