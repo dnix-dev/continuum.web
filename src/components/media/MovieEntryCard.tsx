@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { progressWords, watchedWhen } from "@/lib/entries";
 import { duration } from "@/lib/titleInfo";
 import type { Entry } from "@/types/media";
+import { Marquee } from "@/components/ui/Marquee";
 
 const BUTTON =
   "inline-flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-[18px] text-[14px] font-semibold whitespace-nowrap outline-none transition-colors duration-(--dur-fast) ease-(--ease) focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[720px]:order-last max-[720px]:w-full min-[720px]:h-10";
@@ -64,10 +65,12 @@ export function MovieEntryCard({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p title={title} className="truncate text-[15.5px] font-bold">
-          {title}
+        <p title={title} className="min-w-0 text-[15.5px] font-bold">
+          <Marquee>{title}</Marquee>
         </p>
-        <p className="mt-0.5 truncate text-[13px] text-muted">{details}</p>
+        <p className="mt-0.5 min-w-0 text-[13px] text-muted">
+          <Marquee>{details}</Marquee>
+        </p>
         {entry.note && (
           <p className="mt-1 line-clamp-2 text-caption break-words whitespace-pre-line text-secondary italic">
             {entry.note}

@@ -9,6 +9,7 @@ import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { GroupEntry } from "./GroupGrid";
 import { SharedMark } from "./SharedMark";
+import { Marquee } from "@/components/ui/Marquee";
 
 // The columns, as the library's list has them: the title takes what is left,
 // then the number of titles, how many are done and the status. Under 900px only
@@ -98,12 +99,14 @@ export function GroupList({ groups }: { groups: GroupEntry[] }) {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[0.9375rem] font-semibold tracking-tight">
-                      {name}
+                    <span className="block min-w-0 text-[0.9375rem] font-semibold tracking-tight">
+                      <Marquee>{name}</Marquee>
                     </span>
                     {/* Narrow: the columns' words, as one line. */}
-                    <span className="mt-0.5 block truncate text-[0.8125rem] text-secondary min-[900px]:hidden">
-                      {count} · {done} done
+                    <span className="mt-0.5 block min-w-0 text-[0.8125rem] text-secondary min-[900px]:hidden">
+                      <Marquee>
+                        {count} · {done} done
+                      </Marquee>
                     </span>
                   </span>
                 </span>

@@ -15,6 +15,7 @@ import { entryNoun, MAX_ENTRIES } from "@/lib/customMedia";
 import { numberAfter, readEntryNumber } from "@/lib/entryNumber";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
+import { Marquee } from "@/components/ui/Marquee";
 
 // The next whole number, even after a decimal one.
 const nextNumber = (entries: Entry[]) =>
@@ -182,9 +183,9 @@ export function AddEntry({
         </span>
         <h3
           id={`${formId}-title`}
-          className="min-w-0 flex-1 truncate text-[15px] font-bold text-accent-hover"
+          className="min-w-0 flex-1 text-[15px] font-bold text-accent-hover"
         >
-          {heading}
+          <Marquee>{heading}</Marquee>
         </h3>
         <button
           type="button"

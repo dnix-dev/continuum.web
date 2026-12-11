@@ -7,6 +7,7 @@ import { ChevronDownIcon, LayersIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal/Modal";
 import { cn } from "@/lib/cn";
 import { GroupsList, type MemberGroup } from "./GroupsList";
+import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * A title's groups, from a pill beside its type: a popover under the pill, or
@@ -80,8 +81,8 @@ export function GroupsPopup({
     </>
   );
   const name = (
-    <span className="max-w-[180px] truncate text-[12.5px] font-normal text-muted">
-      {title}
+    <span className="max-w-[180px] min-w-0 text-[12.5px] font-normal text-muted">
+      <Marquee>{title}</Marquee>
     </span>
   );
 

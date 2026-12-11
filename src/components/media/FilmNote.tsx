@@ -2,6 +2,7 @@
 
 import { FileTextIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * A film's note on its row or tile: the first line only, with how many more
@@ -34,7 +35,9 @@ export function FilmNote({
       )}
     >
       <FileTextIcon />
-      <span className="truncate italic">{first}</span>
+      <span className="min-w-0 italic">
+        <Marquee>{first}</Marquee>
+      </span>
       {more.length > 0 && (
         <span className="shrink-0 text-[12px] font-semibold text-accent-hover">
           +{more.length}

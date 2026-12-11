@@ -11,6 +11,7 @@ import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
 import { initials } from "@/lib/initials";
 import { viewToHash } from "@/lib/viewUrl";
+import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * The foot of the sidebar: your account, which is a link to Settings (theme,
@@ -61,9 +62,9 @@ export function SidebarFooter({
       </span>
       <span
         aria-hidden="true"
-        className={cn(label, "truncate text-sm font-semibold")}
+        className={cn(label, "min-w-0 text-sm font-semibold")}
       >
-        Admin
+        <Marquee>Admin</Marquee>
       </span>
     </Link>
   );
@@ -93,9 +94,9 @@ export function SidebarFooter({
       </span>
       <span
         aria-hidden="true"
-        className={cn(label, "truncate text-sm font-semibold text-pick")}
+        className={cn(label, "min-w-0 text-sm font-semibold text-pick")}
       >
-        Sign out
+        <Marquee>Sign out</Marquee>
       </span>
     </button>
   );
@@ -159,11 +160,11 @@ export function SidebarFooter({
         </span>
       </span>
       <span aria-hidden="true" className={cn(label, "min-w-0")}>
-        <span className="block truncate text-sm leading-tight font-semibold text-primary">
-          {name}
+        <span className="block min-w-0 text-sm leading-tight font-semibold text-primary">
+          <Marquee>{name}</Marquee>
         </span>
-        <span className="block truncate text-xs leading-tight text-muted">
-          Account settings
+        <span className="block min-w-0 text-xs leading-tight text-muted">
+          <Marquee>Account settings</Marquee>
         </span>
       </span>
     </a>

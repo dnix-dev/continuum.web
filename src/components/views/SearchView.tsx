@@ -32,6 +32,7 @@ import {
   SEARCH_TABS,
   titleScopeOf,
 } from "@/lib/searchScope";
+import { Marquee } from "@/components/ui/Marquee";
 
 /** A collection holds films only: the results keep just those. */
 const filmsOnly = (state: SearchState): SearchState =>
@@ -162,7 +163,9 @@ export function SearchView({
             className={groupPill}
           >
             <ChevronLeftIcon />
-            <span className="max-w-[180px] truncate">{groups[groupId]}</span>
+            <span className="max-w-[180px] min-w-0">
+              <Marquee>{groups[groupId]}</Marquee>
+            </span>
           </button>
         )}
       </div>

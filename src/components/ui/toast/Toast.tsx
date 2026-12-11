@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/cn";
 import { DURATION, EXIT_MS, type ToastItem, type ToastVariant } from "./types";
 import { useCountdown } from "./useCountdown";
+import { Marquee } from "@/components/ui/Marquee";
 
 const SWIPE_PX = 60;
 const FLICK_PX_PER_MS = 0.5;
@@ -167,9 +168,9 @@ export function Toast({
       <div className="min-w-0 flex-1">
         <p
           title={title}
-          className="truncate text-sm leading-tight font-semibold text-primary"
+          className="min-w-0 text-sm leading-tight font-semibold text-primary"
         >
-          {title}
+          <Marquee>{title}</Marquee>
         </p>
         {description && (
           <p

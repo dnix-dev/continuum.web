@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * A page in the sidebar's navigation: icon, name and how many, as a 42px
@@ -53,7 +54,9 @@ export function SidebarLink({
         {icon}
         {/* One line always, so it can't wrap while the sidebar is partway open. */}
         {!collapsed && (
-          <span className="truncate whitespace-nowrap">{label}</span>
+          <span className="min-w-0 whitespace-nowrap">
+            <Marquee>{label}</Marquee>
+          </span>
         )}
         {!collapsed && count !== undefined && (
           <span

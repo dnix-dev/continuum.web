@@ -26,6 +26,7 @@ import {
 import { useSheetDrag } from "@/components/ui/modal/useSheetDrag";
 import { cn } from "@/lib/cn";
 import { Poster } from "./Poster";
+import { Marquee } from "@/components/ui/Marquee";
 
 const ITEM =
   "flex h-[50px] w-full cursor-pointer items-center gap-3 rounded-[11px] px-3 text-[15px] font-medium outline-none data-highlighted:bg-hover min-[720px]:h-10 min-[720px]:text-[14px] [&>svg]:size-[18px] [&>svg]:text-muted data-highlighted:[&>svg]:text-secondary";
@@ -178,7 +179,9 @@ export function FilmMenu({
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-[15px] font-bold">{title}</p>
+                  <p className="min-w-0 text-[15px] font-bold">
+                    <Marquee>{title}</Marquee>
+                  </p>
                   <p className="text-[12.5px] text-muted">
                     {meta && `${meta} · `}
                     {standing}

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * What is next in a row, in the accent colour; a plain tile with a clock when
@@ -73,13 +74,13 @@ export function ContinueTile({
         </span>
         <span
           className={cn(
-            "block truncate font-semibold",
+            "block min-w-0 font-semibold",
             small
               ? "text-[13px] leading-[17px] min-[720px]:text-[13.5px]"
               : "text-[14px] leading-[19px]",
           )}
         >
-          {upNext ?? (done ? "Done" : "Not started")}
+          <Marquee>{upNext ?? (done ? "Done" : "Not started")}</Marquee>
         </span>
       </span>
     </div>

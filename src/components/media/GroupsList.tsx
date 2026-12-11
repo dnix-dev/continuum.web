@@ -7,6 +7,7 @@ import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 import { GroupsMiniCover } from "./GroupsMiniCover";
+import { Marquee } from "@/components/ui/Marquee";
 
 export interface MemberGroup {
   id: string;
@@ -177,8 +178,8 @@ export function GroupsList({
                 />
                 <GroupsMiniCover items={items} />
                 <span aria-hidden="true" className="min-w-0 flex-1">
-                  <span className="block truncate text-[14.5px] font-semibold text-primary">
-                    {name}
+                  <span className="block min-w-0 text-[14.5px] font-semibold text-primary">
+                    <Marquee>{name}</Marquee>
                   </span>
                   <span className="block text-[12.5px] text-muted">
                     {titles} · {done} done

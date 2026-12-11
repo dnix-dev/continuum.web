@@ -111,19 +111,25 @@ export function GroupTitleCard({
             <Progress facts={facts} neutral={!!selection} />
           )}
           {dateBeside && line && (
-            <span className="min-w-0 truncate text-[12px] whitespace-nowrap text-muted">
-              {line.label}{" "}
-              <b className="font-semibold text-secondary">
-                {dateOnly(filmDate)}
-              </b>
+            <span className="min-w-0 text-[12px] whitespace-nowrap text-muted">
+              <Marquee>
+                {line.label}{" "}
+                <b className="font-semibold text-secondary">
+                  {dateOnly(filmDate)}
+                </b>
+              </Marquee>
             </span>
           )}
         </div>
         {dateBelow && line && (
           // A single date, under the type: date only, no time.
-          <p className="mt-2 truncate text-[12.5px] whitespace-nowrap text-muted">
-            {line.label}{" "}
-            <b className="font-semibold text-secondary">{dateOnly(filmDate)}</b>
+          <p className="mt-2 min-w-0 text-[12.5px] whitespace-nowrap text-muted">
+            <Marquee>
+              {line.label}{" "}
+              <b className="font-semibold text-secondary">
+                {dateOnly(filmDate)}
+              </b>
+            </Marquee>
           </p>
         )}
         {line && !hasDate && (

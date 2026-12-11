@@ -10,6 +10,7 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { useSlidingPill } from "./useSlidingPill";
+import { Marquee } from "@/components/ui/Marquee";
 
 export interface TabItem<T extends string> {
   value: T;
@@ -193,7 +194,7 @@ export function SegmentedTabs<T extends string>({
             )}
             <span
               className={cn(
-                "truncate",
+                "min-w-0",
                 // Narrow: only the chosen tab keeps its words, beside its icon.
                 withIcons &&
                   !selected &&
@@ -202,7 +203,7 @@ export function SegmentedTabs<T extends string>({
                     : compact && "sr-only"),
               )}
             >
-              {item.label}
+              <Marquee>{item.label}</Marquee>
             </span>
             {hasCount && (
               <span

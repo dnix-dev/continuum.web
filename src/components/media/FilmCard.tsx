@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import type { Status } from "@/lib/status";
 import { FilmNote } from "./FilmNote";
 import { Poster } from "./Poster";
+import { Marquee } from "@/components/ui/Marquee";
 
 export const Dot = () => (
   <span
@@ -132,9 +133,9 @@ export function FilmCard({
         <p className="flex items-center gap-2">
           <span
             title={title}
-            className="truncate text-[15.5px] leading-[21px] font-bold"
+            className="min-w-0 text-[15.5px] leading-[21px] font-bold"
           >
-            {title}
+            <Marquee>{title}</Marquee>
           </span>
           {mark && <span className="relative -ml-1.5 shrink-0">{mark}</span>}
           {next && !picking && (

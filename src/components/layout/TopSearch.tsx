@@ -11,6 +11,7 @@ import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
 import { STATUS_LABEL, statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
+import { Marquee } from "@/components/ui/Marquee";
 
 /** A key as it is drawn on the page: a small chip with a thicker bottom edge. */
 function KeyChip({ children }: { children: string }) {
@@ -207,18 +208,20 @@ export function TopSearch() {
                     className="aspect-auto h-9 w-[26px] rounded-sm text-caption"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.875rem] leading-tight font-semibold">
-                      {splitMatch(item.title, term).map((piece, i) => (
-                        <span
-                          key={i}
-                          className={piece.match ? "text-accent" : undefined}
-                        >
-                          {piece.text}
-                        </span>
-                      ))}
+                    <span className="block min-w-0 text-[0.875rem] leading-tight font-semibold">
+                      <Marquee>
+                        {splitMatch(item.title, term).map((piece, i) => (
+                          <span
+                            key={i}
+                            className={piece.match ? "text-accent" : undefined}
+                          >
+                            {piece.text}
+                          </span>
+                        ))}
+                      </Marquee>
                     </span>
-                    <span className="block truncate text-[0.75rem] text-secondary">
-                      {detail}
+                    <span className="block min-w-0 text-[0.75rem] text-secondary">
+                      <Marquee>{detail}</Marquee>
                     </span>
                   </span>
                   {status !== "new" && (

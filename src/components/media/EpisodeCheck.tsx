@@ -16,6 +16,7 @@ import type {
 import type { MediaItem } from "@/types/media";
 import { CheckUpdatesButton } from "./CheckUpdatesButton";
 import { useLastChecked } from "./useLastChecked";
+import { Marquee } from "@/components/ui/Marquee";
 
 const capital = (word: string) => `${word[0].toUpperCase()}${word.slice(1)}`;
 const count = (n: number, noun: string) =>
@@ -209,8 +210,8 @@ export function EpisodeCheckResults({
                   key={`${episode.season}-${episode.number}-${episode.title}`}
                   className="flex items-baseline justify-between gap-3 text-[14.5px]"
                 >
-                  <span className="min-w-0 truncate font-semibold text-primary">
-                    {label(episode)}
+                  <span className="min-w-0 font-semibold text-primary">
+                    <Marquee>{label(episode)}</Marquee>
                   </span>
                   {episode.date && (
                     <span className="shrink-0 text-[12.5px] text-secondary">
@@ -257,8 +258,8 @@ export function EpisodeCheckResults({
                   className="flex items-center justify-between gap-3 rounded-[12px] px-2 py-1"
                 >
                   <span className="min-w-0 text-[14.5px]">
-                    <span className="block truncate font-semibold text-primary">
-                      {label(episode)}
+                    <span className="block min-w-0 font-semibold text-primary">
+                      <Marquee>{label(episode)}</Marquee>
                     </span>
                     {episode.date && (
                       <span className="block text-[12.5px] text-secondary">

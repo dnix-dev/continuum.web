@@ -6,6 +6,7 @@ import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type Status } from "@/lib/status";
+import { Marquee } from "@/components/ui/Marquee";
 
 const ICONS = {
   done: <DoneIcon />,
@@ -166,14 +167,14 @@ export function SidebarRow({
         <span aria-hidden="true" className="min-w-0 flex-1">
           <span
             className={cn(
-              "block truncate text-[0.90625rem] leading-tight font-semibold tracking-tight",
+              "block min-w-0 text-[0.90625rem] leading-tight font-semibold tracking-tight",
               active && "text-accent-hover",
             )}
           >
-            {title}
+            <Marquee>{title}</Marquee>
           </span>
-          <span className="mt-px block truncate text-[0.75rem] text-secondary">
-            {detail}
+          <span className="mt-px block min-w-0 text-[0.75rem] text-secondary">
+            <Marquee>{detail}</Marquee>
           </span>
         </span>
       </button>

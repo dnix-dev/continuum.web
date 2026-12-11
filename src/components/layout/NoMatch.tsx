@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { Marquee } from "@/components/ui/Marquee";
 
 /** Shown when the library search finds nothing: carry the words over to Add. */
 export function NoMatch({
@@ -18,7 +19,9 @@ export function NoMatch({
         className="max-w-full px-3 text-caption"
         onClick={onAdd}
       >
-        <span className="truncate">Add “{query}”</span>
+        <span className="min-w-0">
+          <Marquee>Add “{query}”</Marquee>
+        </span>
       </Button>
     </div>
   );

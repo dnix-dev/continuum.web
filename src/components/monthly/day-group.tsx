@@ -77,8 +77,8 @@ export function MonthRow({
         className="aspect-auto h-14 w-10 rounded-sm text-caption"
       />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-body font-semibold">
-          {item.title}
+        <span className="block min-w-0 text-body font-semibold">
+          <Marquee>{item.title}</Marquee>
         </span>
         <span className="mt-0.5 flex items-center gap-1.5 text-[0.8125rem] text-secondary">
           <span
@@ -87,8 +87,10 @@ export function MonthRow({
           >
             <TypeIcon type={item.type} />
           </span>
-          <span className="truncate">
-            {[typeLabel(item.type), marked].filter(Boolean).join(" · ")}
+          <span className="min-w-0">
+            <Marquee>
+              {[typeLabel(item.type), marked].filter(Boolean).join(" · ")}
+            </Marquee>
           </span>
         </span>
         {names.length > 0 && (
