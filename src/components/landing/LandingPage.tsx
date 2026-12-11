@@ -71,7 +71,10 @@ export function LandingPage({
         </div>
       </main>
       <div className="w-full px-4 lg:px-8 xl:px-16 2xl:px-24">
-        <LandingFooter />
+        {/* The width of the sections above it. */}
+        <div className="mx-auto w-full max-w-[1160px]">
+          <LandingFooter />
+        </div>
       </div>
     </div>
   );
