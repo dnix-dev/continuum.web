@@ -216,6 +216,9 @@ export function SearchView({
               // Only the chosen tab shows its word; the others are their icon.
               className={cn(
                 SMALL_TABS,
+                // Mostly icons here, so they and the one word are larger than
+                // elsewhere.
+                "max-lg:[&_svg]:size-[18px] max-lg:[&>button>span:last-child]:text-[15px]",
                 "[&>button[aria-selected=false]>span:last-child]:sr-only",
                 // Shares by content, and the chosen tab never gives up room, so
                 // its word is whole.
