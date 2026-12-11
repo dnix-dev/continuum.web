@@ -1,5 +1,6 @@
 "use client";
 
+import { Poster } from "@/components/media/Poster";
 import { useRef, useState } from "react";
 import {
   addNewTitles,
@@ -32,7 +33,15 @@ const FOOTER_BUTTON = cn(
 );
 
 /** A small poster, or a grid tile's; blank while there is no picture. */
-function Cover({ src, tile }: { src?: string; tile?: boolean }) {
+function Cover({
+  title,
+  src,
+  tile,
+}: {
+  title: string;
+  src?: string;
+  tile?: boolean;
+}) {
   return (
     <span
       className={cn(
@@ -41,8 +50,12 @@ function Cover({ src, tile }: { src?: string; tile?: boolean }) {
       )}
     >
       {src && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="size-full object-cover" />
+        <Poster
+          id={title}
+          title={title}
+          src={src}
+          className="aspect-auto size-full rounded-none"
+        />
       )}
     </span>
   );
@@ -329,7 +342,11 @@ export function GroupUpdates({
                     view === "grid" ? "flex-col gap-1.5" : "items-center gap-3",
                   )}
                 >
-                  <Cover src={row.posterUrl} tile={view === "grid"} />
+                  <Cover
+                    title={row.name}
+                    src={row.posterUrl}
+                    tile={view === "grid"}
+                  />
                   <span className="min-w-0">
                     <span
                       className={cn(

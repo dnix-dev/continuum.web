@@ -1,5 +1,6 @@
 "use client";
 
+import { Poster } from "@/components/media/Poster";
 import { useLayoutEffect, useRef, useState } from "react";
 import { CheckIcon } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
@@ -21,8 +22,12 @@ function Row({ title }: { title: PreviewTitle }) {
     <li className="flex h-[92px] items-center gap-4 border-t border-border first:border-t-0 sm:h-[100px]">
       <span className="relative shrink-0">
         {title.posterUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={title.posterUrl} alt="" loading="lazy" className={image} />
+          <Poster
+            id={title.name}
+            title={title.name}
+            src={title.posterUrl}
+            className={cn("aspect-auto", image)}
+          />
         ) : (
           <span aria-hidden="true" className={cn("block", image)} />
         )}
@@ -114,12 +119,11 @@ function Tile({ title }: { title: PreviewTitle }) {
         )}
       >
         {title.posterUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Poster
+            id={title.name}
+            title={title.name}
             src={title.posterUrl}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover"
+            className="absolute inset-0 aspect-auto size-full rounded-none text-2xl"
           />
         )}
         {owned ? (

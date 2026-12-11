@@ -1,5 +1,6 @@
 "use client";
 
+import { Poster } from "@/components/media/Poster";
 import type { CSSProperties } from "react";
 import { ClapperIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -99,12 +100,11 @@ export function FanCover({
             className="absolute block overflow-hidden rounded-[10px] bg-raised shadow-(--shadow-fan) transition-[rotate,left] duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
           >
             {cover.posterUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Poster
+                id={cover.id}
+                title={cover.title}
                 src={cover.posterUrl}
-                alt=""
-                loading="lazy"
-                className="size-full object-cover"
+                className="aspect-auto size-full rounded-none"
               />
             ) : (
               <span className="flex size-full items-center justify-center bg-hover text-muted">

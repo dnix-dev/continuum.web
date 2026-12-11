@@ -1,5 +1,6 @@
 "use client";
 
+import { Poster } from "@/components/media/Poster";
 import { useEffect, useState } from "react";
 import { Choice } from "@/components/search/TypeFilter";
 import { Button } from "@/components/ui/Button";
@@ -29,12 +30,11 @@ function Row({ title, pill }: { title: SharedTitle; pill: boolean }) {
     <li className="flex h-[76px] items-center gap-3.5 rounded-[14px] pr-3 pl-2.5 hover:bg-bg min-[720px]:h-[84px]">
       <span className="flex h-[63px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-hover text-muted shadow-(--shadow-poster-row) min-[720px]:h-[69px] min-[720px]:w-[46px]">
         {title.posterUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Poster
+            id={title.title}
+            title={title.title}
             src={title.posterUrl}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
+            className="aspect-auto size-full rounded-none"
           />
         ) : (
           <ClapperIcon />
@@ -70,12 +70,11 @@ function Tile({ title, pill }: { title: SharedTitle; pill: boolean }) {
     <li className={cn(card, "min-w-0 rounded-[16px] p-2")}>
       <span className="relative flex aspect-2/3 items-center justify-center overflow-hidden rounded-[10px] bg-hover text-muted">
         {title.posterUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Poster
+            id={title.title}
+            title={title.title}
             src={title.posterUrl}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
+            className="aspect-auto size-full rounded-none text-3xl"
           />
         ) : (
           <ClapperIcon />

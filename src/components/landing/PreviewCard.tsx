@@ -1,3 +1,4 @@
+import { Poster } from "@/components/media/Poster";
 import type { ReactNode } from "react";
 import { DoneIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -43,15 +44,13 @@ export function Cover({
       )}
     >
       {src && (
-        // The source serves small sizes already.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        // Without it, or when it fails, the colour behind shows.
+        <Poster
+          id={src}
+          title=""
           src={src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="size-full object-cover"
+          fallback={null}
+          className="aspect-auto size-full rounded-none bg-transparent"
         />
       )}
     </span>

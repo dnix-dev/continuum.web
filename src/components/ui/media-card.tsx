@@ -1,5 +1,6 @@
 "use client";
 
+import { Poster } from "@/components/media/Poster";
 import { Fragment, type ReactNode } from "react";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import {
@@ -208,15 +209,11 @@ export function MediaCard({
           {cover ? (
             cover
           ) : coverUrl ? (
-            // The source's own artwork; sizes are theirs, so none is chosen here.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Poster
+              id={name}
+              title={name}
               src={coverUrl}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 size-full object-cover"
+              className="absolute inset-0 aspect-auto size-full rounded-none text-3xl"
             />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center text-muted [&_svg]:size-[30px]">

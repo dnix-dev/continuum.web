@@ -1,8 +1,9 @@
+import { Poster } from "@/components/media/Poster";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import type { MediaItem } from "@/types/media";
 
-type Cover = Pick<MediaItem, "id" | "posterUrl" | "type">;
+type Cover = Pick<MediaItem, "id" | "title" | "posterUrl" | "type">;
 
 // Where each poster sits, sized from the cover's width: the front one, then a
 // pair behind it and a second pair behind those. Each pair fans out further on
@@ -22,13 +23,14 @@ const LAYERS = [
 /** The poster, or the type's icon where there is none, so no layer is empty. */
 function Face({ cover, className }: { cover: Cover; className: string }) {
   return cover.posterUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Poster
+      id={cover.id}
+      title={cover.title}
       src={cover.posterUrl}
-      alt=""
-      decoding="async"
-      referrerPolicy="no-referrer"
-      className={cn("absolute bg-raised object-cover", className)}
+      className={cn(
+        "absolute aspect-auto bg-raised object-cover text-[18cqw]",
+        className,
+      )}
     />
   ) : (
     <span
