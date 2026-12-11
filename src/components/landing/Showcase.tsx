@@ -49,7 +49,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
     >
       {/* The size container: the cards and the controls under them all follow
           --deck-w, so a small deck gets a small, compact bottom part too. */}
-      <div className="[container-type:inline-size] flex flex-col gap-3 [--deck-w:max(12rem,min(calc(60cqw-20px),30rem,calc((100svh-20rem)*0.8)))] [@media(width<=1280px)]:[--deck-w:max(12rem,min(calc(48cqw-20px),17rem,calc((100svh-20rem)*0.8)))]">
+      <div className="[container-type:inline-size] flex flex-col gap-3 [--deck-w:max(12rem,min(calc(60cqw-20px),30rem,calc((100svh-20rem)*0.8)))] [@media(min-width:1280px)_and_(max-width:1280px)]:[--deck-w:max(12rem,min(calc(48cqw-20px),17rem,calc((100svh-20rem)*0.8)))] [@media(width<1280px)]:[--deck-w:max(12rem,min(calc(52cqw-20px),17rem,calc((100svh-20rem)*0.8)))]">
         <ul
           aria-label="Slides"
           aria-live={paused || still ? "polite" : "off"}
@@ -66,7 +66,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
             startX.current = null;
             if (Math.abs(moved) > SWIPE_PX) goTo(index + (moved < 0 ? 1 : -1));
           }}
-          className="relative grid touch-pan-y justify-items-center py-[clamp(1rem,calc(var(--deck-w)*0.1),2rem)] select-none"
+          className="relative grid touch-pan-y justify-items-start py-[clamp(1rem,calc(var(--deck-w)*0.1),2rem)] select-none max-xl:pl-[calc(var(--deck-w)*0.3)] max-lg:justify-items-center max-lg:pl-0 xl:justify-items-center xl:pr-[calc(var(--deck-w)*0.2)]"
         >
           {titles.map((item, position) => {
             const where = place(position, index, titles.length);
@@ -97,17 +97,19 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
             );
           })}
         </ul>
-        <p className="text-center text-caption text-secondary">
-          These statuses are examples.
-        </p>
-        <SliderControls
-          labels={titles.map((item) => item.title)}
-          index={index}
-          paused={paused}
-          canPlay={!still}
-          onSelect={goTo}
-          onTogglePaused={() => setPaused((value) => !value)}
-        />
+        <div className="flex w-(--deck-w) flex-col items-center gap-3 max-xl:ml-[calc(var(--deck-w)*0.3)] max-lg:mx-auto xl:w-full xl:pr-[calc(var(--deck-w)*0.2)]">
+          <p className="text-center text-caption whitespace-nowrap text-secondary max-lg:text-center xl:text-center">
+            These statuses are examples.
+          </p>
+          <SliderControls
+            labels={titles.map((item) => item.title)}
+            index={index}
+            paused={paused}
+            canPlay={!still}
+            onSelect={goTo}
+            onTogglePaused={() => setPaused((value) => !value)}
+          />
+        </div>
       </div>
     </section>
   );

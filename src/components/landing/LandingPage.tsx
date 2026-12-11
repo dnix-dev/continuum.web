@@ -51,7 +51,7 @@ export function LandingPage({
         >
           <WaveBackground className="-z-10" />
           <LandingTopBar />
-          <div className="relative z-10 flex flex-1 [transform:translateZ(0)] flex-col justify-center gap-10 px-4 pt-6 pb-24 min-[1440px]:gap-x-24 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 lg:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(23rem,1fr)] xl:gap-x-12 xl:px-16 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(23rem,1fr)] 2xl:gap-x-24 2xl:px-24">
+          <div className="relative z-10 flex flex-1 [transform:translateZ(0)] flex-col justify-center gap-10 px-4 pt-12 pb-24 min-[1440px]:gap-x-24 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-x-10 lg:px-8 lg:pt-12 lg:pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(23rem,1fr)] xl:gap-x-12 xl:px-16 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(23rem,1fr)] 2xl:gap-x-24 2xl:px-24">
             <Hero trending={data.trending} />
             <div className="mx-auto w-full max-w-md lg:col-start-2 lg:row-start-1 lg:max-w-none xl:col-start-3 xl:max-w-md xl:justify-self-end">
               <AuthCard google={google} />

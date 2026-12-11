@@ -13,21 +13,15 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
           Tired of forgetting where you left off?
         </h1>
         <p className="text-body text-pretty text-secondary xl:text-balance">
-          {/* The question, then the answer: each starts a new line. */}
-          <span className="block">
-            Which episode, which chapter, or did you already finish that movie?
-          </span>
-          <span className="block">
-            Continuum keeps your place. It&apos;s a tracker, not a streaming
-            site.
-          </span>
+          Which episode, which chapter, or did you already finish that movie?
+          Continuum keeps your place. It&apos;s a tracker, not a streaming site.
         </p>
-        <div className="mt-3 lg:mt-5">
+        <div>
           <FeatureRow />
         </div>
       </div>
       {trending.length > 0 && (
-        <div className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-4 lg:max-w-none xl:col-start-2 xl:row-start-1">
+        <div className="flex w-full max-w-md min-w-0 flex-col gap-4 max-lg:mx-auto lg:max-w-none xl:col-start-2 xl:row-start-1 xl:mx-auto">
           {/* For keyboards: past the slider's many stops, to the form. */}
           <a
             href="#sign-in"
