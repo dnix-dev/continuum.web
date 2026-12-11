@@ -9,25 +9,10 @@ export const metadata: Metadata = { title: "Support Continuum" };
 // Drawn when the app is built, when the pictures in public/ are at hand.
 export const dynamic = "force-static";
 
-const CODES = [
-  {
-    id: "qrph",
-    name: "QR Ph",
-    hint: "Scan with GCash, Maya or your bank’s app.",
-  },
-  {
-    id: "paypal",
-    name: "PayPal",
-    hint: "Scan with the PayPal app.",
-    // Left empty, there is no button.
-    link: process.env.NEXT_PUBLIC_PAYPAL_ME_URL,
-  },
-];
-
-/** The picture saved for a way to pay, if it has been added. */
-const picture = (id: string) =>
+/** The GCash code's picture, if it has been added. */
+const picture = () =>
   ["png", "jpg"]
-    .map((kind) => `/donate/${id}.${kind}`)
+    .map((kind) => `/donate/gcash.${kind}`)
     .find((path) => existsSync(join(process.cwd(), "public", path)));
 
 export default function Donate() {
@@ -36,17 +21,13 @@ export default function Donate() {
       title="Support Continuum"
       intro="Continuum is free to use. If it keeps your place well, you can help keep it going. Any amount helps, and nothing is locked behind it."
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        {CODES.map(({ id, name, hint, link }) => (
-          <QrCard
-            key={id}
-            id={id}
-            name={name}
-            hint={hint}
-            src={picture(id)}
-            link={link}
-          />
-        ))}
+      <div className="w-full max-w-md self-center">
+        <QrCard
+          id="gcash"
+          name="GCash (QR Ph)"
+          hint="Scan with GCash, Maya or your bank’s app."
+          src={picture()}
+        />
       </div>
       <Section heading="Paying from this phone?">
         <p>
