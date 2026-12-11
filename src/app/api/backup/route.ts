@@ -16,16 +16,17 @@ import { previewRestore, restoreBackup } from "@/server/library/restore";
 export const maxDuration = 300;
 
 /** The signed-in user's backup, as a file to save. */
-export async function GET() {
+export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return new Response(null, { status: 404 });
   const now = new Date();
+  const offset = Number(new URL(request.url).searchParams.get("offset"));
   const backup = await buildBackup(session.user.id, now);
   // Streamed, so a large library isn't held to the size of a plain response.
   return new Response(new Blob([JSON.stringify(backup)]).stream(), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "content-disposition": `attachment; filename="${backupName(now)}"`,
+      "content-disposition": `attachment; filename="${backupName(now, offset)}"`,
       "x-content-type-options": "nosniff",
       "cache-control": "private, no-store",
     },

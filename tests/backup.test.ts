@@ -8,11 +8,12 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 const url = process.env.DATABASE_URL;
 const local = url && ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
 
-test("the file is named for its day", () => {
-  assert.equal(
-    backupName(new Date("2026-12-11T08:00:00Z")),
-    "continuum-backup-2026-12-11.json",
-  );
+test("the file is named for its date and time, where the reader is", () => {
+  const at = new Date("2026-12-11T20:05:09Z");
+  assert.equal(backupName(at), "continuum-backup-2026-12-11-200509.json");
+  // Manila is 8 hours ahead, which is already the next day.
+  assert.equal(backupName(at, -480), "continuum-backup-2026-12-12-040509.json");
+  assert.equal(backupName(at, NaN), "continuum-backup-2026-12-11-200509.json");
 });
 
 describe(

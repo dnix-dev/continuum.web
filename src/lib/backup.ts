@@ -68,8 +68,17 @@ export interface Backup {
   titles: BackupTitle[];
 }
 
-export const backupName = (at: Date) =>
-  `continuum-backup-${at.toISOString().slice(0, 10)}.json`;
+/**
+ * Named by date and time, so two in a day don't collide. `offset` is the
+ * reader's, in minutes as `getTimezoneOffset` gives it; without it, UTC.
+ */
+export function backupName(at: Date, offset = 0) {
+  // No time zone is further than 14 hours from UTC.
+  const safe = Number.isInteger(offset) && Math.abs(offset) <= 840 ? offset : 0;
+  const local = new Date(at.getTime() - safe * 60_000).toISOString();
+  const time = local.slice(11, 19).replaceAll(":", "");
+  return `continuum-backup-${local.slice(0, 10)}-${time}.json`;
+}
 
 /** The most titles one file may hold. */
 export const MAX_TITLES = 2000;
