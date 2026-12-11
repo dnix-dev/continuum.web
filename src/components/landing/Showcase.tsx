@@ -49,7 +49,7 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
     >
       {/* The size container: the cards and the controls under them all follow
           --deck-w, so a small deck gets a small, compact bottom part too. */}
-      <div className="[container-type:inline-size] flex flex-col gap-1 [--deck-w:max(12rem,min(calc(60cqw-20px),30rem,calc((100svh-20rem)*0.8)))]">
+      <div className="[container-type:inline-size] flex flex-col gap-3 [--deck-w:max(12rem,min(calc(60cqw-20px),30rem,calc((100svh-20rem)*0.8)))] [@media(width<=1280px)]:[--deck-w:max(12rem,min(calc(48cqw-20px),17rem,calc((100svh-20rem)*0.8)))]">
         <ul
           aria-label="Slides"
           aria-live={paused || still ? "polite" : "off"}

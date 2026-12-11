@@ -7,14 +7,20 @@ export function Hero({ trending }: { trending: TrendingTitle[] }) {
   return (
     // From 1280px this wrapper steps aside, so the words and the slider become
     // separate columns of the page's grid.
-    <div className="flex w-full min-w-0 flex-col gap-4 lg:col-start-1 xl:contents">
+    <div className="flex w-full min-w-0 flex-col gap-8 lg:col-start-1 lg:gap-12 xl:contents">
       <div className="flex min-w-0 flex-col gap-5 max-lg:text-center xl:col-start-1 xl:row-start-1">
         <h1 className="text-display-fluid font-semibold tracking-tight text-pretty max-sm:text-[22px] xl:text-balance">
           Tired of forgetting where you left off?
         </h1>
         <p className="text-body text-pretty text-secondary xl:text-balance">
-          Which episode, which chapter, or did you already finish that movie?
-          Continuum keeps your place. It&apos;s a tracker, not a streaming site.
+          {/* The question, then the answer: each starts a new line. */}
+          <span className="block">
+            Which episode, which chapter, or did you already finish that movie?
+          </span>
+          <span className="block">
+            Continuum keeps your place. It&apos;s a tracker, not a streaming
+            site.
+          </span>
         </p>
         <div className="mt-3 lg:mt-5">
           <FeatureRow />
