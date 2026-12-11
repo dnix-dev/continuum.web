@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/screenshots/logo.png" alt="Continuum logo" width="96">
+</p>
+
 # Continuum
 
 Remembers where you left off: the last episode of a series, the last chapter of a comic or novel, or whether you already finished that movie.
@@ -9,6 +13,10 @@ Remembers where you left off: the last episode of a series, the last chapter of 
 > **Vibe coded:** this project was built mostly by prompting an AI coding assistant.
 
 Continuum is **not a streaming or reading site**. It only tracks progress. It is a non-commercial portfolio project.
+
+| Light | Dark |
+|---|---|
+| ![The landing page in light mode](docs/screenshots/landing.png) | ![The landing page in dark mode](docs/screenshots/landing-dark.png) |
 
 ![Dashboard showing titles to continue](docs/screenshots/dashboard.png)
 
