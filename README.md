@@ -114,3 +114,4 @@ More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.m
 - Some TV information from [TVmaze](https://www.tvmaze.com/) (CC BY-SA), comics and novels from [MangaUpdates](https://www.mangaupdates.com/), and some covers from [Open Library](https://openlibrary.org/).
 - Posters and titles in the screenshots belong to their owners.
 - Set up from the [TailAdmin free Next.js template](https://github.com/TailAdmin/free-nextjs-admin-dashboard) (MIT); its licence is in `LICENSE.tailadmin`.
+- Continuum's own code is under the [MIT licence](LICENSE). The posters, titles and logos shown in the app belong to their owners and are not covered by it.
