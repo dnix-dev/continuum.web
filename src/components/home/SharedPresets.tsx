@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { loadSharedPresets } from "@/app/app/actions";
 import {
   SharedGroupList,
@@ -14,10 +14,11 @@ import type { GroupAnswer } from "@/server/sharing/searchGroups";
  * share most, so there is somewhere to start.
  */
 export function SharedPresets({
-  emptyNote,
+  renderEmpty,
 }: {
-  /** Said when there are none; without it, nothing is drawn. */
-  emptyNote?: string;
+  /** Drawn when there are none, or the person turned them off; without it,
+   * nothing is drawn for "none" and a short note for "off". */
+  renderEmpty?: (kind: "none" | "off") => ReactNode;
 }) {
   // `undefined` while loading; `null` when it could not be loaded.
   const [reply, setReply] = useState<GroupAnswer | null | undefined>();
@@ -36,6 +37,7 @@ export function SharedPresets({
   // No placeholders while asking: there may be nothing to hold a place for.
   if (!reply) return null;
   if (reply.status === "off") {
+    if (renderEmpty) return renderEmpty("off");
     return (
       <p className="text-center text-[0.84375rem] text-secondary">
         Shared groups are turned off. Turn them on in Settings to see groups
@@ -44,7 +46,7 @@ export function SharedPresets({
     );
   }
   if (reply.groups.length === 0) {
-    return emptyNote ? <p className="text-secondary">{emptyNote}</p> : null;
+    return renderEmpty ? renderEmpty("none") : null;
   }
 
   return (

@@ -6,6 +6,10 @@ export function EmptyState({
   description,
   action,
   icon,
+  badge,
+  footer,
+  descriptionClassName,
+  tone = "accent",
   className,
 }: {
   title: string;
@@ -13,6 +17,14 @@ export function EmptyState({
   action?: ReactNode;
   /** An icon for a tile above the title; gives the card its roomier look. */
   icon?: ReactNode;
+  /** Extra classes for the description, such as keeping it on one line. */
+  descriptionClassName?: string;
+  /** A note under the action, such as a tip. */
+  footer?: ReactNode;
+  /** A small round badge on the tile's corner; makes the tile larger. */
+  badge?: ReactNode;
+  /** `neutral` is for a state the person chose, not one to act on. */
+  tone?: "accent" | "neutral";
   className?: string;
 }) {
   return (
@@ -28,9 +40,29 @@ export function EmptyState({
       {icon && (
         <span
           aria-hidden="true"
-          className="mb-4 flex size-14 items-center justify-center rounded-[18px] bg-accent-soft text-accent ring-1 ring-accent/25 ring-inset [&_svg]:size-[26px]"
+          className={cn(
+            "relative mb-5 flex items-center justify-center ring-1 ring-inset",
+            badge
+              ? "size-[72px] rounded-[22px] [&_svg]:size-8"
+              : "mb-4 size-14 rounded-[18px] [&_svg]:size-[26px]",
+            tone === "accent"
+              ? "bg-accent-soft text-accent ring-accent/25"
+              : "bg-hover text-muted ring-border",
+          )}
         >
           {icon}
+          {badge && (
+            <span
+              className={cn(
+                "absolute -right-1.5 -bottom-1.5 flex size-[26px] items-center justify-center rounded-full bg-surface ring-1 ring-inset [&_svg]:size-3.5",
+                tone === "accent"
+                  ? "text-accent ring-accent/25"
+                  : "text-muted ring-border",
+              )}
+            >
+              {badge}
+            </span>
+          )}
         </span>
       )}
       <h2
@@ -49,6 +81,7 @@ export function EmptyState({
           icon
             ? "mt-2 max-w-[440px] text-[14.5px] leading-[1.55]"
             : "max-w-sm text-body",
+          descriptionClassName,
         )}
       >
         {description}
@@ -56,6 +89,11 @@ export function EmptyState({
       {action && (
         <div className={cn(icon ? "mt-5 w-full min-[720px]:w-auto" : "mt-2")}>
           {action}
+        </div>
+      )}
+      {footer && (
+        <div className="mt-6 w-full max-w-[520px] min-[720px]:w-auto min-[720px]:max-w-full">
+          {footer}
         </div>
       )}
     </div>

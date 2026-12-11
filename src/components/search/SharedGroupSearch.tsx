@@ -12,8 +12,21 @@ import {
 } from "@/components/shared-groups/SharedGroupList";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { LayersIcon } from "@/components/ui/icons";
+import {
+  EyeOffIcon,
+  InfoIcon,
+  LayersIcon,
+  MonitorIcon,
+  SettingsIcon,
+  SparkleIcon,
+  UsersIcon,
+} from "@/components/ui/icons";
+import { useView } from "@/context/ViewProvider";
 import type { GroupAnswer } from "@/server/sharing/searchGroups";
+
+// One size for the buttons in an empty card: 48px on a phone, 40px from 720px.
+const ACTION =
+  "h-12 min-h-0 w-full rounded-[12px] px-[18px] text-[14.5px] font-semibold focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-10 min-[720px]:w-auto [&_svg]:size-[18px]";
 
 // Waits a moment after typing, as the title search does.
 const DELAY_MS = 500;
@@ -26,12 +39,16 @@ export function SharedGroupSearch({
   term,
   entered,
   onClear,
+  onAddTitle,
 }: {
   term: string;
   /** The words Enter was last pressed on; searched at once. */
   entered: string;
   onClear: () => void;
+  /** Goes back to searching for a title. */
+  onAddTitle: () => void;
 }) {
+  const { showView } = useView();
   const [view, setView] = useSharedView();
   const trimmed = term.trim();
   const asked = trimmed === entered.trim();
@@ -60,7 +77,63 @@ export function SharedGroupSearch({
 
   // Nothing typed: the same list as on an empty dashboard.
   if (!trimmed) {
-    return <SharedPresets emptyNote="No shared groups to suggest yet." />;
+    return (
+      <SharedPresets
+        renderEmpty={(kind) =>
+          kind === "off" ? (
+            <div role="status">
+              <EmptyState
+                icon={<UsersIcon />}
+                badge={<EyeOffIcon />}
+                tone="neutral"
+                title="Shared groups are turned off"
+                description="You're not seeing groups shared by other users. Turn them back on in Settings to get suggestions here."
+                action={
+                  <Button
+                    className={ACTION}
+                    onClick={() => showView({ name: "settings" })}
+                  >
+                    <SettingsIcon />
+                    Open Settings
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
+            <div role="status" className="flex flex-col items-center">
+              <EmptyState
+                className="w-full"
+                icon={<LayersIcon />}
+                badge={<SparkleIcon />}
+                title="No shared groups to suggest yet"
+                description="When other people share groups, suggestions will show up here."
+                descriptionClassName="min-[720px]:max-w-none min-[720px]:whitespace-nowrap"
+                footer={
+                  <p className="flex items-start gap-2.5 rounded-[14px] bg-accent-soft px-3.5 py-3 text-left text-[13.5px] leading-[1.5] text-secondary ring-1 ring-accent/25 ring-inset min-[720px]:whitespace-nowrap">
+                    <span
+                      aria-hidden="true"
+                      className="mt-px shrink-0 text-accent [&_svg]:size-[18px]"
+                    >
+                      <InfoIcon />
+                    </span>
+                    Have a group link? Open it to preview and import the whole
+                    group in one tap.
+                  </p>
+                }
+                action={
+                  <div className="flex w-full flex-col gap-2.5 min-[720px]:w-auto min-[720px]:flex-row min-[720px]:flex-wrap min-[720px]:justify-center">
+                    <Button className={ACTION} onClick={onAddTitle}>
+                      <MonitorIcon />
+                      Add a title instead
+                    </Button>
+                  </div>
+                }
+              />
+            </div>
+          )
+        }
+      />
+    );
   }
   if (!wanted) {
     return (
