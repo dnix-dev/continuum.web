@@ -73,3 +73,28 @@ export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
     }),
   );
 }
+
+const KEEP_MS = 60_000;
+let kept: { at: number; all: ReturnType<typeof sharedEntries> } | undefined;
+
+/**
+ * The same, up to a minute old, for opening the app, where it only words the
+ * notices on a person's own groups. Never for deciding what others are shown:
+ * search, shared pages and Admin read it fresh.
+ *
+ * `own` are the reader's links. One that isn't there yet was only just made, so
+ * everything is read again.
+ */
+export async function recentSharedEntries(own: string[]) {
+  if (kept && Date.now() - kept.at < KEEP_MS) {
+    const all = await kept.all;
+    if (own.every((token) => all.has(token))) return all;
+  }
+  const read = { at: Date.now(), all: sharedEntries() };
+  kept = read;
+  // A failure isn't kept.
+  read.all.catch(() => {
+    if (kept === read) kept = undefined;
+  });
+  return read.all;
+}
