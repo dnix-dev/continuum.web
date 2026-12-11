@@ -90,7 +90,10 @@ export function ImportGroup({
   return (
     <>
       {/* In the card beside the group's name; on a phone, a bar at the foot. */}
-      <div className="flex flex-col gap-2 max-[720px]:fixed max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:z-30 max-[720px]:border-t max-[720px]:border-border max-[720px]:bg-glass max-[720px]:px-3.5 max-[720px]:pt-3 max-[720px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[720px]:backdrop-blur-sm min-[720px]:mt-auto min-[720px]:items-start min-[720px]:pt-3.5">
+      <div
+        data-bottom-bar
+        className="flex flex-col gap-2 max-[720px]:fixed max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:z-30 max-[720px]:border-t max-[720px]:border-border max-[720px]:bg-glass max-[720px]:px-3.5 max-[720px]:pt-3 max-[720px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[720px]:backdrop-blur-sm min-[720px]:mt-auto min-[720px]:items-start min-[720px]:pt-3.5"
+      >
         {error && !confirming && (
           <p role="alert" className="text-[13px] text-danger">
             {error}

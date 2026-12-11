@@ -43,7 +43,7 @@ export default async function AdminPage({
   const { total: reported } = await adminGroups({ reportedOnly: true });
 
   return (
-    <main className="mx-auto w-full px-3.5 py-6 min-[720px]:w-[90%] min-[720px]:px-0 lg:py-10">
+    <main className="mx-auto w-full px-3.5 pt-6 pb-20 min-[720px]:w-[90%] min-[720px]:px-0 lg:pt-10">
       <Link
         href="/app"
         className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-hover pr-3 pl-2 text-[13px] font-semibold text-secondary hover:bg-selected hover:text-primary [&_svg]:size-4"

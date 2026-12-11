@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SUPPORT_LINK } from "@/lib/support";
+import { MailIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+import { SUPPORT_EMAIL, SUPPORT_LINK } from "@/lib/support";
 
 const LINKS = [
   { href: "/about", label: "About" },
@@ -10,27 +12,30 @@ const LINKS = [
   { href: "/terms", label: "Terms" },
 ];
 
-const LINK_STYLE =
-  "rounded-sm underline-offset-4 hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const ROW =
+  "flex h-11 items-center rounded-[10px] px-2.5 text-[14.5px] font-medium sm:h-[38px]";
 
 /** The footer's page links. The page you are on is greyed and not a link. */
 export function FooterLinks() {
   const path = usePathname();
   return (
-    <ul className="mt-3 flex flex-col gap-2.5">
+    <ul className="-mx-2.5 mt-3 flex flex-col gap-0.5">
       {LINKS.map(({ href, label }) => (
         <li key={href}>
           {path === href ? (
             <span
               aria-current="page"
-              className="inline-flex min-h-6 cursor-default items-center text-[0.90625rem] text-muted"
+              className={cn(ROW, "cursor-default text-muted")}
             >
               {label}
             </span>
           ) : (
             <Link
               href={href}
-              className={`inline-flex min-h-6 items-center text-[0.90625rem] text-primary ${LINK_STYLE}`}
+              className={cn(
+                ROW,
+                "text-primary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+              )}
             >
               {label}
             </Link>
@@ -38,11 +43,25 @@ export function FooterLinks() {
         </li>
       ))}
       <li>
+        {/* A plain link, so it opens the mail app and goes nowhere else. */}
         <a
           href={SUPPORT_LINK}
-          className={`inline-flex min-h-6 items-center text-[0.90625rem] text-primary ${LINK_STYLE}`}
+          className="inline-flex items-center gap-3 rounded-[10px] px-2.5 py-2 outline-none hover:bg-(--soft) hover:shadow-[inset_0_0_0_1px_var(--bord)] focus-visible:bg-(--soft) focus-visible:shadow-[inset_0_0_0_1px_var(--bord),0_0_0_3px_var(--ring)]"
         >
-          Contact support
+          <span
+            aria-hidden="true"
+            className="text-accent [&_svg]:size-[18px] [&>svg]:block"
+          >
+            <MailIcon />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-[14.5px] leading-5 font-semibold text-(--accent-strong)">
+              Contact support
+            </span>
+            <span className="text-[12.5px] leading-4 font-medium break-all text-secondary">
+              {SUPPORT_EMAIL}
+            </span>
+          </span>
         </a>
       </li>
     </ul>

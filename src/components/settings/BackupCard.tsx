@@ -43,7 +43,12 @@ function DownloadBackup({ empty }: { empty: boolean }) {
       onClick={(event) => {
         // Already on its way: don't ask for a second copy.
         if (preparing) event.preventDefault();
-        else setPreparing(true);
+        else {
+          // The file is named by the time where you are, not the server's.
+          const offset = new Date().getTimezoneOffset();
+          event.currentTarget.href = `/api/backup?offset=${offset}`;
+          setPreparing(true);
+        }
       }}
       className={cn(PANEL_ACTION, TINTED, preparing && "cursor-default")}
     >

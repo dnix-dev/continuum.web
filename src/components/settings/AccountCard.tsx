@@ -155,7 +155,7 @@ export function AccountCard() {
           aria-labelledby="delete"
           className={cn(
             CARD,
-            "flex flex-col gap-4 border-pick/25 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between",
+            "flex flex-col gap-4 border-pick/25 sm:flex-row sm:items-center sm:justify-between",
           )}
         >
           <div>
@@ -170,7 +170,7 @@ export function AccountCard() {
           <button
             type="button"
             onClick={() => setDeleting(true)}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-md border border-pick/40 bg-raised px-4 text-sm font-semibold text-pick transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-pick/10 focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--pick)_20%,transparent)] motion-reduce:transition-none max-lg:min-h-8 max-lg:text-[12.5px]"
+            className="inline-flex h-12 shrink-0 items-center justify-center rounded-md bg-raised px-4 text-sm font-semibold text-danger shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--danger)_35%,transparent)] transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-danger/10 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none sm:h-10"
           >
             Delete account
           </button>

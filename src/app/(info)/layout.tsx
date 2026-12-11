@@ -18,9 +18,7 @@ export default function InfoLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
-      <div className="w-full px-4 lg:px-8 xl:px-16 2xl:px-24">
-        <LandingFooter />
-      </div>
+      <LandingFooter />
     </div>
   );
 }

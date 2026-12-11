@@ -145,6 +145,10 @@
   --banner-bg: color-mix(in srgb, var(--accent) 8%, var(--bg));
   /* The donate heart: pink in every theme, because a heart means that. */
   --heart: #e0457b;
+  /* The support button and its tile: pink in every theme, like the heart. */
+  --heart-bg: #fdeaf1;
+  --heart-line: #f6c6d8;
+  --heart-text: #b8325f;
   /* Something held back but not gone, such as sharing blocked. Amber in every
      accent. */
   --warn-text: #8a5a00;
@@ -276,6 +280,9 @@
   --done-border: color-mix(in srgb, var(--accent) 42%, var(--surface));
   --banner-bg: color-mix(in srgb, var(--accent) 14%, var(--bg));
   --warn-text: #f5c46b;
+  --heart-bg: #3a1826;
+  --heart-line: #6b2b45;
+  --heart-text: #ff9dbd;
   --warn-bg: #33260c;
   --warn-border: #5c4617;
   --tile-glass: rgb(255 255 255 / 0.1);
