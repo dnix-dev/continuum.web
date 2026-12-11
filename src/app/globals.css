@@ -623,15 +623,13 @@ li[data-settling] {
   }
 }
 .marquee-run {
-  animation: marquee var(--marquee-time) ease-in-out infinite alternate;
-  /* Its own layer, so it moves between whole pixels without shaking. */
-  will-change: transform;
+  animation: marquee var(--marquee-time) steps(var(--marquee-steps, 1)) infinite
+    alternate;
 }
 /* With motion turned down it stays put, cut short with "…". */
 @media (prefers-reduced-motion: reduce) {
   .marquee-run {
     animation: none;
-    will-change: auto;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;

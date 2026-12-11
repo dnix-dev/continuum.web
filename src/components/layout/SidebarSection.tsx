@@ -4,7 +4,6 @@ import { useId, type ReactNode } from "react";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { useSidebarSections } from "./useSidebarSections";
-import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * A titled group in the sidebar (Recently updated, Newly added). The title is a
@@ -47,9 +46,7 @@ export function SidebarSection({
           >
             <ChevronDownIcon />
           </span>
-          <span className="min-w-0">
-            <Marquee>{label}</Marquee>
-          </span>
+          <span className="truncate">{label}</span>
         </button>
         {onSeeAll && (
           <button

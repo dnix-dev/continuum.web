@@ -53,8 +53,12 @@ export function Marquee({
         style={
           {
             "--marquee-shift": `-${shift}px`,
-            // Longer text takes longer, so every line moves at a readable pace.
-            "--marquee-time": `${Math.max(5, shift / 25 + 3)}s`,
+            // The travel is 60% of this: 30px a second, so it reads steadily.
+            "--marquee-time": `${Math.max(3, shift / 18)}s`,
+            // One step for each screen pixel: between two, text looks blurred.
+            "--marquee-steps": Math.round(
+              shift * (globalThis.devicePixelRatio || 1),
+            ),
           } as CSSProperties
         }
       >
