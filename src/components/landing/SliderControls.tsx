@@ -24,7 +24,7 @@ export function SliderControls({
   onTogglePaused: () => void;
 }) {
   return (
-    <div className="relative mx-auto flex w-fit items-center justify-center gap-[clamp(0.5rem,calc(var(--deck-w)*0.07),1.25rem)]">
+    <div className="relative flex w-fit items-center justify-center gap-[clamp(0.5rem,calc(var(--deck-w)*0.07),1.25rem)] xl:mx-auto">
       <IconButton
         label="Previous"
         onClick={() => onSelect(index - 1)}

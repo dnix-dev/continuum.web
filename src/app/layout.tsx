@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/context/ThemeProvider";
 import { Analytics } from "@/components/Analytics";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { ThemeSync } from "@/components/ThemeSync";
+import { SITE_URL } from "@/lib/siteUrl";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -27,6 +28,8 @@ const brand = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  // Makes every page's address whole, in its canonical link and share tags.
+  metadataBase: new URL(SITE_URL),
   title: "Continuum",
   description:
     "Stop forgetting the last episode or chapter you got to, or whether you finished that movie.",

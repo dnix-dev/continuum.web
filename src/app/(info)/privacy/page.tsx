@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import {
   Contact,
   External,
@@ -7,7 +8,11 @@ import {
   Section,
 } from "@/components/info/InfoPage";
 
-export const metadata: Metadata = { title: "Privacy · Continuum" };
+export const metadata: Metadata = pageMeta({
+  title: "Privacy · Continuum",
+  description: "What Continuum keeps about you, why, and who else is involved.",
+  path: "/privacy",
+});
 
 export default function Privacy() {
   return (

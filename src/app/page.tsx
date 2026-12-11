@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DeletedNotice } from "@/components/landing/DeletedNotice";
 import { LandingPage } from "@/components/landing/LandingPage";
+import { pageMeta } from "@/lib/pageMeta";
 import { auth } from "@/server/auth";
 import { googleKeys } from "@/server/google";
 import { landingData } from "@/server/landing";
+
+export const metadata: Metadata = pageMeta({
+  title: "Continuum",
+  path: "/",
+});
 
 // Read at request time, so building the app needs no database or network.
 export const dynamic = "force-dynamic";

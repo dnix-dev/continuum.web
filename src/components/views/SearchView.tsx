@@ -241,6 +241,7 @@ export function SearchView({
             setEntered("");
             searchBox.current?.focus();
           }}
+          onAddTitle={() => setTab(SEARCH_TABS[0].value)}
         />
       ) : (
         <>
