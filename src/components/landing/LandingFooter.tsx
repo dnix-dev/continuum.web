@@ -1,5 +1,5 @@
 import { Logo } from "@/components/brand/logo";
-import { HeartIcon } from "@/components/ui/icons";
+import { DonateButton, DONATE_URL } from "@/components/ui/DonateButton";
 import { FooterLinks } from "./FooterLinks";
 
 const LINK_STYLE =
@@ -7,9 +7,6 @@ const LINK_STYLE =
 
 const HEADING =
   "text-[0.75rem] font-bold tracking-[0.08em] text-muted uppercase";
-
-// Set in .env to show the "Support" button; without it the button is left out.
-const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL;
 
 /** The page's foot: what Continuum is, where to go, who to credit, and a way to help. */
 export function LandingFooter() {
@@ -62,17 +59,7 @@ export function LandingFooter() {
         {DONATE_URL && (
           <div className="flex flex-wrap items-center gap-3.5">
             <span>Free to use. Enjoying it?</span>
-            <a
-              href={DONATE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-hover px-4 text-body font-medium text-primary transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <span aria-hidden="true" className="text-(--heart)">
-                <HeartIcon />
-              </span>
-              Support Continuum
-            </a>
+            <DonateButton />
           </div>
         )}
       </div>

@@ -5,6 +5,7 @@ import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
 import { InstallCard } from "@/components/settings/InstallCard";
 import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
+import { DonateButton, DONATE_URL } from "@/components/ui/DonateButton";
 import { SUPPORT_EMAIL, SUPPORT_LINK } from "@/lib/support";
 
 export function SettingsView() {
@@ -52,6 +53,12 @@ export function SettingsView() {
         <InstallCard />
       </div>
       <AccountCard />
+      {DONATE_URL && (
+        <div className="flex flex-col items-center gap-2 text-[0.8125rem] text-secondary">
+          <span>Free to use. Enjoying it?</span>
+          <DonateButton />
+        </div>
+      )}
       {/* The address is shown, for a device with no mail app to open. */}
       <p className="text-center text-[0.8125rem] text-secondary">
         Need help? Write to{" "}
