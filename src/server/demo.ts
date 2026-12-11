@@ -114,13 +114,17 @@ export async function createDemo(requestHeaders: Headers) {
   });
   if (open >= MAX_DEMOS) throw new DemoFull();
 
+  const email = `${randomBytes(12).toString("hex")}@${DEMO_DOMAIN}`;
+  // Never shown or needed again, beyond signing in just below.
+  const password = randomBytes(24).toString("base64url");
   const { user } = await auth.api.signUpEmail({
-    body: {
-      name: "Demo visitor",
-      email: `${randomBytes(12).toString("hex")}@${DEMO_DOMAIN}`,
-      // Never shown or needed again: the sign-up itself starts the session.
-      password: randomBytes(24).toString("base64url"),
-    },
+    body: { name: "Demo visitor", email, password },
+    headers: requestHeaders,
+  });
+  // A sign-up that has to be confirmed starts no session, so sign in. Demo
+  // addresses are made confirmed.
+  await auth.api.signInEmail({
+    body: { email, password },
     headers: requestHeaders,
   });
   await fillDemo(user.id);

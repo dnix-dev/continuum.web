@@ -10,6 +10,10 @@ export function useReturnError() {
     () => null,
   );
   if (!code) return "";
+  // Back from the link in a confirmation email that didn't work.
+  if (/token/i.test(code)) {
+    return "That link has expired or was already used. Sign in and we'll send a new one.";
+  }
   return code === "account_not_linked"
     ? "That email already has a password. Sign in with it instead."
     : "Couldn't connect to Google. Try again.";

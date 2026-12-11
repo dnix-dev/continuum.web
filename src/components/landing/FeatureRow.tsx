@@ -8,10 +8,10 @@ const FEATURES: { icon: ReactNode; text: string }[] = [
   { icon: <CloudIcon />, text: "Sign in on any device" },
 ];
 
-/** Three short promises under the headline: an icon beside each, in a row that wraps. */
+/** Three short promises under the headline: an icon beside each, one per line. */
 export function FeatureRow() {
   return (
-    <ul className="flex flex-wrap gap-x-8 gap-y-1.5 max-lg:justify-center">
+    <ul className="flex flex-col gap-1.5 max-lg:mx-auto max-lg:w-fit">
       {FEATURES.map(({ icon, text }) => (
         <li key={text} className="flex items-center gap-3">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-sm border border-(--tile-glass-line) bg-(--tile-glass) text-accent lg:size-11 lg:rounded-md [&_svg]:size-3.5 [&_svg]:stroke-[2.5] lg:[&_svg]:size-6">

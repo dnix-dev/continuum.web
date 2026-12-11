@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { signInWithGoogle } from "@/lib/authActions";
 import { DemoButton } from "./DemoButton";
+import { CheckEmail } from "./CheckEmail";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
@@ -21,6 +22,8 @@ export function AuthCard({ google }: { google: boolean }) {
   const [tab, setTab] = useState<AuthTab>("sign-in");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
+  // The address a confirmation link was sent to.
+  const [sent, setSent] = useState<string | null>(null);
   // `null` until the form reports something of its own.
   const [formError, setError] = useState<string | null>(null);
   const returnError = useReturnError();
@@ -37,7 +40,10 @@ export function AuthCard({ google }: { google: boolean }) {
     setError("");
     try {
       // Stays busy on success: the page is about to move on to /app.
-      await action();
+      if ((await action()) === "confirm") {
+        setSent(email);
+        setBusy(null);
+      }
     } catch (reason) {
       setError((reason as Error).message);
       setBusy(null);
@@ -58,38 +64,45 @@ export function AuthCard({ google }: { google: boolean }) {
       // library card's search box.
       className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card outline-hidden sm:p-6"
     >
-      <SegmentedTabs
-        aria-label="Choose a form"
-        items={TABS.map((one) => ({ ...one, disabled: busy !== null }))}
-        value={tab}
-        onValueChange={(value) => {
-          setTab(value);
-          setError("");
-        }}
-      />
-      {google && (
+      {sent ? (
+        <CheckEmail email={sent} onBack={() => setSent(null)} />
+      ) : (
         <>
-          <GoogleButton
-            loading={busy === "google"}
-            disabled={busy !== null}
-            onClick={() => run("google", signInWithGoogle)}
+          <SegmentedTabs
+            aria-label="Choose a form"
+            items={TABS.map((one) => ({ ...one, disabled: busy !== null }))}
+            value={tab}
+            onValueChange={(value) => {
+              setTab(value);
+              setError("");
+            }}
           />
-          <div className="flex items-center gap-3 text-caption text-muted">
-            <span className="h-px flex-1 bg-border" />
-            or
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          {/* Google signs in, and makes the account the first time; Sign up is for a password. */}
+          {google && tab === "sign-in" && (
+            <>
+              <GoogleButton
+                loading={busy === "google"}
+                disabled={busy !== null}
+                onClick={() => run("google", signInWithGoogle)}
+              />
+              <div className="flex items-center gap-3 text-caption text-muted">
+                <span className="h-px flex-1 bg-border" />
+                or
+                <span className="h-px flex-1 bg-border" />
+              </div>
+            </>
+          )}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-md border border-danger px-3 py-2 text-caption text-danger"
+            >
+              {error}
+            </p>
+          )}
+          <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
         </>
       )}
-      {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-danger px-3 py-2 text-caption text-danger"
-        >
-          {error}
-        </p>
-      )}
-      <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
       {/* A way to look around first, without an account. */}
       <div className="flex flex-col gap-2 border-t border-border pt-4">
         <DemoButton variant="soft" className="w-full" />

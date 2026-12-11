@@ -11,6 +11,7 @@ import { lanAddresses } from "@/lib/lanAddresses";
 import { isDemoEmail } from "@/lib/demo";
 import { cleanName } from "@/lib/names";
 import { db } from "./db";
+import { confirmEmails, sendConfirmation } from "./email";
 import { googleKeys } from "./google";
 
 export const auth = betterAuth({
@@ -19,6 +20,17 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
+    requireEmailVerification: confirmEmails,
+  },
+  emailVerification: {
+    sendVerificationEmail: ({ user, url }) => sendConfirmation(user, url),
+    sendOnSignUp: true,
+    // Signing in before confirming sends a fresh link. Only someone with the
+    // right password gets that far, so it can't be used to flood an inbox.
+    sendOnSignIn: true,
+    // Opening the link signs them in.
+    autoSignInAfterVerification: true,
+    expiresIn: 3600,
   },
   socialProviders: googleKeys ? { google: googleKeys } : {},
   // A Google sign-in must never take over a password account by email alone.
@@ -82,7 +94,9 @@ export const auth = betterAuth({
               message: "This email can't be used.",
             });
           }
-          return { data: { ...user, name, image } };
+          // The demo's addresses are the server's own: nothing to confirm.
+          const emailVerified = isDemoEmail(user.email) || user.emailVerified;
+          return { data: { ...user, name, image, emailVerified } };
         },
       },
     },

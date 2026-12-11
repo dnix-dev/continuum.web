@@ -94,6 +94,14 @@ export default function Privacy() {
               : when you search to add a title, our server sends them the words
               you typed, not who you are.
             </>,
+            <>
+              <External href="https://resend.com/legal/privacy-policy">
+                Resend
+              </External>
+              : when you sign up with an email and password, our server sends
+              them your name and email address, so they can deliver the link
+              that confirms it.
+            </>,
             "If you search for a poster, our server sends the words you typed to TMDB or Open Library.",
             "If you open More info, or a movie's page on a wide screen, our server asks TMDB, TVmaze or MangaUpdates about that title.",
             "Posters load straight from TMDB, TVmaze, MangaUpdates or Open Library (with the Internet Archive, which hosts its covers), so they can see your IP address and browser, as with any image on the web.",
