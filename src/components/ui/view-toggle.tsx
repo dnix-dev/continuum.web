@@ -39,7 +39,7 @@ export function ViewToggle({
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const wanted = OPTIONS.find(
-        (option) => option.key.toLowerCase() === event.key.toLowerCase(),
+        (option) => option.key.toLowerCase() === event.key?.toLowerCase(),
       );
       if (!wanted) return;
       const target = event.target;

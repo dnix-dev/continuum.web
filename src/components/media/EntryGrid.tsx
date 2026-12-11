@@ -117,7 +117,7 @@ export function EntryGrid({
     );
     if (index < 0) return;
     if (
-      event.key.toLowerCase() === "m" ||
+      event.key?.toLowerCase() === "m" ||
       (event.key === "F10" && event.shiftKey)
     ) {
       event.preventDefault();

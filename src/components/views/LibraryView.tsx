@@ -222,7 +222,7 @@ export function LibraryView({
   // Shift+X clears every filter, unless typing or picking.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!event.shiftKey || event.key.toLowerCase() !== "x") return;
+      if (!event.shiftKey || event.key?.toLowerCase() !== "x") return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target;
       if (
