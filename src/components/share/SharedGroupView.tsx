@@ -3,7 +3,6 @@ import { BackButton } from "@/components/share/BackButton";
 import { ReportGroup } from "@/components/share/ReportGroup";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { DescriptionCard } from "@/components/group/DescriptionCard";
-import { SharedTour } from "@/components/tour/SharedTour";
 import { SharedTitles } from "@/components/share/SharedTitles";
 import { SharerLine } from "@/components/share/SharerLine";
 import type { LibraryLayout } from "@/components/views/useLibraryLayout";
@@ -24,13 +23,10 @@ export function SharedGroupView({
   token,
   group,
   layout,
-  tours,
 }: {
   token: string;
   group: SharedGroup;
   layout?: LibraryLayout;
-  /** What this account has finished, and what an admin switched off. */
-  tours: { done: string[]; off: string[] };
 }) {
   const { sharer, titles, imports } = group;
   const kinds = kindParts(
@@ -50,7 +46,6 @@ export function SharedGroupView({
         canAdd ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-5",
       )}
     >
-      <SharedTour state={tours} />
       {/* The way back sits at the right of the sharer's line, outside the card. */}
       <div className="flex items-center justify-between gap-3">
         <SharerLine
@@ -62,10 +57,7 @@ export function SharedGroupView({
         <BackButton />
       </div>
 
-      <header
-        data-tour="share-card"
-        className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4"
-      >
+      <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
         {titles.length > 0 && (
           <span className="relative block min-[720px]:shrink-0">
             <FanCover covers={titles} view="hero" />
@@ -153,10 +145,7 @@ export function SharedGroupView({
       {!group.mine && (
         <div className="mt-4 flex flex-col gap-3 px-1 min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between min-[640px]:gap-4">
           {canAdd && (
-            <p
-              data-tour="share-note"
-              className="flex min-w-0 items-start gap-2 text-[13px] leading-[1.45] text-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0"
-            >
+            <p className="flex min-w-0 items-start gap-2 text-[13px] leading-[1.45] text-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0">
               <InfoIcon />
               <span>
                 Only the titles are shared, not{" "}

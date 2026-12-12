@@ -102,7 +102,6 @@ export function ImportGroup({
         <div className="flex w-full gap-2">
           <button
             ref={trigger}
-            data-tour="share-import"
             type="button"
             onClick={
               addedGroupId

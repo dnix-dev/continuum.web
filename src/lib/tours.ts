@@ -28,11 +28,6 @@ export const TOURS = [
     label: "Imported group",
     about: "A group copied from someone, and keeping it in sync.",
   },
-  {
-    id: "shared",
-    label: "Shared group page",
-    about: "A group opened from a link.",
-  },
 ] as const;
 
 export type TourId = (typeof TOURS)[number]["id"];

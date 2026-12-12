@@ -5,7 +5,6 @@ import { SharedGroupView } from "@/components/share/SharedGroupView";
 import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
 import { auth } from "@/server/auth";
 import { loadSharedGroup } from "@/server/sharing/shared";
-import { loadTours } from "@/server/tours";
 
 export const metadata: Metadata = {
   title: "Shared group · Continuum",
@@ -26,13 +25,5 @@ export default async function SharePage({
   if (!group) notFound();
   const saved = (await cookies()).get(SHARED_LAYOUT_COOKIE)?.value;
   const layout = saved === "list" || saved === "grid" ? saved : undefined;
-  const tours = await loadTours(session.user.id);
-  return (
-    <SharedGroupView
-      token={token}
-      group={group}
-      layout={layout}
-      tours={tours}
-    />
-  );
+  return <SharedGroupView token={token} group={group} layout={layout} />;
 }

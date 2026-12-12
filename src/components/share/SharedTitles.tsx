@@ -131,10 +131,7 @@ export function SharedTitles({
 
   return (
     <>
-      <div
-        data-tour="share-titles"
-        className="relative mt-[18px] flex items-center gap-2"
-      >
+      <div className="relative mt-[18px] flex items-center gap-2">
         {/* One kind leaves nothing to choose between. */}
         {found.length > 1 ? (
           <div className="relative min-w-0 flex-1 max-[720px]:-ml-3.5">

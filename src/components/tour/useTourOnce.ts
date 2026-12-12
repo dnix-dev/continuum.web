@@ -21,7 +21,7 @@ export function useTourOnce(
     blockedBy = "[aria-modal='true'], .driver-popover",
     again,
   }: {
-    /** Needn't wait for the welcome tour (a page reached from a link). */
+    /** Needn't wait for the welcome tour (the welcome tour itself). */
     alone?: boolean;
     /** Something already open that rules the tour out. */
     blockedBy?: string;
