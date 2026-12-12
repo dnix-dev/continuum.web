@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { LibraryTour } from "@/components/tour/LibraryTour";
 import { ClearFiltersButton } from "@/components/library/clear-filters-button";
 import { LibraryList } from "@/components/library/library-list";
 import { FilteredEmpty } from "@/components/library/filtered-empty";
@@ -280,6 +281,7 @@ export function LibraryView({
         fixedPage && "max-lg:gap-3",
       )}
     >
+      <LibraryTour />
       <header
         className={cn(
           "flex flex-col gap-1.5",
@@ -328,14 +330,17 @@ export function LibraryView({
                 : "lg:basis-full",
             )}
           >
-            <StatusSwitch
-              value={filter.status}
-              onChange={(status) => setFilter({ ...filter, status })}
-              counts={statusCounts}
-            />
+            <div data-tour="lib-status" className="max-w-full">
+              <StatusSwitch
+                value={filter.status}
+                onChange={(status) => setFilter({ ...filter, status })}
+                counts={statusCounts}
+              />
+            </div>
           </div>
           <div className="contents">
             <div
+              data-tour="lib-sort"
               className={cn(
                 // Always at the right end of its line, whatever the filters take.
                 "max-lg:order-1 max-lg:ml-auto lg:order-3 lg:ml-auto lg:shrink-0",
@@ -356,6 +361,7 @@ export function LibraryView({
             </div>
             <div
               data-switch
+              data-tour="lib-layout"
               className={cn(
                 "max-lg:order-1 lg:order-3 lg:shrink-0",
                 // The same 40px as the filters, and as Sort.
@@ -379,6 +385,7 @@ export function LibraryView({
             {!fixedPage && (
               <div
                 data-filter
+                data-tour="lib-filters"
                 className={cn("max-w-full lg:order-2", fieldWidth)}
               >
                 <Select

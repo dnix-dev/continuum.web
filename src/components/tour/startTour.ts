@@ -255,6 +255,48 @@ export function startTitleTour(kind: TitleKind) {
   run(titleSteps(kind), TITLE_TOUR_KEY);
 }
 
+/** The Library page: shown the first time it opens. */
+export const LIBRARY_TOUR_KEY = "continuum-tour-library-done";
+
+function librarySteps(): DriveStep[] {
+  const all = [
+    target("lib-status", {
+      title: "Show by progress",
+      description:
+        "Everything, only what you are in the middle of, what is done, or what you have not started. Each tab counts its titles.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("lib-filters", {
+      title: "Filter",
+      description:
+        "Narrow the list by type, year, group or tag. They work together, and you can clear them all at once.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("lib-sort", {
+      title: "Sort",
+      description: "Recently updated, recently added, A to Z, or by year.",
+      side: "bottom",
+      align: "end",
+    }),
+    target("lib-layout", {
+      title: "List or grid",
+      description: window.matchMedia(DESKTOP).matches
+        ? "Switch how titles are shown. Press L for the list or G for the grid."
+        : "Switch between a list and a grid.",
+      side: "bottom",
+      align: "end",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through the Library page, once. */
+export function startLibraryTour() {
+  run(librarySteps(), LIBRARY_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
