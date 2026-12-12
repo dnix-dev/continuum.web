@@ -55,9 +55,12 @@ function Tile({
   chosen,
   onPick,
   tileRef,
+  wide,
 }: {
   value: string;
   label: string;
+  /** A flat row across the whole grid, not a square tile. */
+  wide?: boolean;
   chosen: boolean;
   onPick: () => void;
   tileRef?: RefObject<HTMLButtonElement | null>;
@@ -73,7 +76,9 @@ function Tile({
       data-value={value}
       onClick={onPick}
       className={cn(
-        "relative flex h-[92px] min-w-0 flex-col items-center justify-center gap-2 rounded-[16px] px-1 outline-none",
+        wide
+          ? "relative col-span-full flex h-12 min-w-0 flex-row items-center justify-center gap-2.5 rounded-[14px] px-3 outline-none"
+          : "relative flex h-[92px] min-w-0 flex-col items-center justify-center gap-2 rounded-[16px] px-1 outline-none",
         "transition-[background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
         chosen
           ? "bg-surface shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]"
@@ -95,7 +100,14 @@ function Tile({
       ) : (
         <ServiceLogo service={value} />
       )}
-      <span className="line-clamp-2 text-center text-[12.5px] leading-tight font-semibold text-primary">
+      <span
+        className={cn(
+          "font-semibold text-primary",
+          wide
+            ? "text-[13.5px]"
+            : "line-clamp-2 text-center text-[12.5px] leading-tight",
+        )}
+      >
         {label}
       </span>
       {chosen && (
@@ -316,6 +328,8 @@ export function SourceDialog({
                   key={tile.value}
                   {...tile}
                   chosen={key === tile.value}
+                  // "Other" is a flat row across the bottom of the grid.
+                  wide={tile.value === "other"}
                   tileRef={key === tile.value ? chosenTile : undefined}
                   onPick={() => {
                     setKey(tile.value);

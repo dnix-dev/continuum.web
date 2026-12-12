@@ -8,7 +8,7 @@ import {
   SiParamountplus,
   SiYoutube,
 } from "react-icons/si";
-import { TbBrandDisney } from "react-icons/tb";
+import { TbBrandDisney, TbDownload } from "react-icons/tb";
 import { cn } from "@/lib/cn";
 import { SERVICES } from "@/lib/sources";
 
@@ -26,6 +26,7 @@ const MARKS: Record<string, ComponentType<{ className?: string }>> = {
   crunchyroll: SiCrunchyroll,
   paramount: SiParamountplus,
   youtube: SiYoutube,
+  downloaded: TbDownload,
 };
 
 /**

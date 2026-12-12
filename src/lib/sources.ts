@@ -23,6 +23,7 @@ export const SERVICES = [
   { key: "paramount", name: "Paramount+" },
   { key: "peacock", name: "Peacock" },
   { key: "youtube", name: "YouTube" },
+  { key: "downloaded", name: "Downloaded" },
 ] as const;
 
 export const SERVICE_KEYS: readonly string[] = SERVICES.map((s) => s.key);

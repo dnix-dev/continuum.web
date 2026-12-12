@@ -69,13 +69,8 @@ export function MobileTopBar({
         {view.name !== "home" && (
           <IconButton
             label="Dashboard"
-            // Tinted to say "back to the Dashboard"; plain on the Add page,
-            // where the accent belongs to the Add button.
-            className={
-              view.name === "search"
-                ? undefined
-                : "bg-accent/15 text-accent hover:bg-accent/25 hover:text-accent"
-            }
+            // A light grey fill; the accent tint and colour when hovered.
+            className="bg-hover hover:bg-accent/15 hover:text-accent"
             onClick={() => showView({ name: "home" })}
           >
             <HomeIcon />
