@@ -86,6 +86,49 @@ export const GROUP_TOUR_KEY = "group" satisfies TourId;
 /** A group copied from someone else: it can be kept in sync, or let go. */
 export const IMPORTED_TOUR_KEY = "imported" satisfies TourId;
 
+/** A list's page: shown the first time one is opened. */
+export const LIST_TOUR_KEY = "list" satisfies TourId;
+
+function listSteps(): DriveStep[] {
+  const all = [
+    target("group-name", {
+      title: "Your list",
+      description:
+        "Picks in an order you choose, like a top 10. Double-click the name to rename it.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("list-progress", {
+      title: "How far you are",
+      description: "How many of its titles you have finished.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("list-reorder", {
+      title: "Put them in order",
+      description:
+        "Drag a title by its handle, or use the arrows. Press Done when it looks right.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("group-share", {
+      title: "Share it",
+      description:
+        "Whoever adds your list gets it in your order, and can rearrange their own copy.",
+      side: "bottom",
+      align: "end",
+    }),
+    target("group-menu", {
+      title: "More",
+      description:
+        "Show or hide the rank numbers, turn it back into a group, select titles to remove, or delete it.",
+      side: "bottom",
+      align: "end",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
 function groupSteps(imported: boolean): DriveStep[] {
   const all: (DriveStep | null)[] = [
     target("group-name", {
@@ -499,6 +542,11 @@ export function startSearchTour() {
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
+}
+
+/** Walks through a list's page, once. */
+export function startListTour() {
+  run(listSteps(), LIST_TOUR_KEY);
 }
 
 /** Walks through a group page, once. */

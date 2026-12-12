@@ -338,7 +338,10 @@ function ListProgress({ members }: { members: MediaItem[] }) {
     (item) => statusOf(item.entries) === "done",
   ).length;
   return (
-    <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-secondary">
+    <p
+      data-tour="list-progress"
+      className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-secondary"
+    >
       <span
         role="progressbar"
         aria-label={`${done} of ${members.length} finished`}

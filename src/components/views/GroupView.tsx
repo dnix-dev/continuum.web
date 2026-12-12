@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ReorderList } from "@/components/group/ReorderList";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupTour } from "@/components/tour/GroupTour";
+import { ListTour } from "@/components/tour/ListTour";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupTitleCard } from "@/components/group/GroupTitleCard";
 import { GroupTitleRow } from "@/components/group/GroupTitleRow";
@@ -134,7 +135,7 @@ export function GroupView({ id }: { id: string }) {
     // Below 1024px there is room under the last title, so it clears the
     // back-to-top button and the browser's bar.
     <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
-      <GroupTour id={id} />
+      {list ? <ListTour /> : <GroupTour id={id} />}
       <Locked locked={selecting || reordering}>
         <GroupHeader
           id={id}
@@ -213,6 +214,7 @@ export function GroupView({ id }: { id: string }) {
           {list && members.length > 1 && (
             <Button
               variant="soft"
+              data-tour="list-reorder"
               className="mr-auto min-h-10 px-3.5 text-sm"
               aria-pressed={reordering}
               onClick={() => setReordering((now) => !now)}
