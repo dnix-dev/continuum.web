@@ -90,6 +90,8 @@ interface LibraryContextValue {
   ) => string;
   /** Each list's order (title ids) and whether it is ranked, by group id. */
   lists: LibraryData["lists"];
+  /** Puts a list's titles in this order (every title of it). */
+  reorderList: (groupId: string, itemIds: string[]) => void;
   /** Turns a group into a list or back; `ranked` is for a list. */
   setGroupKind: (groupId: string, kind: GroupKind, ranked?: boolean) => void;
   addToGroup: (groupId: string, itemIds: string[]) => void;
@@ -621,6 +623,15 @@ export function LibraryProvider({
     return groupId;
   };
 
+  const reorderList = (groupId: string, itemIds: string[]) => {
+    setLists((current) =>
+      current[groupId]
+        ? { ...current, [groupId]: { ...current[groupId], order: itemIds } }
+        : current,
+    );
+    send({ type: "reorderGroup", groupId, itemIds });
+  };
+
   const setGroupKind = (groupId: string, kind: GroupKind, ranked?: boolean) => {
     setLists((current) => {
       const next = { ...current };
@@ -794,6 +805,7 @@ export function LibraryProvider({
         groups,
         createGroup,
         lists,
+        reorderList,
         setGroupKind,
         addToGroup,
         reload: refresh,

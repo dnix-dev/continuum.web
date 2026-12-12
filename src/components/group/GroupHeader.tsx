@@ -183,6 +183,7 @@ export function GroupHeader({
           <p className="hidden min-w-0 text-[14.5px] text-secondary min-[720px]:block">
             <Marquee>{summary}</Marquee>
           </p>
+          {list && members.length > 0 && <ListProgress members={members} />}
         </div>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
           <GroupUpdates groupId={id} onUnlink={() => setOpen("unlink")} />
@@ -328,5 +329,32 @@ export function GroupHeader({
         />
       )}
     </div>
+  );
+}
+
+/** How far through a list you are: finished titles, and a thin bar. */
+function ListProgress({ members }: { members: MediaItem[] }) {
+  const done = members.filter(
+    (item) => statusOf(item.entries) === "done",
+  ).length;
+  return (
+    <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-secondary">
+      <span
+        role="progressbar"
+        aria-label={`${done} of ${members.length} finished`}
+        aria-valuemin={0}
+        aria-valuemax={members.length}
+        aria-valuenow={done}
+        className="block h-1.5 w-28 overflow-hidden rounded-[3px] bg-border"
+      >
+        <span
+          className="block h-full rounded-[3px] bg-accent"
+          style={{ width: `${(done / members.length) * 100}%` }}
+        />
+      </span>
+      <span className="whitespace-nowrap">
+        <b className="text-primary">{done}</b> of {members.length} finished
+      </span>
+    </p>
   );
 }

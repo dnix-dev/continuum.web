@@ -30,6 +30,7 @@ export function GroupTitleRow({
   onOpen,
   onMarkNext,
   selection,
+  rank,
 }: {
   item: MediaItem;
   /** The first title in the group that is not done. */
@@ -38,6 +39,8 @@ export function GroupTitleRow({
   onMarkNext: (entry: Entry) => void;
   /** While titles are picked to leave the group: the row toggles instead. */
   selection?: { checked: boolean; onToggle: () => void };
+  /** Its place in a numbered list. */
+  rank?: number;
 }) {
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
@@ -105,6 +108,12 @@ export function GroupTitleRow({
 
       <div className="min-w-0">
         <div className="flex items-center gap-x-2">
+          {rank !== undefined && (
+            <span className="shrink-0 text-[15.5px] leading-[21px] font-bold text-accent tabular-nums min-[1024px]:text-base">
+              <span className="sr-only">Number </span>
+              {rank}
+            </span>
+          )}
           <button
             type="button"
             onClick={open}

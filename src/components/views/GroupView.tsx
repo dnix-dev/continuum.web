@@ -3,6 +3,7 @@
 import { groupsOf } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
+import { ReorderList } from "@/components/group/ReorderList";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupTour } from "@/components/tour/GroupTour";
 import { GroupHeader } from "@/components/group/GroupHeader";
@@ -27,7 +28,8 @@ import { CountBadge } from "@/components/ui/CountBadge";
 import type { Entry } from "@/types/media";
 
 export function GroupView({ id }: { id: string }) {
-  const { library, groups, removeFromGroup, removeItems } = useLibrary();
+  const { library, groups, lists, reorderList, removeFromGroup, removeItems } =
+    useLibrary();
   const { showView } = useView();
   const { show } = useToast();
   const quick = useQuickMark();
@@ -37,19 +39,34 @@ export function GroupView({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [layout] = useLayoutChoice("group");
+  // Putting a list's titles in order, from the button above them.
+  const [reordering, setReordering] = useState(false);
   const rangePick = useRangePick(selecting);
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
 
-  // Titles you watch first, then those you read, as in one list.
-  const ordered = Object.keys(ACTIONS).flatMap((action) =>
-    members.filter((item) => typeInfo(item.type).action === action),
-  );
-  // The first title not yet done is the one up next.
-  const upNextId = ordered.find(
-    (item) => statusOf(item.entries) !== "done",
-  )?.id;
+  const list = lists[id];
+  // A list is in the order its maker chose, with any title it hasn't placed
+  // yet at the end. A group is the titles you watch first, then those you read.
+  const placed = list
+    ? [
+        ...list.order.flatMap((itemId) =>
+          members.filter((item) => item.id === itemId),
+        ),
+        ...members.filter((item) => !list.order.includes(item.id)),
+      ]
+    : [];
+  const ordered = list
+    ? placed
+    : Object.keys(ACTIONS).flatMap((action) =>
+        members.filter((item) => typeInfo(item.type).action === action),
+      );
+  // In a group, the first title not yet done is the one up next. A list's
+  // titles aren't one story, so none is.
+  const upNextId = list
+    ? undefined
+    : ordered.find((item) => statusOf(item.entries) !== "done")?.id;
 
   const toggle = (itemId: string) => {
     const order = ordered.map((item) => item.id);
@@ -118,7 +135,7 @@ export function GroupView({ id }: { id: string }) {
     // back-to-top button and the browser's bar.
     <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
       <GroupTour id={id} />
-      <Locked locked={selecting}>
+      <Locked locked={selecting || reordering}>
         <GroupHeader
           id={id}
           name={name}
@@ -187,51 +204,76 @@ export function GroupView({ id }: { id: string }) {
         <Locked
           locked={selecting}
           className={cn(
-            "flex justify-end",
+            "flex items-center justify-end gap-2",
             // Up toward the header's buttons, which sit mid-height beside the
             // covers. The selection bar keeps its own room.
             !selecting && "-mt-2 min-[720px]:-mt-3",
           )}
         >
-          <LayoutToggle name="group" />
+          {list && members.length > 1 && (
+            <Button
+              variant="soft"
+              className="mr-auto min-h-10 px-3.5 text-sm"
+              aria-pressed={reordering}
+              onClick={() => setReordering((now) => !now)}
+            >
+              {reordering ? "Done" : "Reorder"}
+            </Button>
+          )}
+          {reordering && (
+            <p className="hidden text-[13px] text-secondary min-[720px]:block">
+              Drag the handle, or use the arrows.
+            </p>
+          )}
+          {!reordering && <LayoutToggle name="group" />}
         </Locked>
-        <ul
-          aria-label={`Titles in ${name}`}
-          className={
-            layout !== "grid"
-              ? "flex flex-col gap-3"
-              : "grid grid-cols-2 items-stretch gap-x-3 gap-y-8 min-[620px]:grid-cols-3 min-[620px]:gap-x-2.5 min-[720px]:grid-cols-[repeat(auto-fill,minmax(184px,1fr))] min-[720px]:gap-x-3 min-[720px]:gap-y-10 min-[1024px]:gap-x-4"
-          }
-        >
-          {ordered.map((item) => {
-            const selection = selecting
-              ? {
-                  checked: picked.has(item.id),
-                  onToggle: () => toggle(item.id),
-                }
-              : undefined;
-            const shared = {
-              item,
-              upNext: item.id === upNextId,
-              onOpen: () => showView({ name: "media", id: item.id, from: id }),
-              onMarkNext: (entry: Entry) => quick.mark(item, entry),
-              selection,
-            };
-            return (
-              <li
-                key={item.id}
-                className={layout === "grid" ? "flex min-w-0" : "min-w-0"}
-              >
-                {layout !== "grid" ? (
-                  <GroupTitleRow {...shared} />
-                ) : (
-                  <GroupTitleCard {...shared} />
-                )}
-              </li>
-            );
-          })}
-          {!selecting && <AddToGroup groupId={id} name={name} />}
-        </ul>
+        {reordering && list ? (
+          <ReorderList
+            items={ordered}
+            ranked={list.ranked}
+            onReorder={(ids) => reorderList(id, ids)}
+          />
+        ) : (
+          <ul
+            aria-label={`Titles in ${name}`}
+            className={
+              layout !== "grid"
+                ? "flex flex-col gap-3"
+                : "grid grid-cols-2 items-stretch gap-x-3 gap-y-8 min-[620px]:grid-cols-3 min-[620px]:gap-x-2.5 min-[720px]:grid-cols-[repeat(auto-fill,minmax(184px,1fr))] min-[720px]:gap-x-3 min-[720px]:gap-y-10 min-[1024px]:gap-x-4"
+            }
+          >
+            {ordered.map((item, index) => {
+              const selection = selecting
+                ? {
+                    checked: picked.has(item.id),
+                    onToggle: () => toggle(item.id),
+                  }
+                : undefined;
+              const shared = {
+                item,
+                upNext: item.id === upNextId,
+                onOpen: () =>
+                  showView({ name: "media", id: item.id, from: id }),
+                onMarkNext: (entry: Entry) => quick.mark(item, entry),
+                selection,
+                rank: list?.ranked ? index + 1 : undefined,
+              };
+              return (
+                <li
+                  key={item.id}
+                  className={layout === "grid" ? "flex min-w-0" : "min-w-0"}
+                >
+                  {layout !== "grid" ? (
+                    <GroupTitleRow {...shared} />
+                  ) : (
+                    <GroupTitleCard {...shared} />
+                  )}
+                </li>
+              );
+            })}
+            {!selecting && <AddToGroup groupId={id} name={name} />}
+          </ul>
+        )}
       </div>
       {confirming && (
         <ConfirmDialog

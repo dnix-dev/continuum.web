@@ -29,7 +29,9 @@ const CARD = "rounded-[20px] bg-surface px-4 py-4 sm:px-5 sm:py-[18px]";
  * Yours to write; a copy that still follows its creator shows theirs instead.
  */
 export function GroupDescription({ id }: { id: string }) {
-  const { descriptions, describeGroup, updatable, follows } = useLibrary();
+  const { descriptions, describeGroup, updatable, follows, lists } =
+    useLibrary();
+  const noun = lists[id] ? "list" : "group";
   const text = descriptions[id] ?? "";
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -119,7 +121,7 @@ export function GroupDescription({ id }: { id: string }) {
           value={draft}
           maxLength={MAX}
           rows={3}
-          placeholder="What is this group about?"
+          placeholder={`What is this ${noun} about?`}
           aria-describedby={`${pillId} ${countId}`}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
@@ -187,7 +189,7 @@ export function GroupDescription({ id }: { id: string }) {
             Add a description
           </span>
           <span className="mt-0.5 block text-[13px] leading-snug text-muted">
-            Tell people what this group is about. Shown to people you share it
+            Tell people what this {noun} is about. Shown to people you share it
             with.
           </span>
         </span>

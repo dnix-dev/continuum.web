@@ -117,7 +117,12 @@ export function SharedGroupView({
           Nothing is shared in this group.
         </p>
       ) : (
-        <SharedTitles titles={titles} mine={group.mine} drawn={layout} />
+        <SharedTitles
+          titles={titles}
+          mine={group.mine}
+          drawn={layout}
+          numbered={group.kind === "list" && group.ranked}
+        />
       )}
 
       <Link
