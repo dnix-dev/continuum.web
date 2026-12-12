@@ -494,6 +494,49 @@ export function startSearchTour() {
   run(searchSteps(), SEARCH_TOUR_KEY);
 }
 
+/** A shared group's page, seen from a link: shown the first time. */
+export const SHARED_TOUR_KEY = "continuum-tour-shared-done";
+
+function sharedSteps(): DriveStep[] {
+  const phone = !window.matchMedia("(min-width: 720px)").matches;
+  const all = [
+    target("share-card", {
+      title: "A group someone shared",
+      description:
+        "Their name for it, who shared it, and a note from them if they left one.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("share-titles", {
+      title: "What is in it",
+      description:
+        "Filter by type, and switch between a list and a grid. Only the titles are here, not their progress.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("share-import", {
+      title: "Import group to library",
+      description:
+        "Copies the group and its titles to your library. You choose whether to follow later changes they make.",
+      side: phone ? "top" : "bottom",
+      align: "start",
+    }),
+    target("share-note", {
+      title: "What comes with it",
+      description:
+        "Not their progress or notes. Yours start fresh, and are yours alone.",
+      side: "top",
+      align: "start",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through a shared group's page, once. */
+export function startSharedTour() {
+  run(sharedSteps(), SHARED_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
