@@ -3,6 +3,7 @@ import { AccountCard } from "@/components/settings/AccountCard";
 import { BackupCard } from "@/components/settings/BackupCard";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
+import { TourCard } from "@/components/settings/TourCard";
 import { InstallCard } from "@/components/settings/InstallCard";
 import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
 import { HelpCards } from "@/components/settings/HelpCards";
@@ -50,6 +51,7 @@ export function SettingsView() {
         <SharedGroupsCard />
         <BackupCard />
         <InstallCard />
+        <TourCard />
       </div>
       <AccountCard />
       <HelpCards />
