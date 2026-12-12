@@ -8,7 +8,7 @@ import type { SharedGroupHit } from "@/server/sharing/searchGroups";
 import { SharedGroupCard, SharedGroupRow } from "./SharedGroupEntry";
 
 const LIST = {
-  grid: "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]",
+  grid: "grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-4",
   list: "flex flex-col gap-2",
 };
 

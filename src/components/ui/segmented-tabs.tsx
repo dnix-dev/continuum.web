@@ -32,6 +32,7 @@ export function SegmentedTabs<T extends string>({
   value,
   onValueChange,
   size = "md",
+  variant = "default",
   fullWidth = true,
   panelId,
   className,
@@ -41,6 +42,9 @@ export function SegmentedTabs<T extends string>({
   value: T;
   onValueChange: (value: T) => void;
   size?: "md" | "sm";
+  /** `filter`: the count is a badge that turns solid on the chosen tab, and the
+   * tab is named "Label, 3". */
+  variant?: "default" | "filter";
   /** Fills the width it is given, up to about 820px; otherwise fits its tabs. */
   fullWidth?: boolean;
   /** The id of the panel these tabs switch, if there is one. */
@@ -158,7 +162,9 @@ export function SegmentedTabs<T extends string>({
             aria-controls={panelId}
             // Said whole even when the label is hidden to save room.
             aria-label={
-              hasCount ? `${item.label}, ${item.count} items` : item.label
+              hasCount
+                ? `${item.label}, ${item.count}${variant === "filter" ? "" : " items"}`
+                : item.label
             }
             tabIndex={selected ? 0 : -1}
             disabled={item.disabled}
@@ -179,6 +185,10 @@ export function SegmentedTabs<T extends string>({
               selected
                 ? "font-semibold text-primary"
                 : "hover:bg-surface/55 hover:text-primary",
+              variant === "filter" &&
+                !selected &&
+                item.count === 0 &&
+                "text-muted",
             )}
           >
             {item.icon && (
@@ -210,9 +220,19 @@ export function SegmentedTabs<T extends string>({
                 aria-hidden="true"
                 className={cn(
                   "rounded-full px-2 py-px text-caption leading-[18px] font-bold tabular-nums transition-colors duration-150 ease-out motion-reduce:transition-none",
-                  selected
-                    ? "bg-accent-soft text-accent"
-                    : "bg-selected text-secondary",
+                  variant === "filter"
+                    ? cn(
+                        "min-w-[22px] text-center text-[12px] leading-5",
+                        selected
+                          ? "bg-accent text-on-accent"
+                          : "bg-surface text-secondary shadow-[inset_0_0_0_1px_var(--border)]",
+                        // Nothing in it: quieter, but still a tab to press.
+                        item.count === 0 &&
+                          "bg-transparent text-muted shadow-[inset_0_0_0_1px_var(--border)]",
+                      )
+                    : selected
+                      ? "bg-accent-soft text-accent"
+                      : "bg-selected text-secondary",
                 )}
               >
                 {item.count}

@@ -5,6 +5,12 @@ import { searchSharedGroups } from "@/app/app/actions";
 import { MIN_LENGTH } from "@/components/search/useTitleSearch";
 import { SharedPresets } from "@/components/home/SharedPresets";
 import {
+  AddedFilterTabs,
+  filterGroups,
+  NothingHere,
+  useAddedFilter,
+} from "@/components/shared-groups/AddedFilter";
+import {
   SharedGroupList,
   SharedGroupSkeletons,
   SharedViewToggle,
@@ -49,6 +55,7 @@ export function SharedGroupSearch({
   onAddTitle: () => void;
 }) {
   const { showView } = useView();
+  const filter = useAddedFilter();
   const [view, setView] = useSharedView();
   const trimmed = term.trim();
   const asked = trimmed === entered.trim();
@@ -79,6 +86,7 @@ export function SharedGroupSearch({
   if (!trimmed) {
     return (
       <SharedPresets
+        filter={filter}
         renderEmpty={(kind) =>
           kind === "off" ? (
             <div role="status">
@@ -191,12 +199,18 @@ export function SharedGroupSearch({
       </div>
     );
   }
+  const shown = filterGroups(reply.groups, filter.value);
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <AddedFilterTabs groups={reply.groups} filter={filter} />
         <SharedViewToggle value={view} onChange={setView} />
       </div>
-      <SharedGroupList groups={reply.groups} view={view} />
+      {shown.length > 0 ? (
+        <SharedGroupList groups={shown} view={view} />
+      ) : (
+        <NothingHere filter={filter} onShowAll={() => filter.onChange("all")} />
+      )}
     </div>
   );
 }

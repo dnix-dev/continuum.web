@@ -65,12 +65,12 @@ function Author({
         <img
           src={picture.src}
           alt=""
-          className="size-[22px] shrink-0 rounded-full bg-hover object-cover"
+          className="size-5 shrink-0 rounded-full bg-hover object-cover"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-(--cover-glow) text-[11px] font-bold text-accent-hover"
+          className="flex size-5 shrink-0 items-center justify-center rounded-full bg-(--soft2) text-[11px] font-bold text-accent-hover"
         >
           {name.charAt(0).toUpperCase()}
         </span>
@@ -87,9 +87,9 @@ function Author({
 
 function Imports({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 [&_svg]:size-3.5">
+    <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap [&_svg]:size-3.5">
       {/* As wide as the initial above it, so the words line up. */}
-      <span aria-hidden="true" className="flex w-[22px] justify-center">
+      <span aria-hidden="true" className="flex w-5 justify-center">
         <DownloadIcon />
       </span>
       {children}
@@ -125,12 +125,12 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
       <div className="relative">
         <FanCover covers={group.covers} view="grid" />
         <CoverNote group={group} />
-        {/* A phone's card has no button, so the cover says it. */}
+        {/* Already theirs: said on the cover, while the button stays Open. */}
         {group.added && (
           <OpenMark
             added
             label="Added"
-            className="absolute top-1.5 right-1.5 h-6 rounded-full px-2 text-[11.5px] min-[720px]:hidden"
+            className="absolute top-2 left-2 h-6 rounded-full px-2.5 text-[12px]"
           />
         )}
       </div>
@@ -149,9 +149,9 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
             <Imports>Imported {times(group.imports)}</Imports>
           </div>
           <OpenMark
-            added={group.added}
+            added={false}
             label="Open"
-            className="h-8 rounded-[10px] px-3 text-[13px] max-[720px]:hidden"
+            className="h-9 rounded-[11px] bg-(--soft2) px-3.5 text-[14px] text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-4"
           />
         </div>
       </div>

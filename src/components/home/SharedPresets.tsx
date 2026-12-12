@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { loadSharedPresets } from "@/app/app/actions";
+import {
+  AddedFilterTabs,
+  filterGroups,
+  NothingHere,
+  type AddedFilterState,
+} from "@/components/shared-groups/AddedFilter";
 import {
   SharedGroupList,
   SharedViewToggle,
@@ -15,7 +22,10 @@ import type { GroupAnswer } from "@/server/sharing/searchGroups";
  */
 export function SharedPresets({
   renderEmpty,
+  filter,
 }: {
+  /** Adds a Not added | All | Added filter above the groups. */
+  filter?: AddedFilterState;
   /** Drawn when there are none, or the person turned them off; without it,
    * nothing is drawn for "none" and a short note for "off". */
   renderEmpty?: (kind: "none" | "off") => ReactNode;
@@ -49,17 +59,21 @@ export function SharedPresets({
     return renderEmpty ? renderEmpty("none") : null;
   }
 
+  const shown = filter
+    ? filterGroups(reply.groups, filter.value)
+    : reply.groups;
+
   return (
     <section aria-labelledby="start-shared" className="w-full text-left">
-      <div className="mb-3.5 flex items-end gap-3">
+      <div className={cn("flex items-end gap-3", !filter && "mb-3.5")}>
         <div className="min-w-0 flex-1">
           <h2
             id="start-shared"
-            className="text-body font-bold tracking-[-0.01em] lg:text-[17px]"
+            className="text-[19px] leading-tight font-bold tracking-[-0.01em]"
           >
             Start with a shared group
           </h2>
-          <p className="mt-0.5 text-[0.84375rem] text-muted">
+          <p className="mt-[3px] text-[14px] leading-[1.5] text-secondary">
             <span className="max-[720px]:hidden">
               Groups other people share, the most added first. Open one to add
               its titles.
@@ -71,7 +85,21 @@ export function SharedPresets({
         </div>
         <SharedViewToggle value={view} onChange={setView} />
       </div>
-      <SharedGroupList groups={reply.groups} view={view} />
+      {filter && (
+        <div className="mt-4 mb-[18px]">
+          <AddedFilterTabs groups={reply.groups} filter={filter} />
+        </div>
+      )}
+      {shown.length > 0 ? (
+        <SharedGroupList groups={shown} view={view} />
+      ) : (
+        filter && (
+          <NothingHere
+            filter={filter}
+            onShowAll={() => filter.onChange("all")}
+          />
+        )
+      )}
     </section>
   );
 }
