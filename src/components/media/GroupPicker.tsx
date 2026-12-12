@@ -1,7 +1,7 @@
 "use client";
 
 import { inGroup } from "@/lib/membership";
-import { useState, type RefObject } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
 import {
   GroupPicker as TitleList,
   type PickerRow,
@@ -35,6 +35,9 @@ export function GroupPicker({
   const { library, groups, addToGroup, createGroup } = useLibrary();
   const [layout, setLayout] = useLayoutChoice("picker");
   const [chosen, setChosen] = useState<string[]>([]);
+  // Naming a new group: starts as this title's name, to keep or change.
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState(item.title);
   const toggle = (id: string) =>
     setChosen((current) =>
       current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
@@ -66,6 +69,56 @@ export function GroupPicker({
     onClose();
   };
 
+  const create = (event?: FormEvent) => {
+    event?.preventDefault();
+    createGroup(name.trim() || item.title, [item.id]);
+    onClose();
+  };
+
+  if (naming) {
+    return (
+      <Modal
+        title="New group"
+        description={`A group that starts with ${item.title}.`}
+        size="md"
+        onClose={onClose}
+        finalFocus={returnFocus}
+        footer={
+          <>
+            <Button
+              variant="soft"
+              className={`${MODAL_BUTTON} ${FOOTER_BUTTON}`}
+              onClick={() => setNaming(false)}
+            >
+              Back
+            </Button>
+            <Button
+              className={`${MODAL_BUTTON} ${FOOTER_BUTTON}`}
+              onClick={() => create()}
+            >
+              Create group
+            </Button>
+          </>
+        }
+      >
+        <form onSubmit={create}>
+          <label className="flex flex-col gap-2 text-sm font-semibold text-primary">
+            Group name
+            <input
+              autoFocus
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              onFocus={(event) => event.target.select()}
+              maxLength={120}
+              placeholder={item.title}
+              className="h-12 rounded-[12px] bg-hover px-3.5 text-[14.5px] font-normal text-primary outline-none placeholder:text-muted focus-visible:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] max-lg:text-base"
+            />
+          </label>
+        </form>
+      </Modal>
+    );
+  }
+
   return (
     <Modal
       title="Add to group"
@@ -73,17 +126,16 @@ export function GroupPicker({
       size="xl"
       onClose={onClose}
       finalFocus={returnFocus}
-      // A group of just this title, with no other title to pick.
+      // A group of just this title, named here or kept as the title's name.
       footerStart={
         <Button
           variant="soft"
-          className={`${FOOTER_BUTTON} bg-transparent px-2.5 text-accent-hover hover:bg-accent-soft`}
-          onClick={() => {
-            createGroup(item.title, [item.id]);
-            onClose();
-          }}
+          className={`${MODAL_BUTTON} ${FOOTER_BUTTON} bg-accent-soft text-accent-hover hover:bg-accent/20 hover:text-accent disabled:pointer-events-none`}
+          // Picking existing groups means adding to them; unpick to start a new one.
+          disabled={chosen.length > 0}
+          onClick={() => setNaming(true)}
         >
-          New group with just this title
+          New group…
         </Button>
       }
       footer={
@@ -114,7 +166,7 @@ export function GroupPicker({
         multiple
         layout={layout}
         onLayout={setLayout}
-        empty={<p>No groups yet. Start one with just this title.</p>}
+        empty={<p>No groups yet. Start one with this title.</p>}
         // Tall enough that the list scrolls only when it has more than fits.
         // The grid's tiles are wider here, so its covers are bigger too.
         listClassName="max-h-[min(560px,62dvh)] max-[640px]:max-h-[max(10rem,calc(100dvh-27rem))] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] min-[641px]:max-[1024px]:grid-cols-3"
