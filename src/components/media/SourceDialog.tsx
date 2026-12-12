@@ -92,8 +92,9 @@ function Tile({
           </span>
         </ServiceLogo>
       ) : value === "other" ? (
-        <ServiceLogo>
-          <span className="text-accent [&_svg]:size-5">
+        // A smaller mark, as the row is a flat one.
+        <ServiceLogo size={24}>
+          <span className="text-accent [&_svg]:size-3.5">
             <PlusIcon />
           </span>
         </ServiceLogo>
