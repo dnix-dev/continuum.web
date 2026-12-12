@@ -424,6 +424,48 @@ export function startSettingsTour() {
   run(settingsSteps(), SETTINGS_TOUR_KEY);
 }
 
+/** The Home page, once there is something on it: shown the first time. */
+export const HOME_TOUR_KEY = "continuum-tour-home-done";
+
+function homeSteps(): DriveStep[] {
+  const all = [
+    target("home-continue", {
+      title: "Pick up where you left off",
+      description:
+        "The titles you have started, with what is next. Tap the check beside one to mark it without opening the title.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("home-layout", {
+      title: "List or grid",
+      description: window.matchMedia(DESKTOP).matches
+        ? "One choice for every row on this page. Press L for the list or G for the grid."
+        : "One choice for every row on this page.",
+      side: "bottom",
+      align: "end",
+    }),
+    target("home-added", {
+      title: "Newly added",
+      description:
+        "What you added lately, ready to start. Opening one shows its page.",
+      side: "top",
+      align: "start",
+    }),
+    target("home-done", {
+      title: "Done and caught up",
+      description: "Titles you have finished, or are up to date with.",
+      side: "top",
+      align: "start",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through the Home page, once. */
+export function startHomeTour() {
+  run(homeSteps(), HOME_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
