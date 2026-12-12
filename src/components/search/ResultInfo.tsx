@@ -464,6 +464,8 @@ function ViewPosterButton({
     <button
       type="button"
       onClick={onClick}
+      // The sheet can still be pulled down from here.
+      data-drag-through
       aria-label={`View the poster for ${title}`}
       className={cn(
         "z-[5] cursor-zoom-in outline-none focus-visible:shadow-(--shadow-add-focus)",

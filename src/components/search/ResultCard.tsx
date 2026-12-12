@@ -28,6 +28,9 @@ function ResultAction({
   revealOnHover = false,
   addLabel = "Add to library",
   addedLabel = "Added",
+  openLabel = "Open in library",
+  shortAddLabel,
+  shortOpenLabel,
   restore = false,
 }: {
   result: SearchResult;
@@ -42,6 +45,12 @@ function ResultAction({
   addLabel?: string;
   /** The words once it is there already, shown disabled with a tick. */
   addedLabel?: string;
+  /** The words on the button that goes to the title once it is in the library. */
+  openLabel?: string;
+  /** Shown in place of the Add words on a phone, where a row is short of room. */
+  shortAddLabel?: string;
+  /** Likewise for the words that open the title. */
+  shortOpenLabel?: string;
   /** Brings back something removed: the soft button a deleted item's Restore uses. */
   restore?: boolean;
 }) {
@@ -58,7 +67,7 @@ function ResultAction({
         }}
       >
         <CheckIcon />
-        Open in library
+        <Words long={openLabel} short={shortOpenLabel} />
       </Button>
     );
   }
@@ -101,7 +110,7 @@ function ResultAction({
   // The same button as the top bar's Add.
   return (
     <AddButton
-      label={addLabel}
+      label={<Words long={addLabel} short={shortAddLabel} />}
       className={cn(
         revealOnHover &&
           "transition-[background-color,translate,box-shadow,opacity] group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0",
@@ -111,6 +120,17 @@ function ResultAction({
       aria-label={`${addLabel}: ${result.title}`}
       onClick={onAdd}
     />
+  );
+}
+
+/** The long words from 1025px up, the short ones below, where there is no room. */
+function Words({ long, short }: { long: string; short?: string }) {
+  if (!short) return long;
+  return (
+    <>
+      <span className="max-[1024px]:hidden">{long}</span>
+      <span className="min-[1025px]:hidden">{short}</span>
+    </>
   );
 }
 
@@ -162,18 +182,20 @@ export function ResultRow({
           className="aspect-2/3 w-12 shrink-0 rounded-md sm:w-14"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="min-w-0 font-semibold">
+          <h2 className="min-w-0 text-[0.875rem] leading-snug font-semibold">
             <Marquee>{result.title}</Marquee>
           </h2>
-          <p className="text-caption text-secondary">
-            {label ?? typeLabel(result.type)}
-            {result.year && ` · ${result.year}`}
-            {runtime && ` · ${duration(runtime)}`}
-            {result.rating && ` · ★ ${result.rating.toFixed(1)}`}
+          <p className="min-w-0 text-caption text-secondary">
+            <Marquee>
+              {label ?? typeLabel(result.type)}
+              {result.year && ` · ${result.year}`}
+              {runtime && ` · ${duration(runtime)}`}
+              {result.rating && ` · ★ ${result.rating.toFixed(1)}`}
+            </Marquee>
           </p>
           {result.genres && result.genres.length > 0 && (
-            <p className="line-clamp-1 text-caption text-muted">
-              {result.genres.join(", ")}
+            <p className="min-w-0 text-caption text-muted">
+              <Marquee>{result.genres.join(", ")}</Marquee>
             </p>
           )}
         </div>
@@ -186,11 +208,13 @@ export function ResultRow({
               busy={busy}
               onAdd={onAdd}
               onOpen={onOpen}
-              addLabel={addLabel}
+              // On a phone the words are short and the button a little bigger.
+              shortAddLabel={addLabel ? undefined : "Add"}
+              shortOpenLabel="Open"
               addedLabel={addedLabel}
               restore={restore}
               // One exact width for every state, so the chevron stands in the same place on each row.
-              className="w-44 shrink-0 justify-center px-3 whitespace-nowrap max-[1024px]:h-8 max-[1024px]:min-h-8 max-[1024px]:w-36 max-[1024px]:px-2.5 max-[1024px]:text-[13px] max-[1024px]:[&_svg]:size-3.5"
+              className="w-44 shrink-0 justify-center px-3 whitespace-nowrap max-[1024px]:min-h-10 max-[1024px]:w-auto max-[1024px]:min-w-24 max-[1024px]:px-4 max-[1024px]:text-[0.875rem]"
             />
           </span>
         )}

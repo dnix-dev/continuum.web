@@ -239,7 +239,9 @@ export function SearchView({
           onClear={() => {
             setQuery("");
             setEntered("");
-            searchBox.current?.focus();
+            // Not on a phone: focusing the box would pop the keyboard up.
+            if (!window.matchMedia("(pointer: coarse)").matches)
+              searchBox.current?.focus();
           }}
           onAddTitle={() => setTab(SEARCH_TABS[0].value)}
         />

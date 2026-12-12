@@ -70,6 +70,12 @@ export function MobileSearch({
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                // The keyboard's search key folds it away, so the whole list shows.
+                if (event.key === "Enter" && !event.nativeEvent.isComposing)
+                  event.currentTarget.blur();
+              }}
+              enterKeyHint="search"
             />
             <IconButton label="Close search" onClick={close}>
               <CloseIcon />

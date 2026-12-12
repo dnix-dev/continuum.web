@@ -12,7 +12,12 @@ export function useSheetDrag(
   popup: RefObject<HTMLElement | null>,
   onClose: () => void,
 ) {
-  const start = useRef<{ y: number; at: number; id: number } | null>(null);
+  const start = useRef<{
+    y: number;
+    at: number;
+    id: number;
+    target: HTMLElement;
+  } | null>(null);
 
   const move = useCallback(
     (offset: number, animate: boolean) => {
@@ -32,11 +37,19 @@ export function useSheetDrag(
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (!window.matchMedia("(max-width: 639px)").matches) return;
-    if ((event.target as HTMLElement).closest("button, a, input")) return;
+    const target = event.target as HTMLElement;
+    // A button marked `data-drag-through` (a tap target laid over a picture)
+    // can still start a pull; a tap on it, without a pull, presses it.
+    if (
+      target.closest("button, a, input") &&
+      !target.closest("[data-drag-through]")
+    )
+      return;
     start.current = {
       y: event.clientY,
       at: event.timeStamp,
       id: event.pointerId,
+      target,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -49,7 +62,11 @@ export function useSheetDrag(
     start.current = null;
     if (!from) return;
     const pulled = Math.max(0, event.clientY - from.y);
+    const moved = Math.abs(event.clientY - from.y);
     const speed = pulled / Math.max(1, event.timeStamp - from.at);
+    // The pointer is captured, so the tap never reaches the button itself.
+    if (moved < 8 && event.type === "pointerup")
+      from.target.closest<HTMLElement>("[data-drag-through]")?.click();
     if (pulled > CLOSE_PX || (pulled > 20 && speed > FLICK_PX_PER_MS)) {
       move(window.innerHeight, true);
       onClose();

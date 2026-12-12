@@ -14,7 +14,7 @@ export function AddButton({
   ...props
 }: ComponentProps<"button"> & {
   /** The words beside the icon; "Add" in the top bar. */
-  label?: string;
+  label?: ReactNode;
   /** The icon before them: a plus unless something else is asked for. */
   icon?: ReactNode;
 }) {

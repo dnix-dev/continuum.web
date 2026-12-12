@@ -77,7 +77,11 @@ export function DesktopTopBar({
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5">
         <TopSearch />
         <AddButton
+          // Already on the Add page: nothing more for it to do.
+          disabled={view.name === "search"}
           aria-current={view.name === "search" ? "page" : undefined}
+          // Then it wears the accent tint, as the Dashboard button does there.
+          className="disabled:cursor-default disabled:bg-accent-soft disabled:text-accent-hover disabled:opacity-100 disabled:hover:bg-accent-soft"
           onClick={() => showView({ name: "search" })}
         />
       </div>
