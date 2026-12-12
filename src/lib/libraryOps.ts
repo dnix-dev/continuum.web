@@ -34,6 +34,11 @@ export interface LibraryData {
   sharingBlocked: boolean;
   /** Shows the way to /admin; the page checks for itself. */
   isAdmin: boolean;
+  /**
+   * What each group's creator says about it, by group id. A copy that still
+   * follows its creator shows theirs; any other shows its own.
+   */
+  descriptions: Record<string, string>;
   follows: Record<
     string,
     {
@@ -125,6 +130,7 @@ export type LibraryOp =
   | { type: "addToGroup"; groupId: string; itemIds: string[] }
   | { type: "removeFromGroup"; groupId: string; itemIds: string[] }
   | { type: "renameGroup"; groupId: string; name: string }
+  | { type: "setGroupDescription"; groupId: string; description: string }
   | { type: "shareGroup"; groupId: string }
   | { type: "unshareGroup"; groupId: string };
 

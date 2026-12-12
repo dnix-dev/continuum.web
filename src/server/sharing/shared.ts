@@ -20,6 +20,8 @@ export type SharedTitle = {
 
 export type SharedGroup = {
   name: string;
+  /** What the creator says about the group, if they wrote anything. */
+  description?: string;
   sharer: {
     name: string;
     /** Where the picture is: a drawing, a Google photo, or the sharer's upload. */
@@ -142,6 +144,7 @@ export async function loadSharedGroup(
 
   return {
     name: group.name,
+    description: group.description ?? undefined,
     addedEntries: group.shareAddedEntries,
     basedOn: origin && (origin.userId === viewerId ? "your" : origin.creator),
     sharer: { name: group.user.name, picture },

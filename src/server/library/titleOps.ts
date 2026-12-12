@@ -266,6 +266,14 @@ export async function applyTitleOp(
       await touch(tx, { groupId: op.groupId, userId });
       return;
 
+    case "setGroupDescription":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { description: op.description || null },
+      });
+      return;
+
     case "setShareEntries":
       await ownGroup(tx, userId, op.groupId);
       await tx.group.update({

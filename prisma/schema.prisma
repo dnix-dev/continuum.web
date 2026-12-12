@@ -269,6 +269,8 @@ model Group {
   id          String    @id @default(cuid())
   userId      String
   name        String    @db.VarChar(120)
+  /// What the creator says about it, shown to people it is shared with.
+  description String?   @db.VarChar(500)
   /// Set while the group is shared; clearing it kills the link.
   shareToken  String?   @unique
   sharedAt    DateTime?

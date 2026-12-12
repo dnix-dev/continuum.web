@@ -7,6 +7,7 @@ export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
     where: { shareToken: { in: tokens } },
     select: {
       shareToken: true,
+      description: true,
       user: { select: { name: true, image: true } },
       memberships: {
         select: {
@@ -25,6 +26,7 @@ export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
       group.shareToken!,
       {
         creator: group.user.name,
+        description: group.description ?? undefined,
         picture: pictureOf(group.user.image, group.shareToken!),
         // As an import takes them: only titles from a source.
         titles: group.memberships.flatMap(({ item }) =>

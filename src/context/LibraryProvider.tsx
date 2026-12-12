@@ -99,6 +99,10 @@ interface LibraryContextValue {
   follows: LibraryData["follows"];
   /** Groups others would not see listed, for one just like it. */
   unlisted: LibraryData["unlisted"];
+  /** What each group's creator says about it. */
+  descriptions: LibraryData["descriptions"];
+  /** Sets (or with empty text clears) your own group's description. */
+  describeGroup: (groupId: string, description: string) => void;
   /** Shared groups whose followers get the entries typed in by hand. */
   sharingEntries: Set<string>;
   setShareEntries: (groupId: string, on: boolean) => void;
@@ -164,6 +168,7 @@ export function LibraryProvider({
   const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
   const [follows, setFollows] = useState(initial.follows);
   const [unlisted, setUnlisted] = useState(initial.unlisted);
+  const [descriptions, setDescriptions] = useState(initial.descriptions);
   const [linkOnly, setLinkOnly] = useState(() => new Set(initial.linkOnly));
   const [held, setHeld] = useState(initial.held);
   const [sharingBlocked, setSharingBlocked] = useState(initial.sharingBlocked);
@@ -190,6 +195,7 @@ export function LibraryProvider({
     setUpdatable(new Set(data.updatable));
     setFollows(data.follows);
     setUnlisted(data.unlisted);
+    setDescriptions(data.descriptions);
     setSharingEntries(new Set(data.sharingEntries));
     setLinkOnly(new Set(data.linkOnly));
     setHeld(data.held);
@@ -666,6 +672,16 @@ export function LibraryProvider({
     send({ type: "renameGroup", groupId, name });
   };
 
+  const describeGroup = (groupId: string, description: string) => {
+    setDescriptions((current) => {
+      const next = { ...current };
+      if (description) next[groupId] = description;
+      else delete next[groupId];
+      return next;
+    });
+    send({ type: "setGroupDescription", groupId, description });
+  };
+
   const dismissSuggestion = (itemId: string) => {
     setDismissed((current) => new Set(current).add(itemId));
     send({ type: "updateItem", itemId, suggestionDismissed: true });
@@ -720,6 +736,8 @@ export function LibraryProvider({
         updatable,
         follows,
         unlisted,
+        descriptions,
+        describeGroup,
         sharingEntries,
         setShareEntries,
         linkOnly,

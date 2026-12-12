@@ -378,9 +378,18 @@ export async function unlinkSource(userId: string, groupId: string) {
     select: { sourceToken: true },
   });
   if (!group?.sourceToken) return;
+  // Their words stay as they are now, to keep or change.
+  const source = await db.group.findUnique({
+    where: { shareToken: group.sourceToken },
+    select: { description: true },
+  });
   await db.group.updateMany({
     where: { id: groupId, userId },
-    data: { sourceToken: null, formerSourceToken: group.sourceToken },
+    data: {
+      sourceToken: null,
+      formerSourceToken: group.sourceToken,
+      ...(source ? { description: source.description } : {}),
+    },
   });
 }
 

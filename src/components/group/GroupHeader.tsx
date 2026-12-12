@@ -9,6 +9,7 @@ import { GroupUpdates } from "@/components/group/GroupUpdates";
 import { SharerLine } from "@/components/share/SharerLine";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
+import { GroupDescription } from "@/components/group/GroupDescription";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -234,6 +235,10 @@ export function GroupHeader({
           </span>
         </div>
       </header>
+      {/* Room above and below, and for the ring while writing. */}
+      <div className="my-1.5 empty:hidden min-[720px]:my-2.5">
+        <GroupDescription id={id} />
+      </div>
       {open === "unlink" && (
         <ConfirmDialog
           title="Unlink from creator?"

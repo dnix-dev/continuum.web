@@ -138,6 +138,11 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
       </div>
       <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
         <Title group={group} className="text-[16px]" />
+        {group.description && (
+          <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug break-words text-secondary">
+            {group.description}
+          </p>
+        )}
         <KindChips kinds={group.kinds} className="mt-2" />
         <BasedOn name={group.basedOn} className="mt-2" />
         <div className={cn(footer, "mt-3 pt-3")}>
@@ -173,6 +178,11 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
       <FanCover covers={group.covers} view="list" />
       <div className="min-w-0 flex-1 max-[720px]:basis-[150px]">
         <Title group={group} className="text-[15.5px]" />
+        {group.description && (
+          <p className="mt-0.5 line-clamp-1 text-[13px] break-words text-secondary">
+            {group.description}
+          </p>
+        )}
         <KindChips kinds={group.kinds} className="mt-1.5" />
         <BasedOn name={group.basedOn} className="mt-1.5" />
         <div className="mt-1.5 flex empty:hidden">

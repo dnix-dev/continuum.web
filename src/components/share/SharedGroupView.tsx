@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BackButton } from "@/components/share/BackButton";
 import { ReportGroup } from "@/components/share/ReportGroup";
 import { ImportGroup } from "@/components/share/ImportGroup";
+import { DescriptionCard } from "@/components/group/DescriptionCard";
 import { SharedTitles } from "@/components/share/SharedTitles";
 import { SharerLine } from "@/components/share/SharerLine";
 import type { LibraryLayout } from "@/components/views/useLibraryLayout";
@@ -79,6 +80,11 @@ export function SharedGroupView({
             </span>
           </p>
           <BasedOn name={group.basedOn} className="mt-1" />
+          {group.description && (
+            <div className="mt-3 min-w-0 self-stretch">
+              <DescriptionCard text={group.description} />
+            </div>
+          )}
           <ul className="mt-2.5 flex flex-wrap gap-[5px]">
             {kinds.map((kind) => (
               <li

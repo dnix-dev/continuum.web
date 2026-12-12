@@ -212,6 +212,16 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
         ? [group.id]
         : [],
     ),
+    descriptions: Object.fromEntries(
+      groups.flatMap((group) => {
+        // Followed: the creator's words, as they stand now.
+        const source = group.sourceToken
+          ? live.get(group.sourceToken)
+          : undefined;
+        const text = source ? source.description : group.description;
+        return text ? [[group.id, text]] : [];
+      }),
+    ),
     follows: Object.fromEntries(
       groups.flatMap((group) => {
         // Unlinked or not: a copy of theirs is still their titles.

@@ -14,6 +14,8 @@ import { addedCheck } from "@/server/sharing/alreadyAdded";
 export type SharedGroupHit = {
   token: string;
   name: string;
+  /** What the creator says about it, if anything. */
+  description?: string;
   /** Titles from search, as the shared page lists them. */
   count: number;
   /** How many times it has been copied: anonymous, shown as a number. */
@@ -114,6 +116,7 @@ const MEMBERSHIP_SELECT = {
 
 type Found = {
   name: string;
+  description: string | null;
   shareToken: string | null;
   importCount: number;
   user: { name: string; image: string | null };
@@ -180,6 +183,7 @@ function toHits(
       {
         token: group.shareToken,
         name: group.name,
+        description: group.description ?? undefined,
         count: shareable.length,
         imports: group.importCount,
         basedOn: credit(group.shareToken),
