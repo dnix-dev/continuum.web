@@ -161,9 +161,9 @@ export function ResultRow({
           src={result.posterUrl}
           className="aspect-2/3 w-12 shrink-0 rounded-md sm:w-14"
         />
-        <div className="min-w-0 flex-1">
-          <h2 className="line-clamp-2 font-semibold break-words">
-            {result.title}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h2 className="min-w-0 font-semibold">
+            <Marquee>{result.title}</Marquee>
           </h2>
           <p className="text-caption text-secondary">
             {label ?? typeLabel(result.type)}

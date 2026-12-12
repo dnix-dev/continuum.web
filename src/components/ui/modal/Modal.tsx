@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { CloseIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { Marquee } from "@/components/ui/Marquee";
 import { useSheetDrag } from "./useSheetDrag";
 
 const WIDTH = {
@@ -44,6 +45,12 @@ export function Modal({
   finalFocus,
   bare = false,
   roomy = false,
+  mediaFromSm = false,
+  stackedFooter = false,
+  footerStartOnPhone = false,
+  footerLine = true,
+  insetFooterLine = false,
+  titleOneLine = false,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -62,6 +69,18 @@ export function Modal({
   dismissible?: boolean;
   /** With a picture: a panel as tall as its content (at least the usual height), up to the screen. */
   roomy?: boolean;
+  /** A long title stays on one line and slides to its end, not wrapping. */
+  titleOneLine?: boolean;
+  /** From 640px the hairline above the footer stops short of both edges, so it never meets the picture beside it. */
+  insetFooterLine?: boolean;
+  /** False drops the hairline above the footer. */
+  footerLine?: boolean;
+  /** The left footer button shows on a phone only; a desktop puts it elsewhere. */
+  footerStartOnPhone?: boolean;
+  /** On a phone the footer's buttons stack, full width, the main one first. */
+  stackedFooter?: boolean;
+  /** The picture is for a desktop only; a phone's sheet has none on top. */
+  mediaFromSm?: boolean;
   initialFocus?: RefObject<HTMLElement | null>;
   finalFocus?: RefObject<HTMLElement | null>;
   /** No header or close button: the title is for screen readers only. */
@@ -72,6 +91,8 @@ export function Modal({
   const drag = useSheetDrag(popup, () => dismissible && onClose());
   // A detail sheet has a picture; on a phone it is as tall as what it says.
   const tall = Boolean(media);
+  // Over a phone's picture the handle and close button are glassy.
+  const overPicture = tall && !mediaFromSm;
 
   return (
     // Closing by the X, Escape or the backdrop plays the exit first; the owner
@@ -119,7 +140,10 @@ export function Modal({
             {media && (
               <div
                 {...(dismissible ? drag : {})}
-                className="relative h-[200px] shrink-0 touch-none overflow-hidden sm:h-auto sm:w-[250px] [&>*]:size-full"
+                className={cn(
+                  "relative h-[200px] shrink-0 touch-none overflow-hidden sm:h-auto sm:w-[250px] [&>*]:size-full",
+                  mediaFromSm && "max-sm:hidden sm:w-72",
+                )}
               >
                 {media}
                 <span
@@ -135,7 +159,7 @@ export function Modal({
                   aria-hidden="true"
                   className={cn(
                     "mx-auto mt-2 block h-[5px] w-10 rounded-[3px] bg-(--sheet-handle) sm:hidden",
-                    media &&
+                    overPicture &&
                       "absolute top-0 left-1/2 z-10 -translate-x-1/2 bg-(--lightbox-btn-hover)",
                   )}
                 />
@@ -145,7 +169,7 @@ export function Modal({
                   <header className="flex items-start gap-3 pt-3 pr-3.5 pb-1.5 pl-5 sm:pt-5 sm:pr-5 sm:pb-2 sm:pl-6">
                     <div className="min-w-0 flex-1">
                       <Dialog.Title className="text-[1.125rem] leading-9 font-bold tracking-[-0.01em] break-words">
-                        {title}
+                        {titleOneLine ? <Marquee>{title}</Marquee> : title}
                       </Dialog.Title>
                       {description && (
                         <Dialog.Description className="-mt-1 text-[0.84375rem] text-secondary">
@@ -158,7 +182,7 @@ export function Modal({
                       className={cn(
                         "flex size-9 shrink-0 items-center justify-center rounded-md bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-(--shadow-add-focus) [&_svg]:size-3.5",
                         // Over a phone's picture: a glassy circle.
-                        media &&
+                        overPicture &&
                           "max-sm:absolute max-sm:top-3 max-sm:right-3 max-sm:z-10 max-sm:rounded-full max-sm:bg-(--lightbox-btn) max-sm:text-(--lightbox-fg) max-sm:hover:bg-(--lightbox-btn-hover)",
                       )}
                     >
@@ -180,10 +204,20 @@ export function Modal({
               {(footer || footerStart) && (
                 <footer
                   className={cn(
-                    "border-t border-border px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-3.5 sm:pb-5",
+                    footerLine && "border-t border-border",
+                    footerLine &&
+                      insetFooterLine &&
+                      "relative sm:border-t-0 sm:before:absolute sm:before:inset-x-6 sm:before:top-0 sm:before:border-t sm:before:border-border",
+                    "px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6",
+                    // Even space above and below the buttons.
+                    stackedFooter ? "sm:py-4" : "sm:pt-3.5 sm:pb-5",
                     media || footerRow
                       ? // One row: the left button, then the main one.
-                        "flex items-center justify-end gap-2.5"
+                        cn(
+                          "flex items-center justify-end gap-2.5",
+                          stackedFooter &&
+                            "max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2 [&>button]:max-sm:min-h-12 [&>button]:max-sm:w-full",
+                        )
                       : "flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 [&>button]:max-sm:min-h-[46px] [&>button]:max-sm:w-full",
                   )}
                 >
@@ -195,6 +229,10 @@ export function Modal({
                           !footerRow &&
                           "[&>*]:max-sm:min-h-[46px] [&>*]:max-sm:w-full",
                         (media || footerRow) && "mr-auto",
+                        footerStartOnPhone && "sm:hidden",
+                        // A roomy sheet's buttons stack, full width.
+                        stackedFooter &&
+                          "max-sm:mr-0 max-sm:w-full [&>*]:max-sm:w-full [&>*]:max-sm:justify-center",
                       )}
                     >
                       {footerStart}
