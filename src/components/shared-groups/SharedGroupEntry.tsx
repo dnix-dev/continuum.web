@@ -110,7 +110,9 @@ function Title({
         href={`/share/${group.token}`}
         title={group.name}
         aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
-        className="block min-w-0 outline-none after:absolute after:inset-0"
+        // Stretched over the whole entry, and above its other positioned parts
+        // (the chips), so a click anywhere on it opens the group.
+        className="block min-w-0 outline-none after:absolute after:inset-0 after:z-[1]"
       >
         <Marquee>{group.name}</Marquee>
       </Link>
