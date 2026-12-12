@@ -106,6 +106,9 @@ export function GroupTitleCard({
         <div className="mt-1.5 flex items-center justify-between gap-2.5">
           <span className="flex shrink-0 items-center gap-1.5">
             <TypeChip>{facts.type}</TypeChip>
+            {item.year !== undefined && (
+              <span className="text-[12px] text-muted">{item.year}</span>
+            )}
           </span>
           {facts.showProgress && (
             <Progress facts={facts} neutral={!!selection} />

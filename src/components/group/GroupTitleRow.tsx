@@ -128,6 +128,9 @@ export function GroupTitleRow({
           )}
         >
           <TypeChip>{facts.type}</TypeChip>
+          {item.year !== undefined && (
+            <span className="text-[12px] text-muted">{item.year}</span>
+          )}
           {/* A film not started has its date beside the type; a watched one's
               goes under it. Date only, no time. */}
           {facts.date !== undefined && line && status === "new" && (
