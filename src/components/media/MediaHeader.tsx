@@ -133,7 +133,10 @@ export function MediaHeader({
   );
   const grouping =
     backPill || groupsPill ? (
-      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+      <span
+        data-tour="title-groups"
+        className="flex min-w-0 flex-wrap items-center gap-1.5"
+      >
         {backPill}
         {groupsPill}
       </span>
@@ -220,7 +223,10 @@ export function MediaHeader({
             )}
           </div>
           {/* One line, never wrapped: the source's name gives way first. */}
-          <div className="mt-1.5 flex min-w-0 flex-nowrap items-center gap-x-3 *:shrink-0">
+          <div
+            data-tour="title-status"
+            className="mt-1.5 flex min-w-0 flex-nowrap items-center gap-x-3 *:shrink-0"
+          >
             <StatusPill
               status={statusOf(item.entries)}
               size="md"

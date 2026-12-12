@@ -33,6 +33,7 @@ import { BoldNames } from "@/components/ui/BoldNames";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { entryNoun } from "@/lib/customMedia";
 import { getContinueFrom } from "@/lib/getContinueFrom";
+import { TitleTour } from "@/components/tour/TitleTour";
 import { suggestGroup, type Suggestion } from "@/lib/group";
 import { useView } from "@/context/ViewProvider";
 import type { Entry, MediaItem, FilmDetails } from "@/types/media";
@@ -254,6 +255,9 @@ function MediaDetails({ item }: { item: MediaItem }) {
   return (
     // Below 1024px, the same room at the bottom as the other pages.
     <div className="flex flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
+      {(item.type === "series" ||
+        item.type === "anime" ||
+        item.type === "movie") && <TitleTour movie={item.type === "movie"} />}
       <Locked locked={selecting !== null}>
         <ItemActions
           item={item}
@@ -294,25 +298,27 @@ function MediaDetails({ item }: { item: MediaItem }) {
         {canCheckEpisodes(item) && <EpisodeCheckResults state={check} />}
       </Locked>
       <EntryEditingContext value={editing}>
-        {item.entries.some((entry) => entry.season) ? (
-          <SeasonList
-            type={item.type}
-            entries={item.entries}
-            openSeason={openSeason}
-            nextId={next?.id}
-            onToggle={marking.toggle}
-            onMark={bulk.request}
-          />
-        ) : (
-          <EntryList
-            heading={listHeading(item.type)}
-            type={item.type}
-            entries={item.entries}
-            nextId={next?.id}
-            onToggle={marking.toggle}
-            onMark={bulk.request}
-          />
-        )}
+        <div data-tour="title-entries" className="min-w-0">
+          {item.entries.some((entry) => entry.season) ? (
+            <SeasonList
+              type={item.type}
+              entries={item.entries}
+              openSeason={openSeason}
+              nextId={next?.id}
+              onToggle={marking.toggle}
+              onMark={bulk.request}
+            />
+          ) : (
+            <EntryList
+              heading={listHeading(item.type)}
+              type={item.type}
+              entries={item.entries}
+              nextId={next?.id}
+              onToggle={marking.toggle}
+              onMark={bulk.request}
+            />
+          )}
+        </div>
       </EntryEditingContext>
       <MarkingBar type={item.type} marking={marking} />
       {bulk.dialog}
