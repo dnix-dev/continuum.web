@@ -11,6 +11,7 @@ import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
 import { STATUS_LABEL, statusOf } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
+import { SearchTour } from "@/components/tour/SearchTour";
 import { Marquee } from "@/components/ui/Marquee";
 
 /** A key as it is drawn on the page: a small chip with a thicker bottom edge. */
@@ -94,6 +95,7 @@ export function TopSearch() {
         }
       }}
     >
+      <SearchTour />
       <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted transition-colors duration-150 group-focus-within:text-accent [&_svg]:size-4">
         <SearchIcon />
       </span>

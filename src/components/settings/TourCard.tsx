@@ -13,6 +13,7 @@ import {
   CATEGORIES_TOUR_KEY,
   SETTINGS_TOUR_KEY,
   HOME_TOUR_KEY,
+  SEARCH_TOUR_KEY,
 } from "@/components/tour/startTour";
 import { PANEL_ACTION } from "./card";
 import { PanelText, SettingsPanel } from "./SettingsPanel";
@@ -31,6 +32,7 @@ export function TourCard() {
       localStorage.removeItem(CATEGORIES_TOUR_KEY);
       localStorage.removeItem(SETTINGS_TOUR_KEY);
       localStorage.removeItem(HOME_TOUR_KEY);
+      localStorage.removeItem(SEARCH_TOUR_KEY);
     } catch {}
     const tour = await import("@/components/tour/startTour");
     tour.startTour();

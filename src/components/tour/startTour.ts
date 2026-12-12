@@ -466,6 +466,34 @@ export function startHomeTour() {
   run(homeSteps(), HOME_TOUR_KEY);
 }
 
+/** The desktop library search box: shown the first time it is clicked into. */
+export const SEARCH_TOUR_KEY = "continuum-tour-search-done";
+
+function searchSteps(): DriveStep[] {
+  const all = [
+    target("search", {
+      title: "Search your library",
+      description:
+        "Type to find a title you have saved. Use the arrow keys and Enter to open one, and Esc to clear the box.",
+      side: "bottom",
+      align: "center",
+    }),
+    target("add", {
+      title: "Not saved yet?",
+      description:
+        "Press Enter with no row picked, or choose Search all titles to add under the box, to look it up online and add it.",
+      side: "bottom",
+      align: "end",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through the library search box, once. */
+export function startSearchTour() {
+  run(searchSteps(), SEARCH_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
