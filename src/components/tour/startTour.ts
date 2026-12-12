@@ -192,13 +192,19 @@ export function startAddTour() {
 /** A TV series, anime or movie page: shown the first time one opens. */
 export const TITLE_TOUR_KEY = "continuum-tour-title-done";
 
-function titleSteps(movie: boolean): DriveStep[] {
+export type TitleKind = "series" | "movie" | "reading";
+
+function titleSteps(kind: TitleKind): DriveStep[] {
+  const movie = kind === "movie";
+  const reading = kind === "reading";
   const all = [
     target("title-status", {
       title: "Where you are",
       description: movie
         ? "Not started, or watched. It updates as you mark the film."
-        : "Not started, ongoing or done, with how many episodes you have watched.",
+        : reading
+          ? "Not started, ongoing or done, with how many chapters you have read."
+          : "Not started, ongoing or done, with how many episodes you have watched.",
       side: "bottom",
       align: "start",
     }),
@@ -206,23 +212,30 @@ function titleSteps(movie: boolean): DriveStep[] {
       ? null
       : target("title-next", {
           title: "Pick up where you left off",
-          description:
-            "The last episode you watched and the one to watch next. Mark watched logs it in one tap.",
+          description: reading
+            ? "The last chapter you read and the one to read next. Mark read logs it in one tap."
+            : "The last episode you watched and the one to watch next. Mark watched logs it in one tap.",
           side: "bottom",
           align: "center",
         }),
     target("title-entries", {
-      title: movie ? "Mark it watched" : "Your episodes",
+      title: movie
+        ? "Mark it watched"
+        : reading
+          ? "Your chapters"
+          : "Your episodes",
       description: movie
         ? "Mark the film watched here, and set the date you watched it."
-        : "Tap an episode to mark it watched, and open a season to see its episodes. Mark all watched does a whole season.",
+        : reading
+          ? "Tap a chapter to mark it read, and open a range to see its chapters. Mark all does a whole range."
+          : "Tap an episode to mark it watched, and open a season to see its episodes. Mark all watched does a whole season.",
       side: "top",
       align: "center",
     }),
     target("title-groups", {
       title: "Groups",
       description:
-        "Keep related titles together, like a series and its films. This shows the groups this title is in, or lets you add it to one.",
+        "Keep related titles together, like a series and its films, or a manga and its anime. This shows the groups this title is in, or lets you add it to one.",
       side: "bottom",
       align: "start",
     }),
@@ -237,9 +250,9 @@ function titleSteps(movie: boolean): DriveStep[] {
   return all.filter((step): step is DriveStep => step !== null);
 }
 
-/** Walks through a TV series, anime or movie page, once. */
-export function startTitleTour(movie: boolean) {
-  run(titleSteps(movie), TITLE_TOUR_KEY);
+/** Walks through a TV series, anime, movie or reading title page, once. */
+export function startTitleTour(kind: TitleKind) {
+  run(titleSteps(kind), TITLE_TOUR_KEY);
 }
 
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
@@ -263,6 +276,9 @@ function run(tourSteps: DriveStep[], key: string) {
     nextBtnText: "Next",
     prevBtnText: "Back",
     doneBtnText: "Done",
+    // The tour explains what is lit; a pointer resting on it (after the page
+    // scrolls to it) must not open its menus or press its buttons.
+    disableActiveInteraction: true,
     stagePadding: 6,
     stageRadius: 12,
     overlayOpacity: 0.55,
