@@ -24,7 +24,9 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendVerificationEmail: ({ user, url }) => sendConfirmation(user, url),
-    sendOnSignUp: true,
+    // Only when confirming is on: otherwise every sign-up, tests included,
+    // would send a real email nobody needs.
+    sendOnSignUp: confirmEmails,
     // Signing in before confirming sends a fresh link. Only someone with the
     // right password gets that far, so it can't be used to flood an inbox.
     sendOnSignIn: true,
