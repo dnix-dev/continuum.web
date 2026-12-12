@@ -3,7 +3,6 @@
 import { MAX_ENTRIES, type CustomMediaInput } from "@/lib/customMedia";
 import { isEntryNumber } from "@/lib/entryNumber";
 import type { LibraryOp, WatchedState } from "@/lib/libraryOps";
-import { isGroupKind, type GroupKind } from "@/lib/listOrder";
 import { BUILT_IN } from "@/lib/mediaTypes";
 import {
   cleanUrl,
@@ -44,11 +43,6 @@ function whole(value: unknown, min: number, max: number, what: string) {
   const number = value as number;
   check(number >= min && number <= max, what);
   return number;
-}
-
-function groupKind(value: unknown): GroupKind {
-  check(isGroupKind(value), "kind");
-  return value;
 }
 
 function flag(value: unknown): boolean {
@@ -307,8 +301,6 @@ export function parseOp(value: unknown): LibraryOp {
         groupId: id(data.groupId),
         name: text(data.name, 120, "name"),
         itemIds: itemIds(),
-        kind: optional(data.kind, groupKind),
-        ranked: optional(data.ranked, flag),
       };
     case "addToGroup":
     case "removeFromGroup":
@@ -323,12 +315,11 @@ export function parseOp(value: unknown): LibraryOp {
         groupId: id(data.groupId),
         name: text(data.name, 120, "name"),
       };
-    case "setGroupKind":
+    case "setGroupRanked":
       return {
         type: data.type,
         groupId: id(data.groupId),
-        kind: groupKind(data.kind),
-        ranked: optional(data.ranked, flag),
+        ranked: flag(data.ranked),
       };
     case "reorderGroup":
       return {

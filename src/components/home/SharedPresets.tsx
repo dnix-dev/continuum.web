@@ -5,7 +5,6 @@ import { cn } from "@/lib/cn";
 import { loadSharedPresets } from "@/app/app/actions";
 import {
   AddedFilterTabs,
-  KindFilterTabs,
   filterGroups,
   NothingHere,
   type AddedFilterState,
@@ -61,7 +60,7 @@ export function SharedPresets({
   }
 
   const shown = filter
-    ? filterGroups(reply.groups, filter.value, filter.kind)
+    ? filterGroups(reply.groups, filter.value)
     : reply.groups;
 
   return (
@@ -88,16 +87,18 @@ export function SharedPresets({
       </div>
       {filter && (
         <div className="mt-4 mb-[18px]">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <AddedFilterTabs groups={reply.groups} filter={filter} />
-            <KindFilterTabs groups={reply.groups} filter={filter} />
-          </div>
+          <AddedFilterTabs groups={reply.groups} filter={filter} />
         </div>
       )}
       {shown.length > 0 ? (
         <SharedGroupList groups={shown} view={view} />
       ) : (
-        filter && <NothingHere filter={filter} onShowAll={filter.reset} />
+        filter && (
+          <NothingHere
+            filter={filter}
+            onShowAll={() => filter.onChange("all")}
+          />
+        )
       )}
     </section>
   );

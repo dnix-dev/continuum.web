@@ -24,11 +24,6 @@ export const TOURS = [
   { id: "picker", label: "Add to group", about: "The Add to group dialog." },
   { id: "group", label: "Your group", about: "A group you made." },
   {
-    id: "list",
-    label: "List",
-    about: "A list of picks in an order: numbers, reordering, progress.",
-  },
-  {
     id: "imported",
     label: "Imported group",
     about: "A group copied from someone, and keeping it in sync.",

@@ -79,7 +79,12 @@ export function GroupTitleCard({
         />
         {upNext && !selection && (
           <NextTag
-            className="absolute top-2.5 left-2.5"
+            // The rank number has the corner; the tag moves across.
+            className={
+              rank === undefined
+                ? "absolute top-2.5 left-2.5"
+                : "absolute top-2.5 right-2.5"
+            }
             neutral={!!selection}
           />
         )}

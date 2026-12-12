@@ -1,10 +1,4 @@
-/** The kinds of group: one thing in several forms, or picks in an order. */
-export const GROUP_KINDS = ["group", "list"] as const;
-export type GroupKind = (typeof GROUP_KINDS)[number];
-
-export const isGroupKind = (value: unknown): value is GroupKind =>
-  typeof value === "string" &&
-  (GROUP_KINDS as readonly string[]).includes(value);
+/** Groups can be put in an order; these keep to it. */
 
 /** One member as the database holds it. */
 export type Placed = { itemId: string; position: number | null; addedAt: Date };

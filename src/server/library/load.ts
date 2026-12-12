@@ -171,26 +171,29 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
   });
   return {
     tours: await loadTours(userId),
-    lists: Object.fromEntries(
-      groups.flatMap((group) =>
-        group.kind === "list"
+    orders: Object.fromEntries(
+      groups.flatMap((group) => {
+        const members = records.flatMap((record) =>
+          record.memberships
+            .filter((m) => m.groupId === group.id)
+            .map((m) => ({ ...m, itemId: record.id })),
+        );
+        // Only a group someone has ordered, or numbered, has anything to say.
+        const placed = members.some((member) => member.position !== null);
+        return placed || group.ranked
           ? [
               [
                 group.id,
                 {
                   ranked: group.ranked,
-                  order: inListOrder(
-                    records.flatMap((record) =>
-                      record.memberships
-                        .filter((m) => m.groupId === group.id)
-                        .map((m) => ({ ...m, itemId: record.id })),
-                    ),
-                  ).map((member) => member.itemId),
+                  order: placed
+                    ? inListOrder(members).map((member) => member.itemId)
+                    : [],
                 },
               ],
             ]
-          : [],
-      ),
+          : [];
+      }),
     ),
     sharingBlocked: Boolean(account?.sharingBlocked),
     isAdmin: Boolean(account?.isAdmin),

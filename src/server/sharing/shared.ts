@@ -1,7 +1,6 @@
 // A shared group as someone else may see it: its titles and who shared it.
 // Only titles from search go out, with the posters the sharer set for them.
 // Progress, notes and custom titles are never read here.
-import type { GroupKind } from "@/lib/listOrder";
 import type { MediaType } from "@/types/media";
 import { basedOn } from "@/lib/originals";
 import { db } from "@/server/db";
@@ -24,8 +23,7 @@ export type SharedGroup = {
   name: string;
   /** What the creator says about the group, if they wrote anything. */
   description?: string;
-  /** A list is shown in its order, with numbers when ranked. */
-  kind: GroupKind;
+  /** Shown with rank numbers, in the group's order. */
   ranked: boolean;
   sharer: {
     name: string;
@@ -150,7 +148,6 @@ export async function loadSharedGroup(
   return {
     name: group.name,
     description: group.description ?? undefined,
-    kind: group.kind as GroupKind,
     ranked: group.ranked,
     addedEntries: group.shareAddedEntries,
     basedOn: origin && (origin.userId === viewerId ? "your" : origin.creator),

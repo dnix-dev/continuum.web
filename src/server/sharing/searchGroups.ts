@@ -5,7 +5,6 @@ import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
 import { plain } from "@/lib/titleMatch";
-import type { GroupKind } from "@/lib/listOrder";
 import { db } from "@/server/db";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
@@ -17,8 +16,6 @@ export type SharedGroupHit = {
   name: string;
   /** What the creator says about it, if anything. */
   description?: string;
-  /** A list is picks in an order, not one thing in several forms. */
-  kind: GroupKind;
   /** Titles from search, as the shared page lists them. */
   count: number;
   /** How many times it has been copied: anonymous, shown as a number. */
@@ -120,7 +117,6 @@ const MEMBERSHIP_SELECT = {
 type Found = {
   name: string;
   description: string | null;
-  kind: string;
   shareToken: string | null;
   importCount: number;
   user: { name: string; image: string | null };
@@ -188,7 +184,6 @@ function toHits(
         token: group.shareToken,
         name: group.name,
         description: group.description ?? undefined,
-        kind: group.kind as GroupKind,
         count: shareable.length,
         imports: group.importCount,
         basedOn: credit(group.shareToken),

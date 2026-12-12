@@ -1,9 +1,9 @@
-// Lists: groups whose titles have an order. Pure rules first, then the saving,
+// Group order: any group can be put in an order and numbered. Pure rules first, then the saving,
 // sharing and importing of them against the local database.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
-import { inListOrder, isGroupKind, reordered } from "@/lib/listOrder";
+import { inListOrder, reordered } from "@/lib/listOrder";
 import type { LibraryOp } from "@/lib/libraryOps";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -36,16 +36,9 @@ describe("list order rules", () => {
     assert.equal(reordered(["a", "b"], ["z"]), null);
     assert.equal(reordered(["a", "b"], ["a", "a"]), null);
   });
-
-  test("only the two kinds are known", () => {
-    assert.equal(isGroupKind("list"), true);
-    assert.equal(isGroupKind("group"), true);
-    assert.equal(isGroupKind("playlist"), false);
-    assert.equal(isGroupKind(undefined), false);
-  });
 });
 
-describe("lists", { skip: !local && "no local database" }, () => {
+describe("group order", { skip: !local && "no local database" }, () => {
   let db: typeof import("@/server/db").db;
   let applyOp: typeof import("@/server/library/apply").applyOp;
   let load: typeof import("@/server/library/load").loadLibrary;
@@ -76,7 +69,7 @@ describe("lists", { skip: !local && "no local database" }, () => {
     return user.id;
   };
   const listOf = async (userId: string, groupId: string) =>
-    (await load(userId)).lists[groupId];
+    (await load(userId)).orders[groupId];
 
   before(async () => {
     ({ db } = await import("@/server/db"));
@@ -92,7 +85,7 @@ describe("lists", { skip: !local && "no local database" }, () => {
         source: "TMDB",
         externalId,
         type: "series",
-        title: `List Show ${n}`,
+        title: `Order Show ${n}`,
         entries: [{ externalId: "e1", title: "Part 1", season: 1, number: 1 }],
       });
     }
@@ -123,74 +116,60 @@ describe("lists", { skip: !local && "no local database" }, () => {
     await db.$disconnect();
   });
 
-  test("a new list keeps the order its titles were given in", async () => {
-    const groupId = `l1-${run}`;
+  test("a new group has no order of its own until it is reordered", async () => {
+    const groupId = `g1-${run}`;
     await save(alice, {
       type: "createGroup",
       groupId,
-      name: "Top",
-      itemIds: [mine[1], mine[0]],
-      kind: "list",
-    });
-    assert.deepEqual(await listOf(alice, groupId), {
-      ranked: true,
-      order: [mine[1], mine[0]],
-    });
-    // A plain group has no list entry.
-    const plain = `p1-${run}`;
-    await save(alice, {
-      type: "createGroup",
-      groupId: plain,
       name: "Plain",
-      itemIds: [mine[0]],
+      itemIds: [mine[1], mine[0]],
     });
-    assert.equal((await load(alice)).lists[plain], undefined);
+    assert.equal(await listOf(alice, groupId), undefined);
     await save(alice, {
-      type: "removeFromGroup",
-      groupId: plain,
-      itemIds: [mine[0]],
-    });
-    await save(alice, {
-      type: "removeFromGroup",
+      type: "reorderGroup",
       groupId,
       itemIds: [mine[0], mine[1]],
     });
+    assert.deepEqual(await listOf(alice, groupId), {
+      ranked: false,
+      order: [mine[0], mine[1]],
+    });
+    await save(alice, { type: "removeFromGroup", groupId, itemIds: mine });
   });
 
-  test("added titles join at the end; ones already there stay put", async () => {
-    const groupId = `l2-${run}`;
+  test("once ordered, added titles join at the end; ones there stay put", async () => {
+    const groupId = `g2-${run}`;
     await save(alice, {
       type: "createGroup",
       groupId,
       name: "Add",
-      itemIds: [mine[1]],
-      kind: "list",
-      ranked: false,
+      itemIds: [found[0]],
+    });
+    await save(alice, {
+      type: "reorderGroup",
+      groupId,
+      itemIds: [found[0]],
     });
     await save(alice, {
       type: "addToGroup",
       groupId,
-      itemIds: [mine[0], mine[1]],
+      itemIds: [mine[0], found[0]],
     });
-    assert.deepEqual(await listOf(alice, groupId), {
-      ranked: false,
-      order: [mine[1], mine[0]],
-    });
+    assert.deepEqual((await listOf(alice, groupId)).order, [found[0], mine[0]]);
     await save(alice, {
       type: "removeFromGroup",
       groupId,
-      itemIds: mine,
+      itemIds: [found[0], mine[0]],
     });
   });
 
   test("reordering moves the named titles to the front", async () => {
-    const groupId = `l3-${run}`;
+    const groupId = `g3-${run}`;
     await save(alice, {
       type: "createGroup",
       groupId,
       name: "Move",
       itemIds: [found[0], found[1], found[2]],
-      kind: "list",
     });
     await save(alice, {
       type: "reorderGroup",
@@ -214,10 +193,13 @@ describe("lists", { skip: !local && "no local database" }, () => {
     ]);
   });
 
-  test("reordering refuses strangers, non-members and plain groups", async () => {
-    const groupId = `l3-${run}`;
+  test("reordering refuses strangers and non-members", async () => {
+    const groupId = `g3-${run}`;
     await assert.rejects(
       save(bob, { type: "reorderGroup", groupId, itemIds: [found[2]] }),
+    );
+    await assert.rejects(
+      save(bob, { type: "setGroupRanked", groupId, ranked: true }),
     );
     await assert.rejects(
       save(alice, { type: "reorderGroup", groupId, itemIds: [mine[0]] }),
@@ -229,113 +211,73 @@ describe("lists", { skip: !local && "no local database" }, () => {
         itemIds: [found[2], found[2]],
       }),
     );
-    const plain = `p2-${run}`;
-    await save(alice, {
-      type: "createGroup",
-      groupId: plain,
-      name: "Plain two",
-      itemIds: [mine[0]],
-    });
-    await assert.rejects(
-      save(alice, { type: "reorderGroup", groupId: plain, itemIds: [mine[0]] }),
-    );
-    await assert.rejects(
-      save(bob, { type: "setGroupKind", groupId: plain, kind: "list" }),
-    );
-    await save(alice, {
-      type: "removeFromGroup",
-      groupId: plain,
-      itemIds: [mine[0]],
-    });
   });
 
   test("the data sent is checked", () => {
     assert.throws(() =>
-      parse({ type: "setGroupKind", groupId: "g", kind: "playlist" }),
-    );
-    assert.throws(() =>
-      parse({
-        type: "createGroup",
-        groupId: "g",
-        name: "n",
-        itemIds: [],
-        kind: 1,
-      }),
-    );
-    assert.throws(() =>
       parse({ type: "reorderGroup", groupId: "g", itemIds: "x" }),
     );
     assert.throws(() =>
-      parse({
-        type: "setGroupKind",
-        groupId: "g",
-        kind: "list",
-        ranked: "yes",
-      }),
+      parse({ type: "setGroupRanked", groupId: "g", ranked: "yes" }),
     );
+    assert.throws(() => parse({ type: "setGroupRanked", groupId: "g" }));
   });
 
-  test("a group can become a list and back; the places go with it", async () => {
-    const groupId = `l4-${run}`;
+  test("rank numbers can be switched on and off", async () => {
+    const groupId = `g3-${run}`;
+    await save(alice, { type: "setGroupRanked", groupId, ranked: true });
+    assert.equal((await listOf(alice, groupId)).ranked, true);
+    await save(alice, { type: "setGroupRanked", groupId, ranked: false });
+    assert.equal((await listOf(alice, groupId)).ranked, false);
+  });
+
+  test("numbering alone is remembered, with no order of its own", async () => {
+    const groupId = `g4-${run}`;
     await save(alice, {
       type: "createGroup",
       groupId,
-      name: "Turn",
-      itemIds: [mine[0]],
+      name: "Numbered",
+      itemIds: [mine[0], mine[1]],
     });
-    await save(alice, { type: "addToGroup", groupId, itemIds: [mine[1]] });
-    await save(alice, { type: "setGroupKind", groupId, kind: "list" });
-    // In the order they were added.
-    assert.deepEqual((await listOf(alice, groupId)).order, [mine[0], mine[1]]);
-    await save(alice, {
-      type: "reorderGroup",
-      groupId,
-      itemIds: [mine[1]],
-    });
-    assert.deepEqual((await listOf(alice, groupId)).order, [mine[1], mine[0]]);
-    await save(alice, {
-      type: "setGroupKind",
-      groupId,
-      kind: "list",
-      ranked: false,
-    });
-    assert.equal((await listOf(alice, groupId)).ranked, false);
-    await save(alice, { type: "setGroupKind", groupId, kind: "group" });
-    assert.equal((await load(alice)).lists[groupId], undefined);
-    const places = await db.groupMembership.findMany({ where: { groupId } });
-    assert.ok(places.every((row) => row.position === null));
+    await save(alice, { type: "setGroupRanked", groupId, ranked: true });
+    assert.deepEqual(await listOf(alice, groupId), { ranked: true, order: [] });
+    await save(alice, { type: "setGroupRanked", groupId, ranked: false });
+    assert.equal(await listOf(alice, groupId), undefined);
     await save(alice, { type: "removeFromGroup", groupId, itemIds: mine });
   });
 
-  test("a shared list shows, and imports, in its order", async () => {
-    const groupId = `l5-${run}`;
+  test("a shared group shows, and imports, in its order", async () => {
+    const groupId = `g5-${run}`;
     await save(alice, {
       type: "createGroup",
       groupId,
       name: "Shared picks",
-      itemIds: [found[1], found[2], found[0]],
-      kind: "list",
-      ranked: false,
+      itemIds: [found[0], found[1], found[2]],
     });
+    await save(alice, {
+      type: "reorderGroup",
+      groupId,
+      itemIds: [found[1], found[2], found[0]],
+    });
+    await save(alice, { type: "setGroupRanked", groupId, ranked: true });
     await save(alice, { type: "shareGroup", groupId });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
     const shared = await loadShared(token, bob);
-    assert.equal(shared?.kind, "list");
-    assert.equal(shared?.ranked, false);
+    assert.equal(shared?.ranked, true);
     assert.deepEqual(
       shared?.titles.map((title) => title.title),
-      ["List Show 1", "List Show 2", "List Show 0"],
+      ["Order Show 1", "Order Show 2", "Order Show 0"],
     );
 
     const result = await importGroup(carol, token);
     assert.ok(result.ok);
-    const copy = (await load(carol)).lists[result.groupId];
-    assert.equal(copy.ranked, false);
+    const copy = (await load(carol)).orders[result.groupId];
+    assert.equal(copy.ranked, true);
     const names = (await load(carol)).items;
     assert.deepEqual(
       copy.order.map((id) => names.find((item) => item.id === id)?.title),
-      ["List Show 1", "List Show 2", "List Show 0"],
+      ["Order Show 1", "Order Show 2", "Order Show 0"],
     );
     // The copy is her own: moving titles in it leaves the original alone.
     await save(carol, {
@@ -350,8 +292,8 @@ describe("lists", { skip: !local && "no local database" }, () => {
     ]);
   });
 
-  test("a plain group shared and imported stays plain", async () => {
-    const groupId = `p3-${run}`;
+  test("a group never ordered shares and imports without an order", async () => {
+    const groupId = `g6-${run}`;
     await save(alice, {
       type: "createGroup",
       groupId,
@@ -361,9 +303,9 @@ describe("lists", { skip: !local && "no local database" }, () => {
     await save(alice, { type: "shareGroup", groupId });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
-    assert.equal((await loadShared(token, bob))?.kind, "group");
+    assert.equal((await loadShared(token, bob))?.ranked, false);
     const result = await importGroup(bob, token);
     assert.ok(result.ok);
-    assert.equal((await load(bob)).lists[result.groupId], undefined);
+    assert.equal((await load(bob)).orders[result.groupId], undefined);
   });
 });

@@ -23,7 +23,6 @@ import {
 import type { Groups } from "@/lib/group";
 import { newId } from "@/lib/ids";
 import type { LibraryData, LibraryOp } from "@/lib/libraryOps";
-import type { GroupKind } from "@/lib/listOrder";
 import { groupsOf, inGroup, withGroups } from "@/lib/membership";
 import type {
   Entry,
@@ -83,17 +82,13 @@ interface LibraryContextValue {
   removeItems: (itemIds: string[]) => void;
   groups: Groups;
   /** Returns the new group's id. */
-  createGroup: (
-    name: string,
-    itemIds: string[],
-    options?: { kind?: GroupKind; ranked?: boolean },
-  ) => string;
-  /** Each list's order (title ids) and whether it is ranked, by group id. */
-  lists: LibraryData["lists"];
-  /** Puts a list's titles in this order (every title of it). */
-  reorderList: (groupId: string, itemIds: string[]) => void;
-  /** Turns a group into a list or back; `ranked` is for a list. */
-  setGroupKind: (groupId: string, kind: GroupKind, ranked?: boolean) => void;
+  createGroup: (name: string, itemIds: string[]) => string;
+  /** The groups with an order of their own, or numbered, by group id. */
+  orders: LibraryData["orders"];
+  /** Puts a group's titles in this order (every title of it). */
+  reorderGroup: (groupId: string, itemIds: string[]) => void;
+  /** Shows or hides the rank numbers on a group's titles. */
+  setGroupRanked: (groupId: string, ranked: boolean) => void;
   addToGroup: (groupId: string, itemIds: string[]) => void;
   removeFromGroup: (groupId: string, itemId: string) => void;
   renameGroup: (groupId: string, name: string) => void;
@@ -185,7 +180,7 @@ export function LibraryProvider({
   const [held, setHeld] = useState(initial.held);
   const [sharingBlocked, setSharingBlocked] = useState(initial.sharingBlocked);
   const [isAdmin, setIsAdmin] = useState(initial.isAdmin);
-  const [lists, setLists] = useState(initial.lists);
+  const [orders, setOrders] = useState(initial.orders);
   // Before anything below draws: the tours read this when they mount.
   useState(() => initTours(initial.tours));
   const [sharingEntries, setSharingEntries] = useState(
@@ -216,7 +211,7 @@ export function LibraryProvider({
     setHeld(data.held);
     setSharingBlocked(data.sharingBlocked);
     setIsAdmin(data.isAdmin);
-    setLists(data.lists);
+    setOrders(data.orders);
     initTours(data.tours);
     setRelinkable(new Set(data.relinkable));
     setFollowers(data.followers);
@@ -591,76 +586,57 @@ export function LibraryProvider({
 
   const addToGroup = (groupId: string, itemIds: string[]) => {
     joinGroup(groupId, itemIds);
-    // A list takes new titles at its end.
-    setLists((current) => {
-      const list = current[groupId];
-      if (!list) return current;
-      const fresh = itemIds.filter((id) => !list.order.includes(id));
+    // A group that has an order takes new titles at its end.
+    setOrders((current) => {
+      const own = current[groupId];
+      if (!own?.order.length) return current;
+      const fresh = [...new Set(itemIds)].filter(
+        (id) => !own.order.includes(id),
+      );
       return {
         ...current,
-        [groupId]: { ...list, order: [...list.order, ...fresh] },
+        [groupId]: { ...own, order: [...own.order, ...fresh] },
       };
     });
     send({ type: "addToGroup", groupId, itemIds });
   };
 
-  const createGroup = (
-    name: string,
-    itemIds: string[],
-    options: { kind?: GroupKind; ranked?: boolean } = {},
-  ) => {
+  const createGroup = (name: string, itemIds: string[]) => {
     const groupId = newId();
-    const { kind = "group", ranked } = options;
     setGroups((current) => ({ ...current, [groupId]: name }));
-    if (kind === "list") {
-      setLists((current) => ({
-        ...current,
-        [groupId]: { ranked: ranked ?? true, order: [...new Set(itemIds)] },
-      }));
-    }
     joinGroup(groupId, itemIds);
-    send({ type: "createGroup", groupId, name, itemIds, kind, ranked });
+    send({ type: "createGroup", groupId, name, itemIds });
     return groupId;
   };
 
-  const reorderList = (groupId: string, itemIds: string[]) => {
-    setLists((current) =>
-      current[groupId]
-        ? { ...current, [groupId]: { ...current[groupId], order: itemIds } }
-        : current,
-    );
+  const reorderGroup = (groupId: string, itemIds: string[]) => {
+    setOrders((current) => ({
+      ...current,
+      [groupId]: { ranked: current[groupId]?.ranked ?? false, order: itemIds },
+    }));
     send({ type: "reorderGroup", groupId, itemIds });
   };
 
-  const setGroupKind = (groupId: string, kind: GroupKind, ranked?: boolean) => {
-    setLists((current) => {
+  const setGroupRanked = (groupId: string, ranked: boolean) => {
+    setOrders((current) => {
       const next = { ...current };
-      if (kind === "group") delete next[groupId];
-      else {
-        next[groupId] = {
-          ranked: ranked ?? current[groupId]?.ranked ?? true,
-          // Titles keep the order they were added in until moved.
-          order:
-            current[groupId]?.order ??
-            library
-              .filter((item) => inGroup(item, groupId))
-              .map((item) => item.id),
-        };
-      }
+      const order = current[groupId]?.order ?? [];
+      if (!ranked && !order.length) delete next[groupId];
+      else next[groupId] = { ranked, order };
       return next;
     });
-    send({ type: "setGroupKind", groupId, kind, ranked });
+    send({ type: "setGroupRanked", groupId, ranked });
   };
 
   // Takes the title out of this group only.
   const leaveGroup = (groupId: string, itemIds: string[]) => {
-    setLists((current) => {
-      const list = current[groupId];
-      if (!list) return current;
-      const order = list.order.filter((id) => !itemIds.includes(id));
+    setOrders((current) => {
+      const own = current[groupId];
+      if (!own?.order.length) return current;
+      const order = own.order.filter((id) => !itemIds.includes(id));
       const next = { ...current };
       // A group with no titles is gone, as the server tidies it.
-      if (order.length) next[groupId] = { ...list, order };
+      if (order.length) next[groupId] = { ...own, order };
       else delete next[groupId];
       return next;
     });
@@ -804,9 +780,9 @@ export function LibraryProvider({
         removeItems,
         groups,
         createGroup,
-        lists,
-        reorderList,
-        setGroupKind,
+        orders,
+        reorderGroup,
+        setGroupRanked,
         addToGroup,
         reload: refresh,
         removeFromGroup,

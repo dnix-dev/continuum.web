@@ -29,9 +29,8 @@ const CARD = "rounded-[20px] bg-surface px-4 py-4 sm:px-5 sm:py-[18px]";
  * Yours to write; a copy that still follows its creator shows theirs instead.
  */
 export function GroupDescription({ id }: { id: string }) {
-  const { descriptions, describeGroup, updatable, follows, lists } =
-    useLibrary();
-  const noun = lists[id] ? "list" : "group";
+  const { descriptions, describeGroup, updatable, follows } = useLibrary();
+  const noun = "group";
   const text = descriptions[id] ?? "";
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");

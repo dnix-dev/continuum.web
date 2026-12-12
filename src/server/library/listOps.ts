@@ -1,4 +1,4 @@
-// A list is a group whose titles have a place. These keep those places.
+// A group's titles can have places, once it is reordered. These keep them.
 import type { Prisma } from "@/generated/prisma/client";
 import { inListOrder, type Placed } from "@/lib/listOrder";
 import type { Tx } from "./context";
@@ -30,28 +30,25 @@ export async function placeAll(tx: Tx, groupId: string, itemIds: string[]) {
 }
 
 /**
- * Puts titles in a group. In a list, the ones not in it yet go at the end, in
- * the order given; ones it holds already stay where they are.
+ * Puts titles in a group. Once the group has an order, the ones not in it yet
+ * go at the end, in the order given; ones it holds already stay where they
+ * are. Before that, they are simply added.
  */
-export async function addMembers(
-  tx: Tx,
-  group: { id: string; kind: string },
-  itemIds: string[],
-) {
-  if (group.kind !== "list") {
+export async function addMembers(tx: Tx, groupId: string, itemIds: string[]) {
+  const members = await membersOf(tx, groupId);
+  if (!members.some((member) => member.position !== null)) {
     await tx.groupMembership.createMany({
-      data: itemIds.map((itemId) => ({ groupId: group.id, itemId })),
+      data: itemIds.map((itemId) => ({ groupId, itemId })),
       skipDuplicates: true,
     });
     return;
   }
-  const members = await membersOf(tx, group.id);
   const have = new Set(members.map((member) => member.itemId));
   const last = Math.max(0, ...members.map((member) => member.position ?? 0));
   const fresh = [...new Set(itemIds)].filter((id) => !have.has(id));
   await tx.groupMembership.createMany({
     data: fresh.map((itemId, index) => ({
-      groupId: group.id,
+      groupId,
       itemId,
       position: last + index + 1,
     })),

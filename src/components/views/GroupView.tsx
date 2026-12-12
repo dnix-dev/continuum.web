@@ -6,7 +6,6 @@ import { useState } from "react";
 import { ReorderList } from "@/components/group/ReorderList";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupTour } from "@/components/tour/GroupTour";
-import { ListTour } from "@/components/tour/ListTour";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupTitleCard } from "@/components/group/GroupTitleCard";
 import { GroupTitleRow } from "@/components/group/GroupTitleRow";
@@ -29,8 +28,14 @@ import { CountBadge } from "@/components/ui/CountBadge";
 import type { Entry } from "@/types/media";
 
 export function GroupView({ id }: { id: string }) {
-  const { library, groups, lists, reorderList, removeFromGroup, removeItems } =
-    useLibrary();
+  const {
+    library,
+    groups,
+    orders,
+    reorderGroup,
+    removeFromGroup,
+    removeItems,
+  } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
   const quick = useQuickMark();
@@ -40,34 +45,31 @@ export function GroupView({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [layout] = useLayoutChoice("group");
-  // Putting a list's titles in order, from the button above them.
+  // Putting the group's titles in order, from the button above them.
   const [reordering, setReordering] = useState(false);
   const rangePick = useRangePick(selecting);
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
 
-  const list = lists[id];
-  // A list is in the order its maker chose, with any title it hasn't placed
-  // yet at the end. A group is the titles you watch first, then those you read.
-  const placed = list
+  const own = orders[id];
+  // The titles you watch first, then those you read, unless the group has an
+  // order of its own: then the titles it places come first, as placed.
+  const usual = Object.keys(ACTIONS).flatMap((action) =>
+    members.filter((item) => typeInfo(item.type).action === action),
+  );
+  const ordered = own?.order.length
     ? [
-        ...list.order.flatMap((itemId) =>
+        ...own.order.flatMap((itemId) =>
           members.filter((item) => item.id === itemId),
         ),
-        ...members.filter((item) => !list.order.includes(item.id)),
+        ...usual.filter((item) => !own.order.includes(item.id)),
       ]
-    : [];
-  const ordered = list
-    ? placed
-    : Object.keys(ACTIONS).flatMap((action) =>
-        members.filter((item) => typeInfo(item.type).action === action),
-      );
-  // In a group, the first title not yet done is the one up next. A list's
-  // titles aren't one story, so none is.
-  const upNextId = list
-    ? undefined
-    : ordered.find((item) => statusOf(item.entries) !== "done")?.id;
+    : usual;
+  // The first title not yet done is the one up next.
+  const upNextId = ordered.find(
+    (item) => statusOf(item.entries) !== "done",
+  )?.id;
 
   const toggle = (itemId: string) => {
     const order = ordered.map((item) => item.id);
@@ -135,7 +137,7 @@ export function GroupView({ id }: { id: string }) {
     // Below 1024px there is room under the last title, so it clears the
     // back-to-top button and the browser's bar.
     <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
-      {list ? <ListTour /> : <GroupTour id={id} />}
+      <GroupTour id={id} />
       <Locked locked={selecting || reordering}>
         <GroupHeader
           id={id}
@@ -211,10 +213,10 @@ export function GroupView({ id }: { id: string }) {
             !selecting && "-mt-2 min-[720px]:-mt-3",
           )}
         >
-          {list && members.length > 1 && (
+          {members.length > 1 && (
             <Button
               variant="soft"
-              data-tour="list-reorder"
+              data-tour="group-reorder"
               className="mr-auto min-h-10 px-3.5 text-sm"
               aria-pressed={reordering}
               onClick={() => setReordering((now) => !now)}
@@ -229,11 +231,11 @@ export function GroupView({ id }: { id: string }) {
           )}
           {!reordering && <LayoutToggle name="group" />}
         </Locked>
-        {reordering && list ? (
+        {reordering ? (
           <ReorderList
             items={ordered}
-            ranked={list.ranked}
-            onReorder={(ids) => reorderList(id, ids)}
+            ranked={own?.ranked ?? false}
+            onReorder={(ids) => reorderGroup(id, ids)}
           />
         ) : (
           <ul
@@ -258,7 +260,7 @@ export function GroupView({ id }: { id: string }) {
                   showView({ name: "media", id: item.id, from: id }),
                 onMarkNext: (entry: Entry) => quick.mark(item, entry),
                 selection,
-                rank: list?.ranked ? index + 1 : undefined,
+                rank: own?.ranked ? index + 1 : undefined,
               };
               return (
                 <li

@@ -1,24 +1,28 @@
 "use client";
 
 import { inGroup } from "@/lib/membership";
-import { useState, type FormEvent, type RefObject } from "react";
+import { useRef, useState, type FormEvent, type RefObject } from "react";
+import { CloseIcon } from "@/components/ui/icons";
 import {
   GroupPicker as TitleList,
   type PickerRow,
 } from "@/components/group/GroupPicker";
-import { KindChoice } from "@/components/group/KindChoice";
 import { PickerTour } from "@/components/tour/PickerTour";
+import { Marquee } from "@/components/ui/Marquee";
 import { Button } from "@/components/ui/Button";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
-import type { GroupKind } from "@/lib/listOrder";
 import type { MediaItem } from "@/types/media";
 
 // The footer's buttons stay on one line and take a smaller size from 640px up,
 // where the three of them share a row.
 const FOOTER_BUTTON =
   "font-semibold whitespace-nowrap sm:px-3.5 sm:text-[13px]";
+
+/** What the name field suggests while it is empty: it slides when too long. */
+const EXAMPLE =
+  "e.g. Attack on Titan, Top 10 Horror Movies, or My Favorite Movies of All Time";
 
 /**
  * Puts this title in an existing group, or starts a new group with just this
@@ -35,14 +39,13 @@ export function GroupPicker({
   /** Where focus goes once the dialog closes. */
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
-  const { library, groups, lists, addToGroup, createGroup } = useLibrary();
+  const { library, groups, addToGroup, createGroup } = useLibrary();
   const [layout, setLayout] = useLayoutChoice("picker");
   const [chosen, setChosen] = useState<string[]>([]);
-  // Naming a new group: starts as this title's name, to keep or change.
+  // Naming a new group: left empty for the person to name, with examples shown.
   const [naming, setNaming] = useState(false);
-  const [name, setName] = useState(item.title);
-  const [kind, setKind] = useState<GroupKind>("group");
-  const [ranked, setRanked] = useState(true);
+  const [name, setName] = useState("");
+  const field = useRef<HTMLInputElement>(null);
   const toggle = (id: string) =>
     setChosen((current) =>
       current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
@@ -60,7 +63,7 @@ export function GroupPicker({
     .map((group) => ({
       id: group.id,
       title: group.name,
-      meta: `${lists[group.id] ? "List" : "Group"} · ${group.members.length} ${group.members.length === 1 ? "title" : "titles"}`,
+      meta: `Group · ${group.members.length} ${group.members.length === 1 ? "title" : "titles"}`,
       posterUrl: group.members[0].posterUrl,
       covers: group.members,
       inGroup: false,
@@ -76,15 +79,16 @@ export function GroupPicker({
 
   const create = (event?: FormEvent) => {
     event?.preventDefault();
-    createGroup(name.trim() || item.title, [item.id], { kind, ranked });
+    if (!name.trim()) return;
+    createGroup(name.trim(), [item.id]);
     onClose();
   };
 
   if (naming) {
     return (
       <Modal
-        title={kind === "list" ? "New list" : "New group"}
-        description={`${kind === "list" ? "A list" : "A group"} that starts with ${item.title}.`}
+        title="New group"
+        description="Keep related titles together."
         size="md"
         onClose={onClose}
         finalFocus={returnFocus}
@@ -99,32 +103,62 @@ export function GroupPicker({
             </Button>
             <Button
               className={`${MODAL_BUTTON} ${FOOTER_BUTTON}`}
+              disabled={!name.trim()}
               onClick={() => create()}
             >
-              {kind === "list" ? "Create list" : "Create group"}
+              Create group
             </Button>
           </>
         }
       >
         <form onSubmit={create}>
           <label className="flex flex-col gap-2 text-sm font-semibold text-primary">
-            {kind === "list" ? "List name" : "Group name"}
-            <input
-              autoFocus
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              onFocus={(event) => event.target.select()}
-              maxLength={120}
-              placeholder={item.title}
-              className="h-12 rounded-[12px] bg-hover px-3.5 text-[14.5px] font-normal text-primary outline-none placeholder:text-muted focus-visible:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] max-lg:text-base"
-            />
+            Group name
+            <span className="relative block">
+              <input
+                ref={field}
+                autoFocus
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={120}
+                className="h-12 w-full rounded-[12px] bg-hover pr-11 pl-3.5 text-[14.5px] font-normal text-primary outline-none placeholder:text-muted focus-visible:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] max-lg:text-base"
+              />
+              {name && (
+                <button
+                  type="button"
+                  aria-label="Clear the name"
+                  onClick={() => {
+                    setName("");
+                    field.current?.focus();
+                  }}
+                  className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-selected text-secondary transition-colors duration-150 outline-none hover:bg-border hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] max-lg:size-7 [&_svg]:size-3"
+                >
+                  <CloseIcon />
+                </button>
+              )}
+              {!name && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-3.5 left-3.5 flex items-center text-[14.5px] font-normal text-muted max-lg:text-base"
+                >
+                  <Marquee className="w-full">{EXAMPLE}</Marquee>
+                </span>
+              )}
+            </span>
           </label>
-          <KindChoice
-            kind={kind}
-            onKind={setKind}
-            ranked={ranked}
-            onRanked={setRanked}
-          />
+          {name !== item.title && (
+            <button
+              type="button"
+              onClick={() => setName(item.title)}
+              className="mt-2 rounded-sm text-[13px] font-semibold text-accent-hover outline-none hover:underline focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+            >
+              Use the title&apos;s name instead
+            </button>
+          )}
+          <p className="mt-2.5 text-[13px] leading-[1.45] text-secondary">
+            Once it&apos;s made, you can share it, so others can add the whole
+            group to their own library.
+          </p>
         </form>
       </Modal>
     );
@@ -137,7 +171,7 @@ export function GroupPicker({
       size="xl"
       onClose={onClose}
       finalFocus={returnFocus}
-      // A group of just this title, named here or kept as the title's name.
+      // A group of just this title, named here.
       footerStart={
         <Button
           variant="soft"

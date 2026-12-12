@@ -56,7 +56,7 @@ export function AppPreview({ titles }: { titles: TrendingTitle[] }) {
             held: {},
             sharingBlocked: false,
             isAdmin: false,
-            lists: {},
+            orders: {},
             tours: { done: [], off: [] },
             relinkable: [],
             followers: {},

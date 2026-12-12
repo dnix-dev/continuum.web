@@ -20,7 +20,6 @@ import { TitleMenu } from "@/components/media/TitleMenu";
 import {
   BarsIcon,
   LinkIcon,
-  ListIcon,
   SelectBoxIcon,
   TrashIcon,
   UnlinkIcon,
@@ -46,8 +45,8 @@ export function GroupHeader({
 }) {
   const {
     renameGroup,
-    lists,
-    setGroupKind,
+    orders,
+    setGroupRanked,
     dissolveGroup,
     removeItems,
     updatable,
@@ -58,7 +57,7 @@ export function GroupHeader({
     reload,
   } = useLibrary();
   const { showView } = useView();
-  const list = lists[id];
+  const ranked = orders[id]?.ranked ?? false;
   const { show: toast } = useToast();
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -165,7 +164,7 @@ export function GroupHeader({
           className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between"
         >
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
-            {list ? "List" : "Group"}
+            Group
           </p>
           <EditableTitle
             name={name}
@@ -183,7 +182,6 @@ export function GroupHeader({
           <p className="hidden min-w-0 text-[14.5px] text-secondary min-[720px]:block">
             <Marquee>{summary}</Marquee>
           </p>
-          {list && members.length > 0 && <ListProgress members={members} />}
         </div>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
           <GroupUpdates groupId={id} onUnlink={() => setOpen("unlink")} />
@@ -205,21 +203,10 @@ export function GroupHeader({
                   onSelect: onToggleSelecting,
                 },
                 {
-                  icon: <ListIcon />,
-                  label: list ? "Make it a group" : "Make it a list",
-                  onSelect: () => setGroupKind(id, list ? "group" : "list"),
+                  icon: <BarsIcon />,
+                  label: ranked ? "Hide rank numbers" : "Show rank numbers",
+                  onSelect: () => setGroupRanked(id, !ranked),
                 },
-                ...(list
-                  ? [
-                      {
-                        icon: <BarsIcon />,
-                        label: list.ranked
-                          ? "Hide rank numbers"
-                          : "Show rank numbers",
-                        onSelect: () => setGroupKind(id, "list", !list.ranked),
-                      },
-                    ]
-                  : []),
                 ...(updatable.has(id)
                   ? [
                       {
@@ -329,35 +316,5 @@ export function GroupHeader({
         />
       )}
     </div>
-  );
-}
-
-/** How far through a list you are: finished titles, and a thin bar. */
-function ListProgress({ members }: { members: MediaItem[] }) {
-  const done = members.filter(
-    (item) => statusOf(item.entries) === "done",
-  ).length;
-  return (
-    <p
-      data-tour="list-progress"
-      className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-secondary"
-    >
-      <span
-        role="progressbar"
-        aria-label={`${done} of ${members.length} finished`}
-        aria-valuemin={0}
-        aria-valuemax={members.length}
-        aria-valuenow={done}
-        className="block h-1.5 w-28 overflow-hidden rounded-[3px] bg-border"
-      >
-        <span
-          className="block h-full rounded-[3px] bg-accent"
-          style={{ width: `${(done / members.length) * 100}%` }}
-        />
-      </span>
-      <span className="whitespace-nowrap">
-        <b className="text-primary">{done}</b> of {members.length} finished
-      </span>
-    </p>
   );
 }

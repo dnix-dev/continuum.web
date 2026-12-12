@@ -106,11 +106,21 @@ export async function importSharedGroup(
           groupId,
           name: group.name,
           itemIds,
-          // A list arrives in the creator's order.
-          kind: group.kind,
-          ranked: group.ranked,
         }),
       );
+      // It arrives in the creator's order, and numbered if theirs is.
+      if (group.memberships.some((member) => member.position !== null)) {
+        await applyOp(
+          userId,
+          parseOp({ type: "reorderGroup", groupId, itemIds }),
+        );
+      }
+      if (group.ranked) {
+        await applyOp(
+          userId,
+          parseOp({ type: "setGroupRanked", groupId, ranked: true }),
+        );
+      }
     }
     if (follow) {
       await db.group.updateMany({

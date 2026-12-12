@@ -26,7 +26,7 @@ const STEP =
   "flex size-10 items-center justify-center rounded-[12px] bg-hover text-secondary outline-none transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected hover:text-primary focus-visible:shadow-(--shadow-field-focus) disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-[18px]";
 
 /**
- * A list's titles as short rows to put in order: drag the handle, or use the
+ * A group's titles as short rows to put in order: drag the handle, or use the
  * arrow buttons or the arrow keys on the handle. Each move is kept at once.
  */
 export function ReorderList({
@@ -34,7 +34,7 @@ export function ReorderList({
   ranked,
   onReorder,
 }: {
-  /** In the list's current order. */
+  /** In the group's current order. */
   items: MediaItem[];
   ranked: boolean;
   onReorder: (itemIds: string[]) => void;

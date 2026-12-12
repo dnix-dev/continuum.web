@@ -121,7 +121,7 @@ export function SharedGroupView({
           titles={titles}
           mine={group.mine}
           drawn={layout}
-          numbered={group.kind === "list" && group.ranked}
+          numbered={group.ranked}
         />
       )}
 

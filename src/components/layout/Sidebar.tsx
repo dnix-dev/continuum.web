@@ -32,7 +32,7 @@ export function Sidebar({
 }) {
   const { view, showView } = useView();
   const goAdd = (words: string) => showView({ name: "search", query: words });
-  const { library, groups, lists } = useLibrary();
+  const { library, groups } = useLibrary();
   // Read once when it opens, so the list doesn't change under the reader.
   const [now] = useState(() => Date.now());
   // The two lists share about eleven rows. "Newly added" takes what it has, up
@@ -50,9 +50,6 @@ export function Sidebar({
   const { isOpen } = useSidebarSections();
   const showRecent = hasRecent && isOpen("recent");
   const showAdded = hasAdded && isOpen("added");
-  // Lists have a place of their own, so they are easy to find among the titles.
-  const hasLists = Object.keys(lists).length > 0;
-  const showLists = hasLists && isOpen("lists");
 
   const counts = {
     library: library.length,
@@ -145,22 +142,6 @@ export function Sidebar({
                 onAdd={goAdd}
               />
             )}
-            {showLists && (showRecent || showAdded) && (
-              <div
-                aria-hidden="true"
-                className="mx-auto my-1.5 h-px w-7 bg-border"
-              />
-            )}
-            {showLists && (
-              <LibraryList
-                bare
-                term=""
-                mode="lists"
-                collapsed
-                onNavigate={onClose}
-                onAdd={goAdd}
-              />
-            )}
           </>
         ) : (
           <>
@@ -192,17 +173,6 @@ export function Sidebar({
                   mode="added"
                   now={now}
                   limit={ADDED_ROWS}
-                  onNavigate={onClose}
-                  onAdd={goAdd}
-                />
-              </SidebarSection>
-            )}
-            {hasLists && (
-              <SidebarSection name="lists" label="Lists">
-                <LibraryList
-                  bare
-                  term=""
-                  mode="lists"
                   onNavigate={onClose}
                   onAdd={goAdd}
                 />
