@@ -297,6 +297,55 @@ export function startLibraryTour() {
   run(librarySteps(), LIBRARY_TOUR_KEY);
 }
 
+/** The Monthly page: shown the first time it opens. */
+export const MONTHLY_TOUR_KEY = "continuum-tour-monthly-done";
+
+function monthlySteps(): DriveStep[] {
+  const all = [
+    target("mon-month", {
+      title: "Pick a month",
+      description:
+        "Step through the months with the arrows, open the picker to jump to one, or press This month to come back.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("mon-totals", {
+      title: "The month at a glance",
+      description:
+        "How many titles you marked, and how many you watched or read.",
+      side: "bottom",
+      align: "end",
+    }),
+    target("mon-kind", {
+      title: "Watched or read",
+      description:
+        "Show everything you marked that month, or only what you watched or read.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("mon-view", {
+      title: "Sort and layout",
+      description:
+        "Change the order inside each day, and switch between a list and a grid.",
+      side: "bottom",
+      align: "end",
+    }),
+    target("mon-days", {
+      title: "Day by day",
+      description:
+        "What you marked on each day, newest first, with how many episodes or chapters you did that day.",
+      side: "top",
+      align: "center",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through the Monthly page, once. */
+export function startMonthlyTour() {
+  run(monthlySteps(), MONTHLY_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
