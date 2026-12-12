@@ -7,6 +7,7 @@ import type { LibraryData } from "@/lib/libraryOps";
 import { isMovieType } from "@/lib/entries";
 import { makeCustomType } from "@/lib/mediaTypes";
 import { db } from "@/server/db";
+import { loadTours } from "@/server/tours";
 import type { MediaItem, MediaType, TypeAction } from "@/types/media";
 import { mergeRows } from "./rows";
 
@@ -168,6 +169,7 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     select: { sharingBlocked: true, isAdmin: true },
   });
   return {
+    tours: await loadTours(userId),
     sharingBlocked: Boolean(account?.sharingBlocked),
     isAdmin: Boolean(account?.isAdmin),
     held: Object.fromEntries(

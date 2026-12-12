@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { fetchLibrary } from "@/app/app/actions";
+import { initTours } from "@/components/tour/tourState";
 import {
   buildCustomItem,
   defaultEntryTitle,
@@ -173,6 +174,8 @@ export function LibraryProvider({
   const [held, setHeld] = useState(initial.held);
   const [sharingBlocked, setSharingBlocked] = useState(initial.sharingBlocked);
   const [isAdmin, setIsAdmin] = useState(initial.isAdmin);
+  // Before anything below draws: the tours read this when they mount.
+  useState(() => initTours(initial.tours));
   const [sharingEntries, setSharingEntries] = useState(
     () => new Set(initial.sharingEntries),
   );
@@ -201,6 +204,7 @@ export function LibraryProvider({
     setHeld(data.held);
     setSharingBlocked(data.sharingBlocked);
     setIsAdmin(data.isAdmin);
+    initTours(data.tours);
     setRelinkable(new Set(data.relinkable));
     setFollowers(data.followers);
     setDismissed(new Set(data.dismissed));

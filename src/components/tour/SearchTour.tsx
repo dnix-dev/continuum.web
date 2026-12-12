@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { SEARCH_TOUR_KEY, TOUR_KEY } from "./startTour";
+import { tourPending, welcomeSettled } from "./tourState";
 
 /**
  * Shows the library search tour the first time the desktop search box is
@@ -19,15 +19,7 @@ export function SearchTour() {
         !box.contains(event.target)
       )
         return;
-      try {
-        if (
-          localStorage.getItem(SEARCH_TOUR_KEY) !== null ||
-          localStorage.getItem(TOUR_KEY) === null
-        )
-          return;
-      } catch {
-        return;
-      }
+      if (!tourPending("search") || !welcomeSettled()) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (document.querySelector("[aria-modal='true'], .driver-popover"))

@@ -34,6 +34,8 @@ export interface LibraryData {
   sharingBlocked: boolean;
   /** Shows the way to /admin; the page checks for itself. */
   isAdmin: boolean;
+  /** Tours this account has finished, and tours an admin has switched off. */
+  tours: { done: string[]; off: string[] };
   /**
    * What each group's creator says about it, by group id. A copy that still
    * follows its creator shows theirs; any other shows its own.

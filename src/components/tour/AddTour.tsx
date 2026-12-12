@@ -1,27 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { ADD_TOUR_KEY, TOUR_KEY } from "./startTour";
+import { useTourOnce } from "./useTourOnce";
 
-/**
- * Shows the Add page tour the first time that page opens. It waits for the
- * main tour, so the two never stack, and for any dialog to close.
- */
+/** The Add page tour, the first time that page opens. */
 export function AddTour() {
-  useEffect(() => {
-    let skip = true;
-    try {
-      skip =
-        localStorage.getItem(ADD_TOUR_KEY) !== null ||
-        localStorage.getItem(TOUR_KEY) === null;
-    } catch {}
-    if (skip) return;
-    const timer = window.setTimeout(() => {
-      if (document.querySelector("[aria-modal='true'], .driver-popover"))
-        return;
-      import("./startTour").then((tour) => tour.startAddTour());
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, []);
+  useTourOnce("add", 900, (tours) => tours.startAddTour());
   return null;
 }

@@ -1,26 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { TOUR_KEY } from "./startTour";
+import { carryOverTours } from "./tourState";
+import { useTourOnce } from "./useTourOnce";
 
 /**
- * Shows the tour once to someone new, a moment after the app opens: not when
- * it was seen already, when storage is blocked (it would show every visit), or
- * when something else (a dialog) is already open.
+ * Shows the tour once to a new account, a moment after the app opens: not when
+ * it was seen already (on any device), when an admin has switched it off, or
+ * when a dialog is already open.
  */
 export function FirstVisitTour() {
+  // What this device remembered from before accounts goes to the account.
   useEffect(() => {
-    let seen = true;
-    try {
-      seen = localStorage.getItem(TOUR_KEY) !== null;
-    } catch {}
-    if (seen) return;
-    const timer = window.setTimeout(() => {
-      if (document.querySelector("[aria-modal='true']")) return;
-      // Loaded now, so the tour costs nothing for everyone who has seen it.
-      import("./startTour").then((tour) => tour.startTour());
-    }, 1500);
-    return () => window.clearTimeout(timer);
+    void carryOverTours();
   }, []);
+  useTourOnce("welcome", 1500, (tours) => tours.startTour(), {
+    alone: true,
+    blockedBy: "[aria-modal='true']",
+  });
   return null;
 }

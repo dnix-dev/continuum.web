@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { AdminTours } from "@/components/admin/AdminTours";
 import { AdminGroups } from "@/components/admin/AdminGroups";
 import { AdminSearch } from "@/components/admin/AdminSearch";
 import { AdminTabs, TABS, type AdminTab } from "@/components/admin/AdminTabs";
@@ -16,6 +17,7 @@ import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
 import { adminId } from "@/server/admin/access";
 import { adminGroups, type ReportSort } from "@/server/admin/groups";
 import { adminUsers, blockedEmails } from "@/server/admin/users";
+import { db } from "@/server/db";
 
 export const metadata: Metadata = {
   title: "Admin · Continuum",
@@ -68,7 +70,9 @@ export default async function AdminPage({
         </div>
       </div>
       <AdminTabs current={current} reports={reported} />
-      {current === "emails" ? (
+      {current === "tours" ? (
+        <Tours />
+      ) : current === "emails" ? (
         <Emails query={query} page={Number(page)} />
       ) : (
         <>
@@ -94,6 +98,11 @@ export default async function AdminPage({
       )}
     </main>
   );
+}
+
+async function Tours() {
+  const off = await db.disabledTour.findMany({ select: { id: true } });
+  return <AdminTours off={off.map((row) => row.id)} />;
 }
 
 async function Emails({ query, page }: { query: string; page: number }) {

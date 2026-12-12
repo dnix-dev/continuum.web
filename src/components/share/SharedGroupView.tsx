@@ -24,10 +24,13 @@ export function SharedGroupView({
   token,
   group,
   layout,
+  tours,
 }: {
   token: string;
   group: SharedGroup;
   layout?: LibraryLayout;
+  /** What this account has finished, and what an admin switched off. */
+  tours: { done: string[]; off: string[] };
 }) {
   const { sharer, titles, imports } = group;
   const kinds = kindParts(
@@ -47,7 +50,7 @@ export function SharedGroupView({
         canAdd ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-5",
       )}
     >
-      <SharedTour />
+      <SharedTour state={tours} />
       {/* The way back sits at the right of the sharer's line, outside the card. */}
       <div className="flex items-center justify-between gap-3">
         <SharerLine

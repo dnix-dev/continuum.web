@@ -1,8 +1,10 @@
 import { driver, type DriveStep } from "driver.js";
 import "driver.js/dist/driver.css";
+import type { TourId } from "@/lib/tours";
+import { finishTour } from "./tourState";
 
-/** Set once the tour has been seen, or closed, on this device. */
-export const TOUR_KEY = "continuum-tour-done";
+/** Each tour is remembered once seen, or closed, on the account (src/lib/tours.ts). */
+export const TOUR_KEY = "welcome" satisfies TourId;
 
 const DESKTOP = "(min-width: 1024px)";
 
@@ -79,10 +81,10 @@ function target(
 }
 
 /** The group page: shown the first time a group is opened. */
-export const GROUP_TOUR_KEY = "continuum-tour-group-done";
+export const GROUP_TOUR_KEY = "group" satisfies TourId;
 
 /** A group copied from someone else: it can be kept in sync, or let go. */
-export const IMPORTED_TOUR_KEY = "continuum-tour-imported-done";
+export const IMPORTED_TOUR_KEY = "imported" satisfies TourId;
 
 function groupSteps(imported: boolean): DriveStep[] {
   const all: (DriveStep | null)[] = [
@@ -122,7 +124,7 @@ function groupSteps(imported: boolean): DriveStep[] {
 }
 
 /** The Add to group dialog: shown the first time it opens. */
-export const PICKER_TOUR_KEY = "continuum-tour-picker-done";
+export const PICKER_TOUR_KEY = "picker" satisfies TourId;
 
 function pickerSteps(): DriveStep[] {
   const all = [
@@ -156,7 +158,7 @@ export function startPickerTour() {
 }
 
 /** The Add page: shown the first time it opens. */
-export const ADD_TOUR_KEY = "continuum-tour-add-done";
+export const ADD_TOUR_KEY = "add" satisfies TourId;
 
 function addSteps(): DriveStep[] {
   const all = [
@@ -190,7 +192,7 @@ export function startAddTour() {
 }
 
 /** A TV series, anime or movie page: shown the first time one opens. */
-export const TITLE_TOUR_KEY = "continuum-tour-title-done";
+export const TITLE_TOUR_KEY = "title" satisfies TourId;
 
 export type TitleKind = "series" | "movie" | "reading";
 
@@ -256,7 +258,7 @@ export function startTitleTour(kind: TitleKind) {
 }
 
 /** The Library page: shown the first time it opens. */
-export const LIBRARY_TOUR_KEY = "continuum-tour-library-done";
+export const LIBRARY_TOUR_KEY = "library" satisfies TourId;
 
 function librarySteps(): DriveStep[] {
   const all = [
@@ -298,7 +300,7 @@ export function startLibraryTour() {
 }
 
 /** The Monthly page: shown the first time it opens. */
-export const MONTHLY_TOUR_KEY = "continuum-tour-monthly-done";
+export const MONTHLY_TOUR_KEY = "monthly" satisfies TourId;
 
 function monthlySteps(): DriveStep[] {
   const all = [
@@ -347,7 +349,7 @@ export function startMonthlyTour() {
 }
 
 /** The Categories page: shown the first time it opens. */
-export const CATEGORIES_TOUR_KEY = "continuum-tour-categories-done";
+export const CATEGORIES_TOUR_KEY = "categories" satisfies TourId;
 
 function categoriesSteps(): DriveStep[] {
   const all = [
@@ -383,7 +385,7 @@ export function startCategoriesTour() {
 }
 
 /** The Settings page: shown the first time it opens. */
-export const SETTINGS_TOUR_KEY = "continuum-tour-settings-done";
+export const SETTINGS_TOUR_KEY = "settings" satisfies TourId;
 
 function settingsSteps(): DriveStep[] {
   const all = [
@@ -425,7 +427,7 @@ export function startSettingsTour() {
 }
 
 /** The Home page, once there is something on it: shown the first time. */
-export const HOME_TOUR_KEY = "continuum-tour-home-done";
+export const HOME_TOUR_KEY = "home" satisfies TourId;
 
 function homeSteps(): DriveStep[] {
   const all = [
@@ -467,7 +469,7 @@ export function startHomeTour() {
 }
 
 /** The desktop library search box: shown the first time it is clicked into. */
-export const SEARCH_TOUR_KEY = "continuum-tour-search-done";
+export const SEARCH_TOUR_KEY = "search" satisfies TourId;
 
 function searchSteps(): DriveStep[] {
   const all = [
@@ -495,7 +497,7 @@ export function startSearchTour() {
 }
 
 /** A shared group's page, seen from a link: shown the first time. */
-export const SHARED_TOUR_KEY = "continuum-tour-shared-done";
+export const SHARED_TOUR_KEY = "shared" satisfies TourId;
 
 function sharedSteps(): DriveStep[] {
   const phone = !window.matchMedia("(min-width: 720px)").matches;
@@ -547,7 +549,7 @@ export function startGroupTour(imported = false) {
   run(groupSteps(imported), imported ? IMPORTED_TOUR_KEY : GROUP_TOUR_KEY);
 }
 
-function run(tourSteps: DriveStep[], key: string) {
+function run(tourSteps: DriveStep[], key: TourId) {
   if (!tourSteps.length) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tour = driver({
@@ -567,9 +569,7 @@ function run(tourSteps: DriveStep[], key: string) {
     animate: !reduced,
     smoothScroll: !reduced,
     onDestroyed: () => {
-      try {
-        localStorage.setItem(key, "1");
-      } catch {}
+      finishTour(key);
     },
   });
   tour.drive();

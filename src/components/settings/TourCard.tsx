@@ -2,40 +2,14 @@
 
 import { Button } from "@/components/ui/Button";
 import { InfoIcon } from "@/components/ui/icons";
-import {
-  GROUP_TOUR_KEY,
-  IMPORTED_TOUR_KEY,
-  PICKER_TOUR_KEY,
-  ADD_TOUR_KEY,
-  TITLE_TOUR_KEY,
-  LIBRARY_TOUR_KEY,
-  MONTHLY_TOUR_KEY,
-  CATEGORIES_TOUR_KEY,
-  SETTINGS_TOUR_KEY,
-  HOME_TOUR_KEY,
-  SEARCH_TOUR_KEY,
-  SHARED_TOUR_KEY,
-} from "@/components/tour/startTour";
+import { restartAllTours } from "@/components/tour/tourState";
 import { PANEL_ACTION } from "./card";
 import { PanelText, SettingsPanel } from "./SettingsPanel";
 
 /** Plays the first-visit tour again, and lets the group tips show once more. */
 export function TourCard() {
   const take = async () => {
-    try {
-      localStorage.removeItem(GROUP_TOUR_KEY);
-      localStorage.removeItem(IMPORTED_TOUR_KEY);
-      localStorage.removeItem(PICKER_TOUR_KEY);
-      localStorage.removeItem(ADD_TOUR_KEY);
-      localStorage.removeItem(TITLE_TOUR_KEY);
-      localStorage.removeItem(LIBRARY_TOUR_KEY);
-      localStorage.removeItem(MONTHLY_TOUR_KEY);
-      localStorage.removeItem(CATEGORIES_TOUR_KEY);
-      localStorage.removeItem(SETTINGS_TOUR_KEY);
-      localStorage.removeItem(HOME_TOUR_KEY);
-      localStorage.removeItem(SEARCH_TOUR_KEY);
-      localStorage.removeItem(SHARED_TOUR_KEY);
-    } catch {}
+    await restartAllTours();
     const tour = await import("@/components/tour/startTour");
     tour.startTour();
   };

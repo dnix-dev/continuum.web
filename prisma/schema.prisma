@@ -59,6 +59,8 @@ model User {
   isAdmin          Boolean  @default(false)
   /// Set by a moderator: this account can't share groups.
   sharingBlocked   Boolean  @default(false)
+  /// Tours this account has seen or closed, by id (see src/lib/tours.ts).
+  toursDone        String[] @default([])
   reports          GroupReport[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt
@@ -296,6 +298,12 @@ model Group {
   memberships GroupMembership[]
 
   @@index([userId])
+}
+
+/// A tour an admin has switched off for everyone. Tours are on unless listed.
+model DisabledTour {
+  id        String   @id
+  createdAt DateTime @default(now())
 }
 
 /// An address that may not sign up. Kept in lower case.

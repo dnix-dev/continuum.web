@@ -1,27 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
-import { PICKER_TOUR_KEY, TOUR_KEY } from "./startTour";
+import { useTourOnce } from "./useTourOnce";
 
 /**
- * Shows the Add to group tour the first time that dialog opens. Put inside the
- * dialog, so it goes when the dialog does. It waits for the main tour, so the
- * two never stack.
+ * The Add to group tour, the first time that dialog opens. Put inside the
+ * dialog, so it goes when the dialog does (which is why only an open tour
+ * rules it out).
  */
 export function PickerTour() {
-  useEffect(() => {
-    let skip = true;
-    try {
-      skip =
-        localStorage.getItem(PICKER_TOUR_KEY) !== null ||
-        localStorage.getItem(TOUR_KEY) === null;
-    } catch {}
-    if (skip) return;
-    const timer = window.setTimeout(() => {
-      if (document.querySelector(".driver-popover")) return;
-      import("./startTour").then((tour) => tour.startPickerTour());
-    }, 700);
-    return () => window.clearTimeout(timer);
-  }, []);
+  useTourOnce("picker", 700, (tours) => tours.startPickerTour(), {
+    blockedBy: ".driver-popover",
+  });
   return null;
 }
