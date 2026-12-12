@@ -382,6 +382,48 @@ export function startCategoriesTour() {
   run(categoriesSteps(), CATEGORIES_TOUR_KEY);
 }
 
+/** The Settings page: shown the first time it opens. */
+export const SETTINGS_TOUR_KEY = "continuum-tour-settings-done";
+
+function settingsSteps(): DriveStep[] {
+  const all = [
+    target("settings-appearance", {
+      title: "Appearance",
+      description:
+        "Light or dark, and an accent colour. They apply at once and are saved on this device.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("settings-shared-groups", {
+      title: "Shared groups",
+      description:
+        "Choose whether groups shared by other people show up when you add titles. Your own sharing isn't affected.",
+      side: "top",
+      align: "center",
+    }),
+    target("settings-backup", {
+      title: "Backup",
+      description:
+        "Download your titles, progress, notes and groups as a file, or add one back.",
+      side: "top",
+      align: "center",
+    }),
+    target("settings-account", {
+      title: "Your account",
+      description:
+        "Your name, photo and password. You can also delete your account from here.",
+      side: "top",
+      align: "center",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through the Settings page, once. */
+export function startSettingsTour() {
+  run(settingsSteps(), SETTINGS_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
