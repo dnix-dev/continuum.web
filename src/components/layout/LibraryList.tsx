@@ -1,7 +1,12 @@
 import { cn } from "@/lib/cn";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { libraryRows, newlyAddedRows, recentRows } from "@/lib/group";
+import {
+  groupMembers,
+  libraryRows,
+  newlyAddedRows,
+  recentRows,
+} from "@/lib/group";
 import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
@@ -28,9 +33,10 @@ export function LibraryList({
   limit?: number;
   /**
    * Which titles: every one; "recent", the ones you have marked something in,
-   * latest first; or "added", the ones you haven't marked yet, newest first.
+   * latest first; "added", the ones you haven't marked yet, newest first; or
+   * "lists", only your lists.
    */
-  mode?: "all" | "recent" | "added";
+  mode?: "all" | "recent" | "added" | "lists";
   /** The time, for "added" to tell what is recent. */
   now?: number;
   /**
@@ -39,7 +45,7 @@ export function LibraryList({
    */
   bare?: boolean;
 }) {
-  const { library, groups } = useLibrary();
+  const { library, groups, lists } = useLibrary();
   const { view, showView } = useView();
   // Matches are listed one by one, so a title inside a group can be found.
   const rows = term
@@ -51,6 +57,23 @@ export function LibraryList({
         all: () => libraryRows(library, groups),
         recent: () => recentRows(library, groups),
         added: () => newlyAddedRows(library, groups, now),
+        // Straight from the lists: a title in several groups shows in only
+        // one of them above, but every list is here.
+        lists: () =>
+          Object.keys(lists)
+            .filter((id) => groups[id])
+            .map((id) => ({
+              kind: "group" as const,
+              id,
+              name: groups[id],
+              members: groupMembers(library, id),
+            }))
+            .filter((row) => row.members.length)
+            .sort(
+              (a, b) =>
+                Math.max(...b.members.map((m) => m.updatedAt ?? 0)) -
+                Math.max(...a.members.map((m) => m.updatedAt ?? 0)),
+            ),
       }
         [mode]()
         .slice(0, limit);
@@ -89,7 +112,7 @@ export function LibraryList({
               }
             : {
                 title: row.name,
-                detail: `Group · ${row.members.length} ${row.members.length === 1 ? "title" : "titles"}`,
+                detail: `${lists[row.id] ? "List" : "Group"} · ${row.members.length} ${row.members.length === 1 ? "title" : "titles"}`,
               };
         const open = () => {
           showView(

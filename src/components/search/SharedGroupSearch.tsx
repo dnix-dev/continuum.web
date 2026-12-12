@@ -6,6 +6,7 @@ import { MIN_LENGTH } from "@/components/search/useTitleSearch";
 import { SharedPresets } from "@/components/home/SharedPresets";
 import {
   AddedFilterTabs,
+  KindFilterTabs,
   filterGroups,
   NothingHere,
   useAddedFilter,
@@ -199,17 +200,20 @@ export function SharedGroupSearch({
       </div>
     );
   }
-  const shown = filterGroups(reply.groups, filter.value);
+  const shown = filterGroups(reply.groups, filter.value, filter.kind);
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between gap-3">
-        <AddedFilterTabs groups={reply.groups} filter={filter} />
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <AddedFilterTabs groups={reply.groups} filter={filter} />
+          <KindFilterTabs groups={reply.groups} filter={filter} />
+        </div>
         <SharedViewToggle value={view} onChange={setView} />
       </div>
       {shown.length > 0 ? (
         <SharedGroupList groups={shown} view={view} />
       ) : (
-        <NothingHere filter={filter} onShowAll={() => filter.onChange("all")} />
+        <NothingHere filter={filter} onShowAll={filter.reset} />
       )}
     </div>
   );
