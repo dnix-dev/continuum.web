@@ -7,6 +7,7 @@ import type {
 import { buildCustomItem } from "@/lib/customMedia";
 import type { LibraryOp } from "@/lib/libraryOps";
 import { isCustomType, typeInfo } from "@/lib/mediaTypes";
+import { reordered } from "@/lib/listOrder";
 import { sameTitles } from "@/lib/sameTitles";
 import { sourceKind } from "@/lib/sources";
 import { sharedSources } from "@/server/sharing/sourceTitles";
@@ -21,6 +22,7 @@ import {
   type Tx,
 } from "./context";
 import type { EntryOp } from "./entryOps";
+import { addMembers, membersOf, placeAll } from "./listOps";
 import {
   ITEM_INCLUDE,
   rowsOf,
@@ -217,12 +219,20 @@ export async function applyTitleOp(
     case "createGroup":
       await ownItems(tx, userId, op.itemIds);
       await tx.group.create({
-        data: { id: op.groupId, userId, name: op.name },
+        data: {
+          id: op.groupId,
+          userId,
+          name: op.name,
+          kind: op.kind ?? "group",
+          ...(op.ranked === undefined ? {} : { ranked: op.ranked }),
+        },
       });
-      await tx.groupMembership.createMany({
-        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
-        skipDuplicates: true,
-      });
+      // A list keeps the order the titles were given in.
+      await addMembers(
+        tx,
+        { id: op.groupId, kind: op.kind ?? "group" },
+        op.itemIds,
+      );
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
         data: { updatedAt: new Date() },
@@ -232,11 +242,7 @@ export async function applyTitleOp(
 
     case "addToGroup":
       await ownItems(tx, userId, op.itemIds);
-      await ownGroup(tx, userId, op.groupId);
-      await tx.groupMembership.createMany({
-        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
-        skipDuplicates: true,
-      });
+      await addMembers(tx, await ownGroup(tx, userId, op.groupId), op.itemIds);
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
         data: { updatedAt: new Date() },
@@ -265,6 +271,47 @@ export async function applyTitleOp(
       });
       await touch(tx, { groupId: op.groupId, userId });
       return;
+
+    case "setGroupKind": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: {
+          kind: op.kind,
+          ...(op.ranked === undefined ? {} : { ranked: op.ranked }),
+        },
+      });
+      // Back to a plain group: the places go, so it is ordered by when added.
+      if (op.kind === "group" && group.kind === "list") {
+        await tx.groupMembership.updateMany({
+          where: { groupId: op.groupId },
+          data: { position: null },
+        });
+      }
+      // Becoming a list: every title gets a place, in the order they were added.
+      if (op.kind === "list" && group.kind !== "list") {
+        const members = await membersOf(tx, op.groupId);
+        await placeAll(
+          tx,
+          op.groupId,
+          members.map((member) => member.itemId),
+        );
+      }
+      return;
+    }
+
+    case "reorderGroup": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      if (group.kind !== "list") throw new NotAllowed("list");
+      const members = await membersOf(tx, op.groupId);
+      const next = reordered(
+        members.map((member) => member.itemId),
+        op.itemIds,
+      );
+      if (!next) throw new NotAllowed("order");
+      await placeAll(tx, op.groupId, next);
+      return;
+    }
 
     case "setGroupDescription":
       await ownGroup(tx, userId, op.groupId);

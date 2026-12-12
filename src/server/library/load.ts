@@ -5,6 +5,7 @@ import { sharedSources } from "@/server/sharing/sourceTitles";
 import type { Prisma } from "@/generated/prisma/client";
 import type { LibraryData } from "@/lib/libraryOps";
 import { isMovieType } from "@/lib/entries";
+import { inListOrder } from "@/lib/listOrder";
 import { makeCustomType } from "@/lib/mediaTypes";
 import { db } from "@/server/db";
 import { loadTours } from "@/server/tours";
@@ -170,6 +171,27 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
   });
   return {
     tours: await loadTours(userId),
+    lists: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.kind === "list"
+          ? [
+              [
+                group.id,
+                {
+                  ranked: group.ranked,
+                  order: inListOrder(
+                    records.flatMap((record) =>
+                      record.memberships
+                        .filter((m) => m.groupId === group.id)
+                        .map((m) => ({ ...m, itemId: record.id })),
+                    ),
+                  ).map((member) => member.itemId),
+                },
+              ],
+            ]
+          : [],
+      ),
+    ),
     sharingBlocked: Boolean(account?.sharingBlocked),
     isAdmin: Boolean(account?.isAdmin),
     held: Object.fromEntries(

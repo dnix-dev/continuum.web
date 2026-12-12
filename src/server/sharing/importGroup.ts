@@ -3,6 +3,7 @@
 // catalogue. The copy is a group of its own.
 import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
+import { LIST_ORDER } from "@/server/library/listOps";
 import { applyOp } from "@/server/library/apply";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaType } from "@/types/media";
@@ -29,7 +30,7 @@ export async function importSharedGroup(
     where: { shareToken: token },
     include: {
       memberships: {
-        orderBy: { addedAt: "asc" },
+        orderBy: LIST_ORDER,
         include: {
           item: {
             include: {
@@ -105,6 +106,9 @@ export async function importSharedGroup(
           groupId,
           name: group.name,
           itemIds,
+          // A list arrives in the creator's order.
+          kind: group.kind,
+          ranked: group.ranked,
         }),
       );
     }

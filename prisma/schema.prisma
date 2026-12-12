@@ -273,6 +273,10 @@ model Group {
   name        String    @db.VarChar(120)
   /// What the creator says about it, shown to people it is shared with.
   description String?   @db.VarChar(500)
+  /// "group" is one thing in several forms; "list" is picks in an order.
+  kind        String    @default("group") @db.VarChar(10)
+  /// A list only: whether its order is a ranking, drawn as numbers.
+  ranked      Boolean   @default(true)
   /// Set while the group is shared; clearing it kills the link.
   shareToken  String?   @unique
   sharedAt    DateTime?
@@ -333,6 +337,8 @@ model GroupMembership {
   groupId String
   itemId  String
   addedAt DateTime @default(now())
+  /// Place in a list, from 1. Empty in a plain group, or before it is placed.
+  position Int?
 
   group Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
   item  LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)

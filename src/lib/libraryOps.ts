@@ -1,6 +1,7 @@
 import type { CustomMediaInput } from "@/lib/customMedia";
 import type { ItemSource } from "@/lib/sources";
 import type { Groups } from "@/lib/group";
+import type { GroupKind } from "@/lib/listOrder";
 import type { Entry, MediaItem } from "@/types/media";
 
 /** Everything the library screen needs, as loaded from the server. */
@@ -34,6 +35,8 @@ export interface LibraryData {
   sharingBlocked: boolean;
   /** Shows the way to /admin; the page checks for itself. */
   isAdmin: boolean;
+  /** Each list's order (title ids) and whether it is ranked, by group id. */
+  lists: Record<string, { ranked: boolean; order: string[] }>;
   /** Tours this account has finished, and tours an admin has switched off. */
   tours: { done: string[]; off: string[] };
   /**
@@ -128,10 +131,22 @@ export type LibraryOp =
       suggestionDismissed?: boolean;
     }
   | { type: "removeItems"; itemIds: string[] }
-  | { type: "createGroup"; groupId: string; name: string; itemIds: string[] }
+  | {
+      type: "createGroup";
+      groupId: string;
+      name: string;
+      itemIds: string[];
+      /** A list keeps the titles in the order given. Left out: a group. */
+      kind?: GroupKind;
+      ranked?: boolean;
+    }
   | { type: "addToGroup"; groupId: string; itemIds: string[] }
   | { type: "removeFromGroup"; groupId: string; itemIds: string[] }
   | { type: "renameGroup"; groupId: string; name: string }
+  /** Turns a group into a list or back; `ranked` is for a list. */
+  | { type: "setGroupKind"; groupId: string; kind: GroupKind; ranked?: boolean }
+  /** Moves the named titles to the front of the list, in this order. */
+  | { type: "reorderGroup"; groupId: string; itemIds: string[] }
   | { type: "setGroupDescription"; groupId: string; description: string }
   | { type: "shareGroup"; groupId: string }
   | { type: "unshareGroup"; groupId: string };
