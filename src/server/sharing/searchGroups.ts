@@ -4,6 +4,7 @@
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
+import { plain } from "@/lib/titleMatch";
 import { db } from "@/server/db";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
@@ -43,6 +44,24 @@ export type GroupAnswer =
 
 const LIMIT = 20;
 
+/**
+ * Shared groups whose name holds the typed letters in other spacing: "deathnote"
+ * for "Death Note". Spaces and punctuation are left out of both sides; three
+ * letters at least, so a pair doesn't reach across two words.
+ */
+async function namedLoosely(viewerId: string, term: string) {
+  const letters = plain(term);
+  if (letters.length < 3) return [];
+  // Letters and digits only, so nothing in it is a wildcard.
+  const rows = await db.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "Group"
+    WHERE "shareToken" IS NOT NULL
+      AND "userId" <> ${viewerId}
+      AND regexp_replace(lower("name"), '[^[:alnum:]]+', '', 'g') LIKE ${"%" + letters + "%"}
+    LIMIT 100`;
+  return rows.map((row) => row.id);
+}
+
 export async function searchSharedGroups(
   viewerId: string,
   term: string,
@@ -59,7 +78,10 @@ export async function searchSharedGroups(
       // Of the groups with the very same titles, only one is listed.
       shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
-      name: { contains: term, mode: "insensitive" },
+      OR: [
+        { name: { contains: term, mode: "insensitive" } },
+        { id: { in: await namedLoosely(viewerId, term) } },
+      ],
     },
     orderBy: { sharedAt: "desc" },
     take: LIMIT,

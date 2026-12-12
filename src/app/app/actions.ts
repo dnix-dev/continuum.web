@@ -27,6 +27,8 @@ import { searchSources } from "@/server/search";
 import { catalogForResult, storeCatalog } from "@/server/search/catalog";
 import { fetchCatalog } from "@/server/search/index";
 import { sourceInfo } from "@/server/search/info";
+import { looseIncludes } from "@/lib/titleMatch";
+import { loosely } from "@/server/search/forgiving";
 import { jikanTrailer, tmdbTrailer } from "@/server/search/trailer";
 import {
   searchTmdbMovies,
@@ -133,7 +135,10 @@ export async function searchMovies(
   if (!term) return [];
   if (!(await allowed(userId, "search"))) return "limited";
   try {
-    return await searchTmdbMovies(term);
+    return await loosely(term, searchTmdbMovies, {
+      matches: (result) => looseIncludes(result.title, term),
+      key: (result) => result.id,
+    });
   } catch (error) {
     console.error("Movie search failed:", (error as Error).message);
     return null;

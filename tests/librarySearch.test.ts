@@ -42,3 +42,25 @@ test("finds a collection by a film inside it, but not a show by an episode", () 
   assert.equal(matchingRelease(set, "FEVER"), "Frozen Fever");
   assert.equal(matchingRelease(show, "fever"), undefined);
 });
+
+test("finds a title in any spacing: deathnote, death note and death-note", () => {
+  const library = [
+    title("a", "Death Note"),
+    title("b", "One-Punch Man"),
+    title("c", "Deathnote Reborn"),
+  ];
+  const found = (query: string) =>
+    searchLibrary(library, {}, query).map((i) => i.id);
+  assert.deepEqual(found("deathnote"), ["a", "c"]);
+  assert.deepEqual(found("death note"), ["a", "c"]);
+  assert.deepEqual(found("onepunch"), ["b"]);
+  assert.deepEqual(found("one punch man"), ["b"]);
+});
+
+test("two letters don't reach across a space", () => {
+  const library = [title("a", "Death Note")];
+  assert.deepEqual(
+    searchLibrary(library, {}, "hn").map((i) => i.id),
+    [],
+  );
+});

@@ -12,6 +12,7 @@ import { db } from "@/server/db";
 import { allowed } from "@/server/allowed";
 import { typeOf, ITEM_INCLUDE } from "@/server/library/load";
 import { choosePoster, uploadPoster } from "@/server/library/posters";
+import { loosely } from "@/server/search/forgiving";
 import { findPosters } from "@/server/search/posters";
 
 // These can be called by anyone with any data, so each checks both.
@@ -73,7 +74,9 @@ export async function searchPosters(
   if (!source || !term) return [];
   if (!(await allowed(userId, "search"))) return "limited";
   try {
-    return await findPosters(source, term);
+    return await loosely(term, (words) => findPosters(source, words), {
+      key: (option) => option.url,
+    });
   } catch (error) {
     console.error("Poster search failed:", (error as Error).message);
     return null;
