@@ -1,5 +1,6 @@
 "use client";
 
+import { isInLibrary } from "@/lib/libraryMatch";
 import { isMovieType } from "@/lib/entries";
 import { isEmptySource, type ItemSource } from "@/lib/sources";
 import {
@@ -255,14 +256,7 @@ export function LibraryProvider({
   };
 
   const findInLibrary = (result: SearchResult) =>
-    library.find(
-      (item) =>
-        item.sourceId === result.id ||
-        ((item.type === result.type ||
-          (result.type === "movie" && item.type === "collection")) &&
-          item.title === result.title &&
-          item.year === result.year),
-    );
+    library.find((item) => isInLibrary(item, result));
 
   const addItem = async (result: SearchResult, chapters?: number) => {
     const existing = findInLibrary(result);
