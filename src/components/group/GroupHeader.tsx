@@ -18,7 +18,9 @@ import { CoverStack } from "@/components/library/cover-stack";
 import { Marquee } from "@/components/ui/Marquee";
 import { TitleMenu } from "@/components/media/TitleMenu";
 import {
+  BarsIcon,
   LinkIcon,
+  ListIcon,
   SelectBoxIcon,
   TrashIcon,
   UnlinkIcon,
@@ -44,6 +46,8 @@ export function GroupHeader({
 }) {
   const {
     renameGroup,
+    lists,
+    setGroupKind,
     dissolveGroup,
     removeItems,
     updatable,
@@ -54,6 +58,7 @@ export function GroupHeader({
     reload,
   } = useLibrary();
   const { showView } = useView();
+  const list = lists[id];
   const { show: toast } = useToast();
   const [open, setOpen] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -160,7 +165,7 @@ export function GroupHeader({
           className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between"
         >
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
-            Group
+            {list ? "List" : "Group"}
           </p>
           <EditableTitle
             name={name}
@@ -198,6 +203,22 @@ export function GroupHeader({
                     : "Select titles to remove",
                   onSelect: onToggleSelecting,
                 },
+                {
+                  icon: <ListIcon />,
+                  label: list ? "Make it a group" : "Make it a list",
+                  onSelect: () => setGroupKind(id, list ? "group" : "list"),
+                },
+                ...(list
+                  ? [
+                      {
+                        icon: <BarsIcon />,
+                        label: list.ranked
+                          ? "Hide rank numbers"
+                          : "Show rank numbers",
+                        onSelect: () => setGroupKind(id, "list", !list.ranked),
+                      },
+                    ]
+                  : []),
                 ...(updatable.has(id)
                   ? [
                       {
