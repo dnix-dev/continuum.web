@@ -9,7 +9,7 @@ import { Marquee } from "@/components/ui/Marquee";
 import { ResultInfo } from "@/components/search/ResultInfo";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
-import { duration, facts } from "@/lib/titleInfo";
+import { duration } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
 
 /**
@@ -144,18 +144,11 @@ export function ResultRow({
   /** A question to answer before it can be added; replaces the button. */
   children?: ReactNode;
 }) {
-  const [more, setMore] = useState(false);
-  const rows = facts([
-    ["Type", label ?? typeLabel(result.type)],
-    ["Year", result.year],
-    ["Runtime", duration(runtime)],
-    ["Rating", result.rating && `${result.rating.toFixed(1)} / 10`],
-    ["Genres", result.genres?.join(", ")],
-  ]);
+  const [info, setInfo] = useState(false);
   return (
     <article
-      // A click anywhere on the row opens or closes its details.
-      onClick={() => setMore(!more)}
+      // A click anywhere on the row opens its details, as on a card.
+      onClick={() => setInfo(true)}
       className={cn(
         "flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
         "cursor-pointer",
@@ -183,11 +176,6 @@ export function ResultRow({
               {result.genres.join(", ")}
             </p>
           )}
-          {result.overview && (
-            <p className="mt-1 min-w-0 text-caption text-secondary">
-              <Marquee>{result.overview}</Marquee>
-            </p>
-          )}
         </div>
         {!children && (
           <span onClick={(event) => event.stopPropagation()}>
@@ -207,31 +195,6 @@ export function ResultRow({
           </span>
         )}
       </div>
-      {more && (
-        <div
-          onClick={(event) => event.stopPropagation()}
-          className="flex cursor-auto flex-col gap-3 border-t border-border pt-3"
-        >
-          <p className="text-secondary">
-            {result.overview || "No description available."}
-          </p>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 min-[720px]:grid-cols-4">
-            {rows.map(({ label: name, value }) => (
-              <div
-                key={name}
-                className={
-                  name === "Genres" ? "col-span-full min-w-0" : "min-w-0"
-                }
-              >
-                <dt className="text-caption text-secondary">{name}</dt>
-                <dd className="font-semibold break-words text-primary">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
       {children && (
         <div
           onClick={(event) => event.stopPropagation()}
@@ -239,6 +202,30 @@ export function ResultRow({
         >
           {children}
         </div>
+      )}
+      {info && (
+        <ResultInfo
+          result={result}
+          runtime={runtime}
+          label={label}
+          onClose={() => setInfo(false)}
+          footer={
+            children ? undefined : (
+              <ResultAction
+                result={result}
+                added={added}
+                adding={adding}
+                busy={busy}
+                onAdd={onAdd}
+                onOpen={onOpen}
+                addLabel={addLabel}
+                addedLabel={addedLabel}
+                restore={restore}
+                className="min-h-11 px-5"
+              />
+            )
+          }
+        />
       )}
     </article>
   );

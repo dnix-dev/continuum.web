@@ -341,6 +341,36 @@ export async function fetchTrailer(itemId: unknown): Promise<string | null> {
 }
 
 /**
+ * The films of a collection found by search, before it is added: title and
+ * release date, oldest first. `null` when they can't be asked.
+ */
+export async function fetchResultFilms(
+  resultId: unknown,
+): Promise<
+  { title: string; releaseDate?: string; posterUrl?: string }[] | null
+> {
+  const userId = await currentUserId();
+  if (!userId || typeof resultId !== "string" || !tmdbConfigured()) {
+    return null;
+  }
+  const id = /^tmdb:collection:(\d{1,10})$/.exec(resultId)?.[1];
+  if (!id || !(await allowed(userId, "details"))) return null;
+  try {
+    const set = await tmdbCollectionFilms({ collectionId: id });
+    return (
+      set?.films.map(({ title, releaseDate, posterUrl }) => ({
+        title,
+        releaseDate,
+        posterUrl,
+      })) ?? []
+    );
+  } catch (error) {
+    console.error("Collection films failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
  * The link to the trailer of a search result, before it is added: a movie or
  * show from TMDB by its id, an anime from any source by its name and year.
  * `null` when it has none or can't be asked.

@@ -43,6 +43,7 @@ export function Modal({
   initialFocus,
   finalFocus,
   bare = false,
+  roomy = false,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -59,6 +60,8 @@ export function Modal({
   alert?: boolean;
   /** False while something is being saved: nothing then closes it. */
   dismissible?: boolean;
+  /** With a picture: a panel as tall as its content (at least the usual height), up to the screen. */
+  roomy?: boolean;
   initialFocus?: RefObject<HTMLElement | null>;
   finalFocus?: RefObject<HTMLElement | null>;
   /** No header or close button: the title is for screen readers only. */
@@ -106,8 +109,11 @@ export function Modal({
               "sm:max-h-[88dvh] sm:rounded-[24px] sm:border-b sm:shadow-(--shadow-modal) sm:data-ending-style:translate-y-0 sm:data-ending-style:scale-[0.98] sm:data-starting-style:translate-y-2 sm:data-starting-style:scale-[0.98]",
               "data-ending-style:opacity-0 data-starting-style:opacity-0",
               WIDTH[size],
+              tall && "max-sm:max-h-[calc(100dvh-44px)] sm:flex-row",
               tall &&
-                "max-sm:max-h-[calc(100dvh-44px)] sm:h-[min(25rem,88dvh)] sm:flex-row",
+                (roomy
+                  ? "sm:h-auto sm:min-h-[min(25rem,88dvh)]"
+                  : "sm:h-[min(25rem,88dvh)]"),
             )}
           >
             {media && (
