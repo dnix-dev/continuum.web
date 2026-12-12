@@ -4,6 +4,7 @@ import { groupsOf } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { AddToGroup } from "@/components/group/AddToGroup";
+import { GroupTour } from "@/components/tour/GroupTour";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupTitleCard } from "@/components/group/GroupTitleCard";
 import { GroupTitleRow } from "@/components/group/GroupTitleRow";
@@ -116,6 +117,7 @@ export function GroupView({ id }: { id: string }) {
     // Below 1024px there is room under the last title, so it clears the
     // back-to-top button and the browser's bar.
     <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
+      <GroupTour id={id} />
       <Locked locked={selecting}>
         <GroupHeader
           id={id}

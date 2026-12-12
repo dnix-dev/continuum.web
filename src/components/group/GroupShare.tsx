@@ -126,7 +126,7 @@ export function GroupShare({
   );
 
   return (
-    <span className="group/share relative inline-flex">
+    <span data-tour="group-share" className="group/share relative inline-flex">
       {narrow ? (
         <>
           <button

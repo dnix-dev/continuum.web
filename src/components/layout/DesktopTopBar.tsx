@@ -77,6 +77,7 @@ export function DesktopTopBar({
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5">
         <TopSearch />
         <AddButton
+          data-tour="add"
           // Already on the Add page: nothing more for it to do.
           disabled={view.name === "search"}
           aria-current={view.name === "search" ? "page" : undefined}

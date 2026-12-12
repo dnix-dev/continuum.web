@@ -659,3 +659,84 @@ li[data-settling] {
     font-size: max(16px, 1em);
   }
 }
+
+/* The first-visit tour (driver.js), in the app's own tokens. */
+.driver-popover.continuum-tour {
+  min-width: 260px;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-modal);
+  font-family: inherit;
+}
+.continuum-tour .driver-popover-title {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 700;
+  padding-right: 28px;
+}
+.continuum-tour .driver-popover-description {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.continuum-tour .driver-popover-progress-text {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.continuum-tour .driver-popover-close-btn {
+  color: var(--text-muted);
+}
+.continuum-tour .driver-popover-close-btn:hover,
+.continuum-tour .driver-popover-close-btn:focus-visible {
+  color: var(--text);
+}
+.continuum-tour .driver-popover-footer {
+  margin-top: 16px;
+}
+.continuum-tour .driver-popover-footer-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-md, 12px);
+  background-color: var(--hover);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 40px;
+  text-shadow: none;
+}
+.continuum-tour .driver-popover-footer-btn:hover,
+.continuum-tour .driver-popover-footer-btn:focus-visible {
+  background-color: var(--selected);
+}
+.continuum-tour .driver-popover-footer .driver-popover-next-btn {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+.continuum-tour .driver-popover-footer .driver-popover-next-btn:hover,
+.continuum-tour .driver-popover-footer .driver-popover-next-btn:focus-visible {
+  background-color: var(--accent-hover);
+}
+.continuum-tour .driver-popover-footer-btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.driver-popover.continuum-tour .driver-popover-arrow {
+  border-width: 7px;
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--surface-raised);
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--surface-raised);
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--surface-raised);
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--surface-raised);
+}

@@ -63,7 +63,7 @@ export function MobileTopBar({
   return (
     <header className="flex items-center gap-2 border-b border-border bg-glass px-2 pt-[env(safe-area-inset-top)] backdrop-blur-glass lg:hidden">
       <div className="flex min-h-14 min-w-0 flex-1 items-center gap-2">
-        <IconButton label="Open menu" onClick={onOpenMenu}>
+        <IconButton label="Open menu" data-tour="menu" onClick={onOpenMenu}>
           <MenuIcon />
         </IconButton>
         {view.name !== "home" && (
@@ -98,11 +98,16 @@ export function MobileTopBar({
             </Marquee>
           )}
         </p>
-        <IconButton label="Search library" onClick={onOpenSearch}>
+        <IconButton
+          label="Search library"
+          data-tour="search"
+          onClick={onOpenSearch}
+        >
           <SearchIcon />
         </IconButton>
         <IconButton
           label="Add title"
+          data-tour="add"
           aria-current={view.name === "search" ? "page" : undefined}
           className="aria-[current=page]:text-accent"
           onClick={() => showView({ name: "search" })}

@@ -102,6 +102,7 @@ export function SidebarFooter({
 
   const account = (
     <a
+      data-tour="account"
       href={viewToHash({ name: "settings" })}
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;

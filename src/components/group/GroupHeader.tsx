@@ -154,7 +154,10 @@ export function GroupHeader({
           className="h-[52px] w-9 rounded-[12px] min-[720px]:h-[76px] min-[720px]:w-14 [&:not(:first-child)]:-ml-[30px] min-[720px]:[&:not(:first-child)]:-ml-[39px]"
         />
         {/* On a phone the name goes under the covers and buttons, the full width. */}
-        <div className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between">
+        <div
+          data-tour="group-name"
+          className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between"
+        >
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             Group
           </p>
@@ -178,53 +181,57 @@ export function GroupHeader({
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
           <GroupUpdates groupId={id} onUnlink={() => setOpen("unlink")} />
           <GroupShare groupId={id} name={name} />
-          <TitleMenu
-            triggerRef={menuButton}
-            keepFocus={() => {
-              const keep = opening.current;
-              opening.current = false;
-              return keep;
-            }}
-            actions={[
-              {
-                icon: <SelectBoxIcon />,
-                label: selecting ? "Stop selecting" : "Select titles to remove",
-                onSelect: onToggleSelecting,
-              },
-              ...(updatable.has(id)
-                ? [
-                    {
-                      icon: <UnlinkIcon />,
-                      label: "Unlink from creator",
-                      onSelect: () => show("unlink"),
-                    },
-                  ]
-                : []),
-              ...(relinkable.has(id)
-                ? [
-                    {
-                      icon: <LinkIcon />,
-                      label: "Relink to creator",
-                      onSelect: () => show("relink"),
-                    },
-                  ]
-                : []),
-              {
-                icon: <TrashIcon />,
-                label: "Delete group only",
-                onSelect: () => show("dissolve"),
-              },
-              {
-                icon: <TrashIcon />,
-                label: "Delete group and titles",
-                danger: true,
-                separatorBefore: true,
-                className:
-                  "font-semibold text-pick data-highlighted:bg-pick/10",
-                onSelect: () => show("delete"),
-              },
-            ]}
-          />
+          <span data-tour="group-menu" className="inline-flex">
+            <TitleMenu
+              triggerRef={menuButton}
+              keepFocus={() => {
+                const keep = opening.current;
+                opening.current = false;
+                return keep;
+              }}
+              actions={[
+                {
+                  icon: <SelectBoxIcon />,
+                  label: selecting
+                    ? "Stop selecting"
+                    : "Select titles to remove",
+                  onSelect: onToggleSelecting,
+                },
+                ...(updatable.has(id)
+                  ? [
+                      {
+                        icon: <UnlinkIcon />,
+                        label: "Unlink from creator",
+                        onSelect: () => show("unlink"),
+                      },
+                    ]
+                  : []),
+                ...(relinkable.has(id)
+                  ? [
+                      {
+                        icon: <LinkIcon />,
+                        label: "Relink to creator",
+                        onSelect: () => show("relink"),
+                      },
+                    ]
+                  : []),
+                {
+                  icon: <TrashIcon />,
+                  label: "Delete group only",
+                  onSelect: () => show("dissolve"),
+                },
+                {
+                  icon: <TrashIcon />,
+                  label: "Delete group and titles",
+                  danger: true,
+                  separatorBefore: true,
+                  className:
+                    "font-semibold text-pick data-highlighted:bg-pick/10",
+                  onSelect: () => show("delete"),
+                },
+              ]}
+            />
+          </span>
         </div>
       </header>
       {open === "unlink" && (

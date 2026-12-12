@@ -228,6 +228,7 @@ export function GroupUpdates({
     <>
       <button
         ref={button}
+        data-tour="group-updates"
         type="button"
         onClick={check}
         aria-label="Check updates"

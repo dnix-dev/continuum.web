@@ -84,6 +84,7 @@ export function TopSearch() {
   return (
     <div
       role="search"
+      data-tour="search"
       className="group relative w-full max-w-[340px]"
       onFocus={() => setFocused(true)}
       // Moving into the results keeps them; leaving altogether closes them.

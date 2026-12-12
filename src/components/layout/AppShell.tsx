@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { FirstVisitTour } from "@/components/tour/FirstVisitTour";
 import { Drawer } from "@/components/ui/Drawer";
 import { MenuOpenProvider } from "@/context/MenuOpenContext";
 import { SkipLink } from "@/components/ui/SkipLink";
@@ -73,6 +74,7 @@ export function AppShell() {
         <SkipLink />
         <SaveError />
         <InstallSuggestion />
+        <FirstVisitTour />
         <DesktopSidebar pinned={pinned} opening={opening} />
 
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Menu">
