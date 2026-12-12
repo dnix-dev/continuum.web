@@ -6,6 +6,7 @@ import {
   GroupPicker as TitleList,
   type PickerRow,
 } from "@/components/group/GroupPicker";
+import { PickerTour } from "@/components/tour/PickerTour";
 import { Button } from "@/components/ui/Button";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
@@ -130,6 +131,7 @@ export function GroupPicker({
       footerStart={
         <Button
           variant="soft"
+          data-tour="picker-new"
           className={`${MODAL_BUTTON} ${FOOTER_BUTTON} bg-accent-soft text-accent-hover hover:bg-accent/20 hover:text-accent disabled:pointer-events-none`}
           // Picking existing groups means adding to them; unpick to start a new one.
           disabled={chosen.length > 0}
@@ -148,6 +150,7 @@ export function GroupPicker({
             Cancel
           </Button>
           <Button
+            data-tour="picker-add"
             className={`${MODAL_BUTTON} ${FOOTER_BUTTON} disabled:pointer-events-none`}
             disabled={chosen.length === 0}
             onClick={submit}
@@ -159,18 +162,21 @@ export function GroupPicker({
         </>
       }
     >
-      <TitleList
-        rows={rows}
-        chosen={chosen}
-        onChoose={toggle}
-        multiple
-        layout={layout}
-        onLayout={setLayout}
-        empty={<p>No groups yet. Start one with this title.</p>}
-        // Tall enough that the list scrolls only when it has more than fits.
-        // The grid's tiles are wider here, so its covers are bigger too.
-        listClassName="max-h-[min(560px,62dvh)] max-[640px]:max-h-[max(10rem,calc(100dvh-27rem))] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] min-[641px]:max-[1024px]:grid-cols-3"
-      />
+      <PickerTour />
+      <div data-tour="picker-list">
+        <TitleList
+          rows={rows}
+          chosen={chosen}
+          onChoose={toggle}
+          multiple
+          layout={layout}
+          onLayout={setLayout}
+          empty={<p>No groups yet. Start one with this title.</p>}
+          // Tall enough that the list scrolls only when it has more than fits.
+          // The grid's tiles are wider here, so its covers are bigger too.
+          listClassName="max-h-[min(560px,62dvh)] max-[640px]:max-h-[max(10rem,calc(100dvh-27rem))] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] min-[641px]:max-[1024px]:grid-cols-3"
+        />
+      </div>
     </Modal>
   );
 }

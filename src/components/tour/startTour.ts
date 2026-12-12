@@ -121,6 +121,40 @@ function groupSteps(imported: boolean): DriveStep[] {
   return all.filter((step): step is DriveStep => step !== null);
 }
 
+/** The Add to group dialog: shown the first time it opens. */
+export const PICKER_TOUR_KEY = "continuum-tour-picker-done";
+
+function pickerSteps(): DriveStep[] {
+  const all = [
+    target("picker-list", {
+      title: "Pick groups",
+      description:
+        "Tick one or more groups to put this title in. A title can be in several at once.",
+      side: "top",
+      align: "center",
+    }),
+    target("picker-new", {
+      title: "Start a new group",
+      description:
+        "Or start one with this title. It begins with the title's name, and you can type your own. This is off while a group is ticked.",
+      side: "top",
+      align: "start",
+    }),
+    target("picker-add", {
+      title: "Add it",
+      description: "Once you have ticked a group, this adds the title to it.",
+      side: "top",
+      align: "end",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through the Add to group dialog, once. */
+export function startPickerTour() {
+  run(pickerSteps(), PICKER_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);

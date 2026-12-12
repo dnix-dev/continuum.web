@@ -2,7 +2,11 @@
 
 import { Button } from "@/components/ui/Button";
 import { InfoIcon } from "@/components/ui/icons";
-import { GROUP_TOUR_KEY, IMPORTED_TOUR_KEY } from "@/components/tour/startTour";
+import {
+  GROUP_TOUR_KEY,
+  IMPORTED_TOUR_KEY,
+  PICKER_TOUR_KEY,
+} from "@/components/tour/startTour";
 import { PANEL_ACTION } from "./card";
 import { PanelText, SettingsPanel } from "./SettingsPanel";
 
@@ -12,6 +16,7 @@ export function TourCard() {
     try {
       localStorage.removeItem(GROUP_TOUR_KEY);
       localStorage.removeItem(IMPORTED_TOUR_KEY);
+      localStorage.removeItem(PICKER_TOUR_KEY);
     } catch {}
     const tour = await import("@/components/tour/startTour");
     tour.startTour();
