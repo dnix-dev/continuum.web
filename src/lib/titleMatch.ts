@@ -179,3 +179,40 @@ export function spellingTries(query: string) {
     .slice(0, MAX_SWAPS);
   return [...usual, ...extra];
 }
+
+/**
+ * Titles whose letters are the typed word, written with spaces or hyphens:
+ * "deathnote" is "Death Note". A comics source wants the spaces, which another
+ * source's title can supply. Only a single typed word has them to find.
+ */
+export function spacedForms(query: string, titles: string[]) {
+  const typed = query.trim();
+  const wanted = plain(typed);
+  if (!wanted || /\s/.test(typed)) return [];
+  const apart = /[\p{L}\p{N}][\s\-\u2013\u2014][\p{L}\p{N}]/u;
+  const seen = new Set<string>();
+  return titles
+    .filter((title) => plain(title) === wanted && apart.test(title.trim()))
+    .filter(
+      (title) =>
+        !seen.has(title.toLowerCase()) && seen.add(title.toLowerCase()),
+    )
+    .slice(0, 2);
+}
+
+const fold = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * Whether a text contains the typed words, in any spacing: "deathnote" is in
+ * "Death Note", "death note" is in "Deathnote", and "one punch" is in
+ * "One-Punch Man". The words as typed are tried first; the spacing-free match
+ * needs three letters, so a pair of letters doesn't reach across two words.
+ */
+export function looseIncludes(text: string, query: string) {
+  const typed = fold(query.trim());
+  if (!typed) return false;
+  if (fold(text).includes(typed)) return true;
+  const squeezed = plain(query);
+  return squeezed.length >= 3 && plain(text).includes(squeezed);
+}

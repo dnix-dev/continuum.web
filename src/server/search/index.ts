@@ -3,7 +3,13 @@
 import { MAX_ENTRIES } from "@/lib/customMedia";
 import type { SearchNote } from "@/lib/searchAnswer";
 import type { SearchScope } from "@/lib/searchScope";
-import { joinedWords, looksFound, plain, splitYear } from "@/lib/titleMatch";
+import {
+  joinedWords,
+  looksFound,
+  plain,
+  spacedForms,
+  splitYear,
+} from "@/lib/titleMatch";
 import type { SearchResult } from "@/types/media";
 import { closeTitles, nearest, unique } from "./forgiving";
 import { SourceError } from "./http";
@@ -158,6 +164,34 @@ export async function searchSources(
     if (close.length || nearest(words, found.reading).length) note = "close";
   }
 
+  // "deathnote" may be "Death Note": some sources find it as typed and some
+  // don't. A title that is those letters with a space supplies the spaced
+  // name, and the whole search is made again under it, so every kind of title
+  // shows as it would for "death note".
+  const typed = words.trim();
+  if (!/\s/.test(typed) && plain(typed).length >= 5) {
+    const known = [
+      ...screen,
+      ...found.reading,
+      ...(scope === "read" ? await closeTitles(typed).catch(() => []) : []),
+    ].map((result) => result.title);
+    let spaced = spacedForms(typed, known)[0];
+    // None known yet: the names the first letters begin may hold it.
+    if (!spaced && tmdbConfigured()) {
+      const begun = await searchTmdb(typed.slice(0, 5)).catch(() => []);
+      spaced = spacedForms(
+        typed,
+        begun.map((result) => result.title),
+      )[0];
+    }
+    if (spaced) {
+      const more = await ask(spaced, scope, year).catch(() => undefined);
+      if (more) {
+        screen = unique([...more.screen, ...screen]);
+        found.reading = unique([...more.reading, ...found.reading]);
+      }
+    }
+  }
   let results = rankResults(words, screen, found.reading);
   if (year) {
     const dated = results.filter((result) => result.year === year);
