@@ -346,6 +346,42 @@ export function startMonthlyTour() {
   run(monthlySteps(), MONTHLY_TOUR_KEY);
 }
 
+/** The Categories page: shown the first time it opens. */
+export const CATEGORIES_TOUR_KEY = "continuum-tour-categories-done";
+
+function categoriesSteps(): DriveStep[] {
+  const all = [
+    target("cat-cards", {
+      title: "Your titles by type",
+      description:
+        "One card for each type you have, such as TV series, anime or manga, with how many titles are done, ongoing or not started. Open one to see just those titles.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("cat-groups", {
+      title: "Groups",
+      description:
+        "Every title you have put in a group, together. Open it to see just those titles.",
+      side: "bottom",
+      align: "start",
+    }),
+    target("cat-layout", {
+      title: "List or grid",
+      description: window.matchMedia(DESKTOP).matches
+        ? "Switch how the cards are shown. Press L for the list or G for the grid."
+        : "Switch between a list and a grid.",
+      side: "bottom",
+      align: "end",
+    }),
+  ];
+  return all.filter((step): step is DriveStep => step !== null);
+}
+
+/** Walks through the Categories page, once. */
+export function startCategoriesTour() {
+  run(categoriesSteps(), CATEGORIES_TOUR_KEY);
+}
+
 /** Walks a new user through the app. Remembers that it has, even if it is closed early. */
 export function startTour() {
   run(steps(), TOUR_KEY);
