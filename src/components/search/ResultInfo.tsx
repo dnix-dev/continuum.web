@@ -1,9 +1,30 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { fetchResultTrailer } from "@/app/app/actions";
 import { Poster } from "@/components/media/Poster";
+import { SourceLink } from "@/components/media/SourceLink";
 import { Modal } from "@/components/ui/modal/Modal";
+import { PlayIcon } from "@/components/ui/icons";
 import { typeLabel } from "@/lib/mediaTypes";
 import { duration, facts } from "@/lib/titleInfo";
 import type { SearchResult } from "@/types/media";
+
+/**
+ * The link to the result's trailer, asked for once when its details open:
+ * `null` until it is found, or when there is none.
+ */
+function useResultTrailer(result: SearchResult) {
+  const [found, setFound] = useState<{ id: string; url: string | null }>();
+  useEffect(() => {
+    let current = true;
+    fetchResultTrailer(result.id, result.title, result.year, result.type)
+      .then((url) => current && setFound({ id: result.id, url }))
+      .catch(() => current && setFound({ id: result.id, url: null }));
+    return () => {
+      current = false;
+    };
+  }, [result.id, result.title, result.year, result.type]);
+  return found?.id === result.id ? found.url : null;
+}
 
 /**
  * A result's details in a panel: everything the search knows about it, with
@@ -24,6 +45,7 @@ export function ResultInfo({
   footer?: ReactNode;
   onClose: () => void;
 }) {
+  const trailer = useResultTrailer(result);
   const rows = facts([
     ["Type", label ?? typeLabel(result.type)],
     ["Year", result.year],
@@ -47,10 +69,23 @@ export function ResultInfo({
                 src={result.posterUrl}
                 className="absolute inset-0 size-full rounded-none"
               />
+              {trailer && (
+                <a
+                  href={trailer}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Watch the trailer for ${result.title}, opens in a new tab`}
+                  className="absolute top-2 right-2 z-10 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-semibold text-on-accent shadow-(--shadow-deck-pill) transition-[background-color,color,translate] duration-150 ease-out outline-none hover:-translate-y-px hover:bg-accent-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 [&_svg]:size-3.5"
+                >
+                  <PlayIcon />
+                  Trailer
+                </a>
+              )}
             </span>
           </div>
         }
         onClose={onClose}
+        footerStart={<SourceLink sourceId={result.id} />}
         footer={footer}
       >
         <div className="flex flex-col gap-4">

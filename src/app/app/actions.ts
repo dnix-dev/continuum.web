@@ -336,6 +336,41 @@ export async function fetchTrailer(itemId: unknown): Promise<string | null> {
 }
 
 /**
+ * The link to the trailer of a search result, before it is added: a movie or
+ * show from TMDB by its id, an anime from any source by its name and year.
+ * `null` when it has none or can't be asked.
+ */
+export async function fetchResultTrailer(
+  resultId: unknown,
+  title: unknown,
+  year: unknown,
+  type: unknown,
+): Promise<string | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof resultId !== "string" || typeof title !== "string") {
+    return null;
+  }
+  const tmdb = /^tmdb:(movie|tv):(\d{1,10})$/.exec(resultId);
+  const fromTmdb = Boolean(tmdb) && tmdbConfigured();
+  const fromJikan = !fromTmdb && type === "anime" && title.trim() !== "";
+  if (!fromTmdb && !fromJikan) return null;
+  if (!(await allowed(userId, "details"))) return null;
+  try {
+    return (
+      (fromTmdb && tmdb
+        ? await tmdbTrailer(tmdb[1] as "movie" | "tv", tmdb[2])
+        : await jikanTrailer(
+            title,
+            typeof year === "number" && Number.isFinite(year) ? year : null,
+          )) ?? null
+    );
+  } catch (error) {
+    console.error("Result trailer failed:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
  * TMDB's current list of films for one of your collections, to compare with
  * yours; `null` if it couldn't be asked.
  */
