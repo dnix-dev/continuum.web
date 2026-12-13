@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
@@ -12,9 +12,33 @@ export type AddedFilterState = {
   onChange: (value: AddedFilter) => void;
 };
 
-/** Groups not added yet come first: the ones worth looking at. */
+const KEY = "continuum-added-filter";
+const FILTERS: AddedFilter[] = ["new", "all", "added"];
+
+/**
+ * Groups not added yet come first: the ones worth looking at. The choice is
+ * kept for the visit, so Back from a shared group lands on the same tab.
+ */
 export function useAddedFilter(): AddedFilterState {
-  const [value, onChange] = useState<AddedFilter>("new");
+  const [value, setValue] = useState<AddedFilter>("new");
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(KEY) as AddedFilter | null;
+      // Read after the first paint, so the server and browser agree.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved && FILTERS.includes(saved)) setValue(saved);
+    } catch {
+      // Storage may be off; the tab then starts at "Not added" each time.
+    }
+  }, []);
+  const onChange = (next: AddedFilter) => {
+    setValue(next);
+    try {
+      sessionStorage.setItem(KEY, next);
+    } catch {
+      // Not remembered; the tab still changes.
+    }
+  };
   return { value, onChange };
 }
 
