@@ -401,3 +401,24 @@ model ItemPoster {
 
   item LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
 }
+
+/// One confirmation email sent to an address, so no inbox is flooded: at most
+/// one a minute and five an hour per address, whatever triggered them.
+model ConfirmationSend {
+  id     String   @id @default(cuid())
+  email  String   @db.VarChar(254)
+  sentAt DateTime @default(now())
+
+  @@index([email, sentAt])
+}
+
+/// Better Auth's request counts for its rate limits, kept here because the
+/// live site runs on servers that don't share memory.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}

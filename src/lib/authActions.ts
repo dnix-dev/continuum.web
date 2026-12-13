@@ -6,6 +6,10 @@ interface AuthFailure {
   status?: number;
 }
 
+/** Shown when the site has used up its email allowance for the day. */
+export const EMAIL_BUSY_MESSAGE =
+  "Too many emails are going out right now. Try again later.";
+
 /** Plain-language text for what the server reported. */
 function messageFor({ code, status }: AuthFailure) {
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
@@ -13,6 +17,7 @@ function messageFor({ code, status }: AuthFailure) {
   if (code === "EMAIL_NOT_VERIFIED") {
     return "Confirm your email first. We’ve sent you a new link.";
   }
+  if (code === "EMAIL_BUSY") return EMAIL_BUSY_MESSAGE;
   if (code === "EMAIL_BLOCKED") return "This email can’t be used.";
   if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
   if (code === "PASSWORD_REQUIRED") return "Enter your password.";

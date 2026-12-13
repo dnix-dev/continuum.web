@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { signInWithGoogle } from "@/lib/authActions";
+import { EMAIL_BUSY_MESSAGE, signInWithGoogle } from "@/lib/authActions";
 import { DemoButton } from "./DemoButton";
 import { CheckEmail } from "./CheckEmail";
 import { GoogleButton } from "./GoogleButton";
@@ -93,12 +93,23 @@ export function AuthCard({ google }: { google: boolean }) {
             </>
           )}
           {error && (
-            <p
+            <div
               role="alert"
-              className="rounded-md border border-danger px-3 py-2 text-caption text-danger"
+              className="flex flex-col gap-2 rounded-md border border-danger px-3 py-2 text-caption text-danger"
             >
-              {error}
-            </p>
+              <p>{error}</p>
+              {/* Google makes no confirmation email, so it still works. */}
+              {error === EMAIL_BUSY_MESSAGE && google && (
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() => run("google", signInWithGoogle)}
+                  className="self-start rounded-sm font-semibold text-accent underline underline-offset-2 disabled:opacity-60"
+                >
+                  Continue with Google instead
+                </button>
+              )}
+            </div>
           )}
           <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
         </>

@@ -12,6 +12,11 @@ import { isDemoEmail } from "@/lib/demo";
 import { cleanName } from "@/lib/names";
 import { db } from "./db";
 import { confirmEmails, sendConfirmation } from "./email";
+import {
+  confirmationsBusy,
+  confirmationWait,
+  takeConfirmationSlot,
+} from "./confirmLimit";
 import { googleKeys } from "./google";
 
 export const auth = betterAuth({
@@ -23,7 +28,12 @@ export const auth = betterAuth({
     requireEmailVerification: confirmEmails,
   },
   emailVerification: {
-    sendVerificationEmail: ({ user, url }) => sendConfirmation(user, url),
+    sendVerificationEmail: async ({ user, url }) => {
+      // Too many to this address lately: nothing is sent, and the earlier link
+      // still works. Nobody is told, so this can't be used to probe addresses.
+      if (!(await takeConfirmationSlot(user.email))) return;
+      await sendConfirmation(user, url);
+    },
     // Only when confirming is on: otherwise every sign-up, tests included,
     // would send a real email nobody needs.
     sendOnSignUp: confirmEmails,
@@ -64,6 +74,9 @@ export const auth = betterAuth({
   // Applies in production only, counted by address. The library's own limit
   // (3 tries in 10 seconds) would still let one make a thousand an hour.
   rateLimit: {
+    // In the database: the live site's servers don't share memory, so counts
+    // kept there would start over all the time.
+    storage: "database",
     customRules: { "/sign-up/email": { window: 3600, max: 5 } },
   },
   hooks: {
@@ -78,6 +91,27 @@ export const auth = betterAuth({
         isDemoEmail(String(context.body?.email ?? ""))
       ) {
         throw new APIError("BAD_REQUEST", { message: "Use your own email." });
+      }
+      // The plan's email allowance is used up: say so, rather than let someone
+      // wait for a link that will not come.
+      if (
+        (context.path === "/sign-up/email" ||
+          context.path === "/send-verification-email") &&
+        (await confirmationsBusy())
+      ) {
+        throw new APIError("SERVICE_UNAVAILABLE", {
+          code: "EMAIL_BUSY",
+          message: "Too many emails are going out right now. Try again later.",
+        });
+      }
+      // The resend button: refused with a reason while this address is waiting.
+      if (context.path === "/send-verification-email") {
+        const wait = await confirmationWait(String(context.body?.email ?? ""));
+        if (wait > 0) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: `Wait ${wait} seconds before asking for another link.`,
+          });
+        }
       }
       if (context.path !== "/delete-user" || context.body?.password) return;
       const session = await getSessionFromCtx(context);

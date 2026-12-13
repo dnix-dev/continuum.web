@@ -30,6 +30,7 @@ export function CheckEmail({
       setWait(WAIT_SECONDS);
       setNote("Sent again.");
     } catch (reason) {
+      setWait(WAIT_SECONDS);
       setNote((reason as Error).message);
     }
   };
