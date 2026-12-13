@@ -54,6 +54,14 @@ export function finishTour(id: TourId) {
   void finishTours([id]).catch(() => {});
 }
 
+/** Every tour is over: none starts again, on any page or device. */
+export function finishAllTours() {
+  const ids = TOURS.map((tour) => tour.id);
+  for (const id of ids) done.add(id);
+  carried = [];
+  void finishTours(ids).catch(() => {});
+}
+
 /** Every tour may show again. */
 export async function restartAllTours() {
   done.clear();

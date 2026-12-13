@@ -1,7 +1,7 @@
 import { driver, type DriveStep } from "driver.js";
 import "driver.js/dist/driver.css";
 import type { TourId } from "@/lib/tours";
-import { finishTour } from "./tourState";
+import { finishAllTours, finishTour } from "./tourState";
 
 /** Each tour is remembered once seen, or closed, on the account (src/lib/tours.ts). */
 export const TOUR_KEY = "welcome" satisfies TourId;
@@ -539,6 +539,19 @@ function run(tourSteps: DriveStep[], key: TourId) {
     overlayOpacity: 0.55,
     animate: !reduced,
     smoothScroll: !reduced,
+    // A way out of every tour at once, so none comes back on another page.
+    onPopoverRender: (popover) => {
+      if (popover.wrapper.querySelector(".continuum-tour-skip")) return;
+      const skip = document.createElement("button");
+      skip.type = "button";
+      skip.className = "continuum-tour-skip";
+      skip.textContent = "Skip all tours";
+      skip.addEventListener("click", () => {
+        finishAllTours();
+        tour.destroy();
+      });
+      popover.wrapper.append(skip);
+    },
     onDestroyed: () => {
       finishTour(key);
     },

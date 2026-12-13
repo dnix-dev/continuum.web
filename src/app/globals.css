@@ -730,6 +730,29 @@ li[data-settling] {
 .continuum-tour .driver-popover-footer-btn:focus-visible {
   box-shadow: 0 0 0 3px var(--ring);
 }
+.continuum-tour .continuum-tour-skip {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-md, 12px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.continuum-tour .continuum-tour-skip:hover,
+.continuum-tour .continuum-tour-skip:focus-visible {
+  background-color: var(--hover);
+  color: var(--text);
+}
+.continuum-tour .continuum-tour-skip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
 .driver-popover.continuum-tour .driver-popover-arrow {
   border-width: 7px;
 }
@@ -747,7 +770,13 @@ li[data-settling] {
 }
 
 @keyframes heart-pop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
