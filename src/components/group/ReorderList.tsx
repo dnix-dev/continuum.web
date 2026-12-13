@@ -191,7 +191,7 @@ export function ReorderList({
   const shown = lift ? lift.order : order;
 
   return (
-    <div className="max-[639px]:pb-20">
+    <div className="max-[639.98px]:pb-20">
       <ol
         aria-label="Titles, in order"
         className="relative flex flex-col gap-2"
@@ -273,7 +273,7 @@ export function ReorderList({
                   <span className="line-clamp-2 leading-[1.25] min-[640px]:hidden">
                     {item.title}
                   </span>
-                  <span className="max-[639px]:hidden">
+                  <span className="max-[639.98px]:hidden">
                     <Marquee>{item.title}</Marquee>
                   </span>
                 </span>
@@ -326,7 +326,7 @@ export function ReorderList({
       </ol>
       <p
         id={hintId}
-        className="mt-3 flex items-center gap-1.5 text-[12.5px] leading-[1.4] text-muted max-[639px]:hidden [&_svg]:size-3.5"
+        className="mt-3 flex items-center gap-1.5 text-[12.5px] leading-[1.4] text-muted max-[639.98px]:hidden [&_svg]:size-3.5"
       >
         <KeyboardIcon />
         Keyboard: Space to pick up, arrow keys to move, Space to drop, Esc to

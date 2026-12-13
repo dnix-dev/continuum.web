@@ -37,14 +37,14 @@ export function CheckUpdatesButton({
         <button
           type="button"
           onClick={fresh.onOpen}
-          className="inline-flex h-8 shrink-0 items-center gap-2 rounded-[12px] bg-accent-soft px-3.5 text-[13px] font-bold whitespace-nowrap text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[719px]:px-3 min-[720px]:h-9 min-[1025px]:h-10 min-[1025px]:text-sm"
+          className="inline-flex h-8 shrink-0 items-center gap-2 rounded-[12px] bg-accent-soft px-3.5 text-[13px] font-bold whitespace-nowrap text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_26%,transparent)] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[719.98px]:px-3 min-[720px]:h-9 min-[1025px]:h-10 min-[1025px]:text-sm"
         >
           <span
             aria-hidden="true"
             className="size-2 shrink-0 rounded-full bg-accent"
           />
           {fresh.count} new
-          <span className="max-[719px]:sr-only">
+          <span className="max-[719.98px]:sr-only">
             {" "}
             {fresh.count === 1 ? fresh.noun.replace(/s$/, "") : fresh.noun}
           </span>

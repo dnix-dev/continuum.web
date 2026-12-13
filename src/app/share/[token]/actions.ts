@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { auth } from "@/server/auth";
+import { allowed } from "@/server/allowed";
 import {
   importSharedGroup,
   previewSharedGroup,
@@ -32,6 +33,9 @@ export async function importShared(
     typeof options.follow === "boolean"
       ? options.follow
       : undefined;
+  if (!(await allowed(session.user.id, "import"))) {
+    return { ok: false, reason: "failed" };
+  }
   return importSharedGroup(session.user.id, token, { follow });
 }
 
@@ -71,5 +75,6 @@ export async function heartShared(
   ) {
     return { ok: false };
   }
+  if (!(await allowed(session.user.id, "heart"))) return { ok: false };
   return setHeart(session.user.id, token, on);
 }

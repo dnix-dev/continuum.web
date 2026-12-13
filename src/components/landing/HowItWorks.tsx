@@ -50,7 +50,7 @@ export function HowItWorks() {
                 // In the gap: under the icon on a phone, beside it otherwise.
                 <span
                   aria-hidden="true"
-                  className="absolute top-full left-[33px] flex h-7 w-[18px] items-center justify-center text-[color-mix(in_srgb,var(--accent)_38%,var(--surface))] transition-[opacity,translate] delay-500 duration-500 ease-(--ease) motion-reduce:transition-none min-[720px]:top-11 min-[720px]:left-full min-[720px]:h-[18px] min-[720px]:w-5 min-[1100px]:top-12 min-[1100px]:w-7 [&_svg]:size-[18px] max-[719px]:[&_svg]:rotate-90 [[data-reveal=waiting]_&]:-translate-x-2 [[data-reveal=waiting]_&]:opacity-0 max-[719px]:[[data-reveal=waiting]_&]:translate-x-0"
+                  className="absolute top-full left-[33px] flex h-7 w-[18px] items-center justify-center text-[color-mix(in_srgb,var(--accent)_38%,var(--surface))] transition-[opacity,translate] delay-500 duration-500 ease-(--ease) motion-reduce:transition-none min-[720px]:top-11 min-[720px]:left-full min-[720px]:h-[18px] min-[720px]:w-5 min-[1100px]:top-12 min-[1100px]:w-7 [&_svg]:size-[18px] max-[719.98px]:[&_svg]:rotate-90 [[data-reveal=waiting]_&]:-translate-x-2 [[data-reveal=waiting]_&]:opacity-0 max-[719.98px]:[[data-reveal=waiting]_&]:translate-x-0"
                 >
                   <ArrowRightIcon />
                 </span>

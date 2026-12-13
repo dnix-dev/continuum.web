@@ -101,8 +101,11 @@ export function ViewToggle({
           )}
         />
       )}
-      {OPTIONS.map((option) => {
+      {OPTIONS.map((option, at) => {
         const selected = option.value === value;
+        // The last one sits at the page edge: its tip lines up with its right
+        // side, so it never reaches past the screen.
+        const last = at === OPTIONS.length - 1;
         return (
           <div
             key={option.value}
@@ -139,13 +142,19 @@ export function ViewToggle({
             <span
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute top-full left-1/2 z-20 mt-1.5 -translate-x-1/2 rounded-sm bg-primary px-2.5 py-1.5 text-[0.75rem] leading-none font-semibold whitespace-nowrap text-bg opacity-0 transition-opacity duration-100 [@media(hover:none)]:hidden",
+                "pointer-events-none absolute top-full z-20 mt-1.5 rounded-sm bg-primary px-2.5 py-1.5 text-[0.75rem] leading-none font-semibold whitespace-nowrap text-bg opacity-0 transition-opacity duration-100 [@media(hover:none)]:hidden",
+                last ? "right-0" : "left-1/2 -translate-x-1/2",
                 "group-hover:opacity-100 group-hover:delay-300 group-has-focus-visible:opacity-100 group-has-focus-visible:delay-0 motion-reduce:transition-none",
               )}
             >
               {option.label}
               <span className="ml-1.5 opacity-60">{option.key}</span>
-              <span className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rotate-45 rounded-[1px] bg-primary" />
+              <span
+                className={cn(
+                  "absolute -top-1 size-2 rotate-45 rounded-[1px] bg-primary",
+                  last ? "right-2.5" : "left-1/2 -translate-x-1/2",
+                )}
+              />
             </span>
           </div>
         );

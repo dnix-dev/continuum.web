@@ -99,7 +99,10 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
   }, [tidy, expanded]);
 
   const toggle = truncated || expanded;
-  const footer = showVisibilityPill || toggle;
+  // The plain version's "Show more" sits at the end of its last line; the
+  // rest keep it below.
+  const inline = plain && !expanded && truncated;
+  const footer = showVisibilityPill || (toggle && !inline);
 
   return (
     <section
@@ -128,30 +131,46 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
           )}
         </div>
       )}
-      <div
-        ref={body}
-        id={id}
-        className={cn(
-          "text-[14.5px] [overflow-wrap:anywhere] text-secondary",
-          plain
-            ? "max-w-[640px] leading-[1.6]"
-            : "mt-2 max-w-[760px] pl-[42px] leading-[1.6] max-sm:pl-0",
-          !expanded &&
-            (plain ? "line-clamp-3 max-sm:line-clamp-2" : "line-clamp-3"),
-        )}
-      >
-        {descriptionParagraphs(tidy).map((lines, at) => (
-          <p key={at} className={cn(at > 0 && "mt-2")}>
-            {lines.flatMap((line, index) =>
-              index === 0 ? [line] : [<br key={index} />, line],
+      <div className="relative">
+        <div
+          ref={body}
+          id={id}
+          className={cn(
+            "text-[14.5px] [overflow-wrap:anywhere] text-secondary",
+            plain
+              ? "leading-[1.6]"
+              : "mt-2 max-w-[760px] pl-[42px] leading-[1.6] max-sm:pl-0",
+            !expanded && (plain ? "line-clamp-2" : "line-clamp-3"),
+          )}
+        >
+          {descriptionParagraphs(tidy).map((lines, at) => (
+            <p key={at} className={cn(at > 0 && "mt-2")}>
+              {lines.flatMap((line, index) =>
+                index === 0 ? [line] : [<br key={index} />, line],
+              )}
+            </p>
+          ))}
+        </div>
+        {inline && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-expanded={false}
+            aria-controls={id}
+            className={cn(
+              "absolute right-0 bottom-0 bg-[linear-gradient(to_right,transparent,var(--surface)_1.5rem)] pl-9 text-[14.5px] leading-[1.6] font-semibold text-accent",
+              FOCUS,
             )}
-          </p>
-        ))}
+          >
+            Show more
+          </button>
+        )}
       </div>
       {footer && (
         <div
           className={cn(
-            "mt-2.5 flex flex-wrap items-center gap-2.5",
+            "flex flex-wrap items-center gap-2.5",
+            plain ? "mt-0.5" : "mt-2.5",
             !plain && "pl-[42px] max-sm:pl-0",
           )}
         >

@@ -55,7 +55,7 @@ export function TitlePreview({
             </span>
           </span>
           {/* Left out on phones, and wherever it would squeeze the words. */}
-          <NextTag className="max-[719px]:hidden @max-[290px]:hidden" />
+          <NextTag className="max-[719.98px]:hidden @max-[290px]:hidden" />
           <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-accent text-on-accent [&_svg]:size-[18px]">
             <DoneIcon />
           </span>

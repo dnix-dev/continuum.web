@@ -137,11 +137,18 @@ export async function importSharedGroup(
         data: { formerSourceToken: token, creatorTitleIds: [...titles.keys()] },
       });
     }
-    // Counted anonymously, for the presets on the dashboard.
-    await db.group.updateMany({
-      where: { shareToken: token },
-      data: { importCount: { increment: 1 } },
+    // Counted anonymously, for the presets on the dashboard. A person counts
+    // once for a group, however many times they add it and delete the copy.
+    const first = await db.groupImport.createMany({
+      data: [{ groupId: group.id, userId }],
+      skipDuplicates: true,
     });
+    if (first.count > 0) {
+      await db.group.updateMany({
+        where: { id: group.id },
+        data: { importCount: { increment: 1 } },
+      });
+    }
     return { ok: true, groupId };
   } catch (error) {
     console.error("Importing a shared group failed:", error);

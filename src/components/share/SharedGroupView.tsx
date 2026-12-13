@@ -1,3 +1,5 @@
+import { Marquee } from "@/components/ui/Marquee";
+import { cn } from "@/lib/cn";
 import Link from "next/link";
 import { BackButton } from "@/components/share/BackButton";
 import { ReportGroup } from "@/components/share/ReportGroup";
@@ -37,6 +39,22 @@ export function SharedGroupView({
   );
   const canAdd = !group.mine && titles.length > 0;
 
+  // The kinds of title in it. Beside the title's line from a tablet up; under it on a
+  // phone.
+  const typeChips = (className: string) => (
+    <ul className={cn("flex flex-wrap gap-[5px]", className)}>
+      {kinds.map((kind) => (
+        <li
+          key={kind.type}
+          className="flex h-6 items-center gap-1 rounded-sm bg-hover px-[9px] text-[12.5px] font-semibold text-secondary"
+        >
+          <b className="font-bold text-primary">{kind.count}</b>
+          {kind.word}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <main className="mx-auto flex w-full flex-col px-3.5 pt-5 pb-5 min-[720px]:w-[90%] min-[720px]:px-0 min-[720px]:pt-9 min-[720px]:pb-8">
       {/* The way back sits at the right, outside the card. */}
@@ -44,23 +62,24 @@ export function SharedGroupView({
         <BackButton />
       </div>
 
-      <header className="mt-3.5 grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) min-[900px]:grid-cols-[208px_minmax(0,1fr)_auto] sm:max-[899px]:grid-cols-[208px_minmax(0,1fr)] sm:gap-x-5 sm:gap-y-0 sm:p-4">
+      <header className="mt-3.5 grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) min-[900px]:grid-cols-[208px_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-0 sm:p-4 sm:max-[899.98px]:grid-cols-[208px_minmax(0,1fr)] sm:max-[796.98px]:grid-cols-[152px_minmax(0,1fr)]">
         {titles.length > 0 && (
-          <span className="relative col-start-1 row-start-1 block min-h-[140px] w-[104px] self-stretch sm:row-span-2 sm:min-h-[176px] sm:w-[208px]">
+          <span className="relative col-start-1 row-start-1 block min-h-[140px] w-[104px] self-stretch sm:row-span-3 sm:min-h-[176px] sm:w-[208px] sm:max-[796.98px]:min-h-[140px] sm:max-[796.98px]:w-[152px]">
             <HeroCover covers={titles} className="size-full" />
             <CoverNote group={group} />
           </span>
         )}
         {/* Beside the cover: what it is called. */}
-        <div className="col-start-2 row-start-1 min-w-0 self-start">
+        <div className="col-start-2 row-start-1 min-w-0 self-start max-sm:pr-11 sm:max-[899.98px]:pr-12">
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             Shared group
           </p>
-          <h1 className="mt-1 line-clamp-2 text-[18px] leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
-            {group.name}
+          <h1 className="mt-2 text-[18px] leading-6 font-bold tracking-tight text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
+            {/* One line; a longer name slides to its end and back. */}
+            <Marquee>{group.name}</Marquee>
           </h1>
           {/* Two lines on a phone, with room for the heart beside them. */}
-          <p className="mt-[3px] flex flex-col items-start gap-0.5 pr-11 text-[14px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:pr-0">
+          <div className="mt-[3px] flex flex-col items-start gap-0.5 text-[14px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:max-[899.98px]:gap-y-1.5">
             {count(titles.length, "title")}
             <span
               aria-hidden="true"
@@ -70,11 +89,12 @@ export function SharedGroupView({
               <DownloadIcon />
               Imported {count(imports, "time")}
             </span>
-          </p>
+            {typeChips("max-sm:mt-1.5")}
+          </div>
           <BasedOn name={group.basedOn} className="mt-1" />
         </div>
         {/* Below the title; on a phone the full width, under the cover. */}
-        <div className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-col sm:col-span-1 sm:col-start-2">
+        <div className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-col min-[900px]:col-span-2 sm:col-span-1 sm:col-start-2">
           <CreatorPill
             sharer={sharer}
             at={group.sharedAt}
@@ -86,17 +106,6 @@ export function SharedGroupView({
               <DescriptionCard text={group.description} plain />
             </div>
           )}
-          <ul className="mt-3 flex flex-wrap gap-[5px]">
-            {kinds.map((kind) => (
-              <li
-                key={kind.type}
-                className="flex h-6 items-center gap-1 rounded-sm bg-hover px-[9px] text-[12.5px] font-semibold text-secondary"
-              >
-                <b className="font-bold text-primary">{kind.count}</b>
-                {kind.word}
-              </li>
-            ))}
-          </ul>
           {group.mine && (
             <p className="pt-3.5 text-sm text-secondary">
               It is already in your library.
@@ -112,12 +121,11 @@ export function SharedGroupView({
           hearted={group.hearted}
           own={group.mine}
           round
-          className="col-start-2 row-start-1 self-end justify-self-end min-[900px]:col-start-3 min-[900px]:row-start-1 min-[900px]:self-start sm:max-[899px]:row-start-3 sm:max-[899px]:self-center"
+          className="col-start-2 row-start-1 self-start justify-self-end min-[900px]:col-start-3"
         />
-        {/* The action: full width on a phone; under the words on a tablet; the
-            bottom of the right column on a desktop, level with the chips. */}
+        {/* The action: full width on a phone; under the words from a tablet up. */}
         {canAdd && (
-          <div className="col-span-2 col-start-1 row-start-3 mt-0.5 min-[900px]:col-start-3 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:self-end min-[900px]:justify-self-end min-[900px]:col-span-1 sm:max-[899px]:col-span-1 sm:max-[899px]:col-start-2 sm:max-[899px]:mt-3 sm:max-[899px]:justify-self-start">
+          <div className="col-span-2 col-start-1 row-start-3 mt-0.5 sm:col-span-1 sm:col-start-2 sm:mt-3 sm:justify-self-start">
             <ImportGroup
               token={token}
               group={group.name}

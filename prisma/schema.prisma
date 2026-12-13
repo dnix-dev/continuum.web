@@ -68,6 +68,7 @@ model User {
   driveBackupError String?   @db.VarChar(20)
   reports          GroupReport[]
   hearts           GroupHeart[]
+  imports          GroupImport[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt
 
@@ -306,6 +307,7 @@ model Group {
   hiddenByModerator Boolean       @default(false)
   reports           GroupReport[]
   hearts            GroupHeart[]
+  importers         GroupImport[]
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]
@@ -421,4 +423,19 @@ model RateLimit {
   lastRequest BigInt
 
   @@map("rateLimit")
+}
+
+/// Someone who has copied a shared group. One per person per group, kept even
+/// after they delete the copy, so adding and deleting again never counts twice.
+/// The creator sees how many, never who.
+model GroupImport {
+  groupId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
 }

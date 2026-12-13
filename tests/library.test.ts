@@ -700,6 +700,20 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       2,
     );
 
+    // Deleting the copy and adding it again does not count a second time.
+    await db.group.deleteMany({ where: { id: carolResult.groupId } });
+    for (let round = 0; round < 3; round += 1) {
+      const again = await importGroup(carol, token);
+      assert.ok(again.ok, "carol can add it again after deleting her copy");
+      await db.group.deleteMany({ where: { id: again.groupId } });
+    }
+    assert.equal(
+      (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+        .importCount,
+      2,
+      "adding and deleting again leaves the count where it was",
+    );
+
     // Once stopped, the link brings nothing.
     await save(alice, { type: "unshareGroup", groupId });
     assert.deepEqual(await importGroup(carol, token), {

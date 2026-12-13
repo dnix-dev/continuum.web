@@ -51,7 +51,7 @@ export function GroupedEntries(props: EntriesProps) {
                 <Marquee>
                   {unit === "Chapters" ? (
                     <>
-                      <span className="max-[719px]:hidden">{unit}</span>
+                      <span className="max-[719.98px]:hidden">{unit}</span>
                       <span className="min-[720px]:hidden">Ch.</span>
                     </>
                   ) : (

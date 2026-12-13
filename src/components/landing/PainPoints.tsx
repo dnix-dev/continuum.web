@@ -78,14 +78,14 @@ export function PainPoints({ covers }: { covers: SampleCovers }) {
                 {/* The words come first in the page, whichever side they sit. */}
                 <div
                   className={cn(
-                    "max-w-[400px] max-[719px]:mx-auto max-[719px]:text-center",
+                    "max-w-[400px] max-[719.98px]:mx-auto max-[719.98px]:text-center",
                     mirrored &&
                       "min-[720px]:order-2 min-[720px]:justify-self-end",
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="mb-3.5 flex size-[64px] items-center justify-center rounded-[18px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] max-[719px]:mx-auto min-[720px]:mb-[18px] min-[720px]:size-[76px] min-[720px]:rounded-[22px] [&_svg]:size-10 min-[720px]:[&_svg]:size-12"
+                    className="mb-3.5 flex size-[64px] items-center justify-center rounded-[18px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] max-[719.98px]:mx-auto min-[720px]:mb-[18px] min-[720px]:size-[76px] min-[720px]:rounded-[22px] [&_svg]:size-10 min-[720px]:[&_svg]:size-12"
                   >
                     {icon}
                   </span>

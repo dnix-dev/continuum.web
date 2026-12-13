@@ -53,9 +53,9 @@ export function ReorderBanner({
             Drag the handle or use the arrows. Changes save automatically.
           </p>
         </div>
-        {saved && <SavedChip live className="max-[639px]:hidden" />}
+        {saved && <SavedChip live className="max-[639.98px]:hidden" />}
         <Button
-          className={`${DONE} max-[639px]:hidden`}
+          className={`${DONE} max-[639.98px]:hidden`}
           onClick={onDone}
           data-tour="group-reorder-done"
         >

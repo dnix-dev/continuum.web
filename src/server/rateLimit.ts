@@ -9,6 +9,9 @@ export const LIMITS = {
   runtimes: 60,
   details: 60,
   restore: 10,
+  /** Copying shared groups and hearting them: far above any real use. */
+  import: 10,
+  heart: 30,
 };
 
 /** An address may be a household or an office, so it gets several shares. */

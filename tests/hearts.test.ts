@@ -16,6 +16,19 @@ test("a count is said aloud only from three up", () => {
   assert.equal(heartsShown(40), 40);
 });
 
+test("copying and hearting have limits per account", async () => {
+  const { allow, LIMITS } = await import("@/server/rateLimit");
+  const user = `limit-${Date.now()}`;
+  for (const kind of ["import", "heart"] as const) {
+    const now = Date.now();
+    for (let n = 0; n < LIMITS[kind]; n += 1) {
+      assert.equal(allow(user, kind, null, now), true);
+    }
+    assert.equal(allow(user, kind, null, now), false, `${kind} stops`);
+    assert.equal(allow(user, kind, null, now + 61_000), true, "then resumes");
+  }
+});
+
 test("only the known sorts are accepted", () => {
   for (const sort of ["imports", "hearts", "newest", "name"]) {
     assert.equal(isGroupSort(sort), true);

@@ -90,7 +90,7 @@ export function ImportGroup({
   return (
     <>
       {/* Top right of the card; on a phone, full width under the words. */}
-      <div className="flex flex-col gap-2 min-[900px]:items-end sm:max-[899px]:items-start">
+      <div className="flex flex-col gap-2 sm:items-start">
         {error && !confirming && (
           <p role="alert" className="text-[13px] text-danger">
             {error}

@@ -110,7 +110,7 @@ export function LibraryList({
                     className="aspect-auto h-14 w-10 rounded-sm text-caption shadow-sm"
                   />
                   <span className="min-w-0">
-                    <Marquee className="text-[0.9375rem] font-semibold tracking-tight max-[899px]:text-[0.84375rem]">
+                    <Marquee className="text-[0.9375rem] font-semibold tracking-tight max-[899.98px]:text-[0.84375rem]">
                       {item.title}
                     </Marquee>
                     {/* Narrow: what the columns would say, under the title. */}
