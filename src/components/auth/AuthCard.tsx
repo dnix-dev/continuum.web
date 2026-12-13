@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { EMAIL_BUSY_MESSAGE, signInWithGoogle } from "@/lib/authActions";
+import { signInWithGoogle } from "@/lib/authActions";
 import { DemoButton } from "./DemoButton";
 import { CheckEmail } from "./CheckEmail";
 import { GoogleButton } from "./GoogleButton";
@@ -77,8 +77,8 @@ export function AuthCard({ google }: { google: boolean }) {
               setError("");
             }}
           />
-          {/* Google signs in, and makes the account the first time; Sign up is for a password. */}
-          {google && tab === "sign-in" && (
+          {/* Google signs in, and makes the account the first time, so it is on both tabs. */}
+          {google && (
             <>
               <GoogleButton
                 loading={busy === "google"}
@@ -93,23 +93,12 @@ export function AuthCard({ google }: { google: boolean }) {
             </>
           )}
           {error && (
-            <div
+            <p
               role="alert"
-              className="flex flex-col gap-2 rounded-md border border-danger px-3 py-2 text-caption text-danger"
+              className="rounded-md border border-danger px-3 py-2 text-caption text-danger"
             >
-              <p>{error}</p>
-              {/* Google makes no confirmation email, so it still works. */}
-              {error === EMAIL_BUSY_MESSAGE && google && (
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => run("google", signInWithGoogle)}
-                  className="self-start rounded-sm font-semibold text-accent underline underline-offset-2 disabled:opacity-60"
-                >
-                  Continue with Google instead
-                </button>
-              )}
-            </div>
+              {error}
+            </p>
           )}
           <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
         </>
