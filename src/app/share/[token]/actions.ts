@@ -8,6 +8,7 @@ import {
   type ImportPreview,
   type ImportResult,
 } from "@/server/sharing/importGroup";
+import { setHeart, type HeartResult } from "@/server/sharing/hearts";
 import {
   REPORT_REASONS,
   reportGroup,
@@ -54,4 +55,21 @@ export async function previewImport(token: unknown): Promise<ImportPreview> {
     return { ok: false, reason: "gone" };
   }
   return previewSharedGroup(session.user.id, token);
+}
+
+/** Hearts a shared group, or takes the heart back. */
+export async function heartShared(
+  token: unknown,
+  on: unknown,
+): Promise<HeartResult> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (
+    !session ||
+    typeof token !== "string" ||
+    !/^[\w-]{1,80}$/.test(token) ||
+    typeof on !== "boolean"
+  ) {
+    return { ok: false };
+  }
+  return setHeart(session.user.id, token, on);
 }

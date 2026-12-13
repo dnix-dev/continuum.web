@@ -6,6 +6,7 @@ import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
 import { plain } from "@/lib/titleMatch";
 import { db } from "@/server/db";
+import type { GroupSort } from "@/lib/groupSort";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { pictureOf } from "@/server/sharing/shared";
@@ -20,6 +21,10 @@ export type SharedGroupHit = {
   count: number;
   /** How many times it has been copied: anonymous, shown as a number. */
   imports: number;
+  /** How many people have hearted it: said aloud only from a few up. */
+  hearts: number;
+  /** The viewer has hearted it. */
+  hearted: boolean;
   /** Whose group it began as a copy of: their name, or "your". */
   basedOn?: string;
   /** The viewer has it already, so it can't be added again. */
@@ -46,6 +51,24 @@ export type GroupAnswer =
 
 const LIMIT = 20;
 
+/** The order for a sort; ties go to the most imported, then the newest. */
+function orderFor(sort: GroupSort) {
+  switch (sort) {
+    case "hearts":
+      return [
+        { hearts: { _count: "desc" as const } },
+        { importCount: "desc" as const },
+        { sharedAt: "desc" as const },
+      ];
+    case "newest":
+      return [{ sharedAt: "desc" as const }];
+    case "name":
+      return [{ name: "asc" as const }, { sharedAt: "desc" as const }];
+    default:
+      return [{ importCount: "desc" as const }, { sharedAt: "desc" as const }];
+  }
+}
+
 /**
  * Shared groups whose name holds the typed letters in other spacing: "deathnote"
  * for "Death Note". Spaces and punctuation are left out of both sides; three
@@ -67,6 +90,7 @@ async function namedLoosely(viewerId: string, term: string) {
 export async function searchSharedGroups(
   viewerId: string,
   term: string,
+  sort: GroupSort = "imports",
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },
@@ -85,10 +109,12 @@ export async function searchSharedGroups(
         { id: { in: await namedLoosely(viewerId, term) } },
       ],
     },
-    orderBy: { sharedAt: "desc" },
+    orderBy: orderFor(sort),
     take: LIMIT,
     include: {
       user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: { where: { userId: viewerId }, select: { userId: true } },
       memberships: { select: MEMBERSHIP_SELECT },
     },
   });
@@ -119,6 +145,8 @@ type Found = {
   description: string | null;
   shareToken: string | null;
   importCount: number;
+  _count: { hearts: number };
+  hearts: { userId: string }[];
   user: { name: string; image: string | null };
   memberships: {
     item: {
@@ -186,6 +214,8 @@ function toHits(
         description: group.description ?? undefined,
         count: shareable.length,
         imports: group.importCount,
+        hearts: group._count.hearts,
+        hearted: group.hearts.length > 0,
         basedOn: credit(group.shareToken),
         added: Boolean(
           has(
@@ -224,6 +254,7 @@ function toHits(
 export async function topSharedGroups(
   viewerId: string,
   limit = 20,
+  sort: GroupSort = "imports",
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },
@@ -240,10 +271,12 @@ export async function topSharedGroups(
         some: { item: { catalogTitleId: { not: null }, customTypeId: null } },
       },
     },
-    orderBy: [{ importCount: "desc" }, { sharedAt: "desc" }],
+    orderBy: orderFor(sort),
     take: limit,
     include: {
       user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: { where: { userId: viewerId }, select: { userId: true } },
       memberships: { select: MEMBERSHIP_SELECT },
     },
   });

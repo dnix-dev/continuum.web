@@ -55,6 +55,9 @@ export interface LibraryData {
       creator: string;
       picture?: { src: string };
       titles: string[];
+      /** Hearts on the creator's group, and whether the viewer gave one. */
+      hearts: number;
+      hearted: boolean;
     }
   >;
 }

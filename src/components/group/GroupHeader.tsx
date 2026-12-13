@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
 import { GroupShare } from "@/components/group/GroupShare";
 import { GroupUpdates } from "@/components/group/GroupUpdates";
+import { HeartButton } from "@/components/share/HeartButton";
 import { CopiedFrom } from "@/components/group/CopiedFrom";
 import { CreatorPill } from "@/components/share/CreatorPill";
 import { BoldNames } from "@/components/ui/BoldNames";
@@ -173,6 +174,15 @@ export function GroupHeader({
             picture={source.picture}
           />
         </span>
+      )}
+      {source && (
+        <HeartButton
+          key={`${source.token}:${source.hearts}:${source.hearted}`}
+          token={source.token}
+          hearts={source.hearts}
+          hearted={source.hearted}
+          className="-my-1.5"
+        />
       )}
     </>
   );

@@ -22,6 +22,7 @@ import {
   settleRemoved,
   unlinkSource,
 } from "@/server/sharing/updates";
+import { isGroupSort } from "@/lib/groupSort";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
@@ -77,6 +78,7 @@ export async function saveLibrary(change: unknown): Promise<SaveResult> {
 /** Shared groups by name, for the Group tab. `null` when it could not run. */
 export async function searchSharedGroups(
   query: unknown,
+  sort?: unknown,
 ): Promise<GroupAnswer | null> {
   const userId = await currentUserId();
   if (!userId || typeof query !== "string") return null;
@@ -84,7 +86,11 @@ export async function searchSharedGroups(
   if (!term) return { status: "ok", groups: [] };
   if (!(await allowed(userId, "search"))) return null;
   try {
-    return await findSharedGroups(userId, term);
+    return await findSharedGroups(
+      userId,
+      term,
+      isGroupSort(sort) ? sort : undefined,
+    );
   } catch (error) {
     console.error("Shared group search failed:", error);
     return null;
@@ -92,11 +98,17 @@ export async function searchSharedGroups(
 }
 
 /** The most-added shared groups, for an empty dashboard. `null` if it could not run. */
-export async function loadSharedPresets(): Promise<GroupAnswer | null> {
+export async function loadSharedPresets(
+  sort?: unknown,
+): Promise<GroupAnswer | null> {
   const userId = await currentUserId();
   if (!userId) return null;
   try {
-    return await topSharedGroups(userId);
+    return await topSharedGroups(
+      userId,
+      undefined,
+      isGroupSort(sort) ? sort : undefined,
+    );
   } catch (error) {
     console.error("Loading shared presets failed:", error);
     return null;

@@ -11,6 +11,10 @@ import {
   useAddedFilter,
 } from "@/components/shared-groups/AddedFilter";
 import {
+  GroupSortSelect,
+  useGroupSort,
+} from "@/components/shared-groups/GroupSortSelect";
+import {
   SharedGroupList,
   SharedGroupSkeletons,
   SharedViewToggle,
@@ -56,12 +60,14 @@ export function SharedGroupSearch({
 }) {
   const { showView } = useView();
   const filter = useAddedFilter();
+  const sort = useGroupSort();
   const [view, setView] = useSharedView();
   const trimmed = term.trim();
   const asked = trimmed === entered.trim();
   const wanted = Boolean(trimmed) && (asked || trimmed.length >= MIN_LENGTH);
   const [answer, setAnswer] = useState<{
     word: string;
+    sort: string;
     reply: GroupAnswer | null;
   }>();
 
@@ -70,9 +76,11 @@ export function SharedGroupSearch({
     let current = true;
     const timer = setTimeout(
       async () => {
-        const reply = await searchSharedGroups(trimmed).catch(() => null);
+        const reply = await searchSharedGroups(trimmed, sort.value).catch(
+          () => null,
+        );
         // A slower, older search must not replace a newer one.
-        if (current) setAnswer({ word: trimmed, reply });
+        if (current) setAnswer({ word: trimmed, sort: sort.value, reply });
       },
       asked ? 0 : DELAY_MS,
     );
@@ -80,13 +88,14 @@ export function SharedGroupSearch({
       current = false;
       clearTimeout(timer);
     };
-  }, [trimmed, wanted, asked]);
+  }, [trimmed, wanted, asked, sort.value]);
 
   // Nothing typed: the same list as on an empty dashboard.
   if (!trimmed) {
     return (
       <SharedPresets
         filter={filter}
+        sort={sort}
         renderEmpty={(kind) =>
           kind === "off" ? (
             <div role="status">
@@ -150,7 +159,7 @@ export function SharedGroupSearch({
       </p>
     );
   }
-  if (answer?.word !== trimmed) {
+  if (answer?.word !== trimmed || answer.sort !== sort.value) {
     return <SharedGroupSkeletons view={view} />;
   }
   const { reply } = answer;
@@ -204,7 +213,10 @@ export function SharedGroupSearch({
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between gap-3">
         <AddedFilterTabs groups={reply.groups} filter={filter} />
-        <SharedViewToggle value={view} onChange={setView} />
+        <div className="flex items-center gap-2">
+          <GroupSortSelect sort={sort} />
+          <SharedViewToggle value={view} onChange={setView} />
+        </div>
       </div>
       {shown.length > 0 ? (
         <SharedGroupList groups={shown} view={view} />

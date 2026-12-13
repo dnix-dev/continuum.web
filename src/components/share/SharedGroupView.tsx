@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BackButton } from "@/components/share/BackButton";
 import { ReportGroup } from "@/components/share/ReportGroup";
+import { HeartButton } from "@/components/share/HeartButton";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { DescriptionCard } from "@/components/group/DescriptionCard";
 import { SharedTitles } from "@/components/share/SharedTitles";
@@ -68,6 +69,14 @@ export function SharedGroupView({
               <DownloadIcon />
               Imported {count(imports, "time")}
             </span>
+            <HeartButton
+              key={`${group.hearts}:${group.hearted}`}
+              token={token}
+              hearts={group.hearts}
+              hearted={group.hearted}
+              own={group.mine}
+              className="-my-1.5"
+            />
           </p>
           <BasedOn name={group.basedOn} className="mt-1" />
         </div>

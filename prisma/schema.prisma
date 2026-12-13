@@ -67,6 +67,7 @@ model User {
   driveBackupHash  String?   @db.VarChar(64)
   driveBackupError String?   @db.VarChar(20)
   reports          GroupReport[]
+  hearts           GroupHeart[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt
 
@@ -304,6 +305,7 @@ model Group {
   /// Set by a moderator: kept out of search and presets.
   hiddenByModerator Boolean       @default(false)
   reports           GroupReport[]
+  hearts            GroupHeart[]
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]
@@ -337,6 +339,20 @@ model GroupReport {
 
   @@unique([groupId, reporterId])
   @@index([reporterId])
+}
+
+/// Someone liking a shared group. One per person per group; the creator never
+/// sees who, only how many.
+model GroupHeart {
+  groupId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
 }
 
 /// A title in a group. A title can be in several groups; the group field on the

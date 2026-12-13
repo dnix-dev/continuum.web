@@ -35,6 +35,10 @@ export type SharedGroup = {
   sharedAt?: number;
   /** How many times it has been copied. */
   imports: number;
+  /** How many people have hearted it: said aloud only from a few up. */
+  hearts: number;
+  /** The viewer has hearted it. */
+  hearted: boolean;
   /** Whose group it began as a copy of: their name, or "your". */
   basedOn?: string;
   /** Followers are also offered the entries the sharer typed in. */
@@ -73,6 +77,10 @@ export async function loadSharedGroup(
     where: { shareToken: token },
     include: {
       user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: viewerId
+        ? { where: { userId: viewerId }, select: { userId: true } }
+        : false,
       memberships: {
         orderBy: LIST_ORDER,
         include: {
@@ -154,6 +162,8 @@ export async function loadSharedGroup(
     sharer: { name: group.user.name, picture },
     titles,
     imports: group.importCount,
+    hearts: group._count.hearts,
+    hearted: Array.isArray(group.hearts) && group.hearts.length > 0,
     sharedAt: group.sharedAt?.getTime(),
     added: Boolean(addedGroupId),
     addedGroupId,

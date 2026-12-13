@@ -114,7 +114,7 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     (group) => group.sourceToken ?? group.formerSourceToken ?? [],
   );
   const live = sources.length
-    ? await sharedSources(db, sources)
+    ? await sharedSources(db, sources, userId)
     : (new Map() as Awaited<ReturnType<typeof sharedSources>>);
   // How many copies follow each of their links: counted, never who.
   const shared = groups.flatMap((group) => group.shareToken ?? []);

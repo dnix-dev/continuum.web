@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/icons";
 import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { cn } from "@/lib/cn";
+import { heartsShown } from "@/lib/hearts";
 import { kindsLine } from "@/lib/kindsLine";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
 import { CoverNote } from "./CoverNote";
@@ -85,6 +86,29 @@ function Author({
   );
 }
 
+/** How many hearts, once there are a few; nothing before. */
+function Hearts({ count }: { count: number }) {
+  const shown = heartsShown(count);
+  if (shown === undefined) return null;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-pick">
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.2 5c2 0 3.6 1.1 4.4 2.6h2.8C14.2 6.1 15.8 5 17.8 5c3.3 0 5.3 3.4 3.8 6.8C19.5 16.4 12 21 12 21z" />
+      </svg>
+      <span className="text-muted">
+        {shown}
+        <span className="sr-only"> hearts</span>
+      </span>
+    </span>
+  );
+}
+
 function Imports({ children }: { children: React.ReactNode }) {
   return (
     <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap [&_svg]:size-3.5">
@@ -109,7 +133,7 @@ function Title({
       <Link
         href={`/share/${group.token}`}
         title={group.name}
-        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
+        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} hearts` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
         // Stretched over the whole entry, and above its other positioned parts
         // (the chips), so a click anywhere on it opens the group.
         className="block min-w-0 outline-none after:absolute after:inset-0 after:z-[1]"
@@ -153,7 +177,10 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
               picture={group.sharer.picture}
               lead="by"
             />
-            <Imports>Imported {times(group.imports)}</Imports>
+            <span className="flex items-center gap-3">
+              <Imports>Imported {times(group.imports)}</Imports>
+              <Hearts count={group.hearts} />
+            </span>
           </div>
           <OpenMark
             added={false}
@@ -195,7 +222,10 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
           picture={group.sharer.picture}
           lead="Shared by"
         />
-        <Imports>Imported {times(group.imports)}</Imports>
+        <span className="flex items-center gap-3">
+          <Imports>Imported {times(group.imports)}</Imports>
+          <Hearts count={group.hearts} />
+        </span>
       </div>
       <OpenMark
         added={group.added}
@@ -205,7 +235,10 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
       />
       <div className={cn(footer, "w-full pt-2.5 min-[720px]:hidden")}>
         <Author name={group.sharer.name} picture={group.sharer.picture} />
-        <span className="ml-auto shrink-0">Imported {group.imports}×</span>
+        <span className="ml-auto flex shrink-0 items-center gap-2.5">
+          Imported {group.imports}×
+          <Hearts count={group.hearts} />
+        </span>
         <OpenMark
           added={group.added}
           label="Open"

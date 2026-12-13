@@ -2,12 +2,20 @@
 import type { Tx } from "@/server/library/context";
 import { pictureOf } from "@/server/sharing/shared";
 
-export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
+export async function sharedSources(
+  db: Pick<Tx, "group">,
+  tokens: string[],
+  viewerId?: string,
+) {
   const groups = await db.group.findMany({
     where: { shareToken: { in: tokens } },
     select: {
       shareToken: true,
       description: true,
+      _count: { select: { hearts: true } },
+      hearts: viewerId
+        ? { where: { userId: viewerId }, select: { userId: true } }
+        : false,
       user: { select: { name: true, image: true } },
       memberships: {
         select: {
@@ -28,6 +36,8 @@ export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
         creator: group.user.name,
         description: group.description ?? undefined,
         picture: pictureOf(group.user.image, group.shareToken!),
+        hearts: group._count.hearts,
+        hearted: Array.isArray(group.hearts) && group.hearts.length > 0,
         // As an import takes them: only titles from a source.
         titles: group.memberships.flatMap(({ item }) =>
           item.catalogTitle && !item.customTypeId
