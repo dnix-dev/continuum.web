@@ -2,6 +2,7 @@ import { SettingsTour } from "@/components/tour/SettingsTour";
 import { AccentPicker } from "@/components/settings/AccentPicker";
 import { AccountCard } from "@/components/settings/AccountCard";
 import { BackupCard } from "@/components/settings/BackupCard";
+import { DriveBackupCard } from "@/components/settings/DriveBackupCard";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
 import { TourCard } from "@/components/settings/TourCard";
@@ -56,6 +57,7 @@ export function SettingsView() {
       <div className="flex flex-col gap-4">
         <SharedGroupsCard />
         <BackupCard />
+        <DriveBackupCard />
         <InstallCard />
         <TourCard />
       </div>

@@ -36,7 +36,12 @@ export const auth = betterAuth({
   },
   socialProviders: googleKeys ? { google: googleKeys } : {},
   // A Google sign-in must never take over a password account by email alone.
-  account: { accountLinking: { disableImplicitLinking: true } },
+  account: {
+    accountLinking: { disableImplicitLinking: true },
+    // The Drive refresh token is a key to someone's backup folder: kept
+    // scrambled in the database, not as plain text.
+    encryptOAuthTokens: true,
+  },
   // The app has no use for it, and it would let any address be set as a
   // profile picture.
   disabledPaths: ["/update-user"],

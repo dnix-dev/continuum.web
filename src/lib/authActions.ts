@@ -1,4 +1,5 @@
 import { authClient } from "@/lib/authClient";
+import { DRIVE_SCOPE } from "@/lib/drive";
 
 interface AuthFailure {
   code?: string;
@@ -104,4 +105,22 @@ export const signInWithGoogle = () =>
         errorCallbackURL: "/",
       }),
     "Google sign-in isn't available right now.",
+  );
+
+/**
+ * Asks Google for the app's own Drive folder, on top of the sign-in. Offline
+ * access and a fresh consent give a refresh token, so the daily backup can run
+ * without them. Leaves the page; comes back to Settings with `?drive=`.
+ */
+export const connectGoogleDrive = () =>
+  run(
+    () =>
+      authClient.linkSocial({
+        provider: "google",
+        scopes: [DRIVE_SCOPE],
+        callbackURL: "/app?drive=connected#/settings",
+        errorCallbackURL: "/app?drive=failed#/settings",
+        additionalParams: { access_type: "offline", prompt: "consent" },
+      }),
+    "Couldn't reach Google. Try again.",
   );
