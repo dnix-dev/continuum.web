@@ -133,6 +133,13 @@ export function HeartButton({
             : cn(
                 "h-9 gap-1.5 rounded-full text-[13.5px] font-semibold after:absolute after:-inset-1",
                 round && shown === undefined ? "w-9 px-0" : "px-3",
+                // The shared page's corner heart is smaller on a phone.
+                round &&
+                  "max-[499.98px]:h-8 max-[499.98px]:text-[12.5px] max-[499.98px]:[&_svg]:size-3.5",
+                round &&
+                  (shown === undefined
+                    ? "max-[499.98px]:w-8"
+                    : "max-[499.98px]:px-2.5"),
               ),
           state.hearted
             ? large

@@ -51,7 +51,7 @@ export function CoverNote({
             ? // A row's own: in the flow, with a ring since it sits on the card.
               "relative h-6 max-w-full gap-1 px-2 text-[11.5px] ring-1 ring-accent/25 [&_svg]:size-3"
             : // On a card's posters: a little larger, beside the heart count.
-              "absolute top-2 left-2 h-7 max-w-[calc(100%-4.5rem)] gap-1.5 px-2.5 text-[12.5px] [&_svg]:size-3.5",
+              "absolute top-2 left-2 h-7 max-w-[calc(100%-4.5rem)] gap-1.5 px-2.5 text-[12.5px] max-[459.98px]:top-1.5 max-[459.98px]:left-1.5 max-[459.98px]:h-6 max-[459.98px]:gap-1 max-[459.98px]:px-2 max-[459.98px]:text-[11.5px] [&_svg]:size-3.5 max-[459.98px]:[&_svg]:size-3",
         )}
       >
         <span aria-hidden="true" className="shrink-0">

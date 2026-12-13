@@ -63,19 +63,19 @@ export function SharedGroupView({
         <BackButton />
       </div>
 
-      <header className="mt-3.5 grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) min-[900px]:grid-cols-[208px_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-0 sm:p-4 sm:max-[899.98px]:grid-cols-[208px_minmax(0,1fr)] sm:max-[796.98px]:grid-cols-[152px_minmax(0,1fr)]">
+      <header className="mt-3.5 grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) max-[499.98px]:grid-cols-[92px_minmax(0,1fr)] min-[900px]:grid-cols-[208px_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-0 sm:p-4 sm:max-[899.98px]:grid-cols-[208px_minmax(0,1fr)] sm:max-[796.98px]:grid-cols-[152px_minmax(0,1fr)]">
         {titles.length > 0 && (
-          <span className="relative col-start-1 row-start-1 block min-h-[140px] w-[104px] self-stretch sm:row-span-3 sm:min-h-[176px] sm:w-[208px] sm:max-[796.98px]:min-h-[140px] sm:max-[796.98px]:w-[152px]">
+          <span className="relative col-start-1 row-start-1 block min-h-[140px] w-[104px] self-stretch max-[499.98px]:min-h-[124px] max-[499.98px]:w-[92px] sm:row-span-3 sm:min-h-[176px] sm:w-[208px] sm:max-[796.98px]:min-h-[140px] sm:max-[796.98px]:w-[152px]">
             <HeroCover covers={titles} className="size-full" />
             <CoverNote group={group} />
           </span>
         )}
         {/* Beside the cover: what it is called. */}
-        <div className="col-start-2 row-start-1 min-w-0 self-start max-sm:pr-11 sm:max-[899.98px]:pr-12">
+        <div className="col-start-2 row-start-1 min-w-0 self-start max-sm:pr-[4.25rem] sm:max-[899.98px]:pr-[4.25rem]">
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             Shared group
           </p>
-          <h1 className="mt-2 text-[18px] leading-6 font-bold tracking-tight text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
+          <h1 className="mt-2 text-[18px] leading-6 font-bold tracking-tight text-primary max-[499.98px]:text-[14.5px] min-[1024px]:text-[26px] min-[1024px]:leading-8">
             {/* One line; a longer name slides to its end and back. */}
             <Marquee>{group.name}</Marquee>
           </h1>
@@ -95,8 +95,9 @@ export function SharedGroupView({
           <BasedOn name={group.basedOn} className="mt-1" />
         </div>
         {/* Below the title; on a phone the full width, under the cover. */}
-        <div className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-col min-[900px]:col-span-2 sm:col-span-1 sm:col-start-2">
+        <div className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-col max-sm:mt-1.5 min-[900px]:col-span-2 sm:col-span-1 sm:col-start-2">
           <CreatorPill
+            compact
             sharer={sharer}
             at={group.sharedAt}
             you={group.mine}

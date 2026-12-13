@@ -104,7 +104,7 @@ function CoverHearts({
         "pointer-events-none absolute z-10 inline-flex items-center rounded-full bg-(--pill-bg-solid) font-semibold text-(--pill-ink) shadow-(--shadow-deck-pill)",
         small
           ? "top-1 right-1 h-6 gap-1 px-1.5 text-[11.5px]"
-          : "top-2 right-2 h-7 gap-1.5 px-2.5 text-[12.5px]",
+          : "top-2 right-2 h-7 gap-1.5 px-2.5 text-[12.5px] max-[459.98px]:top-1.5 max-[459.98px]:right-1.5 max-[459.98px]:h-6 max-[459.98px]:gap-1 max-[459.98px]:px-2 max-[459.98px]:text-[11.5px] max-[459.98px]:[&_svg]:size-3",
       )}
     >
       <svg
@@ -171,28 +171,40 @@ function Title({
 /** One shared group as a card. */
 export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
   return (
-    <div className={cn(frame, "flex h-full min-w-0 flex-col rounded-lg p-3")}>
+    <div
+      className={cn(
+        frame,
+        "flex h-full min-w-0 flex-col rounded-lg p-3 max-[619.98px]:p-2",
+      )}
+    >
       <div className="relative">
         <FanCover covers={group.covers} view="grid" />
         <CoverNote group={group} />
         <CoverHearts count={group.hearts} />
       </div>
-      <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
-        <Title group={group} className="text-[16px]" />
+      <div className="flex flex-1 flex-col px-1 pt-3 pb-1 max-[619.98px]:px-0.5 max-[619.98px]:pt-2 max-[619.98px]:pb-0">
+        <Title
+          group={group}
+          className="text-[16px] max-[619.98px]:text-[14.5px]"
+        />
         {/* One line; with none, the space stays so the cards line up. */}
         <p
           aria-hidden={group.description ? undefined : true}
-          className="mt-1.5 line-clamp-1 min-h-[calc(13px*1.375)] text-[13px] leading-snug break-words text-secondary"
+          className="mt-1.5 line-clamp-1 min-h-[calc(13px*1.375)] text-[13px] leading-snug break-words text-secondary max-[619.98px]:mt-1"
         >
           {group.description}
         </p>
-        <KindChips kinds={group.kinds} className="mt-2" />
-        <BasedOn name={group.basedOn} className="mt-2" />
+        <KindChips
+          kinds={group.kinds}
+          compact
+          className="mt-2 max-[619.98px]:mt-1.5"
+        />
+        <BasedOn name={group.basedOn} className="mt-2 max-[619.98px]:mt-1.5" />
         <div
           className={cn(
             footer,
             // On a phone the cards are half the width: who, then the button under.
-            "mt-3 pt-3 max-[719.98px]:flex-col max-[719.98px]:items-stretch",
+            "mt-3 pt-3 max-[719.98px]:flex-col max-[719.98px]:items-stretch max-[619.98px]:mt-2 max-[619.98px]:gap-2 max-[619.98px]:pt-2",
           )}
         >
           {/* Who, and under that how many times, as in the list. */}
@@ -212,7 +224,7 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
             added={group.added}
             label="Open group"
             // As in the list: one width for both, so Open group and Added line up.
-            className="h-10 w-[128px] justify-center rounded-md px-4 text-[14px] max-[719.98px]:w-full"
+            className="h-10 w-[128px] justify-center rounded-md px-4 text-[14px] max-[719.98px]:w-full max-[459.98px]:h-8 max-[459.98px]:rounded-[10px] max-[459.98px]:px-3 max-[459.98px]:text-[13px]"
           />
         </div>
       </div>
