@@ -10,8 +10,11 @@ export function Locked({
   locked,
   className,
   children,
+  faded = false,
 }: {
   locked: boolean;
+  /** Greyed as well as dimmed: what sits behind a task of its own. */
+  faded?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -20,7 +23,7 @@ export function Locked({
       inert={locked}
       className={cn(
         "transition-opacity duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
-        locked && "opacity-50",
+        locked && (faded ? "opacity-[.45] saturate-[.7]" : "opacity-50"),
         className,
       )}
     >

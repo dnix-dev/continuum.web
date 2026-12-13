@@ -2,7 +2,8 @@
 
 import { groupsOf } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ReorderBanner } from "@/components/group/ReorderBanner";
 import { ReorderList } from "@/components/group/ReorderList";
 import { AddToGroup } from "@/components/group/AddToGroup";
 import { GroupTour } from "@/components/tour/GroupTour";
@@ -25,6 +26,7 @@ import { groupMembers } from "@/lib/group";
 import { statusOf } from "@/lib/status";
 import { cn } from "@/lib/cn";
 import { CountBadge } from "@/components/ui/CountBadge";
+import { SortIcon } from "@/components/ui/icons";
 import type { Entry } from "@/types/media";
 
 export function GroupView({ id }: { id: string }) {
@@ -47,6 +49,13 @@ export function GroupView({ id }: { id: string }) {
   const [layout] = useLayoutChoice("group");
   // Putting the group's titles in order, from the button above them.
   const [reordering, setReordering] = useState(false);
+  // For a moment after a change is kept: "Order saved".
+  const [savedAt, setSavedAt] = useState(0);
+  useEffect(() => {
+    if (!savedAt) return;
+    const timer = window.setTimeout(() => setSavedAt(0), 2000);
+    return () => window.clearTimeout(timer);
+  }, [savedAt]);
   const rangePick = useRangePick(selecting);
   const members = groupMembers(library, id);
   if (!members.length) return null;
@@ -138,7 +147,7 @@ export function GroupView({ id }: { id: string }) {
     // back-to-top button and the browser's bar.
     <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
       <GroupTour id={id} />
-      <Locked locked={selecting || reordering}>
+      <Locked locked={selecting || reordering} faded={reordering}>
         <GroupHeader
           id={id}
           name={name}
@@ -204,38 +213,45 @@ export function GroupView({ id }: { id: string }) {
         </div>
       )}
       <div className="flex flex-col gap-3">
-        <Locked
-          locked={selecting}
-          className={cn(
-            "flex items-center justify-end gap-2",
-            // Up toward the header's buttons, which sit mid-height beside the
-            // covers. The selection bar keeps its own room.
-            !selecting && "-mt-2 min-[720px]:-mt-3",
-          )}
-        >
-          {members.length > 1 && (
-            <Button
-              variant="soft"
-              data-tour="group-reorder"
-              className="mr-auto min-h-10 px-3.5 text-sm"
-              aria-pressed={reordering}
-              onClick={() => setReordering((now) => !now)}
-            >
-              {reordering ? "Done" : "Reorder"}
-            </Button>
-          )}
-          {reordering && (
-            <p className="hidden text-[13px] text-secondary min-[720px]:block">
-              Drag the handle, or use the arrows.
-            </p>
-          )}
-          {!reordering && <LayoutToggle name="group" />}
-        </Locked>
+        {reordering ? (
+          <ReorderBanner
+            saved={savedAt > 0}
+            onDone={() => {
+              setReordering(false);
+              setSavedAt(0);
+            }}
+          />
+        ) : (
+          <Locked
+            locked={selecting}
+            className={cn(
+              "flex items-center justify-end gap-2",
+              // Up toward the header's buttons, which sit mid-height beside the
+              // covers. The selection bar keeps its own room.
+              !selecting && "-mt-2 min-[720px]:-mt-3",
+            )}
+          >
+            {members.length > 1 && (
+              <button
+                type="button"
+                data-tour="group-reorder"
+                onClick={() => setReordering(true)}
+                className="mr-auto inline-flex h-10 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px]"
+              >
+                <SortIcon />
+                Reorder
+              </button>
+            )}
+            <LayoutToggle name="group" />
+          </Locked>
+        )}
         {reordering ? (
           <ReorderList
             items={ordered}
-            ranked={own?.ranked ?? false}
-            onReorder={(ids) => reorderGroup(id, ids)}
+            onReorder={(ids) => {
+              reorderGroup(id, ids);
+              setSavedAt(Date.now());
+            }}
           />
         ) : (
           <ul
