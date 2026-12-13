@@ -1,6 +1,7 @@
 // Called once a day by the host (see vercel.json).
 import { createHash, timingSafeEqual } from "node:crypto";
 import { removeExpiredDemos } from "@/server/demo";
+import { backUpAllToDrive } from "@/server/driveBackup";
 import { dropUnused, refreshOldest } from "@/server/search/catalog";
 
 export const dynamic = "force-dynamic";
@@ -27,5 +28,6 @@ export async function GET(request: Request) {
     refreshed,
     unusedRemoved: await dropUnused(),
     demosRemoved: await removeExpiredDemos(),
+    driveBackups: await backUpAllToDrive(),
   });
 }

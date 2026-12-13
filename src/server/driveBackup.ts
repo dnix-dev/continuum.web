@@ -1,14 +1,27 @@
 // Server only. Backing up to the signed-in person's own Google Drive.
 import { DRIVE_SCOPE } from "@/lib/drive";
 import { isDemoEmail } from "@/lib/demo";
+import { auth } from "./auth";
 import { db } from "./db";
+import {
+  DriveFailed,
+  DriveRefused,
+  findBackups,
+  saveBackup,
+} from "./driveFiles";
+import { fingerprint, hasDriveAccess } from "./driveRules";
 import { googleKeys } from "./google";
+import { buildBackup } from "./library/backup";
 
 export type DriveStatus = {
   /** Google is set up here, and this account can use it. */
   available: boolean;
   /** Drive access was given, and can be used without them being here. */
   connected: boolean;
+  /** When the last copy was saved (or found up to date), as an ISO time. */
+  lastAt: string | null;
+  /** Why the last try failed: Google has to be connected again, or it will retry. */
+  error: "reconnect" | "failed" | null;
 };
 
 /**
@@ -18,18 +31,136 @@ export type DriveStatus = {
 export async function driveStatus(userId: string): Promise<DriveStatus> {
   const user = await db.user.findUnique({
     where: { id: userId },
-    select: { email: true },
+    select: {
+      email: true,
+      driveBackupAt: true,
+      driveBackupError: true,
+    },
   });
   if (!googleKeys || !user || isDemoEmail(user.email)) {
-    return { available: false, connected: false };
+    return { available: false, connected: false, lastAt: null, error: null };
   }
   const account = await db.account.findFirst({
     where: { userId, providerId: "google" },
     select: { scope: true, refreshToken: true },
   });
-  const scopes = account?.scope?.split(/[\s,]+/) ?? [];
+
   return {
     available: true,
-    connected: Boolean(account?.refreshToken && scopes.includes(DRIVE_SCOPE)),
+    connected: hasDriveAccess(account),
+    lastAt: user.driveBackupAt?.toISOString() ?? null,
+    error:
+      user.driveBackupError === "reconnect" ||
+      user.driveBackupError === "failed"
+        ? user.driveBackupError
+        : null,
   };
+}
+
+export type BackupOutcome =
+  /** A new copy is in Drive. */
+  | "saved"
+  /** The library hasn't changed since the copy in Drive. */
+  | "unchanged"
+  /** A copy was made a moment ago. */
+  | "recent"
+  /** Drive isn't connected, or Google took the access away. */
+  | "reconnect"
+  /** Something went wrong; it will be tried again. */
+  | "failed";
+
+/** The shortest time between two backups someone asks for. */
+const MIN_GAP_MS = 60_000;
+
+/**
+ * Saves the account's library to its Drive folder. A library that hasn't
+ * changed isn't sent again, unless the file has gone. Never throws: what
+ * happened is returned, and kept for the Settings card.
+ */
+export async function backUpToDrive(
+  userId: string,
+  { asked = false }: { asked?: boolean } = {},
+): Promise<BackupOutcome> {
+  const keep = (data: {
+    driveBackupAt?: Date;
+    driveBackupHash?: string;
+    driveBackupError: string | null;
+  }) => db.user.update({ where: { id: userId }, data });
+  try {
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: { driveBackupAt: true, driveBackupHash: true },
+    });
+    const status = await driveStatus(userId);
+    if (!user || !status.connected) return "reconnect";
+    if (
+      asked &&
+      user.driveBackupAt &&
+      Date.now() - user.driveBackupAt.getTime() < MIN_GAP_MS
+    ) {
+      return "recent";
+    }
+    const now = new Date();
+    const backup = await buildBackup(userId, now);
+    const hash = fingerprint(backup);
+    const account = await db.account.findFirst({
+      where: { userId, providerId: "google" },
+      select: { id: true },
+    });
+    if (!account) return "reconnect";
+    const { accessToken } = await auth.api.getAccessToken({
+      body: { accountId: account.id, userId },
+    });
+    const there = await findBackups(accessToken);
+    if (there.length > 0 && hash === user.driveBackupHash) {
+      await keep({ driveBackupAt: now, driveBackupError: null });
+      return "unchanged";
+    }
+    await saveBackup(accessToken, JSON.stringify(backup));
+    await keep({
+      driveBackupAt: now,
+      driveBackupHash: hash,
+      driveBackupError: null,
+    });
+    return "saved";
+  } catch (error) {
+    // Google refusing the token comes from the library as a plain failure.
+    const refused =
+      error instanceof DriveRefused ||
+      (!(error instanceof DriveFailed) &&
+        /access token|invalid_grant|unauthorized/i.test(
+          String((error as { body?: unknown; message?: string }).message) +
+            JSON.stringify((error as { body?: unknown }).body ?? ""),
+        ));
+    console.error("Drive backup failed:", (error as Error).message);
+    await keep({ driveBackupError: refused ? "reconnect" : "failed" }).catch(
+      () => {},
+    );
+    return refused ? "reconnect" : "failed";
+  }
+}
+
+/**
+ * The daily run: every connected account, the longest waiting first, within
+ * the time the host allows. One account failing doesn't stop the others.
+ */
+export async function backUpAllToDrive(budgetMs = 240_000, most = 200) {
+  const started = Date.now();
+  const accounts = await db.account.findMany({
+    where: {
+      providerId: "google",
+      refreshToken: { not: null },
+      scope: { contains: DRIVE_SCOPE },
+    },
+    select: { userId: true },
+    orderBy: { user: { driveBackupAt: { sort: "asc", nulls: "first" } } },
+    take: most,
+  });
+  const counts = { saved: 0, unchanged: 0, reconnect: 0, failed: 0 };
+  for (const { userId } of accounts) {
+    if (Date.now() - started > budgetMs) break;
+    const outcome = await backUpToDrive(userId);
+    if (outcome in counts) counts[outcome as keyof typeof counts] += 1;
+  }
+  return counts;
 }

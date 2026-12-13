@@ -61,6 +61,11 @@ model User {
   sharingBlocked   Boolean  @default(false)
   /// Tours this account has seen or closed, by id (see src/lib/tours.ts).
   toursDone        String[] @default([])
+  /// Google Drive backup: when the last copy was saved, a fingerprint of it
+  /// (so a library that hasn't changed isn't saved again), and what went wrong.
+  driveBackupAt    DateTime?
+  driveBackupHash  String?   @db.VarChar(64)
+  driveBackupError String?   @db.VarChar(20)
   reports          GroupReport[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { loadDriveStatus } from "@/app/app/driveActions";
-import { CheckIcon, LinkIcon, UploadIcon } from "@/components/ui/icons";
+import { backUpNow, loadDriveStatus } from "@/app/app/driveActions";
+import { LinkIcon, UploadIcon } from "@/components/ui/icons";
 import { connectGoogleDrive } from "@/lib/authActions";
 import { cn } from "@/lib/cn";
 import type { DriveStatus } from "@/server/driveBackup";
@@ -37,6 +37,8 @@ export function DriveBackupCard() {
   const [status, setStatus] = useState<DriveStatus | null>();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [said, setSaid] = useState("");
   const came = useComingBack();
 
   useEffect(() => {
@@ -55,7 +57,26 @@ export function DriveBackupCard() {
     }
   };
 
+  const backUp = async () => {
+    setSaving(true);
+    setSaid("");
+    const outcome = await backUpNow();
+    setSaid(
+      outcome === "saved" || outcome === "unchanged"
+        ? "Your library is backed up."
+        : outcome === "recent"
+          ? "A copy was just saved. Give it a minute."
+          : outcome === "reconnect"
+            ? ""
+            : "The backup didn't go through. Try again in a moment.",
+    );
+    setStatus(await loadDriveStatus());
+    setSaving(false);
+  };
+
   if (!status?.available) return null;
+  // Connected, but Google has since taken the access away.
+  const lapsed = !status.connected || status.error === "reconnect";
 
   return (
     <SettingsPanel
@@ -64,17 +85,7 @@ export function DriveBackupCard() {
       title="Google Drive backup"
       asideClassName="col-span-3 row-start-3 mt-3.5 flex flex-col gap-2.5 @min-[500px]:col-span-2 @min-[500px]:col-start-2 @min-[860px]:col-span-1 @min-[860px]:col-start-3 @min-[860px]:row-span-2 @min-[860px]:row-start-1 @min-[860px]:mt-0 @min-[860px]:self-center"
       aside={
-        status.connected ? (
-          <span
-            className={cn(
-              PANEL_ACTION,
-              "cursor-default bg-hover text-primary [&_svg]:text-accent",
-            )}
-          >
-            <CheckIcon />
-            Connected
-          </span>
-        ) : (
+        lapsed ? (
           <button
             type="button"
             onClick={connect}
@@ -82,7 +93,21 @@ export function DriveBackupCard() {
             className={cn(PANEL_ACTION, TINTED, busy && "opacity-60")}
           >
             <LinkIcon />
-            {busy ? "Opening Google…" : "Connect Google Drive"}
+            {busy
+              ? "Opening Google…"
+              : status.error === "reconnect"
+                ? "Reconnect Google Drive"
+                : "Connect Google Drive"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={backUp}
+            disabled={saving}
+            className={cn(PANEL_ACTION, TINTED, saving && "opacity-60")}
+          >
+            <UploadIcon />
+            {saving ? "Backing up…" : "Back up now"}
           </button>
         )
       }
@@ -92,8 +117,34 @@ export function DriveBackupCard() {
         Drive. Only Continuum can see that folder, and nothing else in your
         Drive is read.
       </PanelText>
-      {came === "connected" && status.connected && (
-        <p role="status" className="mt-2 text-[0.84375rem] text-accent-hover">
+      {!lapsed && (
+        <p className="mt-2 text-[0.84375rem] text-secondary">
+          {status.lastAt
+            ? `Backed up ${new Date(status.lastAt).toLocaleString([], {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}. A new copy is saved every day, replacing the last.`
+            : "Connected. The first copy is saved within a day, or press Back up now."}
+        </p>
+      )}
+      {said && (
+        <p role="status" className="mt-1.5 text-[0.84375rem] text-accent-hover">
+          {said}
+        </p>
+      )}
+      {status.error === "reconnect" && (
+        <p role="alert" className="mt-2 text-[0.84375rem] text-danger">
+          Google no longer lets Continuum use your Drive. Connect again to keep
+          backing up.
+        </p>
+      )}
+      {status.error === "failed" && !lapsed && (
+        <p role="alert" className="mt-1.5 text-[0.84375rem] text-danger">
+          The last backup didn&apos;t go through. It will try again tomorrow.
+        </p>
+      )}
+      {came === "connected" && status.connected && !said && (
+        <p role="status" className="mt-1.5 text-[0.84375rem] text-accent-hover">
           Google Drive is connected.
         </p>
       )}
