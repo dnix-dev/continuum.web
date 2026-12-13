@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import { useRef, useState } from "react";
 import { relinkCreator, unlinkCreator } from "@/app/app/actions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -156,17 +157,17 @@ export function GroupHeader({
           {at > 0 && (
             <span
               aria-hidden="true"
-              className="hidden size-[3px] shrink-0 rounded-full bg-border min-[720px]:block"
+              className="hidden size-[3px] shrink-0 rounded-full bg-border @min-[781px]:block"
             />
           )}
           {fact}
         </span>
       ))}
       {source && (
-        <span className="inline-flex min-w-0 basis-full items-center gap-x-2.5 min-[720px]:basis-auto">
+        <span className="inline-flex min-w-0 items-center gap-x-2.5 @max-[780px]:basis-full">
           <span
             aria-hidden="true"
-            className="hidden size-[3px] shrink-0 rounded-full bg-border min-[720px]:block"
+            className="hidden size-[3px] shrink-0 rounded-full bg-border @min-[781px]:block"
           />
           <CopiedFrom
             label={updatable.has(id) ? "Created by" : "Copied from"}
@@ -179,18 +180,21 @@ export function GroupHeader({
   );
 
   return (
-    <div className="flex flex-col gap-3">
-      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3 max-[720px]:items-stretch max-[720px]:gap-x-3.5 min-[720px]:grid min-[720px]:grid-cols-[auto_minmax(0,1fr)_auto]">
+    <div className="@container flex flex-col gap-3">
+      <header
+        className={cn(
+          "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[18px] gap-y-3 @max-[480px]:gap-x-3.5",
+          // A group from a creator has more buttons: below a tablet they drop under the text.
+          source && "@max-[780px]:grid-cols-[auto_minmax(0,1fr)]",
+        )}
+      >
         <CoverStack
           items={members}
-          edgeClassName="max-[720px]:pl-0 min-[720px]:pl-1"
-          className="h-[52px] w-9 rounded-[12px] min-[720px]:h-[76px] min-[720px]:w-14 [&:not(:first-child)]:-ml-[30px] min-[720px]:[&:not(:first-child)]:-ml-[39px]"
+          edgeClassName="@max-[480px]:pl-0 @min-[481px]:pl-1"
+          className="h-[52px] w-9 rounded-[12px] @min-[481px]:h-[76px] @min-[481px]:w-14 [&:not(:first-child)]:-ml-[30px] @min-[481px]:[&:not(:first-child)]:-ml-[39px]"
         />
         {/* On a phone the name goes under the covers and buttons, the full width. */}
-        <div
-          data-tour="group-name"
-          className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between"
-        >
+        <div data-tour="group-name" className="flex min-w-0 flex-col">
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             {updatable.has(id) ? "Shared group" : "Group"}
           </p>
@@ -198,16 +202,21 @@ export function GroupHeader({
             name={name}
             label={`Rename ${name} group`}
             onSave={rename}
-            className="text-base leading-6 font-bold tracking-tight min-[720px]:text-[22px] min-[720px]:leading-tight min-[1128px]:text-[26px]"
-            marquee
+            className="text-[21px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] @min-[481px]:text-[22px] @min-[900px]:text-[26px]"
             pencilOnDoubleTap
-            pencilClassName="max-[720px]:-my-1 max-[720px]:size-6 max-[720px]:[&_svg]:size-3.5"
+            pencilClassName="@max-[480px]:-my-1 @max-[480px]:size-6 @max-[480px]:[&_svg]:size-3.5"
           />
-          <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] leading-4 text-secondary min-[720px]:text-[13.5px] min-[720px]:text-muted">
+          <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] leading-4 text-secondary @max-[780px]:gap-x-3.5 @min-[481px]:text-[13.5px] @min-[481px]:text-muted">
             {meta}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-2 max-[720px]:w-full max-[720px]:basis-full min-[720px]:col-start-2 min-[720px]:row-start-2 min-[720px]:ml-0 min-[900px]:col-start-3 min-[900px]:row-start-1">
+        <div
+          className={cn(
+            "flex items-center gap-2",
+            source &&
+              "@max-[780px]:col-start-2 @max-[780px]:row-start-2 @max-[480px]:col-span-2 @max-[480px]:col-start-1 @max-[480px]:justify-self-start",
+          )}
+        >
           {source && (
             <HeartButton
               key={`${source.token}:${source.hearts}:${source.hearted}`}
@@ -278,7 +287,7 @@ export function GroupHeader({
         </div>
       </header>
       {/* Room above and below, and for the ring while writing. */}
-      <div className="my-1.5 empty:hidden min-[720px]:my-2.5">
+      <div className="my-1.5 empty:hidden @min-[481px]:my-2.5">
         <GroupDescription id={id} />
       </div>
       {open === "unlink" && (
