@@ -8,9 +8,12 @@ import { useEffect, useId, useState, type RefObject } from "react";
 import {
   CheckIcon,
   CopyIcon,
+  DownloadIcon,
+  HeartIcon,
+  InfoIcon,
+  RefreshIcon,
   LinkIcon,
   LockIcon,
-  PlusIcon,
   UnlinkIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -50,6 +53,7 @@ export function ShareBody({
   onWithEntries,
   imports,
   followers,
+  hearts = 0,
   sheet,
   first,
   onCreate,
@@ -75,6 +79,8 @@ export function ShareBody({
   imports: number;
   /** Copies still linked to this one, offered the titles added to it. */
   followers: number;
+  /** How many people hearted it, always said to the one who shared it. */
+  hearts?: number;
   sheet: boolean;
   /** The control focus goes to on opening. */
   first: RefObject<HTMLElement | null>;
@@ -184,11 +190,11 @@ export function ShareBody({
       </p>
       <div className="mt-3 flex gap-1.5">
         <input
-          ref={first as RefObject<HTMLInputElement>}
           readOnly
           value={url}
           aria-label="Share link"
-          onFocus={(event) => event.target.select()}
+          // Selected when clicked, not when the panel opens.
+          onClick={(event) => event.currentTarget.select()}
           className={cn(
             ring,
             "min-w-0 flex-1 truncate rounded-[12px] bg-hover px-3 font-mono text-[12.5px] font-medium text-secondary",
@@ -213,12 +219,7 @@ export function ShareBody({
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}
       </span>
-      <p className="mt-3 flex items-center gap-2 text-[12.5px] font-semibold text-secondary [&_svg]:size-3.5 [&_svg]:shrink-0">
-        <PlusIcon />
-        {imports === 0
-          ? "Not imported yet"
-          : `Imported ${imports === 1 ? "once" : `${imports} times`} · ${followers} still following`}
-      </p>
+      <StatTiles imports={imports} followers={followers} hearts={hearts} />
       <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
         <div className="min-w-0 flex-1">
           <p id={findableId} className="text-[13px] font-semibold text-primary">
@@ -276,6 +277,92 @@ export function ShareBody({
           Stop sharing
         </button>
       </div>
+    </>
+  );
+}
+
+function short(n: number) {
+  return n > 999
+    ? `${(Math.floor(n / 100) / 10).toString().replace(/\.0$/, "")}k`
+    : String(n);
+}
+
+/** Three stat tiles under the link row: imported, still following, hearts. */
+function StatTiles({
+  imports,
+  followers,
+  hearts,
+}: {
+  imports: number;
+  followers: number;
+  hearts: number;
+}) {
+  const tiles = [
+    {
+      label: "Imported",
+      n: imports,
+      tip: "People who added a copy to their library",
+      icon: <DownloadIcon />,
+      chip: "bg-(--soft2) text-(--accent-strong)",
+    },
+    {
+      label: "Still following",
+      n: followers,
+      tip: "Copies that still get your updates",
+      icon: <RefreshIcon />,
+      chip: "bg-(--follow-bg) text-(--follow-text)",
+    },
+    {
+      label: "Hearts",
+      n: hearts,
+      tip: "People who hearted this group",
+      icon: <HeartIcon />,
+      chip: "bg-(--heart-bg) text-(--heart-text)",
+    },
+  ];
+  const none = imports === 0 && followers === 0 && hearts === 0;
+  return (
+    <>
+      <ul role="list" className="mt-3.5 grid grid-cols-3 gap-2">
+        {tiles.map((t) => (
+          <li
+            key={t.label}
+            role="listitem"
+            title={t.tip}
+            aria-label={`${t.n} ${t.label}. ${t.tip}`}
+            className="min-w-0 rounded-[14px] bg-tint px-2.5 pt-2.5 pb-[9px] shadow-[inset_0_0_0_1px_var(--border)]"
+          >
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "grid size-6 shrink-0 place-items-center rounded-lg [&_svg]:size-3.5",
+                  t.n === 0 ? "bg-hover text-muted" : t.chip,
+                )}
+              >
+                {t.icon}
+              </span>
+              <span
+                className={cn(
+                  "text-[22px] leading-none font-bold tracking-[-0.02em] tabular-nums",
+                  t.n === 0 ? "text-muted" : "text-primary",
+                )}
+              >
+                {short(t.n)}
+              </span>
+            </div>
+            <p className="mt-[5px] text-[12px] leading-[1.25] font-medium text-secondary">
+              {t.label}
+            </p>
+          </li>
+        ))}
+      </ul>
+      {none && (
+        <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-snug text-muted [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0">
+          <InfoIcon />
+          Nobody has imported this group yet. Share the link to get started.
+        </p>
+      )}
     </>
   );
 }

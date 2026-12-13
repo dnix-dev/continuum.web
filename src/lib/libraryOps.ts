@@ -17,6 +17,8 @@ export interface LibraryData {
   imports: Record<string, number>;
   /** Copies still following each shared group, by group id. A number only. */
   followers: Record<string, number>;
+  /** Hearts on each shared group, by group id; only those with any. */
+  hearts: Record<string, number>;
   /** Imported groups whose source is still shared. */
   updatable: string[];
   /** Unlinked groups whose creator can be followed again. */

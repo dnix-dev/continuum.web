@@ -48,6 +48,7 @@ export function GroupShare({
     held,
     sharingBlocked,
     followers,
+    hearts,
     shareGroup,
     unshareGroup,
     reload,
@@ -115,6 +116,7 @@ export function GroupShare({
       onWithEntries={(on) => setShareEntries(groupId, on)}
       imports={imports[groupId] ?? 0}
       followers={followers[groupId] ?? 0}
+      hearts={hearts[groupId] ?? 0}
       sheet={narrow}
       first={first}
       onCreate={() => shareGroup(groupId)}
@@ -149,7 +151,8 @@ export function GroupShare({
                 </span>
               }
               onClose={() => setOpen(false)}
-              initialFocus={first}
+              // With a link there is nothing to act on first: the panel itself.
+              initialFocus={token ? undefined : first}
               finalFocus={button}
             >
               <div className="pb-[env(safe-area-inset-bottom)]">{body}</div>
@@ -170,7 +173,7 @@ export function GroupShare({
               className="z-40"
             >
               <Popover.Popup
-                initialFocus={first}
+                initialFocus={token ? false : first}
                 className="w-[344px] rounded-[18px] bg-raised p-3.5 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
               >
                 <Popover.Arrow className="-top-[5px] size-2.5 rotate-45 bg-raised" />

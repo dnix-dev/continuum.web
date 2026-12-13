@@ -7,18 +7,29 @@ import { useToast } from "@/components/ui/toast/ToastProvider";
 import { heartsShown } from "@/lib/hearts";
 import { cn } from "@/lib/cn";
 
-function Heart({ filled }: { filled: boolean }) {
+function Heart({
+  filled,
+  size = 16,
+  pop = false,
+}: {
+  filled: boolean;
+  size?: number;
+  pop?: boolean;
+}) {
   return (
     <svg
-      width="16"
-      height="16"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="2"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="shrink-0"
+      className={cn(
+        "shrink-0",
+        pop && "animate-[heart-pop_160ms_ease-out] motion-reduce:animate-none",
+      )}
     >
       <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.2 5c2 0 3.6 1.1 4.4 2.6h2.8C14.2 6.1 15.8 5 17.8 5c3.3 0 5.3 3.4 3.8 6.8C19.5 16.4 12 21 12 21z" />
     </svg>
@@ -35,6 +46,8 @@ export function HeartButton({
   hearts,
   hearted,
   own = false,
+  round = false,
+  large = false,
   className,
 }: {
   token: string;
@@ -42,12 +55,22 @@ export function HeartButton({
   hearted: boolean;
   /** The viewer made this group: no button, only the count. */
   own?: boolean;
+  /** A 36px circle while there is no number to show. */
+  round?: boolean;
+  /** The header's action button: 40px (44px on a phone), pink when on. */
+  large?: boolean;
   className?: string;
 }) {
   const { show } = useToast();
   const [state, setState] = useState({ hearts, hearted });
   const [busy, setBusy] = useState(false);
-  const shown = heartsShown(state.hearts);
+  const [pop, setPop] = useState(false);
+  // The one who shared it is always told the number; others, from a few up.
+  const shown = own
+    ? state.hearts > 0
+      ? state.hearts
+      : undefined
+    : heartsShown(state.hearts);
 
   if (own) {
     return shown === undefined ? null : (
@@ -58,7 +81,7 @@ export function HeartButton({
         )}
       >
         <Heart filled />
-        <span className="sr-only">Hearts:</span>
+        <span className="sr-only">Likes:</span>
         {shown}
       </span>
     );
@@ -69,6 +92,7 @@ export function HeartButton({
     const before = state;
     const on = !before.hearted;
     setBusy(true);
+    setPop(on);
     setState({
       hearts: Math.max(0, before.hearts + (on ? 1 : -1)),
       hearted: on,
@@ -82,32 +106,47 @@ export function HeartButton({
       show({
         variant: "error",
         title: "That didn’t work",
-        description: "The heart wasn’t saved. Please try again.",
+        description: "Your like wasn’t saved. Please try again.",
       });
     } finally {
       setBusy(false);
     }
   };
 
-  const label = state.hearted ? "Remove your heart" : "Heart this group";
+  const label = state.hearted ? "Remove your like" : "Like this group";
   return (
-    <Tip label={label}>
+    <Tip
+      label={state.hearted ? "You liked this group" : label}
+      detail={state.hearted ? "Click to remove your like" : undefined}
+    >
       <button
         type="button"
         onClick={toggle}
         aria-pressed={state.hearted}
-        aria-label={shown === undefined ? label : `${label}, ${shown} hearts`}
+        aria-label={shown === undefined ? label : `${label}, ${shown} likes`}
         className={cn(
           // 36px to look at, 44px to hit.
-          "relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold outline-none after:absolute after:-inset-1 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
+          "relative inline-flex items-center justify-center outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
           "transition-colors duration-(--dur-fast) ease-(--ease)",
+          large
+            ? "h-10 min-w-10 gap-2 rounded-[12px] pr-3.5 pl-3 text-[14px] font-bold tabular-nums max-[720px]:h-11 max-[720px]:min-w-11 max-[720px]:flex-1"
+            : cn(
+                "h-9 gap-1.5 rounded-full text-[13.5px] font-semibold after:absolute after:-inset-1",
+                round && shown === undefined ? "w-9 px-0" : "px-3",
+              ),
           state.hearted
-            ? "bg-pick/10 text-pick hover:bg-pick/15"
+            ? large
+              ? "bg-(--heart-bg) text-(--heart-text) shadow-[inset_0_0_0_1px_var(--heart-line)]"
+              : "bg-pick/10 text-pick hover:bg-pick/15"
             : "bg-hover text-secondary hover:bg-selected hover:text-primary",
           className,
         )}
       >
-        <Heart filled={state.hearted} />
+        <Heart
+          filled={state.hearted}
+          size={large ? 18 : 16}
+          pop={pop && state.hearted}
+        />
         {shown !== undefined && <span aria-hidden="true">{shown}</span>}
       </button>
     </Tip>

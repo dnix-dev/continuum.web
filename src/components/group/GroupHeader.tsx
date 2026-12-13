@@ -175,21 +175,12 @@ export function GroupHeader({
           />
         </span>
       )}
-      {source && (
-        <HeartButton
-          key={`${source.token}:${source.hearts}:${source.hearted}`}
-          token={source.token}
-          hearts={source.hearts}
-          hearted={source.hearted}
-          className="-my-1.5"
-        />
-      )}
     </>
   );
 
   return (
     <div className="flex flex-col gap-3">
-      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3 max-[720px]:items-stretch max-[720px]:gap-x-3.5">
+      <header className="flex flex-wrap items-center gap-x-[18px] gap-y-3 max-[720px]:items-stretch max-[720px]:gap-x-3.5 min-[720px]:grid min-[720px]:grid-cols-[auto_minmax(0,1fr)_auto]">
         <CoverStack
           items={members}
           edgeClassName="max-[720px]:pl-0 min-[720px]:pl-1"
@@ -216,7 +207,16 @@ export function GroupHeader({
             {meta}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+        <div className="ml-auto flex items-center gap-2 max-[720px]:w-full max-[720px]:basis-full min-[720px]:col-start-2 min-[720px]:row-start-2 min-[720px]:ml-0 min-[900px]:col-start-3 min-[900px]:row-start-1">
+          {source && (
+            <HeartButton
+              key={`${source.token}:${source.hearts}:${source.hearted}`}
+              token={source.token}
+              hearts={source.hearts}
+              hearted={source.hearted}
+              large
+            />
+          )}
           <GroupUpdates groupId={id} onUnlink={() => setOpen("unlink")} />
           <GroupShare groupId={id} name={name} />
           <span data-tour="group-menu" className="inline-flex">

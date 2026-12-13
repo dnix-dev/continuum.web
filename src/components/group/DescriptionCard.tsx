@@ -10,11 +10,7 @@ import {
 } from "react";
 import { PencilIcon, TextIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import {
-  descriptionParagraphs,
-  flowDescription,
-  tidyDescription,
-} from "@/lib/descriptionText";
+import { descriptionParagraphs, tidyDescription } from "@/lib/descriptionText";
 
 /** The card's shell and tile, shared by the editor and the empty state. */
 export const CARD_SHELL =
@@ -140,20 +136,17 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
           plain
             ? "max-w-[640px] leading-[1.6]"
             : "mt-2 max-w-[760px] pl-[42px] leading-[1.6] max-sm:pl-0",
-          !expanded && "line-clamp-3",
+          !expanded &&
+            (plain ? "line-clamp-3 max-sm:line-clamp-2" : "line-clamp-3"),
         )}
       >
-        {expanded ? (
-          descriptionParagraphs(tidy).map((lines, at) => (
-            <p key={at} className={cn(at > 0 && "mt-2")}>
-              {lines.flatMap((line, index) =>
-                index === 0 ? [line] : [<br key={index} />, line],
-              )}
-            </p>
-          ))
-        ) : (
-          <p>{flowDescription(tidy)}</p>
-        )}
+        {descriptionParagraphs(tidy).map((lines, at) => (
+          <p key={at} className={cn(at > 0 && "mt-2")}>
+            {lines.flatMap((line, index) =>
+              index === 0 ? [line] : [<br key={index} />, line],
+            )}
+          </p>
+        ))}
       </div>
       {footer && (
         <div

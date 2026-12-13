@@ -61,6 +61,7 @@ export function AppPreview({ titles }: { titles: TrendingTitle[] }) {
             relinkable: [],
             sourceGone: [],
             followers: {},
+            hearts: {},
           }}
         >
           <div

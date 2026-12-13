@@ -9,7 +9,7 @@ import { CreatorPill } from "@/components/share/CreatorPill";
 import type { LibraryLayout } from "@/components/views/useLibraryLayout";
 import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { CoverNote } from "@/components/shared-groups/CoverNote";
-import { FanCover } from "@/components/shared-groups/FanCover";
+import { HeroCover } from "@/components/shared-groups/HeroCover";
 import { DownloadIcon, LayersIcon, InfoIcon } from "@/components/ui/icons";
 import { kindParts } from "@/lib/kindsLine";
 import { viewToHash } from "@/lib/viewUrl";
@@ -44,49 +44,42 @@ export function SharedGroupView({
         <BackButton />
       </div>
 
-      <header className="mt-3.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-3 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
+      <header className="mt-3.5 grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) min-[900px]:grid-cols-[208px_minmax(0,1fr)_auto] sm:max-[899px]:grid-cols-[208px_minmax(0,1fr)] sm:gap-x-5 sm:gap-y-0 sm:p-4">
         {titles.length > 0 && (
-          <span className="relative block w-[136px] self-start min-[720px]:row-span-2 min-[720px]:w-auto min-[720px]:shrink-0">
-            <FanCover covers={titles} view="hero" />
+          <span className="relative col-start-1 row-start-1 block min-h-[140px] w-[104px] self-stretch sm:row-span-2 sm:min-h-[176px] sm:w-[208px]">
+            <HeroCover covers={titles} className="size-full" />
             <CoverNote group={group} />
           </span>
         )}
-        {/* Beside the covers: what it is called. */}
-        <div className="min-w-0 self-center min-[720px]:self-start">
+        {/* Beside the cover: what it is called. */}
+        <div className="col-start-2 row-start-1 min-w-0 self-start">
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             Shared group
           </p>
-          <h1 className="mt-1 line-clamp-2 text-base leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
+          <h1 className="mt-1 line-clamp-2 text-[18px] leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
             {group.name}
           </h1>
-          <p className="mt-[3px] flex flex-wrap items-center gap-2 text-[14px] text-muted">
+          {/* Two lines on a phone, with room for the heart beside them. */}
+          <p className="mt-[3px] flex flex-col items-start gap-0.5 pr-11 text-[14px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:pr-0">
             {count(titles.length, "title")}
             <span
               aria-hidden="true"
-              className="size-1 rounded-full bg-border"
+              className="size-1 rounded-full bg-border max-sm:hidden"
             />
             <span className="inline-flex items-center gap-1 [&_svg]:size-3.5">
               <DownloadIcon />
               Imported {count(imports, "time")}
             </span>
-            <HeartButton
-              key={`${group.hearts}:${group.hearted}`}
-              token={token}
-              hearts={group.hearts}
-              hearted={group.hearted}
-              own={group.mine}
-              className="-my-1.5"
-            />
           </p>
           <BasedOn name={group.basedOn} className="mt-1" />
         </div>
-        {/* Below the title; on a phone the full width, under the covers. */}
-        <div className="col-span-2 flex min-w-0 flex-col min-[720px]:col-span-1 min-[720px]:col-start-2 min-[720px]:row-start-2">
+        {/* Below the title; on a phone the full width, under the cover. */}
+        <div className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-col sm:col-span-1 sm:col-start-2">
           <CreatorPill
             sharer={sharer}
             at={group.sharedAt}
             you={group.mine}
-            className="min-[720px]:mt-3"
+            className="sm:mt-3"
           />
           {group.description && (
             <div className="mt-3 min-w-0 self-stretch">
@@ -110,8 +103,21 @@ export function SharedGroupView({
             </p>
           )}
         </div>
+        {/* The heart: in the title's corner on a phone, at the end of the
+            action row on a tablet, and top of the right column on a desktop. */}
+        <HeartButton
+          key={`${group.hearts}:${group.hearted}`}
+          token={token}
+          hearts={group.hearts}
+          hearted={group.hearted}
+          own={group.mine}
+          round
+          className="col-start-2 row-start-1 self-end justify-self-end min-[900px]:col-start-3 min-[900px]:row-start-1 min-[900px]:self-start sm:max-[899px]:row-start-3 sm:max-[899px]:self-center"
+        />
+        {/* The action: full width on a phone; under the words on a tablet; the
+            bottom of the right column on a desktop, level with the chips. */}
         {canAdd && (
-          <div className="col-span-2 min-[720px]:col-span-1 min-[720px]:col-start-3 min-[720px]:row-start-1 min-[720px]:self-start">
+          <div className="col-span-2 col-start-1 row-start-3 mt-0.5 min-[900px]:col-start-3 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:self-end min-[900px]:justify-self-end min-[900px]:col-span-1 sm:max-[899px]:col-span-1 sm:max-[899px]:col-start-2 sm:max-[899px]:mt-3 sm:max-[899px]:justify-self-start">
             <ImportGroup
               token={token}
               group={group.name}

@@ -129,6 +129,18 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
         ).map((row) => [row.sourceToken, row._count])
       : [],
   );
+  // How many hearts each of their shared groups has: counted, never who.
+  const heartCounts = new Map(
+    shared.length
+      ? (
+          await db.groupHeart.groupBy({
+            by: ["groupId"],
+            where: { group: { userId, shareToken: { not: null } } },
+            _count: true,
+          })
+        ).map((row) => [row.groupId, row._count])
+      : [],
+  );
   // Which of their groups others won't see listed, for one just like it.
   const all = groups.length ? await recentSharedEntries(shared) : new Map();
   const unlisted = Object.fromEntries(
@@ -221,6 +233,12 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
       groups.flatMap((group) =>
         group.shareToken ? [[group.id, group.importCount]] : [],
       ),
+    ),
+    hearts: Object.fromEntries(
+      groups.flatMap((group) => {
+        const n = group.shareToken ? (heartCounts.get(group.id) ?? 0) : 0;
+        return n > 0 ? [[group.id, n]] : [];
+      }),
     ),
     followers: Object.fromEntries(
       groups.flatMap((group) =>

@@ -90,7 +90,7 @@ export function ImportGroup({
   return (
     <>
       {/* Top right of the card; on a phone, full width under the words. */}
-      <div className="flex flex-col gap-2 min-[720px]:items-end">
+      <div className="flex flex-col gap-2 min-[900px]:items-end sm:max-[899px]:items-start">
         {error && !confirming && (
           <p role="alert" className="text-[13px] text-danger">
             {error}
@@ -113,7 +113,7 @@ export function ImportGroup({
             disabled={(added && !addedGroupId) || busy || (asking && !preview)}
             aria-busy={working}
             className={cn(
-              "flex h-12 flex-1 items-center justify-center gap-[9px] rounded-[12px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-10 min-[720px]:flex-none min-[720px]:text-[14px] [&_svg]:size-[18px]",
+              "flex h-12 flex-1 items-center justify-center gap-[9px] rounded-[12px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] sm:h-10 sm:flex-none sm:text-[14px] [&_svg]:size-[18px]",
               added
                 ? // Hover only where it opens the group.
                   "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] transition-[background-color,translate] duration-(--dur-fast) ease-(--ease) enabled:cursor-pointer enabled:hover:-translate-y-px enabled:hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
@@ -130,7 +130,7 @@ export function ImportGroup({
             ) : (
               <PlusIcon />
             )}
-            {added ? "Added to your library" : "Import group to library"}
+            {added ? "Added to your library" : "Add to library"}
           </button>
         </div>
         <span role="status" className="sr-only">

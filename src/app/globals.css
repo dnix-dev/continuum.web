@@ -149,6 +149,9 @@
   --heart-bg: #fdeaf1;
   --heart-line: #f6c6d8;
   --heart-text: #b8325f;
+  /* The "still following" chip on the share stats: green in every theme. */
+  --follow-bg: #e6f4ee;
+  --follow-text: #1f7a53;
   /* Something held back but not gone, such as sharing blocked. Amber in every
      accent. */
   --warn-text: #8a5a00;
@@ -283,6 +286,8 @@
   --heart-bg: #3a1826;
   --heart-line: #6b2b45;
   --heart-text: #ff9dbd;
+  --follow-bg: #14301f;
+  --follow-text: #7fd6a8;
   --warn-bg: #33260c;
   --warn-border: #5c4617;
   --tile-glass: rgb(255 255 255 / 0.1);
@@ -739,4 +744,10 @@ li[data-settling] {
 }
 .driver-popover.continuum-tour .driver-popover-arrow-side-bottom {
   border-bottom-color: var(--surface-raised);
+}
+
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
 }

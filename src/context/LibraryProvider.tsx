@@ -123,6 +123,7 @@ interface LibraryContextValue {
   isAdmin: boolean;
   /** Copies still following each shared group. */
   followers: Record<string, number>;
+  hearts: Record<string, number>;
   /** Makes the group's link; the link shows once the server has it. */
   shareGroup: (groupId: string) => Promise<void>;
   /** Kills the group's link; copies people made are not affected. */
@@ -194,6 +195,7 @@ export function LibraryProvider({
     () => new Set(initial.relinkable),
   );
   const [followers, setFollowers] = useState(initial.followers);
+  const [hearts, setHearts] = useState(initial.hearts);
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -220,6 +222,7 @@ export function LibraryProvider({
     setRelinkable(new Set(data.relinkable));
     setSourceGone(new Set(data.sourceGone));
     setFollowers(data.followers);
+    setHearts(data.hearts);
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
   };
@@ -810,6 +813,7 @@ export function LibraryProvider({
         relinkable,
         sourceGone,
         followers,
+        hearts,
         shareGroup,
         unshareGroup,
         setTag,
