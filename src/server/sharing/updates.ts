@@ -1,7 +1,7 @@
 // New titles in the shared group an imported group was copied from. Only the
 // owner's title list is read, and only while the link used is still live.
 // Titles are only ever added; what the owner removes stays.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { entryRanges, missingEntries, missingFilms } from "@/lib/addedEntries";
 import { compareWithCreator } from "@/lib/creatorRemoved";
 import { entryNoun } from "@/lib/customMedia";
@@ -241,7 +241,7 @@ export async function sourceUpdates(
     ok: true,
     creator: found.creator,
     extra: found.extra,
-    removed: found.removed.map((title) => title.name),
+    removed: found.removed,
     entries: [
       ...found.entries.map(({ catalogId, title, type, entries, poster }) => ({
         id: catalogId,
@@ -388,6 +388,7 @@ export async function unlinkSource(userId: string, groupId: string) {
     data: {
       sourceToken: null,
       formerSourceToken: group.sourceToken,
+      updatesToldHash: null,
       ...(source ? { description: source.description } : {}),
     },
   });
@@ -408,6 +409,97 @@ export async function relinkSource(userId: string, groupId: string) {
   if (!live) return;
   await db.group.updateMany({
     where: { id: groupId, userId },
-    data: { sourceToken: token, formerSourceToken: null },
+    data: {
+      sourceToken: token,
+      formerSourceToken: null,
+      updatesToldHash: null,
+      sourceGoneToldAt: null,
+    },
   });
+}
+
+/** What the viewer is told on opening a followed group, at most once a change. */
+export type ChangeNotice =
+  | { kind: "none" }
+  | { kind: "gone" }
+  | { kind: "updates"; creator: string; titles: number; more: number };
+
+/**
+ * Whether there is something to say about a followed group that was not said
+ * yet. The creator's group is summed up as a fingerprint of what is new in it;
+ * the same fingerprint is never announced twice, so opening the group again
+ * stays quiet until the creator changes it once more. A creator who stopped
+ * sharing is announced once.
+ */
+export async function changeNotice(
+  userId: string,
+  groupId: string,
+): Promise<ChangeNotice> {
+  const mine = await db.group.findFirst({
+    where: { id: groupId, userId },
+    select: {
+      sourceToken: true,
+      updatesToldHash: true,
+      sourceGoneToldAt: true,
+    },
+  });
+  if (!mine?.sourceToken) return { kind: "none" };
+  const found = await missing(userId, groupId);
+  if (!found) {
+    if (mine.sourceGoneToldAt) return { kind: "none" };
+    await db.group.updateMany({
+      where: { id: groupId, userId },
+      data: { sourceGoneToldAt: new Date() },
+    });
+    return { kind: "gone" };
+  }
+  const parts = [
+    ...[...found.titles.keys()].map((id) => `t${id}`),
+    ...found.entries.map((e) => `e${e.catalogId}:${e.entries.length}`),
+    ...found.films.map((f) => `f${f.catalogId}:${f.films.length}`),
+    ...found.removed.map((r) => `r${r.itemId}`),
+  ].sort();
+  const hash = parts.length
+    ? createHash("sha1").update(parts.join("|")).digest("hex")
+    : null;
+  if (hash === mine.updatesToldHash) return { kind: "none" };
+  await db.group.updateMany({
+    where: { id: groupId, userId },
+    data: { updatesToldHash: hash },
+  });
+  if (!hash) return { kind: "none" };
+  return {
+    kind: "updates",
+    creator: found.creator.name,
+    titles: found.titles.size,
+    more: found.entries.length + found.films.length + found.removed.length,
+  };
+}
+
+/**
+ * A cheap fingerprint of the creator's group: how many titles it holds and
+ * when the newest was added. It changes whenever a title is added or removed,
+ * so an open page can ask this every so often and only run the full check
+ * when it has moved. "gone" once the creator has stopped sharing.
+ */
+export async function sourceProbe(
+  userId: string,
+  groupId: string,
+): Promise<string | null> {
+  const mine = await db.group.findFirst({
+    where: { id: groupId, userId },
+    select: { sourceToken: true },
+  });
+  if (!mine?.sourceToken) return null;
+  const source = await db.group.findUnique({
+    where: { shareToken: mine.sourceToken },
+    select: { id: true },
+  });
+  if (!source) return "gone";
+  const sum = await db.groupMembership.aggregate({
+    where: { groupId: source.id },
+    _count: true,
+    _max: { addedAt: true },
+  });
+  return `${sum._count}:${sum._max.addedAt?.getTime() ?? 0}`;
 }

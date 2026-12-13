@@ -289,6 +289,11 @@ model Group {
   sourceToken String?
   /// The link it was unlinked from, so following can be taken up again.
   formerSourceToken String?
+  /// What the creator's group held when the follower was last told about
+  /// changes, so the same change is announced once.
+  updatesToldHash String? @db.VarChar(40)
+  /// When the follower was told the creator stopped sharing.
+  sourceGoneToldAt DateTime?
   /// Followers are offered the chapters and episodes the sharer typed in.
   shareAddedEntries Boolean @default(false)
   /// Catalogue ids a follower has seen in the creator's group, so a title the

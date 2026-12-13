@@ -13,8 +13,8 @@ export type SourceUpdates =
       }[];
       /** Names of the viewer's titles in the group that the creator's lacks. */
       extra: { itemId: string; name: string }[];
-      /** Names of the viewer's titles that the creator has since removed. */
-      removed: string[];
+      /** The viewer's titles that the creator has since removed. */
+      removed: { itemId: string; name: string }[];
       /** Chapters, episodes and films the creator added, title by title. */
       entries: {
         id: string;

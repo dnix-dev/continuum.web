@@ -14,6 +14,9 @@ import {
 } from "@/server/sharing/searchGroups";
 import {
   addSourceTitles,
+  changeNotice,
+  sourceProbe,
+  type ChangeNotice,
   sourceUpdates,
   relinkSource,
   settleRemoved,
@@ -531,6 +534,28 @@ export async function checkNewTitles(groupId: unknown): Promise<SourceUpdates> {
     return { ok: false, reason: "gone" };
   }
   return sourceUpdates(userId, groupId);
+}
+
+/** On opening a followed group: what is new since the viewer was last told. */
+export async function announceChanges(groupId: unknown): Promise<ChangeNotice> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return { kind: "none" };
+  try {
+    return await changeNotice(userId, groupId);
+  } catch {
+    return { kind: "none" };
+  }
+}
+
+/** A cheap fingerprint of the creator's group, for noticing a change. */
+export async function probeSource(groupId: unknown): Promise<string | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return null;
+  try {
+    return await sourceProbe(userId, groupId);
+  } catch {
+    return null;
+  }
 }
 
 export async function addNewTitles(groupId: unknown): Promise<{ ok: boolean }> {

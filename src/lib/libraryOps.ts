@@ -21,6 +21,8 @@ export interface LibraryData {
   updatable: string[];
   /** Unlinked groups whose creator can be followed again. */
   relinkable: string[];
+  /** Followed groups whose creator has stopped sharing, not yet told so. */
+  sourceGone: string[];
   /** Groups copied from a live link, followed or not: whose, and its titles. */
   /** Groups that would not be listed to others: the one listed instead. */
   unlisted: Record<string, { token: string; creator: string; mine: boolean }>;

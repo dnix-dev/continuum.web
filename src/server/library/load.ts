@@ -239,6 +239,13 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
         ? [group.id]
         : [],
     ),
+    sourceGone: groups.flatMap((group) =>
+      group.sourceToken &&
+      !live.has(group.sourceToken) &&
+      !group.sourceGoneToldAt
+        ? [group.id]
+        : [],
+    ),
     descriptions: Object.fromEntries(
       groups.flatMap((group) => {
         // Followed: the creator's words, as they stand now.

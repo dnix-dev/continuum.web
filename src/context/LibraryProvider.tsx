@@ -102,6 +102,7 @@ interface LibraryContextValue {
   updatable: Set<string>;
   /** Unlinked groups whose creator can be followed again. */
   relinkable: Set<string>;
+  sourceGone: Set<string>;
   /** Followed groups, with what their creator has in them. */
   follows: LibraryData["follows"];
   /** Groups others would not see listed, for one just like it. */
@@ -186,6 +187,9 @@ export function LibraryProvider({
   const [sharingEntries, setSharingEntries] = useState(
     () => new Set(initial.sharingEntries),
   );
+  const [sourceGone, setSourceGone] = useState(
+    () => new Set(initial.sourceGone),
+  );
   const [relinkable, setRelinkable] = useState(
     () => new Set(initial.relinkable),
   );
@@ -214,6 +218,7 @@ export function LibraryProvider({
     setOrders(data.orders);
     initTours(data.tours);
     setRelinkable(new Set(data.relinkable));
+    setSourceGone(new Set(data.sourceGone));
     setFollowers(data.followers);
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
@@ -803,6 +808,7 @@ export function LibraryProvider({
         sharingBlocked,
         isAdmin,
         relinkable,
+        sourceGone,
         followers,
         shareGroup,
         unshareGroup,
