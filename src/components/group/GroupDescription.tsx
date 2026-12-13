@@ -9,11 +9,13 @@ import {
   type KeyboardEvent,
 } from "react";
 import {
+  CARD_SHELL,
+  CardTile,
   DescriptionCard,
   VisibilityPill,
 } from "@/components/group/DescriptionCard";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, CloseIcon, PencilIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
 import { cn } from "@/lib/cn";
 
@@ -22,7 +24,6 @@ const MAX = 500;
 const MAX_GROW = 200;
 
 const FOCUS = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
-const CARD = "rounded-[20px] bg-surface px-4 py-4 sm:px-5 sm:py-[18px]";
 
 /**
  * What the creator says about a group, shown to people it is shared with.
@@ -95,20 +96,20 @@ export function GroupDescription({ id }: { id: string }) {
           save();
         }}
         className={cn(
-          CARD,
-          "border border-(--bord) shadow-[0_0_0_4px_var(--ring)]",
+          CARD_SHELL,
+          "border-(--bord) shadow-[0_0_0_4px_var(--ring)]",
         )}
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2.5">
+          <CardTile />
           <label
             htmlFor={fieldId}
-            className="text-[14px] font-bold text-primary"
+            className="min-w-0 flex-1 text-[15px] font-bold text-primary max-sm:text-[14.5px]"
           >
-            Description
+            About this group
           </label>
-          <VisibilityPill id={pillId} />
         </div>
-        <div className="relative mt-3">
+        <div className="relative mt-2.5 pl-[42px] max-sm:pl-0">
           <textarea
             ref={field}
             id={fieldId}
@@ -141,19 +142,20 @@ export function GroupDescription({ id }: { id: string }) {
             </button>
           )}
         </div>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 pl-[42px] max-sm:pl-0">
+          <VisibilityPill id={pillId} />
           <p
             id={countId}
             aria-live={atLimit ? "polite" : undefined}
             className={cn(
-              "text-right text-[12.5px] font-medium text-muted sm:text-left",
+              "ml-auto text-[12.5px] font-medium text-muted",
               atLimit && "text-danger",
             )}
           >
             {draft.length} / {MAX}
           </p>
           {/* Save is under Cancel in the markup, and above it on a phone. */}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          <div className="mt-1 flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="soft"
@@ -183,18 +185,14 @@ export function GroupDescription({ id }: { id: string }) {
         type="button"
         onClick={open}
         className={cn(
-          "flex w-full items-center gap-3.5 rounded-[18px] border-[1.5px] border-dashed border-(--bord) bg-surface/50 px-3.5 py-3 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:border-solid hover:bg-surface motion-reduce:transition-none sm:px-4 sm:py-3.5",
+          CARD_SHELL,
+          "flex w-full items-center gap-2.5 border-dashed border-(--bord) bg-surface/50 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:border-solid hover:bg-surface motion-reduce:transition-none max-sm:py-3",
           FOCUS,
         )}
       >
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-5"
-        >
-          <PencilIcon />
-        </span>
+        <CardTile />
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] leading-snug font-semibold text-accent-hover">
+          <span className="block text-[15px] leading-snug font-bold text-primary max-sm:text-[14.5px]">
             Add a description
           </span>
           <span className="mt-0.5 block text-[13px] leading-snug text-muted">
@@ -204,7 +202,7 @@ export function GroupDescription({ id }: { id: string }) {
         </span>
         <span
           aria-hidden="true"
-          className="flex h-10 shrink-0 items-center rounded-[12px] bg-(--soft2) px-4 text-[14px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)]"
+          className="flex h-9 shrink-0 items-center rounded-[12px] bg-(--soft) px-4 text-[13px] font-semibold text-accent shadow-[inset_0_0_0_1px_var(--bord)]"
         >
           Add
         </span>

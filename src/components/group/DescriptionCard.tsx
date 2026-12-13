@@ -16,6 +16,21 @@ import {
   tidyDescription,
 } from "@/lib/descriptionText";
 
+/** The card's shell and tile, shared by the editor and the empty state. */
+export const CARD_SHELL =
+  "rounded-[20px] border border-border bg-surface px-[18px] pt-4 pb-3.5 max-sm:px-3.5 max-sm:pt-3.5 max-sm:pb-3";
+
+export function CardTile() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--soft) text-accent [&_svg]:size-[17px]"
+    >
+      <TextIcon />
+    </span>
+  );
+}
+
 const FOCUS = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 
 /** Who sees it: said on the owner's page. */
@@ -93,20 +108,11 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
   return (
     <section
       aria-label={heading}
-      className={cn(
-        "min-w-0",
-        !plain &&
-          "rounded-[20px] border border-border bg-surface px-[18px] pt-4 pb-3.5 max-sm:px-3.5 max-sm:pt-3.5 max-sm:pb-3",
-      )}
+      className={cn("min-w-0", !plain && CARD_SHELL)}
     >
       {!plain && (
         <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--soft) text-accent [&_svg]:size-[17px]"
-          >
-            <TextIcon />
-          </span>
+          <CardTile />
           <h2 className="min-w-0 flex-1 text-[15px] font-bold text-primary max-sm:text-[14.5px]">
             {heading}
           </h2>

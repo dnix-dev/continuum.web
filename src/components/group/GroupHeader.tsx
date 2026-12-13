@@ -155,7 +155,7 @@ export function GroupHeader({
           {at > 0 && (
             <span
               aria-hidden="true"
-              className="size-[3px] shrink-0 rounded-full bg-border"
+              className="hidden size-[3px] shrink-0 rounded-full bg-border min-[720px]:block"
             />
           )}
           {fact}
@@ -202,7 +202,7 @@ export function GroupHeader({
             pencilOnDoubleTap
             pencilClassName="max-[720px]:-my-1 max-[720px]:size-6 max-[720px]:[&_svg]:size-3.5"
           />
-          <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] leading-4 text-secondary min-[720px]:text-[13.5px] min-[720px]:text-muted">
+          <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] leading-4 text-secondary min-[720px]:text-[13.5px] min-[720px]:text-muted">
             {meta}
           </p>
         </div>
