@@ -13,7 +13,7 @@ import {
   VisibilityPill,
 } from "@/components/group/DescriptionCard";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, PencilIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, PencilIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
 import { cn } from "@/lib/cn";
 
@@ -29,7 +29,7 @@ const CARD = "rounded-[20px] bg-surface px-4 py-4 sm:px-5 sm:py-[18px]";
  * Yours to write; a copy that still follows its creator shows theirs instead.
  */
 export function GroupDescription({ id }: { id: string }) {
-  const { descriptions, describeGroup, updatable, follows } = useLibrary();
+  const { descriptions, describeGroup, updatable } = useLibrary();
   const noun = "group";
   const text = descriptions[id] ?? "";
   const [editing, setEditing] = useState(false);
@@ -59,12 +59,7 @@ export function GroupDescription({ id }: { id: string }) {
 
   // Following the creator: their words, not to be changed here.
   if (updatable.has(id)) {
-    return text ? (
-      <DescriptionCard
-        text={text}
-        title={`From ${follows[id]?.creator ?? "the creator"}`}
-      />
-    ) : null;
+    return text ? <DescriptionCard text={text} /> : null;
   }
 
   const open = () => {
@@ -113,24 +108,39 @@ export function GroupDescription({ id }: { id: string }) {
           </label>
           <VisibilityPill id={pillId} />
         </div>
-        <textarea
-          ref={field}
-          id={fieldId}
-          autoFocus
-          value={draft}
-          maxLength={MAX}
-          rows={3}
-          placeholder={`What is this ${noun} about?`}
-          aria-describedby={`${pillId} ${countId}`}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={onKeyDown}
-          // The caret goes to the end of the text.
-          onFocus={(event) => {
-            const { value } = event.currentTarget;
-            event.currentTarget.setSelectionRange(value.length, value.length);
-          }}
-          className="mt-3 block min-h-[92px] w-full resize-none rounded-[14px] bg-hover px-3.5 py-3 text-[16px] leading-[1.6] text-primary shadow-[inset_0_0_0_1.5px_var(--bord)] outline-none placeholder:text-muted sm:text-[14.5px]"
-        />
+        <div className="relative mt-3">
+          <textarea
+            ref={field}
+            id={fieldId}
+            autoFocus
+            value={draft}
+            maxLength={MAX}
+            rows={3}
+            placeholder={`What is this ${noun} about?`}
+            aria-describedby={`${pillId} ${countId}`}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            // The caret goes to the end of the text.
+            onFocus={(event) => {
+              const { value } = event.currentTarget;
+              event.currentTarget.setSelectionRange(value.length, value.length);
+            }}
+            className="block min-h-[92px] w-full resize-none rounded-[14px] bg-hover py-3 pr-11 pl-3.5 text-[16px] leading-[1.6] text-primary shadow-[inset_0_0_0_1.5px_var(--bord)] outline-none placeholder:text-muted sm:text-[14.5px]"
+          />
+          {draft && (
+            <button
+              type="button"
+              aria-label="Clear description"
+              onClick={() => {
+                setDraft("");
+                field.current?.focus();
+              }}
+              className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full text-muted outline-none hover:bg-selected hover:text-primary focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4"
+            >
+              <CloseIcon />
+            </button>
+          )}
+        </div>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p
             id={countId}
@@ -206,7 +216,7 @@ export function GroupDescription({ id }: { id: string }) {
     <DescriptionCard
       ref={trigger}
       text={text}
-      onEdit={() => setEditing(true)}
+      onEdit={open}
       showVisibilityPill
     />
   );

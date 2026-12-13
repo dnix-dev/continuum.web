@@ -8,12 +8,7 @@ import {
   useState,
   type Ref,
 } from "react";
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  PencilIcon,
-  UsersIcon,
-} from "@/components/ui/icons";
+import { PencilIcon, TextIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import {
   descriptionParagraphs,
@@ -42,7 +37,7 @@ export function VisibilityPill({
       <span aria-hidden="true" className="flex">
         <UsersIcon />
       </span>
-      Shown to people you share this group with
+      Shown to people you share with
     </span>
   );
 }
@@ -58,6 +53,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
     title,
     onEdit,
     showVisibilityPill = false,
+    plain = false,
   }: {
     text: string;
     /** A heading for the card; "About this group" when it can be edited. */
@@ -65,6 +61,8 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
     /** Given, the header has an edit button. */
     onEdit?: () => void;
     showVisibilityPill?: boolean;
+    /** Just the words and the toggle: no card around them. */
+    plain?: boolean;
   },
   editButton: Ref<HTMLButtonElement>,
 ) {
@@ -73,7 +71,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
   const [expanded, setExpanded] = useState(false);
   const [truncated, setTruncated] = useState(false);
   const tidy = tidyDescription(text);
-  const heading = title ?? (onEdit ? "About this group" : undefined);
+  const heading = title ?? "About this group";
 
   // Measured after drawing and whenever the width changes. Only while
   // clamped: once open, the toggle stays so it can close again.
@@ -94,12 +92,24 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
 
   return (
     <section
-      aria-label={heading ?? "About this group"}
-      className="min-w-0 rounded-[20px] border border-border bg-surface px-5 pt-4 pb-3.5 max-sm:px-4 max-sm:pt-3.5 max-sm:pb-3"
+      aria-label={heading}
+      className={cn(
+        "min-w-0",
+        !plain &&
+          "rounded-[20px] border border-border bg-surface px-[18px] pt-4 pb-3.5 max-sm:px-3.5 max-sm:pt-3.5 max-sm:pb-3",
+      )}
     >
-      {heading && (
-        <div className="mb-2 flex min-h-9 items-center justify-between gap-3">
-          <h2 className="text-[14px] font-bold text-primary">{heading}</h2>
+      {!plain && (
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--soft) text-accent [&_svg]:size-[17px]"
+          >
+            <TextIcon />
+          </span>
+          <h2 className="min-w-0 flex-1 text-[15px] font-bold text-primary max-sm:text-[14.5px]">
+            {heading}
+          </h2>
           {onEdit && (
             <button
               ref={editButton}
@@ -107,7 +117,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               onClick={onEdit}
               aria-label="Edit description"
               className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-hover text-primary transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected motion-reduce:transition-none [&_svg]:size-[18px]",
+                "relative flex size-9 shrink-0 items-center justify-center rounded-[12px] text-muted transition-colors duration-(--dur-fast) ease-(--ease) after:absolute after:-inset-1 hover:bg-hover hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
                 FOCUS,
               )}
             >
@@ -120,7 +130,10 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
         ref={body}
         id={id}
         className={cn(
-          "max-w-[720px] text-[14.5px] leading-[1.65] [overflow-wrap:anywhere] text-secondary",
+          "text-[14.5px] [overflow-wrap:anywhere] text-secondary",
+          plain
+            ? "max-w-[640px] leading-[1.6]"
+            : "mt-2 max-w-[760px] pl-[42px] leading-[1.6] max-sm:pl-0",
           !expanded && "line-clamp-3",
         )}
       >
@@ -137,8 +150,13 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
         )}
       </div>
       {footer && (
-        <div className="mt-2.5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          {showVisibilityPill && <VisibilityPill className="self-start" />}
+        <div
+          className={cn(
+            "mt-2.5 flex flex-wrap items-center gap-2.5",
+            !plain && "pl-[42px] max-sm:pl-0",
+          )}
+        >
+          {showVisibilityPill && <VisibilityPill />}
           {toggle && (
             <button
               type="button"
@@ -146,14 +164,12 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               aria-expanded={expanded}
               aria-controls={id}
               className={cn(
-                "-mr-2 ml-auto inline-flex h-7 items-center gap-1 self-end rounded-[8px] px-2 text-[13px] font-semibold text-accent-hover [&_svg]:size-3.5",
+                "inline-flex h-7 items-center rounded-[8px] px-2 text-[13px] font-semibold text-accent",
+                plain ? "-ml-2" : "-mr-2 ml-auto",
                 FOCUS,
               )}
             >
               {expanded ? "Show less" : "Show more"}
-              <span aria-hidden="true" className="flex">
-                {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
-              </span>
             </button>
           )}
         </div>

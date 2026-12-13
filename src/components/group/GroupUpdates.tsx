@@ -11,6 +11,7 @@ import { GroupPicker, titleMeta } from "@/components/group/GroupPicker";
 import { SharerLine } from "@/components/share/SharerLine";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { Button } from "@/components/ui/Button";
+import { Tip } from "@/components/ui/tip";
 import { CountBadge } from "@/components/ui/CountBadge";
 import { RefreshIcon } from "@/components/ui/icons";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
@@ -226,20 +227,21 @@ export function GroupUpdates({
 
   return (
     <>
-      <button
-        ref={button}
-        data-tour="group-updates"
-        type="button"
-        onClick={check}
-        aria-label="Check updates"
-        title="Check updates"
-        aria-haspopup="dialog"
-        className={cn(
-          "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-9 min-[1025px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
-        )}
-      >
-        <RefreshIcon />
-      </button>
+      <Tip label="Check updates" detail="New titles from the creator">
+        <button
+          ref={button}
+          data-tour="group-updates"
+          type="button"
+          onClick={check}
+          aria-label="Check updates"
+          aria-haspopup="dialog"
+          className={cn(
+            "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-9 min-[1025px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
+          )}
+        >
+          <RefreshIcon />
+        </button>
+      </Tip>
       {open && (
         <Modal
           size="lg"

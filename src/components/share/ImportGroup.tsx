@@ -89,11 +89,8 @@ export function ImportGroup({
   const working = !added && (busy || (asking && !preview));
   return (
     <>
-      {/* In the card beside the group's name; on a phone, a bar at the foot. */}
-      <div
-        data-bottom-bar
-        className="flex flex-col gap-2 max-[720px]:fixed max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:z-30 max-[720px]:border-t max-[720px]:border-border max-[720px]:bg-glass max-[720px]:px-3.5 max-[720px]:pt-3 max-[720px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-[720px]:backdrop-blur-sm min-[720px]:mt-auto min-[720px]:items-start min-[720px]:pt-3.5"
-      >
+      {/* Top right of the card; on a phone, full width under the words. */}
+      <div className="flex flex-col gap-2 min-[720px]:items-end">
         {error && !confirming && (
           <p role="alert" className="text-[13px] text-danger">
             {error}
@@ -116,7 +113,7 @@ export function ImportGroup({
             disabled={(added && !addedGroupId) || busy || (asking && !preview)}
             aria-busy={working}
             className={cn(
-              "flex h-[50px] flex-1 items-center justify-center gap-[9px] rounded-[14px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[1024px]:!h-10 max-[1024px]:rounded-[12px] max-[1024px]:text-[13.5px] min-[720px]:h-12 min-[720px]:flex-none [&_svg]:size-[18px] max-[1024px]:[&_svg]:size-4",
+              "flex h-12 flex-1 items-center justify-center gap-[9px] rounded-[12px] px-[22px] text-[15px] font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-10 min-[720px]:flex-none min-[720px]:text-[14px] [&_svg]:size-[18px]",
               added
                 ? // Hover only where it opens the group.
                   "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] transition-[background-color,translate] duration-(--dur-fast) ease-(--ease) enabled:cursor-pointer enabled:hover:-translate-y-px enabled:hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"

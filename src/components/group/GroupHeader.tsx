@@ -6,7 +6,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
 import { GroupShare } from "@/components/group/GroupShare";
 import { GroupUpdates } from "@/components/group/GroupUpdates";
-import { SharerLine } from "@/components/share/SharerLine";
+import { CopiedFrom } from "@/components/group/CopiedFrom";
+import { CreatorPill } from "@/components/share/CreatorPill";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { GroupDescription } from "@/components/group/GroupDescription";
@@ -15,7 +16,6 @@ import { useView } from "@/context/ViewProvider";
 import { typeLabel } from "@/lib/mediaTypes";
 import { statusOf } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
-import { Marquee } from "@/components/ui/Marquee";
 import { TitleMenu } from "@/components/media/TitleMenu";
 import {
   BarsIcon,
@@ -93,12 +93,11 @@ export function GroupHeader({
   const source = follows[id];
 
   const creatorLine = source && (
-    <div className="mb-2.5">
-      <SharerLine
-        label="Created by"
-        sharer={{ name: source.creator, picture: source.picture }}
-      />
-    </div>
+    <CreatorPill
+      className="mb-3"
+      label="Created by"
+      sharer={{ name: source.creator, picture: source.picture }}
+    />
   );
   const creatorName = source ? (
     <BoldNames names={[source.creator]} />
@@ -141,12 +140,40 @@ export function GroupHeader({
     showView({ name: "library", group: "any" });
   };
 
-  const summary = (
+  const doneCount = members.filter(
+    (item) => statusOf(item.entries) === "done",
+  ).length;
+  const facts = [
+    `${members.length} ${members.length === 1 ? "title" : "titles"}`,
+    [...new Set(members.map((item) => typeLabel(item.type)))].join(", "),
+    `${doneCount} of ${members.length} done`,
+  ];
+  const meta = (
     <>
-      {members.length} {members.length === 1 ? "title" : "titles"} ·{" "}
-      {[...new Set(members.map((item) => typeLabel(item.type)))].join(", ")} ·{" "}
-      {members.filter((item) => statusOf(item.entries) === "done").length} of{" "}
-      {members.length} done
+      {facts.map((fact, at) => (
+        <span key={at} className="inline-flex items-center gap-x-2.5">
+          {at > 0 && (
+            <span
+              aria-hidden="true"
+              className="size-[3px] shrink-0 rounded-full bg-border"
+            />
+          )}
+          {fact}
+        </span>
+      ))}
+      {source && (
+        <span className="inline-flex min-w-0 basis-full items-center gap-x-2.5 min-[720px]:basis-auto">
+          <span
+            aria-hidden="true"
+            className="hidden size-[3px] shrink-0 rounded-full bg-border min-[720px]:block"
+          />
+          <CopiedFrom
+            label={updatable.has(id) ? "Created by" : "Copied from"}
+            name={source.creator}
+            picture={source.picture}
+          />
+        </span>
+      )}
     </>
   );
 
@@ -164,7 +191,7 @@ export function GroupHeader({
           className="flex min-w-0 flex-1 flex-col max-[720px]:justify-between"
         >
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
-            Group
+            {updatable.has(id) ? "Shared group" : "Group"}
           </p>
           <EditableTitle
             name={name}
@@ -175,12 +202,8 @@ export function GroupHeader({
             pencilOnDoubleTap
             pencilClassName="max-[720px]:-my-1 max-[720px]:size-6 max-[720px]:[&_svg]:size-3.5"
           />
-          {/* Below 720px a long summary slides; wider, it is cut short. */}
-          <p className="text-[11px] leading-4 text-secondary min-[720px]:hidden">
-            <Marquee>{summary}</Marquee>
-          </p>
-          <p className="hidden min-w-0 text-[14.5px] text-secondary min-[720px]:block">
-            <Marquee>{summary}</Marquee>
+          <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] leading-4 text-secondary min-[720px]:text-[13.5px] min-[720px]:text-muted">
+            {meta}
           </p>
         </div>
         <div className="ml-auto flex items-center gap-2 sm:ml-0">

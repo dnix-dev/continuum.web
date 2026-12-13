@@ -4,13 +4,12 @@ import { ReportGroup } from "@/components/share/ReportGroup";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { DescriptionCard } from "@/components/group/DescriptionCard";
 import { SharedTitles } from "@/components/share/SharedTitles";
-import { SharerLine } from "@/components/share/SharerLine";
+import { CreatorPill } from "@/components/share/CreatorPill";
 import type { LibraryLayout } from "@/components/views/useLibraryLayout";
 import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { CoverNote } from "@/components/shared-groups/CoverNote";
 import { FanCover } from "@/components/shared-groups/FanCover";
 import { DownloadIcon, LayersIcon, InfoIcon } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
 import { kindParts } from "@/lib/kindsLine";
 import { viewToHash } from "@/lib/viewUrl";
 import type { SharedGroup } from "@/server/sharing/shared";
@@ -35,37 +34,28 @@ export function SharedGroupView({
       count: titles.filter((title) => title.type === type).length,
     })),
   );
-  // On a phone the button is a bar along the bottom, so the page makes room.
   const canAdd = !group.mine && titles.length > 0;
 
   return (
-    <main
-      className={cn(
-        "mx-auto flex w-full flex-col px-3.5 pt-5 min-[720px]:w-[90%] min-[720px]:px-0 min-[720px]:pt-9 min-[720px]:pb-8",
-        // Under the bar: its height, the phone's safe area, and some air.
-        canAdd ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-5",
-      )}
-    >
-      {/* The way back sits at the right of the sharer's line, outside the card. */}
-      <div className="flex items-center justify-between gap-3">
-        <SharerLine
-          label="Shared by"
-          sharer={sharer}
-          at={group.sharedAt}
-          you={group.mine}
-        />
+    <main className="mx-auto flex w-full flex-col px-3.5 pt-5 pb-5 min-[720px]:w-[90%] min-[720px]:px-0 min-[720px]:pt-9 min-[720px]:pb-8">
+      {/* The way back sits at the right, outside the card. */}
+      <div className="flex items-center justify-end gap-3">
         <BackButton />
       </div>
 
-      <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
+      <header className="mt-3.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-3 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
         {titles.length > 0 && (
-          <span className="relative block min-[720px]:shrink-0">
+          <span className="relative block w-[136px] self-start min-[720px]:row-span-2 min-[720px]:w-auto min-[720px]:shrink-0">
             <FanCover covers={titles} view="hero" />
             <CoverNote group={group} />
           </span>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="line-clamp-2 text-base leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
+        {/* Beside the covers: what it is called. */}
+        <div className="min-w-0 self-center min-[720px]:self-start">
+          <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
+            Shared group
+          </p>
+          <h1 className="mt-1 line-clamp-2 text-base leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
             {group.name}
           </h1>
           <p className="mt-[3px] flex flex-wrap items-center gap-2 text-[14px] text-muted">
@@ -80,12 +70,21 @@ export function SharedGroupView({
             </span>
           </p>
           <BasedOn name={group.basedOn} className="mt-1" />
+        </div>
+        {/* Below the title; on a phone the full width, under the covers. */}
+        <div className="col-span-2 flex min-w-0 flex-col min-[720px]:col-span-1 min-[720px]:col-start-2 min-[720px]:row-start-2">
+          <CreatorPill
+            sharer={sharer}
+            at={group.sharedAt}
+            you={group.mine}
+            className="min-[720px]:mt-3"
+          />
           {group.description && (
             <div className="mt-3 min-w-0 self-stretch">
-              <DescriptionCard text={group.description} />
+              <DescriptionCard text={group.description} plain />
             </div>
           )}
-          <ul className="mt-2.5 flex flex-wrap gap-[5px]">
+          <ul className="mt-3 flex flex-wrap gap-[5px]">
             {kinds.map((kind) => (
               <li
                 key={kind.type}
@@ -97,19 +96,21 @@ export function SharedGroupView({
             ))}
           </ul>
           {group.mine && (
-            <p className="mt-auto pt-3.5 text-sm text-secondary">
+            <p className="pt-3.5 text-sm text-secondary">
               It is already in your library.
             </p>
           )}
-          {canAdd && (
+        </div>
+        {canAdd && (
+          <div className="col-span-2 min-[720px]:col-span-1 min-[720px]:col-start-3 min-[720px]:row-start-1 min-[720px]:self-start">
             <ImportGroup
               token={token}
               group={group.name}
               sharer={sharer.name}
               addedGroupId={group.addedGroupId}
             />
-          )}
-        </div>
+          </div>
+        )}
       </header>
 
       {titles.length === 0 ? (
