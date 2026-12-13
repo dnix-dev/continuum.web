@@ -7,6 +7,7 @@ import { connectGoogleDrive } from "@/lib/authActions";
 import { cn } from "@/lib/cn";
 import type { DriveStatus } from "@/server/driveBackup";
 import { PANEL_ACTION } from "./card";
+import { RestoreBackup } from "./RestoreBackup";
 import { PanelText, SettingsPanel } from "./SettingsPanel";
 
 const TINTED =
@@ -83,7 +84,7 @@ export function DriveBackupCard() {
       id="drive-backup"
       icon={<UploadIcon />}
       title="Google Drive backup"
-      asideClassName="col-span-3 row-start-3 mt-3.5 flex flex-col gap-2.5 @min-[500px]:col-span-2 @min-[500px]:col-start-2 @min-[860px]:col-span-1 @min-[860px]:col-start-3 @min-[860px]:row-span-2 @min-[860px]:row-start-1 @min-[860px]:mt-0 @min-[860px]:self-center"
+      asideClassName="col-span-3 row-start-3 mt-3.5 flex flex-col gap-2.5 @min-[500px]:col-span-2 @min-[500px]:col-start-2 @min-[500px]:flex-row @min-[500px]:flex-wrap @min-[860px]:col-span-1 @min-[860px]:col-start-3 @min-[860px]:row-span-2 @min-[860px]:row-start-1 @min-[860px]:mt-0 @min-[860px]:max-w-[390px] @min-[860px]:justify-end @min-[860px]:self-center"
       aside={
         lapsed ? (
           <button
@@ -100,15 +101,18 @@ export function DriveBackupCard() {
                 : "Connect Google Drive"}
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={backUp}
-            disabled={saving}
-            className={cn(PANEL_ACTION, TINTED, saving && "opacity-60")}
-          >
-            <UploadIcon />
-            {saving ? "Backing up…" : "Back up now"}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={backUp}
+              disabled={saving}
+              className={cn(PANEL_ACTION, TINTED, saving && "opacity-60")}
+            >
+              <UploadIcon />
+              {saving ? "Backing up…" : "Back up now"}
+            </button>
+            <RestoreBackup source="drive" />
+          </>
         )
       }
     >

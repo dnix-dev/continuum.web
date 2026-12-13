@@ -1,6 +1,7 @@
 // Google Drive backup: the calls to Drive (with a stand-in for the network)
 // and the plain rules around them.
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { describe, test } from "node:test";
 import { DRIVE_SCOPE } from "@/lib/drive";
 import { fingerprint, hasDriveAccess } from "@/server/driveRules";
@@ -9,6 +10,7 @@ import {
   DriveFailed,
   DriveRefused,
   findBackups,
+  readBackupFile,
   saveBackup,
 } from "@/server/driveFiles";
 
@@ -126,5 +128,57 @@ describe("saving to Drive", () => {
       saveBackup("t", "{}", fake([json({}, 500)]).request),
       DriveFailed,
     );
+  });
+
+  test("reading gives the file's text, or nothing when there is none", async () => {
+    const some = fake([
+      json({ files: [{ id: "f1" }] }),
+      new Response('{"app":"continuum"}'),
+    ]);
+    assert.equal(
+      await readBackupFile("tok", 1000, some.request),
+      '{"app":"continuum"}',
+    );
+    assert.match(some.calls[1].url, /files\/f1\?alt=media/);
+    assert.equal(
+      await readBackupFile("tok", 1000, fake([json({ files: [] })]).request),
+      null,
+    );
+  });
+
+  test("a file larger than allowed is refused, not read", async () => {
+    await assert.rejects(
+      readBackupFile(
+        "tok",
+        10,
+        fake([json({ files: [{ id: "f" }] }), new Response("x".repeat(50))])
+          .request,
+      ),
+      DriveFailed,
+    );
+  });
+});
+
+describe("restoring from a backup that was read", () => {
+  test("what is not a backup is told so, and an empty one previews", async () => {
+    if (existsSync(".env")) process.loadEnvFile(".env");
+    const { restoreAnswer } = await import("@/server/library/restoreAnswer");
+    const bad = await restoreAnswer("nobody", "preview", () => ({ no: 1 }));
+    assert.equal(bad.status, 400);
+    assert.deepEqual(await bad.json(), { ok: false, reason: "invalid" });
+    const broken = await restoreAnswer("nobody", null, () => {
+      throw new SyntaxError("not json");
+    });
+    assert.equal(broken.status, 400);
+    const empty = await restoreAnswer("nobody", "preview", () => ({
+      app: "continuum",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      customTypes: [],
+      groups: [],
+      titles: [],
+    }));
+    assert.equal(empty.status, 200);
+    assert.deepEqual((await empty.json()).preview.newTitles, 0);
   });
 });

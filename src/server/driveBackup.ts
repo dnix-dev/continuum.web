@@ -3,12 +3,7 @@ import { DRIVE_SCOPE } from "@/lib/drive";
 import { isDemoEmail } from "@/lib/demo";
 import { auth } from "./auth";
 import { db } from "./db";
-import {
-  DriveFailed,
-  DriveRefused,
-  findBackups,
-  saveBackup,
-} from "./driveFiles";
+import { DriveRefused, findBackups, saveBackup } from "./driveFiles";
 import { fingerprint, hasDriveAccess } from "./driveRules";
 import { googleKeys } from "./google";
 import { buildBackup } from "./library/backup";
@@ -57,6 +52,26 @@ export async function driveStatus(userId: string): Promise<DriveStatus> {
   };
 }
 
+/**
+ * A token to use the account's Drive folder, renewed if it has run out. If
+ * Google won't give one, the access is gone: the person connects again.
+ */
+export async function driveAccessToken(userId: string) {
+  const account = await db.account.findFirst({
+    where: { userId, providerId: "google" },
+    select: { id: true },
+  });
+  if (!account) throw new DriveRefused("no Google account");
+  try {
+    const { accessToken } = await auth.api.getAccessToken({
+      body: { accountId: account.id, userId },
+    });
+    return accessToken;
+  } catch {
+    throw new DriveRefused("no access token");
+  }
+}
+
 export type BackupOutcome =
   /** A new copy is in Drive. */
   | "saved"
@@ -103,14 +118,7 @@ export async function backUpToDrive(
     const now = new Date();
     const backup = await buildBackup(userId, now);
     const hash = fingerprint(backup);
-    const account = await db.account.findFirst({
-      where: { userId, providerId: "google" },
-      select: { id: true },
-    });
-    if (!account) return "reconnect";
-    const { accessToken } = await auth.api.getAccessToken({
-      body: { accountId: account.id, userId },
-    });
+    const accessToken = await driveAccessToken(userId);
     const there = await findBackups(accessToken);
     if (there.length > 0 && hash === user.driveBackupHash) {
       await keep({ driveBackupAt: now, driveBackupError: null });
@@ -124,14 +132,7 @@ export async function backUpToDrive(
     });
     return "saved";
   } catch (error) {
-    // Google refusing the token comes from the library as a plain failure.
-    const refused =
-      error instanceof DriveRefused ||
-      (!(error instanceof DriveFailed) &&
-        /access token|invalid_grant|unauthorized/i.test(
-          String((error as { body?: unknown; message?: string }).message) +
-            JSON.stringify((error as { body?: unknown }).body ?? ""),
-        ));
+    const refused = error instanceof DriveRefused;
     console.error("Drive backup failed:", (error as Error).message);
     await keep({ driveBackupError: refused ? "reconnect" : "failed" }).catch(
       () => {},

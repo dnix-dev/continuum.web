@@ -19,18 +19,26 @@ const PROBLEMS = {
   "too-big": "That file is too large to restore.",
   limited: "Too many tries. Wait a minute and try again.",
   failed: "That didn’t work. Try again.",
+  "no-copy": "There's no backup in your Google Drive yet.",
+  reconnect: "Connect Google Drive again to restore from it.",
 };
 
 const count = (n: number, word: string) =>
   `${n} ${n === 1 ? word : `${word}s`}`;
 
-/** Sends the file packed, which keeps a large library small enough to send. */
-async function send(file: Blob, mode: "preview" | "restore") {
-  const response = await fetch(`/api/backup?mode=${mode}`, {
-    method: "POST",
-    headers: { "content-type": "application/gzip" },
-    body: file,
-  });
+/**
+ * Sends the file packed, which keeps a large library small enough to send. For
+ * Drive nothing is sent: the server reads the copy in the person's folder.
+ */
+async function send(file: Blob | "drive", mode: "preview" | "restore") {
+  const response =
+    file === "drive"
+      ? await fetch(`/api/backup/drive?mode=${mode}`, { method: "POST" })
+      : await fetch(`/api/backup?mode=${mode}`, {
+          method: "POST",
+          headers: { "content-type": "application/gzip" },
+          body: file,
+        });
   return (await response.json()) as RestoreAnswer;
 }
 
@@ -53,11 +61,18 @@ function done({ added, updated, failed }: RestoreResult) {
   return `${said} Couldn’t fetch ${names}${more}. Restore the file again to retry.`;
 }
 
-/** Picks a backup file, says what it would add, and adds it once confirmed. */
-export function RestoreBackup() {
+/**
+ * Picks a backup file (or reads the one in Google Drive), says what it would
+ * add, and adds it once confirmed.
+ */
+export function RestoreBackup({
+  source = "file",
+}: {
+  source?: "file" | "drive";
+}) {
   const { reload } = useLibrary();
   const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<Blob>();
+  const [file, setFile] = useState<Blob | "drive">();
   const [preview, setPreview] = useState<RestorePreview>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
@@ -88,6 +103,22 @@ export function RestoreBackup() {
     setBusy(false);
   };
 
+  const fromDrive = async () => {
+    setMessage(undefined);
+    setProblem(undefined);
+    setBusy(true);
+    try {
+      const answer = await send("drive", "preview");
+      if (answer.ok) {
+        setFile("drive");
+        setPreview(answer.preview);
+      } else setProblem(PROBLEMS[answer.reason]);
+    } catch {
+      setProblem(PROBLEMS.failed);
+    }
+    setBusy(false);
+  };
+
   // Nothing the file could add: say so, and offer nothing to press but Close.
   const same =
     preview && !preview.newTitles && !preview.updates && !preview.newGroups;
@@ -112,22 +143,30 @@ export function RestoreBackup() {
       <button
         type="button"
         disabled={busy}
-        onClick={() => input.current?.click()}
+        onClick={() =>
+          source === "drive" ? void fromDrive() : input.current?.click()
+        }
         className={cn(
           PANEL_ACTION,
           "bg-hover text-primary hover:bg-selected disabled:opacity-50",
         )}
       >
         <UploadIcon />
-        {busy && !preview ? "Reading…" : "Restore from file"}
+        {busy && !preview
+          ? "Reading…"
+          : source === "drive"
+            ? "Restore from Google Drive"
+            : "Restore from file"}
       </button>
-      <input
-        ref={input}
-        type="file"
-        accept=".json,application/json"
-        onChange={pick}
-        className="hidden"
-      />
+      {source === "file" && (
+        <input
+          ref={input}
+          type="file"
+          accept=".json,application/json"
+          onChange={pick}
+          className="hidden"
+        />
+      )}
       {message && (
         <p role="status" className="w-full text-[0.84375rem] text-primary">
           {message}

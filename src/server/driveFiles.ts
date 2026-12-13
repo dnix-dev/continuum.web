@@ -48,6 +48,30 @@ export async function findBackups(
 }
 
 /**
+ * The text of the backup in the folder, or `null` when there is none. A file
+ * larger than `most` bytes is refused rather than read.
+ */
+export async function readBackupFile(
+  token: string,
+  most: number,
+  request: Request = fetch,
+): Promise<string | null> {
+  const [id] = await findBackups(token, request);
+  if (!id) return null;
+  const response = await answer(
+    await request(`${API}/drive/v3/files/${id}?alt=media`, {
+      headers: { authorization: `Bearer ${token}` },
+    }),
+    "read",
+  );
+  const size = Number(response.headers.get("content-length"));
+  if (size > most) throw new DriveFailed("too large");
+  const text = await response.text();
+  if (text.length > most) throw new DriveFailed("too large");
+  return text;
+}
+
+/**
  * Saves the backup: over the file that is there, or as a new one. A stray
  * second copy (two backups racing) is removed.
  */
