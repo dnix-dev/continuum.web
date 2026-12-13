@@ -10,7 +10,9 @@ import { viewToHash } from "@/lib/viewUrl";
 import type { ImportPreview } from "@/server/sharing/importGroup";
 
 /** Why a group cannot be added, in words for the viewer. */
-function refusal(reason: "gone" | "own" | "empty" | "added" | "failed") {
+function refusal(
+  reason: "gone" | "own" | "empty" | "added" | "holds" | "failed",
+) {
   switch (reason) {
     case "gone":
       return "This group is no longer shared.";
@@ -18,6 +20,8 @@ function refusal(reason: "gone" | "own" | "empty" | "added" | "failed") {
       return "This is your own group, so it is already in your library.";
     case "added":
       return "You have already added this group.";
+    case "holds":
+      return "You already have all of these titles in a group with this name.";
     case "empty":
       return "There is nothing in this group to add.";
     default:

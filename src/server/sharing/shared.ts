@@ -47,6 +47,11 @@ export type SharedGroup = {
   added: boolean;
   /** The viewer's group that holds it, to open from this page. */
   addedGroupId?: string;
+  /**
+   * Not added from this link, but a group of theirs has this name and every
+   * one of its titles: nothing to add, and the group to open instead.
+   */
+  holdsGroup?: { id: string; name: string };
   /** A group of the viewer's with this name that lacks some of these titles. */
   sameName?: { name: string; fresh: number };
   /** Another group of the viewer's that holds every one of these titles. */
@@ -141,13 +146,17 @@ export async function loadSharedGroup(
     viewerId && group.userId !== viewerId
       ? await addedCheck(viewerId)
       : undefined;
-  const addedGroupId = has?.(group.name, catalogIds, token);
-  // Not added, but a group of theirs is alike: said on the page, as in search.
-  const sameName = addedGroupId
+  // Added means it follows this link. A group of theirs with the same name and
+  // every title, from somewhere else, is said apart: it is not this group.
+  const addedGroupId = has?.following(token);
+  const holdsGroup = addedGroupId
     ? undefined
-    : has?.sameName(group.name, catalogIds);
+    : has?.holding(group.name, catalogIds, token);
+  // Not added, but a group of theirs is alike: said on the page, as in search.
+  const alike = addedGroupId || holdsGroup;
+  const sameName = alike ? undefined : has?.sameName(group.name, catalogIds);
   const identicalGroup =
-    addedGroupId || sameName ? undefined : has?.identical(catalogIds);
+    alike || sameName ? undefined : has?.identical(catalogIds);
 
   const all = await sharedEntries();
   const entry = all.get(token);
@@ -167,6 +176,7 @@ export async function loadSharedGroup(
     sharedAt: group.sharedAt?.getTime(),
     added: Boolean(addedGroupId),
     addedGroupId,
+    holdsGroup,
     sameName,
     identicalGroup,
     mine: group.userId === viewerId,

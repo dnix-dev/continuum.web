@@ -46,11 +46,12 @@ export function CoverNote({
         aria-label={`${note.heading}. Show details`}
         className={cn(
           // Above the entry's own link, which covers the whole of it.
-          "z-10 inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-(--pill-bg-solid) px-2 text-[11.5px] font-semibold text-(--pill-ink) shadow-(--shadow-deck-pill) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3",
+          "z-10 inline-flex cursor-pointer items-center rounded-full bg-(--pill-bg-solid) font-semibold text-(--pill-ink) shadow-(--shadow-deck-pill) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]",
           inline
             ? // A row's own: in the flow, with a ring since it sits on the card.
-              "relative max-w-full ring-1 ring-accent/25"
-            : "absolute top-1.5 left-1.5 max-w-[calc(100%-0.75rem)]",
+              "relative h-6 max-w-full gap-1 px-2 text-[11.5px] ring-1 ring-accent/25 [&_svg]:size-3"
+            : // On a card's posters: a little larger, beside the heart count.
+              "absolute top-2 left-2 h-7 max-w-[calc(100%-4.5rem)] gap-1.5 px-2.5 text-[12.5px] [&_svg]:size-3.5",
         )}
       >
         <span aria-hidden="true" className="shrink-0">

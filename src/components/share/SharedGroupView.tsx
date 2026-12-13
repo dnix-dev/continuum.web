@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BackButton } from "@/components/share/BackButton";
 import { ReportGroup } from "@/components/share/ReportGroup";
 import { HeartButton } from "@/components/share/HeartButton";
+import { HoldsNote } from "@/components/share/HoldsNote";
 import { ImportGroup } from "@/components/share/ImportGroup";
 import { DescriptionCard } from "@/components/group/DescriptionCard";
 import { SharedTitles } from "@/components/share/SharedTitles";
@@ -126,12 +127,16 @@ export function SharedGroupView({
         {/* The action: full width on a phone; under the words from a tablet up. */}
         {canAdd && (
           <div className="col-span-2 col-start-1 row-start-3 mt-0.5 sm:col-span-1 sm:col-start-2 sm:mt-3 sm:justify-self-start">
-            <ImportGroup
-              token={token}
-              group={group.name}
-              sharer={sharer.name}
-              addedGroupId={group.addedGroupId}
-            />
+            {group.holdsGroup ? (
+              <HoldsNote group={group.holdsGroup} />
+            ) : (
+              <ImportGroup
+                token={token}
+                group={group.name}
+                sharer={sharer.name}
+                addedGroupId={group.addedGroupId}
+              />
+            )}
           </div>
         )}
       </header>

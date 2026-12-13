@@ -207,6 +207,11 @@ function toHits(
         : [],
     );
     if (!group.shareToken || shareable.length === 0) return [];
+    const holds = has.holding(
+      group.name,
+      shareable.map((title) => title.catalogId),
+      group.shareToken,
+    );
     return [
       {
         token: group.shareToken,
@@ -217,20 +222,18 @@ function toHits(
         hearts: group._count.hearts,
         hearted: group.hearts.length > 0,
         basedOn: credit(group.shareToken),
-        added: Boolean(
-          has(
-            group.name,
-            shareable.map((title) => title.catalogId),
-            group.shareToken ?? undefined,
-          ),
-        ),
-        sameName: has.sameName(
-          group.name,
-          shareable.map((title) => title.catalogId),
-        ),
-        identicalGroup: has.identical(
-          shareable.map((title) => title.catalogId),
-        ),
+        // Added means it follows this link; a same-named group with every title
+        // from elsewhere is said apart, as "same titles as your ... group".
+        added: Boolean(group.shareToken && has.following(group.shareToken)),
+        sameName: holds
+          ? undefined
+          : has.sameName(
+              group.name,
+              shareable.map((title) => title.catalogId),
+            ),
+        identicalGroup:
+          holds?.name ??
+          has.identical(shareable.map((title) => title.catalogId)),
         kinds: kindsOf(shareable),
         covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({
           id,

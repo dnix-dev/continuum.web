@@ -13,6 +13,7 @@ import { CoverNote } from "./CoverNote";
 import { FanCover } from "./FanCover";
 import { KindChips } from "./KindChips";
 import { Marquee } from "@/components/ui/Marquee";
+import { rememberForReturn } from "@/lib/sharedReturn";
 
 const times = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
 
@@ -87,25 +88,47 @@ function Author({
 }
 
 /** How many hearts, once there are a few; nothing before. */
-function Hearts({ count }: { count: number }) {
+/** The heart count on a cover, top right of the posters; smaller on a row's. */
+function CoverHearts({
+  count,
+  small = false,
+}: {
+  count: number;
+  small?: boolean;
+}) {
   const shown = heartsShown(count);
   if (shown === undefined) return null;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-pick">
+    <span
+      className={cn(
+        "pointer-events-none absolute z-10 inline-flex items-center rounded-full bg-(--pill-bg-solid) font-semibold text-(--pill-ink) shadow-(--shadow-deck-pill)",
+        small
+          ? "top-1 right-1 h-6 gap-1 px-1.5 text-[11.5px]"
+          : "top-2 right-2 h-7 gap-1.5 px-2.5 text-[12.5px]",
+      )}
+    >
       <svg
-        width="13"
-        height="13"
+        width={small ? 12 : 14}
+        height={small ? 12 : 14}
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-hidden="true"
+        className="text-pick"
       >
         <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.2 5c2 0 3.6 1.1 4.4 2.6h2.8C14.2 6.1 15.8 5 17.8 5c3.3 0 5.3 3.4 3.8 6.8C19.5 16.4 12 21 12 21z" />
       </svg>
-      <span className="text-muted">
-        {shown}
-        <span className="sr-only"> hearts</span>
-      </span>
+      {shown}
+      <span className="sr-only"> hearts</span>
     </span>
+  );
+}
+
+/** How many, picked out from the words around it. */
+function Count({ children }: { children: React.ReactNode }) {
+  return (
+    <b className="font-bold text-accent-hover [font-variant-numeric:tabular-nums]">
+      {children}
+    </b>
   );
 }
 
@@ -132,6 +155,7 @@ function Title({
     <h3 className={cn("min-w-0 font-bold tracking-[-0.005em]", className)}>
       <Link
         href={`/share/${group.token}`}
+        onClick={rememberForReturn}
         title={group.name}
         aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} hearts` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
         // Stretched over the whole entry, and above its other positioned parts
@@ -151,25 +175,26 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
       <div className="relative">
         <FanCover covers={group.covers} view="grid" />
         <CoverNote group={group} />
-        {/* Already theirs: said on the cover, while the button stays Open. */}
-        {group.added && (
-          <OpenMark
-            added
-            label="Added"
-            className="absolute top-2 left-2 h-6 rounded-full px-2.5 text-[12px]"
-          />
-        )}
+        <CoverHearts count={group.hearts} />
       </div>
       <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
         <Title group={group} className="text-[16px]" />
-        {group.description && (
-          <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug break-words text-secondary">
-            {group.description}
-          </p>
-        )}
+        {/* One line; with none, the space stays so the cards line up. */}
+        <p
+          aria-hidden={group.description ? undefined : true}
+          className="mt-1.5 line-clamp-1 min-h-[calc(13px*1.375)] text-[13px] leading-snug break-words text-secondary"
+        >
+          {group.description}
+        </p>
         <KindChips kinds={group.kinds} className="mt-2" />
         <BasedOn name={group.basedOn} className="mt-2" />
-        <div className={cn(footer, "mt-3 pt-3")}>
+        <div
+          className={cn(
+            footer,
+            // On a phone the cards are half the width: who, then the button under.
+            "mt-3 pt-3 max-[719.98px]:flex-col max-[719.98px]:items-stretch",
+          )}
+        >
           {/* Who, and under that how many times, as in the list. */}
           <div className="mr-auto flex min-w-0 flex-col gap-[3px]">
             <Author
@@ -178,14 +203,16 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
               lead="by"
             />
             <span className="flex items-center gap-3">
-              <Imports>Imported {times(group.imports)}</Imports>
-              <Hearts count={group.hearts} />
+              <Imports>
+                Imported <Count>{group.imports}x</Count>
+              </Imports>
             </span>
           </div>
           <OpenMark
-            added={false}
-            label="Open"
-            className="h-9 rounded-[11px] bg-(--soft2) px-3.5 text-[14px] text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-4"
+            added={group.added}
+            label="Open group"
+            // As in the list: one width for both, so Open group and Added line up.
+            className="h-10 w-[128px] justify-center rounded-md px-4 text-[14px] max-[719.98px]:w-full"
           />
         </div>
       </div>
@@ -202,7 +229,10 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         "flex items-center gap-x-4 gap-y-3 rounded-[18px] p-3 max-[720px]:flex-wrap min-[720px]:min-h-[88px] min-[720px]:py-2.5 min-[720px]:pr-3.5",
       )}
     >
-      <FanCover covers={group.covers} view="list" />
+      <div className="relative shrink-0">
+        <FanCover covers={group.covers} view="list" />
+        <CoverHearts count={group.hearts} small />
+      </div>
       <div className="min-w-0 flex-1 max-[720px]:basis-[150px]">
         <Title group={group} className="text-[15.5px]" />
         {group.description && (
@@ -216,15 +246,17 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
           <CoverNote group={group} inline />
         </div>
       </div>
-      <div className="flex w-[150px] shrink-0 flex-col gap-[3px] text-[12.5px] text-muted max-[900px]:hidden">
+      <div className="flex w-[150px] shrink-0 flex-col gap-[3px] text-[12.5px] text-muted max-[720px]:hidden">
         <Author
           name={group.sharer.name}
           picture={group.sharer.picture}
           lead="Shared by"
         />
         <span className="flex items-center gap-3">
-          <Imports>Imported {times(group.imports)}</Imports>
-          <Hearts count={group.hearts} />
+          <Imports>
+            Imported <Count>{group.imports}</Count>{" "}
+            {group.imports === 1 ? "time" : "times"}
+          </Imports>
         </span>
       </div>
       <OpenMark
@@ -237,7 +269,6 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         <Author name={group.sharer.name} picture={group.sharer.picture} />
         <span className="ml-auto flex shrink-0 items-center gap-2.5">
           Imported {group.imports}×
-          <Hearts count={group.hearts} />
         </span>
         <OpenMark
           added={group.added}

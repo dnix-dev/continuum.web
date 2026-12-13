@@ -10,13 +10,16 @@ import type { MediaType } from "@/types/media";
 import { statusOf, type Status } from "@/lib/status";
 import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
-import { alreadyAdded } from "@/server/sharing/alreadyAdded";
+import { alreadyHas } from "@/server/sharing/alreadyAdded";
 import { posterFor } from "@/server/sharing/posters";
 import { itemsFor } from "@/server/sharing/titleItems";
 
 export type ImportResult =
   | { ok: true; groupId: string }
-  | { ok: false; reason: "gone" | "empty" | "own" | "added" | "failed" };
+  | {
+      ok: false;
+      reason: "gone" | "empty" | "own" | "added" | "holds" | "failed";
+    };
 
 export async function importSharedGroup(
   userId: string,
@@ -72,9 +75,8 @@ export async function importSharedGroup(
     ),
   );
   if (titles.size === 0) return { ok: false, reason: "empty" };
-  if (await alreadyAdded(userId, group.name, [...titles.keys()], token)) {
-    return { ok: false, reason: "added" };
-  }
+  const had = await alreadyHas(userId, group.name, [...titles.keys()], token);
+  if (had) return { ok: false, reason: had };
 
   try {
     const itemIds = await itemsFor(userId, titles);
@@ -190,7 +192,7 @@ export type ImportPreview =
       /** ...or follows another: that creator's name, so following can't be switched. */
       mergeFollowsOther?: string;
     }
-  | { ok: false; reason: "gone" | "empty" | "own" | "added" };
+  | { ok: false; reason: "gone" | "empty" | "own" | "added" | "holds" };
 
 /**
  * What adding would do, shown before the viewer confirms: how many titles
@@ -220,9 +222,8 @@ export async function previewSharedGroup(
   );
   const catalogIds = [...shared.keys()];
   if (catalogIds.length === 0) return { ok: false, reason: "empty" };
-  if (await alreadyAdded(userId, group.name, catalogIds, token)) {
-    return { ok: false, reason: "added" };
-  }
+  const had = await alreadyHas(userId, group.name, catalogIds, token);
+  if (had) return { ok: false, reason: had };
   const owned = await db.libraryItem.findMany({
     where: { userId, catalogTitleId: { in: catalogIds } },
     include: ITEM_INCLUDE,

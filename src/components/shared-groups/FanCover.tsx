@@ -42,7 +42,9 @@ const LAYOUTS: Slot[][] = [
 // `--u` is one unit of the layout. A grid card's follows its panel's width, up
 // to 1.05px, on a phone it is larger, as only three show; a row's is fixed.
 const PANEL = {
-  grid: "@container h-[150px] w-full rounded-[14px] [--u:min(1px,calc(100cqw/340))] min-[720px]:h-[132px] min-[720px]:[--u:min(0.95px,calc(100cqw/340))]",
+  // On a phone the cards are half the width: a shorter panel, and the three
+  // posters a little wider than it, so the outer two are cropped by its edges.
+  grid: "@container h-[150px] w-full rounded-[14px] [--u:min(1px,calc(100cqw/340))] max-[719.98px]:h-[76px] max-[719.98px]:[--u:calc(100cqw/250)] min-[720px]:h-[132px] min-[720px]:[--u:min(0.95px,calc(100cqw/340))]",
   list: "h-[62px] w-[86px] rounded-[12px] [--u:0.36px] min-[720px]:h-[68px] min-[720px]:w-28 min-[720px]:[--u:0.44px]",
 };
 

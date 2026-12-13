@@ -66,7 +66,23 @@ export async function addedCheck(
       fresh: catalogIds.filter((id) => !found.held.has(id)).length,
     };
   };
-  return Object.assign(has, { identical, sameName });
+  // Their group that follows this link: the one they added from it.
+  const following = (link: string) =>
+    mine.find((group) => group.source === link)?.id;
+  // Their group of this name that holds every title, though it was not added
+  // from this link (made by hand, or from someone else's group): nothing here
+  // would be new to them, but it is not this group.
+  const holding = (name: string, catalogIds: string[], link?: string) => {
+    if (catalogIds.length === 0) return undefined;
+    const found = mine.find(
+      (group) =>
+        group.source !== link &&
+        group.name === name.toLowerCase() &&
+        catalogIds.every((id) => group.held.has(id)),
+    );
+    return found && { id: found.id, name: groups[mine.indexOf(found)].name };
+  };
+  return Object.assign(has, { identical, sameName, following, holding });
 }
 
 export async function alreadyAdded(
@@ -76,4 +92,21 @@ export async function alreadyAdded(
   token?: string,
 ) {
   return (await addedCheck(userId, name, token))(name, catalogIds, token);
+}
+
+/**
+ * Why adding this group would do nothing: "added" when one of their groups
+ * follows its link, "holds" when a group of the same name has every title but
+ * came from elsewhere. Nothing otherwise.
+ */
+export async function alreadyHas(
+  userId: string,
+  name: string,
+  catalogIds: string[],
+  token: string,
+): Promise<"added" | "holds" | undefined> {
+  const check = await addedCheck(userId, name, token);
+  if (check.following(token)) return "added";
+  if (check.holding(name, catalogIds, token)) return "holds";
+  return undefined;
 }
