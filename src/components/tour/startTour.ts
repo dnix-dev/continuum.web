@@ -417,6 +417,13 @@ function settingsSteps(): DriveStep[] {
       side: "top",
       align: "center",
     }),
+    target("settings-drive-backup", {
+      title: "Google Drive backup",
+      description:
+        "Save a copy of your library to a private folder in your own Google Drive every day, and restore from it here.",
+      side: "top",
+      align: "center",
+    }),
     target("settings-account", {
       title: "Your account",
       description:

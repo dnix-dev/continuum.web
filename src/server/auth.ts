@@ -45,7 +45,22 @@ export const auth = betterAuth({
   // The app has no use for it, and it would let any address be set as a
   // profile picture.
   disabledPaths: ["/update-user"],
-  user: { deleteUser: { enabled: true } },
+  user: {
+    deleteUser: {
+      enabled: true,
+      // The copy in their Drive goes with the account. Never a reason to keep
+      // the account: whatever can't be reached is left to Google's own settings.
+      beforeDelete: async (user) => {
+        try {
+          // Loaded here, as that file uses this one.
+          const { disconnectDrive } = await import("./driveBackup");
+          await disconnectDrive(user.id);
+        } catch (error) {
+          console.error("Drive not cleared:", (error as Error).message);
+        }
+      },
+    },
+  },
   // Applies in production only, counted by address. The library's own limit
   // (3 tries in 10 seconds) would still let one make a thousand an hour.
   rateLimit: {

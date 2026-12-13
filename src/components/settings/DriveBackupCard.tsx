@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { backUpNow, loadDriveStatus } from "@/app/app/driveActions";
+import {
+  backUpNow,
+  disconnectGoogleDrive,
+  loadDriveStatus,
+} from "@/app/app/driveActions";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LinkIcon, UploadIcon } from "@/components/ui/icons";
 import { connectGoogleDrive } from "@/lib/authActions";
 import { cn } from "@/lib/cn";
@@ -40,6 +45,7 @@ export function DriveBackupCard() {
   const [failed, setFailed] = useState("");
   const [saving, setSaving] = useState(false);
   const [said, setSaid] = useState("");
+  const [leaving, setLeaving] = useState(false);
   const came = useComingBack();
 
   useEffect(() => {
@@ -73,6 +79,20 @@ export function DriveBackupCard() {
     );
     setStatus(await loadDriveStatus());
     setSaving(false);
+  };
+
+  const disconnect = async () => {
+    setLeaving(false);
+    setSaid("");
+    const done = await disconnectGoogleDrive();
+    setStatus(await loadDriveStatus());
+    setSaid(
+      done === "deleted"
+        ? "Google Drive is disconnected, and the copy in Drive is deleted."
+        : done === "kept"
+          ? "Google Drive is disconnected, but the copy couldn't be deleted. Remove it in your Google account: Manage apps, Continuum, Delete hidden app data."
+          : "That didn't work. Try again.",
+    );
   };
 
   if (!status?.available) return null;
@@ -130,6 +150,24 @@ export function DriveBackupCard() {
               })}. A new copy is saved every day, replacing the last.`
             : "Connected. The first copy is saved within a day, or press Back up now."}
         </p>
+      )}
+      {status.connected && (
+        <button
+          type="button"
+          onClick={() => setLeaving(true)}
+          className="mt-2 rounded-sm text-[13px] font-semibold text-secondary underline-offset-2 outline-none hover:text-primary hover:underline focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+        >
+          Disconnect Google Drive
+        </button>
+      )}
+      {leaving && (
+        <ConfirmDialog
+          title="Disconnect Google Drive?"
+          message="Continuum stops backing up, and the copy in your Drive is deleted. Your library here isn't touched, and files you downloaded stay as they are."
+          confirmLabel="Disconnect"
+          onConfirm={disconnect}
+          onCancel={() => setLeaving(false)}
+        />
       )}
       {said && (
         <p role="status" className="mt-1.5 text-[0.84375rem] text-accent-hover">

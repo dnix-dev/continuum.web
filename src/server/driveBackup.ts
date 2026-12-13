@@ -3,7 +3,13 @@ import { DRIVE_SCOPE } from "@/lib/drive";
 import { isDemoEmail } from "@/lib/demo";
 import { auth } from "./auth";
 import { db } from "./db";
-import { DriveRefused, findBackups, saveBackup } from "./driveFiles";
+import {
+  deleteBackups,
+  DriveRefused,
+  findBackups,
+  revokeAccess,
+  saveBackup,
+} from "./driveFiles";
 import { fingerprint, hasDriveAccess } from "./driveRules";
 import { googleKeys } from "./google";
 import { buildBackup } from "./library/backup";
@@ -164,4 +170,55 @@ export async function backUpAllToDrive(budgetMs = 240_000, most = 200) {
     if (outcome in counts) counts[outcome as keyof typeof counts] += 1;
   }
   return counts;
+}
+
+/**
+ * Stops the Drive backup: the copy in the folder is deleted, Google is told
+ * the access is over, and the keys are forgotten here. The Google sign-in, if
+ * the account has one, is kept. Deleting the copy and telling Google are tried
+ * but never stop the rest: with no way to reach Google, the keys still go.
+ */
+export async function disconnectDrive(
+  userId: string,
+): Promise<{ copyDeleted: boolean }> {
+  const account = await db.account.findFirst({
+    where: { userId, providerId: "google" },
+    select: { id: true, scope: true, refreshToken: true },
+  });
+  // With no access there is no copy that could be reached.
+  let copyDeleted = !hasDriveAccess(account);
+  if (!copyDeleted) {
+    try {
+      const token = await driveAccessToken(userId);
+      await deleteBackups(token);
+      copyDeleted = true;
+      await revokeAccess(token);
+    } catch (error) {
+      console.error("Drive not fully cleared:", (error as Error).message);
+    }
+  }
+  if (account) {
+    const kept = (account.scope?.split(/[\s,]+/) ?? []).filter(
+      (scope) => scope && scope !== DRIVE_SCOPE,
+    );
+    await db.account.update({
+      where: { id: account.id },
+      data: {
+        accessToken: null,
+        refreshToken: null,
+        accessTokenExpiresAt: null,
+        refreshTokenExpiresAt: null,
+        scope: kept.length ? kept.join(",") : null,
+      },
+    });
+  }
+  await db.user.update({
+    where: { id: userId },
+    data: {
+      driveBackupAt: null,
+      driveBackupHash: null,
+      driveBackupError: null,
+    },
+  });
+  return { copyDeleted };
 }

@@ -27,6 +27,7 @@ export default function Privacy() {
             "Your account: name, email and, if you add one, a profile picture (a Google account brings its own).",
             "Your password, only as a scrambled form (a hash) that can't be turned back into the password.",
             "If you sign in with Google: the name, email and picture Google shares, and the keys it issues for that sign-in.",
+            "If you turn on Google Drive backup: a copy of your library in a hidden folder of your own Google Drive, which only Continuum can open, and the key Google issues for that (kept scrambled).",
             "Your library: titles, what you ticked and when, where you stopped, notes, tags, groups and your own entries.",
             "Pictures you upload as posters. They are shrunk on your device first, which drops details such as where a photo was taken, and only you can see them.",
             "For each sign-in: its expiry and, where available, the IP address and browser it came from.",
@@ -114,7 +115,9 @@ export default function Privacy() {
               <External href="https://policies.google.com/privacy">
                 Google
               </External>
-              : only if you choose to sign in with it.
+              : only if you choose to sign in with it or to back up to its
+              Drive. Continuum asks for one permission, a hidden folder it makes
+              itself, and can&apos;t see anything else in your Drive.
             </>,
           ]}
         />
@@ -126,6 +129,12 @@ export default function Privacy() {
           Deleting the account removes your profile, sign-in details, library
           and uploaded pictures at once, and can&apos;t be undone. Titles and
           episode lists from the sources stay, as they hold nothing about you.
+        </p>
+        <p>
+          Disconnecting Google Drive in Settings, or deleting your account,
+          deletes the copy in your Drive and the key. If Google can&apos;t be
+          reached at that moment, remove it yourself in your Google account:
+          Manage apps, Continuum, Delete hidden app data.
         </p>
         <p>
           If you used Google, it may keep listing Continuum among your connected

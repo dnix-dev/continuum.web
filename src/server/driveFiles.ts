@@ -122,3 +122,36 @@ export async function saveBackup(
     }).catch(() => {});
   }
 }
+
+/** Deletes the backup from the folder: every copy there is. */
+export async function deleteBackups(
+  token: string,
+  request: Request = fetch,
+): Promise<number> {
+  const ids = await findBackups(token, request);
+  for (const id of ids) {
+    await answer(
+      await request(`${API}/drive/v3/files/${id}`, {
+        method: "DELETE",
+        headers: { authorization: `Bearer ${token}` },
+      }),
+      "delete",
+    );
+  }
+  return ids.length;
+}
+
+/** Tells Google the app no longer has this access. */
+export async function revokeAccess(
+  token: string,
+  request: Request = fetch,
+): Promise<void> {
+  await answer(
+    await request("https://oauth2.googleapis.com/revoke", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token }),
+    }),
+    "revoke",
+  );
+}

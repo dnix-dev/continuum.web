@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { auth } from "@/server/auth";
 import {
   backUpToDrive,
+  disconnectDrive,
   driveStatus,
   type BackupOutcome,
   type DriveStatus,
@@ -26,4 +27,19 @@ export async function backUpNow(): Promise<BackupOutcome | null> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   return backUpToDrive(session.user.id, { asked: true });
+}
+
+/** Stops the Drive backup and deletes the copy in Drive. */
+export async function disconnectGoogleDrive(): Promise<
+  "deleted" | "kept" | "failed"
+> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return "failed";
+  try {
+    const { copyDeleted } = await disconnectDrive(session.user.id);
+    return copyDeleted ? "deleted" : "kept";
+  } catch (error) {
+    console.error("Drive not disconnected:", (error as Error).message);
+    return "failed";
+  }
 }

@@ -8,8 +8,10 @@ import { fingerprint, hasDriveAccess } from "@/server/driveRules";
 import {
   BACKUP_FILE,
   DriveFailed,
+  deleteBackups,
   DriveRefused,
   findBackups,
+  revokeAccess,
   readBackupFile,
   saveBackup,
 } from "@/server/driveFiles";
@@ -23,7 +25,7 @@ function fake(answers: (Response | Error)[]) {
     calls.push({
       url,
       method: init?.method ?? "GET",
-      body: typeof init?.body === "string" ? init.body : undefined,
+      body: init?.body ? String(init.body) : undefined,
     });
     const next = answers.shift() ?? new Response("{}");
     if (next instanceof Error) throw next;
@@ -33,6 +35,10 @@ function fake(answers: (Response | Error)[]) {
 }
 const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status });
+
+if (existsSync(".env")) process.loadEnvFile(".env");
+const url = process.env.DATABASE_URL;
+const local = url && ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
 
 describe("Drive access", () => {
   test("needs the folder permission and a refresh token", () => {
@@ -161,7 +167,6 @@ describe("saving to Drive", () => {
 
 describe("restoring from a backup that was read", () => {
   test("what is not a backup is told so, and an empty one previews", async () => {
-    if (existsSync(".env")) process.loadEnvFile(".env");
     const { restoreAnswer } = await import("@/server/library/restoreAnswer");
     const bad = await restoreAnswer("nobody", "preview", () => ({ no: 1 }));
     assert.equal(bad.status, 400);
@@ -180,5 +185,75 @@ describe("restoring from a backup that was read", () => {
     }));
     assert.equal(empty.status, 200);
     assert.deepEqual((await empty.json()).preview.newTitles, 0);
+  });
+});
+
+describe("stopping the backup", () => {
+  test("every copy in the folder is deleted, and Google is told", async () => {
+    const gone = fake([
+      json({ files: [{ id: "a" }, { id: "b" }] }),
+      new Response(null, { status: 204 }),
+      new Response(null, { status: 204 }),
+    ]);
+    assert.equal(await deleteBackups("tok", gone.request), 2);
+    assert.deepEqual(
+      gone.calls
+        .slice(1)
+        .map((call) => [call.method, call.url.split("/").pop()]),
+      [
+        ["DELETE", "a"],
+        ["DELETE", "b"],
+      ],
+    );
+    const told = fake([new Response("{}")]);
+    await revokeAccess("tok", told.request);
+    assert.match(told.calls[0].url, /oauth2.googleapis.com\/revoke/);
+    assert.match(told.calls[0].body ?? "", /token=tok/);
+  });
+});
+
+describe("disconnecting", { skip: !local && "no local database" }, () => {
+  test("the keys and scope go, the sign-in stays", async () => {
+    const { db } = await import("@/server/db");
+    const { disconnectDrive } = await import("@/server/driveBackup");
+    const id = `drive-${Date.now().toString(36)}`;
+    try {
+      await db.user.create({
+        data: {
+          id,
+          email: `${id}@test.local`,
+          name: "drive",
+          driveBackupAt: new Date(),
+          driveBackupHash: "abc",
+          driveBackupError: "failed",
+        },
+      });
+      await db.account.create({
+        data: {
+          id,
+          userId: id,
+          accountId: id,
+          providerId: "google",
+          scope: `email,profile,openid,${DRIVE_SCOPE}`,
+          refreshToken: "r",
+          accessToken: "a",
+        },
+      });
+      // Google can't be reached with these keys: the copy is not deleted.
+      assert.deepEqual(await disconnectDrive(id), { copyDeleted: false });
+      const account = await db.account.findUniqueOrThrow({ where: { id } });
+      assert.equal(account.refreshToken, null);
+      assert.equal(account.accessToken, null);
+      assert.equal(account.scope, "email,profile,openid");
+      const user = await db.user.findUniqueOrThrow({ where: { id } });
+      assert.equal(user.driveBackupAt, null);
+      assert.equal(user.driveBackupHash, null);
+      assert.equal(user.driveBackupError, null);
+      // Again, with nothing left to clear: no harm, and nothing to delete.
+      assert.deepEqual(await disconnectDrive(id), { copyDeleted: true });
+    } finally {
+      await db.user.deleteMany({ where: { id } });
+      await db.$disconnect();
+    }
   });
 });
