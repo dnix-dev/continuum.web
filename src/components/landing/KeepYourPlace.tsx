@@ -1,21 +1,20 @@
-import {
-  DownloadIcon,
-  ShieldCheckIcon,
-  TvOffIcon,
-} from "@/components/ui/icons";
+import { ShieldCheckIcon } from "@/components/ui/icons";
+import { CuteDownload } from "./CuteDownload";
+import { CuteTvOff } from "./CuteTvOff";
 import { Eyebrow } from "./Eyebrow";
+import { Reveal } from "./Reveal";
 import type { SampleCovers } from "@/lib/landingData";
 import { DownloadsDemo, RemovedDemo } from "./PlaceDemos";
 
 const reasons = (covers: SampleCovers) => [
   {
-    icon: <TvOffIcon />,
+    icon: <CuteTvOff />,
     title: "Removed from your streaming service?",
     text: "You were halfway through, and months later it's gone from the platform. Your progress is saved here, not there, so when you find it again you know where to pick up.",
     demo: <RemovedDemo poster={covers.removed} />,
   },
   {
-    icon: <DownloadIcon />,
+    icon: <CuteDownload />,
     title: "Watching or reading downloads?",
     text: "Saved files don't always remember where you stopped. Tick off each episode or chapter and you'll always know the last one you finished.",
     demo: <DownloadsDemo />,
@@ -46,15 +45,16 @@ export function KeepYourPlace({ covers }: { covers: SampleCovers }) {
       </div>
 
       <ul className="mt-9 grid gap-5 min-[720px]:grid-cols-2">
-        {reasons(covers).map(({ icon, title, text, demo }) => (
-          <li
+        {reasons(covers).map(({ icon, title, text, demo }, index) => (
+          <Reveal
             key={title}
+            delay={index * 120}
             className="flex min-w-0 flex-col rounded-lg border border-border bg-surface p-5 shadow-(--shadow-info) min-[720px]:p-7"
           >
             <div className="flex items-center gap-3.5">
               <span
                 aria-hidden="true"
-                className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-6 [&_svg]:stroke-2"
+                className="flex size-14 shrink-0 items-center justify-center rounded-[16px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-8"
               >
                 {icon}
               </span>
@@ -66,7 +66,7 @@ export function KeepYourPlace({ covers }: { covers: SampleCovers }) {
               {text}
             </p>
             {demo}
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>

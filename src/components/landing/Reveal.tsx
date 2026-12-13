@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ElementType, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -11,11 +11,17 @@ import { cn } from "@/lib/cn";
 export function Reveal({
   className,
   children,
+  as: Tag = "li",
+  delay = 0,
 }: {
   className?: string;
   children: ReactNode;
+  /** The element it is: a list item unless said otherwise. */
+  as?: ElementType;
+  /** Milliseconds to hold back, so a row of cards arrives one by one. */
+  delay?: number;
 }) {
-  const ref = useRef<HTMLLIElement>(null);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const row = ref.current;
@@ -39,8 +45,9 @@ export function Reveal({
   }, []);
 
   return (
-    <li
+    <Tag
       ref={ref}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
         "data-[reveal=shown]:transition-[opacity,translate] data-[reveal=shown]:duration-400 data-[reveal=shown]:ease-(--ease)",
         "data-[reveal=waiting]:translate-y-4 data-[reveal=waiting]:opacity-0",
@@ -48,6 +55,6 @@ export function Reveal({
       )}
     >
       {children}
-    </li>
+    </Tag>
   );
 }

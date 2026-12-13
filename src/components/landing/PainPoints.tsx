@@ -1,11 +1,9 @@
-import {
-  BookIcon,
-  CheckIcon,
-  ClapperIcon,
-  TvIcon,
-} from "@/components/ui/icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import type { SampleCovers } from "@/lib/landingData";
+import { CuteBook } from "./CuteBook";
+import { CuteClapper } from "./CuteClapper";
+import { CuteTv } from "./CuteTv";
 import { LibraryPreview } from "./LibraryPreview";
 import { ChapterPreview, EpisodePreview } from "./PainPreviews";
 import { Reveal } from "./Reveal";
@@ -15,21 +13,21 @@ const pains = (covers: SampleCovers) => [
     question: "“What episode was I on?”",
     text: "You started that series months ago. Don’t hunt for a scene you recognise. Check the last one you watched.",
     benefit: "Jump straight to Episode 3",
-    icon: <TvIcon />,
+    icon: <CuteTv />,
     preview: <EpisodePreview poster={covers.series} />,
   },
   {
     question: "“Which chapter did I stop at?”",
     text: "Long manga and manhwa blur together. Keep your place by chapter and skip the rereading.",
     benefit: "Pick up at Chapter 225",
-    icon: <BookIcon />,
+    icon: <CuteBook />,
     preview: <ChapterPreview poster={covers.reader} />,
   },
   {
     question: "“What was that movie called?”",
     text: "You finished it long ago and can’t remember the name. Your watched list still has it.",
     benefit: "Search everything you’ve watched",
-    icon: <ClapperIcon />,
+    icon: <CuteClapper />,
     preview: <LibraryPreview posters={covers.films} />,
   },
 ];
@@ -87,7 +85,7 @@ export function PainPoints({ covers }: { covers: SampleCovers }) {
                 >
                   <span
                     aria-hidden="true"
-                    className="mb-3.5 flex size-[46px] items-center justify-center rounded-[14px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] max-[719px]:mx-auto min-[720px]:mb-[18px] min-[720px]:size-[52px] min-[720px]:rounded-[16px] [&_svg]:size-6"
+                    className="mb-3.5 flex size-[64px] items-center justify-center rounded-[18px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] max-[719px]:mx-auto min-[720px]:mb-[18px] min-[720px]:size-[76px] min-[720px]:rounded-[22px] [&_svg]:size-10 min-[720px]:[&_svg]:size-12"
                   >
                     {icon}
                   </span>

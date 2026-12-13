@@ -73,6 +73,8 @@ export function NextTag({ className }: { className?: string }) {
     <span
       className={cn(
         "inline-flex h-6 shrink-0 items-center rounded-full bg-surface px-2.5 text-[11.5px] font-bold text-(--accent-strong) shadow-[inset_0_0_0_1px_var(--bord)]",
+        // Pops in after the bar has filled.
+        "transition-[scale,opacity] delay-[900ms] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none [[data-reveal=waiting]_&]:scale-50 [[data-reveal=waiting]_&]:opacity-0",
         className,
       )}
     >
@@ -96,7 +98,8 @@ export function Bar({
       )}
     >
       <span
-        className="block h-full rounded-[3px] bg-accent"
+        // Fills once its row is scrolled to (see Reveal).
+        className="block h-full origin-left rounded-[3px] bg-accent transition-transform delay-300 duration-[900ms] ease-(--ease) motion-reduce:transition-none [[data-reveal=waiting]_&]:scale-x-0"
         style={{ width: `${percent}%` }}
       />
     </span>
