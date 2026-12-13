@@ -88,6 +88,10 @@ export function Modal({
 }) {
   const [open, setOpen] = useState(true);
   const popup = useRef<HTMLDivElement>(null);
+  // On a touch screen focus is not put back where it was when the modal
+  // closes: that is often a search box (the last thing typed in), and focusing
+  // it brings the keyboard up again. Tapping a field is what should do that.
+  const backToTrigger = () => !window.matchMedia("(pointer: coarse)").matches;
   const drag = useSheetDrag(popup, () => dismissible && onClose());
   // A detail sheet has a picture; on a phone it is as tall as what it says.
   const tall = Boolean(media);
@@ -120,7 +124,7 @@ export function Modal({
             role={alert ? "alertdialog" : "dialog"}
             aria-busy={!dismissible || undefined}
             initialFocus={initialFocus ?? popup}
-            finalFocus={finalFocus}
+            finalFocus={finalFocus ?? backToTrigger}
             className={cn(
               "pointer-events-auto relative flex w-full flex-col overflow-hidden border border-border bg-raised outline-hidden",
               "transition-[opacity,translate,scale] duration-[180ms] ease-out data-ending-style:duration-[120ms] motion-reduce:transition-opacity",
