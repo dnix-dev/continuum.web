@@ -41,10 +41,12 @@ export function SignInForm({
       className="flex flex-col gap-4"
     >
       <Field
+        className="max-[639.98px]:h-12"
         label="Email"
         type="email"
         name="email"
         autoComplete="username"
+        placeholder="you@example.com"
         autoCapitalize="none"
         spellCheck={false}
         value={email}
@@ -52,24 +54,31 @@ export function SignInForm({
         error={errors.email}
       />
       <PasswordInput
+        className="max-[639.98px]:h-12"
         label="Password"
         name="password"
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
         error={errors.password}
+        labelAside={
+          onForgot && (
+            <button
+              type="button"
+              onClick={onForgot}
+              disabled={busy !== null}
+              className="-mr-1 inline-flex h-6 items-center rounded-lg px-1 text-[13px] font-semibold text-accent outline-none hover:text-accent-hover hover:underline hover:underline-offset-[3px] focus-visible:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] active:opacity-85 disabled:opacity-50 max-[639.98px]:-mr-1.5 max-[639.98px]:h-11 max-[639.98px]:px-1.5"
+            >
+              Forgot password?
+            </button>
+          )
+        }
       />
-      {onForgot && (
-        <button
-          type="button"
-          onClick={onForgot}
-          disabled={busy !== null}
-          className="-mt-2 self-start rounded-sm text-caption text-accent underline underline-offset-2 outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-        >
-          Forgot password?
-        </button>
-      )}
-      <Button type="submit" disabled={busy !== null}>
+      <Button
+        type="submit"
+        className="max-[639.98px]:h-12"
+        disabled={busy !== null}
+      >
         {busy === "form" ? "Signing in…" : "Sign in"}
       </Button>
     </form>

@@ -51,6 +51,7 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
       className="flex flex-col gap-4"
     >
       <Field
+        className="max-[639.98px]:h-12"
         label="Name"
         name="name"
         autoComplete="name"
@@ -60,15 +61,18 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         error={errors.name}
       />
       <Field
+        className="max-[639.98px]:h-12"
         label="Email"
         type="email"
         name="email"
+        placeholder="you@example.com"
         autoComplete="email"
         value={email}
         onChange={(event) => onEmailChange(event.target.value)}
         error={errors.email}
       />
       <PasswordInput
+        className="max-[639.98px]:h-12"
         label="Password"
         name="password"
         autoComplete="new-password"
@@ -83,6 +87,7 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         error={errors.password}
       />
       <PasswordInput
+        className="max-[639.98px]:h-12"
         label="Confirm password"
         name="confirm"
         autoComplete="new-password"
@@ -90,7 +95,11 @@ export function SignUpForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         onChange={(event) => setConfirm(event.target.value)}
         error={errors.confirm}
       />
-      <Button type="submit" disabled={busy !== null}>
+      <Button
+        type="submit"
+        className="max-[639.98px]:h-12"
+        disabled={busy !== null}
+      >
         {busy === "form" ? "Creating account…" : "Create account"}
       </Button>
       {/* In a new tab, so what's typed isn't lost. */}

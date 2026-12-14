@@ -68,17 +68,19 @@ export function ForgotPassword({
         </p>
       </div>
       <Field
+        className="max-[639.98px]:h-12"
         label="Email"
         type="email"
         name="email"
         autoComplete="username"
+        placeholder="you@example.com"
         autoCapitalize="none"
         spellCheck={false}
         value={email}
         onChange={(event) => onEmailChange(event.target.value)}
         error={error}
       />
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" className="max-[639.98px]:h-12" disabled={busy}>
         {busy ? "Sending…" : "Send the link"}
       </Button>
       <button
