@@ -28,7 +28,7 @@ export function EntriesViewToggle({
 }
 
 /** List or grid for a collection's films, with the page's own saved choice. */
-export function FilmsViewToggle() {
+export function FilmsViewToggle({ className }: { className?: string }) {
   const [layout, setLayout] = useLayoutChoice("collection");
   const wide = useWide();
   return (
@@ -37,6 +37,7 @@ export function FilmsViewToggle() {
       onValueChange={setLayout}
       size={wide ? "md" : "sm"}
       shortcuts={false}
+      className={className}
     />
   );
 }
