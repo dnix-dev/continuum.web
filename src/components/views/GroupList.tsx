@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { GroupEntry } from "./GroupGrid";
-import { SharedMark } from "./SharedMark";
+import { CopiedMark, SharedMark } from "./SharedMark";
 import { Marquee } from "@/components/ui/Marquee";
 
 // The columns, as the library's list has them: the title takes what is left,
@@ -20,7 +20,7 @@ const COLUMNS =
 /** Every group as a row with real columns, the same as the library's list. */
 export function GroupList({ groups }: { groups: GroupEntry[] }) {
   const { showView } = useView();
-  const { shares, followers, unlisted } = useLibrary();
+  const { shares, follows, followers, unlisted } = useLibrary();
 
   return (
     <div>
@@ -65,6 +65,7 @@ export function GroupList({ groups }: { groups: GroupEntry[] }) {
                   `${done} done`,
                   shares[id] &&
                     `shared${unlisted[id] ? "" : `, ${followers[id] ?? 0} following`}`,
+                  !shares[id] && follows[id] && "copied from a shared group",
                 ]
                   .filter(Boolean)
                   .join(", ")}
@@ -89,6 +90,9 @@ export function GroupList({ groups }: { groups: GroupEntry[] }) {
                       items={items}
                       className="h-14 w-10 rounded-sm [&:not(:first-child)]:-ml-[27px]"
                     />
+                    {!shares[id] && follows[id] && (
+                      <CopiedMark className="absolute -top-1 -right-1.5 z-10 size-6 rounded-[8px] shadow-(--shadow-deck-pill) [&_svg]:size-3.5" />
+                    )}
                     {shares[id] && (
                       <SharedMark
                         followers={
