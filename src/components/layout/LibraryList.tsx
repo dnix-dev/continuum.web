@@ -39,7 +39,7 @@ export function LibraryList({
    */
   bare?: boolean;
 }) {
-  const { library, groups } = useLibrary();
+  const { library, groups, shares, follows } = useLibrary();
   const { view, showView } = useView();
   // Matches are listed one by one, so a title inside a group can be found.
   const rows = term
@@ -135,6 +135,15 @@ export function LibraryList({
               )}
               active={active}
               collapsed={collapsed}
+              share={
+                row.kind === "group"
+                  ? shares[id]
+                    ? "shared"
+                    : follows[id]
+                      ? "copied"
+                      : undefined
+                  : undefined
+              }
               onSelect={open}
             />
           </li>
