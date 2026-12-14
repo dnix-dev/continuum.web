@@ -68,6 +68,10 @@ const SORTS: Record<SortOrder, (a: MediaItem, b: MediaItem) => number> = {
   "year-old": byYear(1),
 };
 
+/** Puts titles in a chosen order (a copy; the list given is left as it is). */
+export const sortTitles = (items: MediaItem[], sort: SortOrder) =>
+  [...items].sort(SORTS[sort]);
+
 /** Every title that passes all three filters, in the chosen order. */
 export function filterLibrary(library: MediaItem[], filter: LibraryFilter) {
   return library

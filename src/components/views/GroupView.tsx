@@ -28,7 +28,21 @@ import { statusOf } from "@/lib/status";
 import { cn } from "@/lib/cn";
 import { CountBadge } from "@/components/ui/CountBadge";
 import { SortIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/Select";
+import { sortTitles, type SortOrder } from "@/lib/libraryFilter";
 import type { Entry } from "@/types/media";
+
+/** How the group's titles are listed: its own order, or by name or year. */
+type GroupSort =
+  "order" | Extract<SortOrder, "az" | "za" | "year-new" | "year-old">;
+
+const GROUP_SORTS: { value: GroupSort; label: string }[] = [
+  { value: "order", label: "Group order" },
+  { value: "az", label: "A to Z" },
+  { value: "za", label: "Z to A" },
+  { value: "year-new", label: "Year, newest first" },
+  { value: "year-old", label: "Year, oldest first" },
+];
 
 export function GroupView({ id }: { id: string }) {
   const {
@@ -51,6 +65,8 @@ export function GroupView({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [layout] = useLayoutChoice("group");
+  // Only how this page lists them: the group's own order is not changed.
+  const [sort, setSort] = useState<GroupSort>("order");
   // Putting the group's titles in order, from the button above them.
   const [reordering, setReordering] = useState(false);
   // For a moment after a change is kept: "Order saved".
@@ -85,13 +101,14 @@ export function GroupView({ id }: { id: string }) {
         ...usual.filter((item) => !own.order.includes(item.id)),
       ]
     : usual;
+  const shown = sort === "order" ? ordered : sortTitles(ordered, sort);
   // The first title not yet done is the one up next.
   const upNextId = ordered.find(
     (item) => statusOf(item.entries) !== "done",
   )?.id;
 
   const toggle = (itemId: string) => {
-    const order = ordered.map((item) => item.id);
+    const order = shown.map((item) => item.id);
     setPicked(new Set(rangePick(order, [...picked], itemId)));
   };
 
@@ -277,6 +294,20 @@ export function GroupView({ id }: { id: string }) {
                 Reorder
               </button>
             )}
+            {members.length > 1 && (
+              <div className="w-auto max-sm:[&_[role=combobox]>span:first-child>span:last-child]:sr-only">
+                <Select
+                  size="sm"
+                  prefix="Sort"
+                  leadingIcon={<SortIcon />}
+                  aria-label="Sort titles"
+                  fullWidth={false}
+                  value={sort}
+                  onValueChange={(next) => setSort(next as GroupSort)}
+                  options={GROUP_SORTS}
+                />
+              </div>
+            )}
             <LayoutToggle name="group" />
           </Locked>
         )}
@@ -297,7 +328,7 @@ export function GroupView({ id }: { id: string }) {
                 : "grid grid-cols-2 items-stretch gap-x-3 gap-y-8 min-[620px]:grid-cols-3 min-[620px]:gap-x-2.5 min-[720px]:grid-cols-[repeat(auto-fill,minmax(184px,1fr))] min-[720px]:gap-x-3 min-[720px]:gap-y-10 min-[1024px]:gap-x-4"
             }
           >
-            {ordered.map((item, index) => {
+            {shown.map((item, index) => {
               const selection = selecting
                 ? {
                     checked: picked.has(item.id),
@@ -311,7 +342,8 @@ export function GroupView({ id }: { id: string }) {
                   showView({ name: "media", id: item.id, from: id }),
                 onMarkNext: (entry: Entry) => quick.mark(item, entry),
                 selection,
-                rank: own?.ranked ? index + 1 : undefined,
+                // Ranks belong to the group's own order.
+                rank: own?.ranked && sort === "order" ? index + 1 : undefined,
               };
               return (
                 <li
