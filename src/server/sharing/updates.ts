@@ -607,7 +607,7 @@ export async function sourceProbe(
   if (!mine?.sourceToken) return null;
   const source = await db.group.findUnique({
     where: { shareToken: mine.sourceToken },
-    select: { id: true, ranked: true },
+    select: { id: true, ranked: true, shareAddedEntries: true },
   });
   if (!source) return "gone";
   const sum = await db.groupMembership.aggregate({
@@ -623,8 +623,26 @@ export async function sourceProbe(
   const order = inListOrder(placed)
     .map((member) => member.itemId)
     .join(",");
+  // The chapters, episodes and films the creator typed in, when they share
+  // them: adding or taking one out moves the fingerprint too.
+  const typed = source.shareAddedEntries
+    ? await db.userEntry.findMany({
+        where: {
+          catalogEntryId: null,
+          hidden: false,
+          item: { memberships: { some: { groupId: source.id } } },
+        },
+        select: { itemId: true, season: true, number: true, title: true },
+      })
+    : [];
+  const entries = typed
+    .map(
+      (e) => `${e.itemId}/${e.season ?? ""}/${e.number ?? ""}/${e.title ?? ""}`,
+    )
+    .sort()
+    .join("|");
   const look = createHash("sha1")
-    .update(`${source.ranked}:${order}`)
+    .update(`${source.ranked}:${order}:${entries}`)
     .digest("hex")
     .slice(0, 8);
   return `${sum._count}:${sum._max.addedAt?.getTime() ?? 0}:${look}`;
