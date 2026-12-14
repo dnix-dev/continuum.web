@@ -294,7 +294,7 @@ export function GroupView({ id }: { id: string }) {
               </button>
             )}
             {members.length > 1 && (
-              <div className="w-auto [&_[role=combobox]]:!h-8 min-[720px]:[&_[role=combobox]]:!h-9 min-[1025px]:[&_[role=combobox]]:!h-10 max-sm:[&_[role=combobox]>span:first-child>span:last-child]:sr-only">
+              <div className="w-auto [&_[role=combobox]]:!h-8 [&_[role=combobox]]:text-sm min-[720px]:[&_[role=combobox]]:!h-9 min-[1025px]:[&_[role=combobox]]:!h-10 max-sm:[&_[role=combobox]>span:first-child>span:last-child]:sr-only">
                 <Select
                   prefix="Sort"
                   leadingIcon={<SortIcon />}
