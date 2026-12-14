@@ -2,7 +2,9 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { useRef, useState } from "react";
-import { ShareBody } from "@/components/group/ShareBody";
+import { useToast } from "@/components/ui/toast/ToastProvider";
+import type { GroupKind, SeriesOrder } from "@/lib/libraryOps";
+import { ShareBody, type PendingChanges } from "@/components/group/ShareBody";
 import { useNarrow } from "@/components/shared-groups/useNarrow";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CloseIcon, ShareIcon } from "@/components/ui/icons";
@@ -75,9 +77,90 @@ export function GroupShare({
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const [stopping, setStopping] = useState(false);
-  // Other people change the counts, so opening asks the server again.
+  const { show: toast } = useToast();
+  // Changes to a shared group's settings wait here until they are saved.
+  const [draft, setDraft] = useState<{
+    kind?: GroupKind;
+    order?: SeriesOrder;
+    ranked?: boolean;
+    findable?: boolean;
+    withEntries?: boolean;
+  }>({});
+  // Closing was tried with changes waiting.
+  const [warn, setWarn] = useState(false);
+  const stored: {
+    kind: GroupKind;
+    order: SeriesOrder;
+    ranked: boolean;
+    findable: boolean;
+    withEntries: boolean;
+  } = {
+    kind: kinds[groupId] ?? "recommendations",
+    order: seriesOrders[groupId] ?? "custom",
+    ranked: orders[groupId]?.ranked ?? false,
+    findable: !linkOnly.has(groupId) && !held[groupId],
+    withEntries: sharingEntries.has(groupId),
+  };
+  const now = { ...stored, ...draft };
+  // Only the settings that apply to this kind of group count.
+  const changed = {
+    kind: now.kind !== stored.kind,
+    order: now.kind === "series" && now.order !== stored.order,
+    ranked: now.kind !== "series" && now.ranked !== stored.ranked,
+    findable: now.findable !== stored.findable,
+    withEntries: now.withEntries !== stored.withEntries,
+  };
+  const dirty = Boolean(token) && Object.values(changed).some(Boolean);
+  // Sets a draft value; the same as the saved one is no change at all.
+  const change = <K extends keyof typeof stored>(
+    key: K,
+    value: (typeof stored)[K],
+  ) =>
+    setDraft((current) => {
+      const next = { ...current, [key]: value };
+      if (value === stored[key]) delete next[key];
+      return next;
+    });
+  const discard = () => {
+    setDraft({});
+    setWarn(false);
+  };
+  const save = () => {
+    if (changed.kind) setShareKind(groupId, now.kind);
+    if (changed.order) {
+      setShareOrder(groupId, now.order);
+      // By release it sorts the list: the library asks for it again.
+      if (now.order === "release") window.setTimeout(() => void reload(), 600);
+    }
+    if (changed.ranked) setGroupRanked(groupId, now.ranked);
+    if (changed.findable) {
+      setShareListed(groupId, now.findable);
+      // Asks whether anything stands in the way of listing it.
+      void reload();
+    }
+    if (changed.withEntries) setShareEntries(groupId, now.withEntries);
+    setDraft({});
+    setWarn(false);
+    toast({ variant: "success", title: "Share settings saved" });
+  };
+  const pending: PendingChanges = {
+    dirty,
+    warn,
+    saving: false,
+    onSave: save,
+    onDiscard: discard,
+  };
+  // Other people change the counts, so opening asks the server again. Closing
+  // waits while there are changes to save or discard.
+  const leaving = useRef(false);
   const show = (next: boolean) => {
+    if (!next && dirty && !leaving.current) {
+      setWarn(true);
+      return;
+    }
+    leaving.current = false;
     setOpen(next);
+    setWarn(false);
     if (next) void reload();
   };
   const button = useRef<HTMLButtonElement>(null);
@@ -110,36 +193,30 @@ export function GroupShare({
       token={token}
       copyOf={copyOf}
       listed={linkOnly.has(groupId) ? undefined : unlisted[groupId]}
-      findable={!linkOnly.has(groupId) && !held[groupId]}
+      findable={now.findable}
       held={held[groupId]}
       blocked={sharingBlocked}
-      onFindable={(on) => {
-        setShareListed(groupId, on);
-        // Asks whether anything stands in the way of listing it.
-        void reload();
-      }}
-      withEntries={sharingEntries.has(groupId)}
-      onWithEntries={(on) => setShareEntries(groupId, on)}
+      onFindable={(on) => change("findable", on)}
+      withEntries={now.withEntries}
+      onWithEntries={(on) => change("withEntries", on)}
       imports={imports[groupId] ?? 0}
       followers={followers[groupId] ?? 0}
       hearts={hearts[groupId] ?? 0}
       sheet={narrow}
       first={first}
-      kind={kinds[groupId]}
-      onKind={(kind) => setShareKind(groupId, kind)}
-      order={seriesOrders[groupId]}
-      onOrder={(order) => {
-        setShareOrder(groupId, order);
-        // By release it sorts the list: the library asks for it again.
-        if (order === "release") window.setTimeout(() => void reload(), 600);
-      }}
-      ranked={orders[groupId]?.ranked ?? false}
-      onRanked={(on) => setGroupRanked(groupId, on)}
+      kind={token ? now.kind : kinds[groupId]}
+      onKind={(kind) => change("kind", kind)}
+      order={token ? now.order : seriesOrders[groupId]}
+      onOrder={(order) => change("order", order)}
+      ranked={now.ranked}
+      onRanked={(on) => change("ranked", on)}
+      pending={pending}
       onCreate={async (kind, order) => {
         await shareGroup(groupId, kind, order);
         if (order === "release") await reload();
       }}
       onStop={() => {
+        discard();
         setOpen(false);
         setStopping(true);
       }}
@@ -169,7 +246,16 @@ export function GroupShare({
                   Share group
                 </span>
               }
-              onClose={() => setOpen(false)}
+              onClose={() => show(false)}
+              // Changes waiting: the sheet stays and says so.
+              dismissible={!dirty}
+              onBlocked={(reason) => {
+                // The X is a way out: it drops the changes.
+                if (reason === "close-press") {
+                  discard();
+                  setOpen(false);
+                } else setWarn(true);
+              }}
               // With a link there is nothing to act on first: the panel itself.
               initialFocus={token ? undefined : first}
               finalFocus={button}
@@ -203,6 +289,11 @@ export function GroupShare({
                   </Popover.Title>
                   <Popover.Close
                     aria-label="Close"
+                    // The X is a way out: it drops any changes waiting.
+                    onClick={() => {
+                      leaving.current = true;
+                      discard();
+                    }}
                     className="flex size-7 items-center justify-center rounded-[9px] text-muted outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[15px]"
                   >
                     <CloseIcon />

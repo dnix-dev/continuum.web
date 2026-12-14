@@ -48,6 +48,78 @@ function Privacy() {
   );
 }
 
+/** The settings changed but not yet kept. */
+export interface PendingChanges {
+  dirty: boolean;
+  /** Closing was tried while changes were waiting. */
+  warn: boolean;
+  saving: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
+}
+
+/** Save and Discard for the changes made in the panel. */
+function SaveBar({
+  pending,
+  sheet,
+}: {
+  pending: PendingChanges;
+  sheet: boolean;
+}) {
+  const { dirty, warn, saving, onSave, onDiscard } = pending;
+  if (!dirty) return null;
+  const size = sheet ? "h-11" : "h-9";
+  return (
+    <div
+      role={warn ? "alert" : "status"}
+      className={cn(
+        "mt-3 rounded-[12px] px-3 py-2.5 transition-shadow duration-(--dur-fast) motion-reduce:transition-none",
+        warn
+          ? "bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] shadow-[inset_0_0_0_1.5px_var(--danger)]"
+          : "bg-accent-soft",
+      )}
+    >
+      <p className="text-[13px] font-semibold text-primary">
+        {warn
+          ? "Save or discard your changes first"
+          : "You have unsaved changes"}
+      </p>
+      <p className="mt-0.5 text-[12px] leading-snug text-secondary">
+        {warn
+          ? "They are not kept until you save them."
+          : "Followers and the link only see them once you save."}
+      </p>
+      <div className="mt-2.5 flex gap-2">
+        <button
+          type="button"
+          onClick={onDiscard}
+          disabled={saving}
+          className={cn(
+            ring,
+            "flex-1 rounded-[10px] bg-raised px-3 text-[13px] font-semibold text-primary hover:bg-selected disabled:opacity-60",
+            size,
+          )}
+        >
+          Discard
+        </button>
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={saving}
+          aria-busy={saving}
+          className={cn(
+            primary,
+            "flex-1 px-3 text-[13px] disabled:opacity-70",
+            size,
+          )}
+        >
+          Save changes
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * What the share popover and sheet hold: how to make a link, or the link with
  * Copy and Stop sharing. `sheet` is the phone's larger targets.
@@ -76,6 +148,7 @@ export function ShareBody({
   onRanked,
   onCreate,
   onStop,
+  pending,
 }: {
   name: string;
   token?: string;
@@ -113,6 +186,8 @@ export function ShareBody({
   onRanked: (on: boolean) => void;
   onCreate: (kind: GroupKind, order?: SeriesOrder) => Promise<void>;
   onStop: () => void;
+  /** Changes made here wait for Save; closing with some asks what to do. */
+  pending?: PendingChanges;
 }) {
   const [creating, setCreating] = useState(false);
   // Said before the link is made: there is no default.
@@ -360,6 +435,7 @@ export function ShareBody({
           aria-labelledby={entriesId}
         />
       </div>
+      {pending && <SaveBar pending={pending} sheet={sheet} />}
       <UnlistedNote other={listed} />
       <Privacy />
       <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>

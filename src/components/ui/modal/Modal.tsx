@@ -41,6 +41,7 @@ export function Modal({
   media,
   alert = false,
   dismissible = true,
+  onBlocked,
   initialFocus,
   finalFocus,
   bare = false,
@@ -67,6 +68,8 @@ export function Modal({
   alert?: boolean;
   /** False while something is being saved: nothing then closes it. */
   dismissible?: boolean;
+  /** Called when closing was tried but `dismissible` is off. */
+  onBlocked?: (reason?: string) => void;
   /** With a picture: a panel as tall as its content (at least the usual height), up to the screen. */
   roomy?: boolean;
   /** A long title stays on one line and slides to its end, not wrapping. */
@@ -92,7 +95,9 @@ export function Modal({
   // closes: that is often a search box (the last thing typed in), and focusing
   // it brings the keyboard up again. Tapping a field is what should do that.
   const backToTrigger = () => !window.matchMedia("(pointer: coarse)").matches;
-  const drag = useSheetDrag(popup, () => dismissible && onClose());
+  const drag = useSheetDrag(popup, () =>
+    dismissible ? onClose() : onBlocked?.(),
+  );
   // A detail sheet has a picture; on a phone it is as tall as what it says.
   const tall = Boolean(media);
   // Over a phone's picture the handle and close button are glassy.
@@ -112,6 +117,7 @@ export function Modal({
         )
           return;
         if (!next && dismissible) setOpen(false);
+        else if (!next) onBlocked?.(details.reason);
       }}
       onOpenChangeComplete={(next) => !next && onClose()}
     >
@@ -122,7 +128,7 @@ export function Modal({
           <Dialog.Popup
             ref={popup}
             role={alert ? "alertdialog" : "dialog"}
-            aria-busy={!dismissible || undefined}
+            aria-busy={(!dismissible && !onBlocked) || undefined}
             initialFocus={initialFocus ?? popup}
             finalFocus={finalFocus ?? backToTrigger}
             className={cn(
