@@ -10,7 +10,13 @@ import { focusFirstError } from "./focusFirstError";
 import { PasswordInput } from "./PasswordInput";
 import { hasErrors, validateEmail, type Errors } from "./validation";
 
-export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
+export function SignInForm({
+  email,
+  onEmailChange,
+  busy,
+  run,
+  onForgot,
+}: AuthFormProps) {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
@@ -53,6 +59,16 @@ export function SignInForm({ email, onEmailChange, busy, run }: AuthFormProps) {
         onChange={(event) => setPassword(event.target.value)}
         error={errors.password}
       />
+      {onForgot && (
+        <button
+          type="button"
+          onClick={onForgot}
+          disabled={busy !== null}
+          className="-mt-2 self-start rounded-sm text-caption text-accent underline underline-offset-2 outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+        >
+          Forgot password?
+        </button>
+      )}
       <Button type="submit" disabled={busy !== null}>
         {busy === "form" ? "Signing in…" : "Sign in"}
       </Button>

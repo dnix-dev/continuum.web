@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Behind a sign-in, or private links: nothing for a search to show.
-      disallow: ["/app", "/admin", "/share/", "/api/"],
+      disallow: ["/app", "/admin", "/share/", "/api/", "/reset-password"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

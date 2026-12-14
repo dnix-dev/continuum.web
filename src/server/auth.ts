@@ -11,7 +11,7 @@ import { lanAddresses } from "@/lib/lanAddresses";
 import { isDemoEmail } from "@/lib/demo";
 import { cleanName } from "@/lib/names";
 import { db } from "./db";
-import { confirmEmails, sendConfirmation } from "./email";
+import { confirmEmails, sendConfirmation, sendPasswordReset } from "./email";
 import {
   confirmationsBusy,
   confirmationWait,
@@ -26,6 +26,21 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     requireEmailVerification: confirmEmails,
+    // "Forgot password?": a link that works once, for an hour. Everything signed
+    // in with the old password is signed out when it is changed.
+    resetPasswordTokenExpiresIn: 3600,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      // Too many to this address lately, or the plan's allowance is used up:
+      // nothing is sent. The answer is the same either way, so this can't be
+      // used to find out which addresses have an account.
+      if (!(await takeConfirmationSlot(user.email))) return;
+      const password = await db.account.findFirst({
+        where: { userId: user.id, providerId: "credential" },
+        select: { id: true },
+      });
+      await sendPasswordReset(user, url, Boolean(password));
+    },
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
@@ -77,7 +92,11 @@ export const auth = betterAuth({
     // In the database: the live site's servers don't share memory, so counts
     // kept there would start over all the time.
     storage: "database",
-    customRules: { "/sign-up/email": { window: 3600, max: 5 } },
+    customRules: {
+      "/sign-up/email": { window: 3600, max: 5 },
+      // By address, like sign-ups: enough for a real mistake, not for a flood.
+      "/request-password-reset": { window: 3600, max: 5 },
+    },
   },
   hooks: {
     // The library lets a recent sign-in delete without a password. An account
@@ -96,7 +115,8 @@ export const auth = betterAuth({
       // wait for a link that will not come.
       if (
         (context.path === "/sign-up/email" ||
-          context.path === "/send-verification-email") &&
+          context.path === "/send-verification-email" ||
+          context.path === "/request-password-reset") &&
         (await confirmationsBusy())
       ) {
         throw new APIError("SERVICE_UNAVAILABLE", {

@@ -17,6 +17,9 @@ function messageFor({ code, status }: AuthFailure) {
     return "Too many emails are going out right now. Try again later, or continue with Google.";
   }
   if (code === "EMAIL_BLOCKED") return "This email can’t be used.";
+  if (code === "INVALID_TOKEN") {
+    return "That link has expired or was already used. Ask for a new one.";
+  }
   if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
   if (code === "PASSWORD_REQUIRED") return "Enter your password.";
   if (code === "INVALID_EMAIL_OR_PASSWORD") {
@@ -83,6 +86,19 @@ export const resendConfirmation = (email: string) =>
     undefined,
     "Too many tries. Wait a minute and try again.",
   );
+
+/** Always succeeds in the same words: it doesn't say whether the address has an account. */
+export const requestPasswordReset = (email: string) =>
+  run(
+    () =>
+      authClient.requestPasswordReset({ email, redirectTo: "/reset-password" }),
+    undefined,
+    "Too many tries. Wait a while and try again.",
+  );
+
+/** With the token from the link in the email. */
+export const resetPassword = (token: string, newPassword: string) =>
+  run(() => authClient.resetPassword({ token, newPassword }));
 
 /** Also signs out every other device. */
 export const changePassword = (currentPassword: string, newPassword: string) =>
