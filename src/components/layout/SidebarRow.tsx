@@ -6,6 +6,7 @@ import {
   BookmarkIcon,
   ClockIcon,
   DoneIcon,
+  LinkIcon,
   ShareIcon,
 } from "@/components/ui/icons";
 import { Tip } from "@/components/ui/tip";
@@ -59,15 +60,34 @@ export const SHARE_NOTE = {
 } as const;
 export type ShareKind = keyof typeof SHARE_NOTE;
 
-/** A small share mark on the corner of a group's covers: shared, or a copy of one. */
-function ShareBadge() {
+/** What the badge's hover hint says. */
+const SHARE_HINT = {
+  shared: "Shared by you",
+  copied: "Copied from a shared group",
+} as const;
+
+/**
+ * A small share mark on the corner of a group's covers: shared, or a copy of
+ * one. Its hint is for the pointer; the row's own name already says it for a
+ * screen reader, so the mark itself is hidden from one.
+ */
+function ShareBadge({ kind }: { kind: ShareKind }) {
   return (
-    <span
-      aria-hidden="true"
-      className="absolute -top-[3px] -right-[3px] flex size-4 items-center justify-center rounded-full bg-accent text-on-accent ring-2 ring-surface [&_svg]:size-2.5 [&_svg]:stroke-[2.6]"
-    >
-      <ShareIcon />
-    </span>
+    <Tip label={SHARE_HINT[kind]}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute -top-[3px] -right-[3px] flex size-4 items-center justify-center rounded-full ring-2 ring-surface [&_svg]:size-2.5 [&_svg]:stroke-[2.6]",
+          // Yours to give away: solid, with the share arrow. A copy of someone
+          // else's: a soft tint with a link, since it follows theirs.
+          kind === "shared"
+            ? "bg-accent text-on-accent"
+            : "bg-accent-soft text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_45%,transparent)]",
+        )}
+      >
+        {kind === "shared" ? <ShareIcon /> : <LinkIcon />}
+      </span>
+    </Tip>
   );
 }
 
@@ -150,7 +170,7 @@ export function SidebarRow({
               className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
             />
           )}
-          {share && <ShareBadge />}
+          {share && <ShareBadge kind={share} />}
           <span
             aria-hidden="true"
             className={cn(
@@ -193,7 +213,7 @@ export function SidebarRow({
               className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
             />
           )}
-          {share && <ShareBadge />}
+          {share && <ShareBadge kind={share} />}
         </span>
         <span aria-hidden="true" className="min-w-0 flex-1">
           <span
