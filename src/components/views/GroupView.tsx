@@ -286,8 +286,7 @@ export function GroupView({ id }: { id: string }) {
                 data-tour="group-reorder"
                 onClick={() => setReordering(true)}
                 className={cn(
-                  "mr-auto inline-flex h-10 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px]",
-                  follows[id] && "max-[513px]:h-11",
+                  "mr-auto inline-flex h-8 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:h-9 min-[1025px]:h-10 [&_svg]:size-[18px]",
                 )}
               >
                 <SortIcon />
@@ -295,9 +294,8 @@ export function GroupView({ id }: { id: string }) {
               </button>
             )}
             {members.length > 1 && (
-              <div className="w-auto max-sm:[&_[role=combobox]>span:first-child>span:last-child]:sr-only">
+              <div className="w-auto [&_[role=combobox]]:!h-8 min-[720px]:[&_[role=combobox]]:!h-9 min-[1025px]:[&_[role=combobox]]:!h-10 max-sm:[&_[role=combobox]>span:first-child>span:last-child]:sr-only">
                 <Select
-                  size="sm"
                   prefix="Sort"
                   leadingIcon={<SortIcon />}
                   aria-label="Sort titles"
@@ -308,7 +306,11 @@ export function GroupView({ id }: { id: string }) {
                 />
               </div>
             )}
-            <LayoutToggle name="group" />
+            {/* The same height as the menu button by the title: 32, 36 and 40px. */}
+            <LayoutToggle
+              name="group"
+              className="p-0.5 min-[1025px]:p-1 [&_button]:size-7 min-[720px]:[&_button]:size-8"
+            />
           </Locked>
         )}
         {isReordering ? (
