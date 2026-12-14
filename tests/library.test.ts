@@ -519,11 +519,13 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   });
 
   test("one user can't read or change another's library", async () => {
+    // Bob's own title from the test above.
+    const bobs = `dune-b-${run}`;
     await save(bob, {
       type: "createGroup",
       groupId: `bg-${run}`,
       name: "Bob's",
-      itemIds: [],
+      itemIds: [bobs],
     });
     const mine = await item(alice, show);
     const attempts: LibraryOp[] = [

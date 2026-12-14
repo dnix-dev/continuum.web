@@ -15,6 +15,11 @@ import type { Entry, MediaType } from "@/types/media";
 
 export class InvalidInput extends Error {}
 
+const nonEmpty = <T>(list: T[], what: string) => {
+  if (!list.length) throw new InvalidInput(what);
+  return list;
+};
+
 type Data = Record<string, unknown>;
 
 function check(condition: unknown, what: string): asserts condition {
@@ -314,7 +319,8 @@ export function parseOp(value: unknown): LibraryOp {
         type: data.type,
         groupId: id(data.groupId),
         name: text(data.name, 120, "name"),
-        itemIds: itemIds(),
+        // A group with no titles would vanish at once, so it is refused.
+        itemIds: nonEmpty(itemIds(), "a group needs at least one title"),
       };
     case "addToGroup":
     case "removeFromGroup":

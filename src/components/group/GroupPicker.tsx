@@ -47,6 +47,7 @@ export function GroupPicker({
   onLayout,
   listClassName,
   toggle = true,
+  focusSearch = true,
 }: {
   rows: PickerRow[];
   query?: string;
@@ -66,6 +67,8 @@ export function GroupPicker({
   listClassName?: string;
   /** Left out where the page around it already has the list / grid switch. */
   toggle?: boolean;
+  /** Puts the cursor in the search field; off where another field comes first. */
+  focusSearch?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const pickable = rows.filter((row) => !row.inGroup);
@@ -105,7 +108,7 @@ export function GroupPicker({
               <SearchIcon />
               <input
                 type="search"
-                autoFocus
+                autoFocus={focusSearch}
                 value={query ?? ""}
                 onChange={(event) => onQuery(event.target.value)}
                 placeholder="Search your library"

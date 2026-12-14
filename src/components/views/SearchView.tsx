@@ -1,5 +1,6 @@
 "use client";
 
+import { NewGroupCard } from "@/components/group/NewGroup";
 import { cn } from "@/lib/cn";
 import { isReturning } from "@/lib/sharedReturn";
 import { useEffect, useRef, useState } from "react";
@@ -242,6 +243,7 @@ export function SearchView({
           </div>
         )}
       </div>
+      {tab === "group" && !query.trim() && <NewGroupCard />}
       {tab === "group" ? (
         <SharedGroupSearch
           term={query}

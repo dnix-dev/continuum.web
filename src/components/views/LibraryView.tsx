@@ -1,5 +1,6 @@
 "use client";
 
+import { NewGroupButton } from "@/components/group/NewGroup";
 import { cn } from "@/lib/cn";
 import { groupsOf, inGroup } from "@/lib/membership";
 import {
@@ -339,11 +340,19 @@ export function LibraryView({
             </div>
           </div>
           <div className="contents">
+            {groupsPage && (
+              <NewGroupButton
+                variant="soft"
+                className="h-10 min-h-10 max-lg:order-1 max-lg:ml-auto max-lg:w-10 max-lg:px-0 lg:order-3 lg:ml-auto lg:shrink-0 [&_svg]:size-4"
+                compact
+              />
+            )}
             <div
               data-tour="lib-sort"
               className={cn(
                 // Always at the right end of its line, whatever the filters take.
-                "max-lg:order-1 max-lg:ml-auto lg:order-3 lg:ml-auto lg:shrink-0",
+                "max-lg:order-1 lg:order-3 lg:shrink-0",
+                !groupsPage && "max-lg:ml-auto lg:ml-auto",
                 fieldWidth,
                 SMALL_SELECT,
               )}
@@ -596,6 +605,12 @@ export function LibraryView({
             />
           )}
         </div>
+      ) : groupsPage && groupTiles.length === 0 ? (
+        <EmptyState
+          title="No groups yet"
+          description="Keep related titles together, like a series or a top ten."
+          action={<NewGroupButton variant="primary" />}
+        />
       ) : fixedPage ? (
         // Only the stage can be changed here, so that is all there is to undo.
         <FilteredEmpty

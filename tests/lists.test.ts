@@ -223,6 +223,12 @@ describe("group order", { skip: !local && "no local database" }, () => {
     assert.throws(() => parse({ type: "setGroupRanked", groupId: "g" }));
   });
 
+  test("a group cannot be made with no titles", () => {
+    assert.throws(() =>
+      parse({ type: "createGroup", groupId: "g", name: "Empty", itemIds: [] }),
+    );
+  });
+
   test("rank numbers can be switched on and off", async () => {
     const groupId = `g3-${run}`;
     await save(alice, { type: "setGroupRanked", groupId, ranked: true });
