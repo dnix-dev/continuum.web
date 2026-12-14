@@ -1,5 +1,6 @@
 // What the admin page reads and does. Only what an account chose to share, with
 // its owner's name and email: never a library, notes or progress.
+import { groupIdsLoosely, userIdsLoosely } from "./looseMatch";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { pageOf, type Paged } from "@/server/admin/paging";
@@ -57,6 +58,8 @@ export async function adminGroups({
         { name: match },
         { user: { name: match } },
         { user: { email: match } },
+        { id: { in: await groupIdsLoosely(query ?? "") } },
+        { userId: { in: await userIdsLoosely(query ?? "") } },
       ],
     }),
   } satisfies Prisma.GroupWhereInput;

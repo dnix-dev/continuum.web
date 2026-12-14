@@ -9,6 +9,7 @@ export function Field({
   error,
   hint,
   trailing,
+  labelAside,
   optional,
   labelClassName,
   className,
@@ -22,6 +23,11 @@ export function Field({
   /** What to know before typing. */
   hint?: string;
   trailing?: ReactNode;
+  /**
+   * Sits at the right of the label's line, such as "Forgot password?". It is
+   * after the box in reading and tab order, and placed up there by the grid.
+   */
+  labelAside?: ReactNode;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -31,23 +37,34 @@ export function Field({
     .join(" ");
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div
+      className={cn(
+        labelAside
+          ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5"
+          : "flex flex-col gap-1.5",
+      )}
+    >
       <FieldLabel
         htmlFor={id}
         optional={optional}
         required={props.required}
-        className={labelClassName}
+        className={cn(
+          // On the same line as the aside, as tall as a tap target on a phone.
+          labelAside &&
+            "col-start-1 row-start-1 min-h-6 max-[639.98px]:min-h-11 max-[639.98px]:items-center",
+          labelClassName,
+        )}
       >
         {label}
       </FieldLabel>
-      <div className="relative">
+      <div className={cn("relative", labelAside && "col-span-2 row-start-2")}>
         <Input
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={described || undefined}
           className={cn(
             error && "border-danger",
-            trailing && "pr-18",
+            trailing && "pr-24",
             className,
           )}
           {...props}
@@ -56,8 +73,19 @@ export function Field({
           <div className="absolute inset-y-0 right-0 flex">{trailing}</div>
         )}
       </div>
+      {labelAside && (
+        <div className="col-start-2 row-start-1 flex justify-end">
+          {labelAside}
+        </div>
+      )}
       {hint && (
-        <p id={hintId} className="text-caption text-pretty text-secondary">
+        <p
+          id={hintId}
+          className={cn(
+            "text-caption text-pretty text-secondary",
+            labelAside && "col-span-2",
+          )}
+        >
           {hint}
         </p>
       )}
@@ -65,7 +93,10 @@ export function Field({
         <p
           id={errorId}
           aria-live="polite"
-          className="flex items-center gap-1.5 text-caption text-danger [&_svg]:size-3.5"
+          className={cn(
+            "flex items-center gap-1.5 text-caption text-danger [&_svg]:size-3.5",
+            labelAside && "col-span-2",
+          )}
         >
           <AlertIcon />
           {error}

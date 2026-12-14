@@ -1,15 +1,21 @@
+import { kindLine } from "@/lib/groupKind";
+import { RankedBadge } from "@/components/shared-groups/RankedBadge";
+import { Marquee } from "@/components/ui/Marquee";
+import { cn } from "@/lib/cn";
 import Link from "next/link";
 import { BackButton } from "@/components/share/BackButton";
 import { ReportGroup } from "@/components/share/ReportGroup";
+import { HeartButton } from "@/components/share/HeartButton";
+import { HoldsNote } from "@/components/share/HoldsNote";
 import { ImportGroup } from "@/components/share/ImportGroup";
+import { DescriptionCard } from "@/components/group/DescriptionCard";
 import { SharedTitles } from "@/components/share/SharedTitles";
-import { SharerLine } from "@/components/share/SharerLine";
+import { CreatorPill } from "@/components/share/CreatorPill";
 import type { LibraryLayout } from "@/components/views/useLibraryLayout";
 import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { CoverNote } from "@/components/shared-groups/CoverNote";
-import { FanCover } from "@/components/shared-groups/FanCover";
+import { HeroCover } from "@/components/shared-groups/HeroCover";
 import { DownloadIcon, LayersIcon, InfoIcon } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
 import { kindParts } from "@/lib/kindsLine";
 import { viewToHash } from "@/lib/viewUrl";
 import type { SharedGroup } from "@/server/sharing/shared";
@@ -34,76 +40,117 @@ export function SharedGroupView({
       count: titles.filter((title) => title.type === type).length,
     })),
   );
-  // On a phone the button is a bar along the bottom, so the page makes room.
   const canAdd = !group.mine && titles.length > 0;
 
-  return (
-    <main
-      className={cn(
-        "mx-auto flex w-full flex-col px-3.5 pt-5 min-[720px]:w-[90%] min-[720px]:px-0 min-[720px]:pt-9 min-[720px]:pb-8",
-        // Under the bar: its height, the phone's safe area, and some air.
-        canAdd ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-5",
+  // The kinds of title in it. Beside the title's line from a tablet up; under it on a
+  // phone.
+  const typeChips = (className: string) => (
+    <ul className={cn("flex flex-wrap gap-[5px]", className)}>
+      {group.kind === "recommendations" && group.ranked && (
+        <li className="flex max-w-full min-w-0">
+          <RankedBadge by={sharer.name} />
+        </li>
       )}
-    >
-      {/* The way back sits at the right of the sharer's line, outside the card. */}
-      <div className="flex items-center justify-between gap-3">
-        <SharerLine
-          label="Shared by"
-          sharer={sharer}
-          at={group.sharedAt}
-          you={group.mine}
-        />
+      {kinds.map((kind) => (
+        <li
+          key={kind.type}
+          className="flex h-6 items-center gap-1 rounded-sm bg-hover px-[9px] text-[12.5px] font-semibold text-secondary"
+        >
+          <b className="font-bold text-primary">{kind.count}</b>
+          {kind.word}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <main className="mx-auto flex w-full flex-col px-3.5 pt-5 pb-5 min-[720px]:w-[90%] min-[720px]:px-0 min-[720px]:pt-9 min-[720px]:pb-8">
+      {/* The way back sits at the right, outside the card. */}
+      <div className="flex items-center justify-end gap-3">
         <BackButton />
       </div>
 
-      <header className="mt-3.5 flex flex-col gap-3.5 rounded-lg border border-border bg-surface p-3.5 shadow-(--shadow-entry) min-[720px]:flex-row min-[720px]:gap-5 min-[720px]:p-4">
+      <header className="mt-3.5 grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) max-[499.98px]:grid-cols-[92px_minmax(0,1fr)] min-[900px]:grid-cols-[208px_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-0 sm:p-4 sm:max-[899.98px]:grid-cols-[208px_minmax(0,1fr)] sm:max-[796.98px]:grid-cols-[152px_minmax(0,1fr)]">
         {titles.length > 0 && (
-          <span className="relative block min-[720px]:shrink-0">
-            <FanCover covers={titles} view="hero" />
+          <span className="relative col-start-1 row-start-1 block min-h-[140px] w-[104px] self-stretch max-[499.98px]:min-h-[124px] max-[499.98px]:w-[92px] sm:row-span-3 sm:min-h-[176px] sm:w-[208px] sm:max-[796.98px]:min-h-[140px] sm:max-[796.98px]:w-[152px]">
+            <HeroCover covers={titles} className="size-full" />
             <CoverNote group={group} />
           </span>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="line-clamp-2 text-base leading-6 font-bold tracking-tight break-words text-primary min-[1024px]:text-[26px] min-[1024px]:leading-8">
-            {group.name}
+        {/* Beside the cover: what it is called. */}
+        <div className="col-start-2 row-start-1 min-w-0 self-start max-sm:pr-[4.25rem] sm:max-[899.98px]:pr-[4.25rem]">
+          <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
+            Shared{" "}
+            {kindLine(group.kind, {
+              order: group.seriesOrder,
+              ranked: group.ranked,
+            }).toLowerCase()}
+          </p>
+          <h1 className="mt-2 text-[18px] leading-6 font-bold tracking-tight text-primary max-[499.98px]:text-[14.5px] min-[1024px]:text-[26px] min-[1024px]:leading-8">
+            {/* One line; a longer name slides to its end and back. */}
+            <Marquee>{group.name}</Marquee>
           </h1>
-          <p className="mt-[3px] flex flex-wrap items-center gap-2 text-[14px] text-muted">
+          {/* Two lines on a phone, with room for the heart beside them. */}
+          <div className="mt-[3px] flex flex-col items-start gap-0.5 text-[14px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:max-[899.98px]:gap-y-1.5">
             {count(titles.length, "title")}
             <span
               aria-hidden="true"
-              className="size-1 rounded-full bg-border"
+              className="size-1 rounded-full bg-border max-sm:hidden"
             />
             <span className="inline-flex items-center gap-1 [&_svg]:size-3.5">
               <DownloadIcon />
               Imported {count(imports, "time")}
             </span>
-          </p>
+            {typeChips("max-sm:mt-1.5")}
+          </div>
           <BasedOn name={group.basedOn} className="mt-1" />
-          <ul className="mt-2.5 flex flex-wrap gap-[5px]">
-            {kinds.map((kind) => (
-              <li
-                key={kind.type}
-                className="flex h-6 items-center gap-1 rounded-sm bg-hover px-[9px] text-[12.5px] font-semibold text-secondary"
-              >
-                <b className="font-bold text-primary">{kind.count}</b>
-                {kind.word}
-              </li>
-            ))}
-          </ul>
+        </div>
+        {/* Below the title; on a phone the full width, under the cover. */}
+        <div className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-col max-sm:mt-1.5 min-[900px]:col-span-2 sm:col-span-1 sm:col-start-2">
+          <CreatorPill
+            compact
+            sharer={sharer}
+            at={group.sharedAt}
+            you={group.mine}
+            className="sm:mt-3"
+          />
+          {group.description && (
+            <div className="mt-3 min-w-0 self-stretch">
+              <DescriptionCard text={group.description} plain />
+            </div>
+          )}
           {group.mine && (
-            <p className="mt-auto pt-3.5 text-sm text-secondary">
+            <p className="pt-3.5 text-sm text-secondary">
               It is already in your library.
             </p>
           )}
-          {canAdd && (
-            <ImportGroup
-              token={token}
-              group={group.name}
-              sharer={sharer.name}
-              addedGroupId={group.addedGroupId}
-            />
-          )}
         </div>
+        {/* The heart: in the title's corner on a phone, at the end of the
+            action row on a tablet, and top of the right column on a desktop. */}
+        <HeartButton
+          key={`${group.hearts}:${group.hearted}`}
+          token={token}
+          hearts={group.hearts}
+          hearted={group.hearted}
+          own={group.mine}
+          round
+          className="col-start-2 row-start-1 self-start justify-self-end min-[900px]:col-start-3"
+        />
+        {/* The action: full width on a phone; under the words from a tablet up. */}
+        {canAdd && (
+          <div className="col-span-2 col-start-1 row-start-3 mt-0.5 sm:col-span-1 sm:col-start-2 sm:mt-3 sm:justify-self-start">
+            {group.holdsGroup ? (
+              <HoldsNote group={group.holdsGroup} />
+            ) : (
+              <ImportGroup
+                token={token}
+                group={group.name}
+                sharer={sharer.name}
+                addedGroupId={group.addedGroupId}
+              />
+            )}
+          </div>
+        )}
       </header>
 
       {titles.length === 0 ? (
@@ -111,7 +158,12 @@ export function SharedGroupView({
           Nothing is shared in this group.
         </p>
       ) : (
-        <SharedTitles titles={titles} mine={group.mine} drawn={layout} />
+        <SharedTitles
+          titles={titles}
+          mine={group.mine}
+          drawn={layout}
+          numbered={group.ranked}
+        />
       )}
 
       <Link

@@ -198,7 +198,7 @@ export function CategoryCard({
         {mark}
         {name}
         {/* Phone: its own row under the rest. */}
-        <span className="flex min-w-0 flex-col gap-2 max-[719px]:order-last max-[719px]:col-span-full">
+        <span className="flex min-w-0 flex-col gap-2 max-[719.98px]:order-last max-[719.98px]:col-span-full">
           <StageBar category={category} />
           <Legend category={category} />
         </span>
@@ -231,7 +231,7 @@ export function CategoryCard({
       <span className="flex items-center gap-2.5 min-[720px]:gap-3">
         <Tile
           icon={icon ?? <TypeIcon type={category.type} />}
-          className="max-[719px]:size-10 max-[719px]:rounded-[12px]"
+          className="max-[719.98px]:size-10 max-[719.98px]:rounded-[12px]"
         />
         <span className="min-w-0 flex-1">{name}</span>
         <Chevron />

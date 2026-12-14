@@ -2,6 +2,7 @@
 
 import { groupsOf } from "@/lib/membership";
 import { useLayoutEffect, useRef, useState } from "react";
+import { MonthlyTour } from "@/components/tour/MonthlyTour";
 import { DayHeader, MonthRow } from "@/components/monthly/day-group";
 import { MonthSwitcher } from "@/components/monthly/month-switcher";
 import {
@@ -60,6 +61,7 @@ function MonthTotals({
   const bar = <span className="mx-2.5 text-border max-lg:mx-1">|</span>;
   return (
     <p
+      data-tour="mon-totals"
       className={cn(
         "text-[0.9375rem] text-secondary max-lg:text-[11.5px] max-lg:whitespace-nowrap",
         className,
@@ -151,15 +153,20 @@ export function MonthlyView() {
         </p>
       </header>
 
+      <MonthlyTour />
       {/* When */}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-lg:mt-0">
-        <MonthSwitcher
-          value={key}
-          now={now}
-          active={new Set(months.map((m) => m.key))}
-          firstYear={Number(months.at(-1)?.key.slice(0, 4) ?? now.slice(0, 4))}
-          onChange={setKey}
-        />
+        <div data-tour="mon-month" className="max-w-full">
+          <MonthSwitcher
+            value={key}
+            now={now}
+            active={new Set(months.map((m) => m.key))}
+            firstYear={Number(
+              months.at(-1)?.key.slice(0, 4) ?? now.slice(0, 4),
+            )}
+            onChange={setKey}
+          />
+        </div>
         {month && (
           <MonthTotals
             titles={month.titles}
@@ -177,48 +184,50 @@ export function MonthlyView() {
             ref={row}
             className="flex flex-wrap items-center justify-between gap-3 max-lg:gap-x-1.5 lg:flex-nowrap"
           >
-            <SegmentedTabs
-              fullWidth={false}
-              className={cn(
-                "max-w-full lg:min-w-0 lg:overflow-x-auto",
-                SMALL_TABS,
-              )}
-              aria-label="Show what you watched or read"
-              items={[
-                {
-                  value: "all",
-                  label: "All",
-                  // Everything marked that month: watched, read and the rest.
-                  count: month.watched + month.read + month.other,
-                  icon: <GridIcon />,
-                },
-                {
-                  value: "watch",
-                  label: "Watched",
-                  count: month.watched,
-                  icon: <TvIcon />,
-                },
-                {
-                  value: "read",
-                  label: "Read",
-                  count: month.read,
-                  icon: <BookIcon />,
-                },
-                // Only in months that have some.
-                ...(month.other > 0
-                  ? [
-                      {
-                        value: "other" as const,
-                        label: "Other",
-                        count: month.other,
-                        icon: <CategoryIcon />,
-                      },
-                    ]
-                  : []),
-              ]}
-              value={kind}
-              onValueChange={setKind}
-            />
+            <div data-tour="mon-kind" className="max-w-full lg:min-w-0">
+              <SegmentedTabs
+                fullWidth={false}
+                className={cn(
+                  "max-w-full lg:min-w-0 lg:overflow-x-auto",
+                  SMALL_TABS,
+                )}
+                aria-label="Show what you watched or read"
+                items={[
+                  {
+                    value: "all",
+                    label: "All",
+                    // Everything marked that month: watched, read and the rest.
+                    count: month.watched + month.read + month.other,
+                    icon: <GridIcon />,
+                  },
+                  {
+                    value: "watch",
+                    label: "Watched",
+                    count: month.watched,
+                    icon: <TvIcon />,
+                  },
+                  {
+                    value: "read",
+                    label: "Read",
+                    count: month.read,
+                    icon: <BookIcon />,
+                  },
+                  // Only in months that have some.
+                  ...(month.other > 0
+                    ? [
+                        {
+                          value: "other" as const,
+                          label: "Other",
+                          count: month.other,
+                          icon: <CategoryIcon />,
+                        },
+                      ]
+                    : []),
+                ]}
+                value={kind}
+                onValueChange={setKind}
+              />
+            </div>
             {/* Below 1024px the totals sit here, on Sort's line. */}
             <MonthTotals
               titles={month.titles}
@@ -226,7 +235,10 @@ export function MonthlyView() {
               read={month.read}
               className="lg:hidden"
             />
-            <div className="ml-auto flex items-center gap-3 max-lg:gap-1.5 lg:shrink-0">
+            <div
+              data-tour="mon-view"
+              className="ml-auto flex items-center gap-3 max-lg:gap-1.5 lg:shrink-0"
+            >
               <div
                 className={cn(
                   compact
@@ -254,7 +266,7 @@ export function MonthlyView() {
           </div>
 
           {days.length ? (
-            <div className="flex flex-col gap-7">
+            <div data-tour="mon-days" className="flex flex-col gap-7">
               {days.map((day) => (
                 <section
                   key={day.key}

@@ -29,6 +29,7 @@ export function GroupTitleCard({
   onOpen,
   onMarkNext,
   selection,
+  rank,
 }: {
   item: MediaItem;
   /** The first title in the group that is not done. */
@@ -37,6 +38,8 @@ export function GroupTitleCard({
   onMarkNext: (entry: Entry) => void;
   /** While titles are picked to leave the group: the card toggles instead. */
   selection?: { checked: boolean; onToggle: () => void };
+  /** Its place in a numbered list. */
+  rank?: number;
 }) {
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
@@ -76,9 +79,20 @@ export function GroupTitleCard({
         />
         {upNext && !selection && (
           <NextTag
-            className="absolute top-2.5 left-2.5"
+            // The rank number has the corner; the tag moves across.
+            className={
+              rank === undefined
+                ? "absolute top-2.5 left-2.5"
+                : "absolute top-2.5 right-2.5"
+            }
             neutral={!!selection}
           />
+        )}
+        {rank !== undefined && (
+          <span className="absolute top-2.5 left-2.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-on-accent tabular-nums shadow-(--shadow-media)">
+            <span className="sr-only">Number </span>
+            {rank}
+          </span>
         )}
         <span className="absolute bottom-2.5 left-2.5">
           <GroupStatusPill status={status} onPoster neutral={!!selection} />
@@ -106,6 +120,9 @@ export function GroupTitleCard({
         <div className="mt-1.5 flex items-center justify-between gap-2.5">
           <span className="flex shrink-0 items-center gap-1.5">
             <TypeChip>{facts.type}</TypeChip>
+            {item.year !== undefined && (
+              <span className="text-[12px] text-muted">{item.year}</span>
+            )}
           </span>
           {facts.showProgress && (
             <Progress facts={facts} neutral={!!selection} />

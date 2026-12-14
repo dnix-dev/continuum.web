@@ -30,8 +30,12 @@ export function SearchBox({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           // Not while an input method is still composing characters.
-          if (event.key === "Enter" && !event.nativeEvent.isComposing)
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             onEnter();
+            // A phone's keyboard folds away, so the results can be seen.
+            if (window.matchMedia("(pointer: coarse)").matches)
+              event.currentTarget.blur();
+          }
         }}
         enterKeyHint="search"
         // As tall as the tabs beside it: 48px, and 36px below 1024px where they are smaller.

@@ -17,6 +17,7 @@ export function EditableTitle({
   className,
   pencilClassName,
   marquee = false,
+  marqueeClassName,
   pencilOnDoubleTap = false,
 }: {
   name: string;
@@ -30,6 +31,8 @@ export function EditableTitle({
   pencilClassName?: string;
   /** A name too long for its space slides instead of ending in "…". */
   marquee?: boolean;
+  /** The sliding line's own classes, such as where it may wrap instead. */
+  marqueeClassName?: string;
   /** Below 720px the pencil stays hidden until the heading is tapped. */
   pencilOnDoubleTap?: boolean;
 }) {
@@ -112,7 +115,11 @@ export function EditableTitle({
         }
         className={cn("min-w-0", className)}
       >
-        {marquee ? <Marquee>{name}</Marquee> : name}
+        {marquee ? (
+          <Marquee className={marqueeClassName}>{name}</Marquee>
+        ) : (
+          name
+        )}
       </h1>
       <button
         type="button"

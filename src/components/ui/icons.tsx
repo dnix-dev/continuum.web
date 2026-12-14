@@ -104,10 +104,30 @@ export const HomeIcon = () => (
     <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5" />
   </Icon>
 );
+export const StarIcon = () => (
+  <Icon>
+    <path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />
+  </Icon>
+);
 export const InfoIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 11v5M12 8h.01" />
+  </Icon>
+);
+/** A cute slanted "i": a chubby stem, a round dot and a twinkling sparkle. */
+export const ItalicIIcon = () => (
+  <Icon strokeWidth="3">
+    <path className="info-i-stem" d="M13 10.5L10.8 19" />
+    <circle
+      className="info-i-dot"
+      cx="14.8"
+      cy="5"
+      r="1.9"
+      fill="currentColor"
+      stroke="none"
+    />
+    <path className="info-i-spark" strokeWidth="1.6" d="M19.5 9v3M18 10.5h3" />
   </Icon>
 );
 export const PencilIcon = () => (
@@ -129,6 +149,12 @@ export const PlusIcon = () => (
 export const MinusIcon = () => (
   <Icon>
     <path d="M5 12h14" />
+  </Icon>
+);
+export const MinusCircleIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 12h8" />
   </Icon>
 );
 export const SortIcon = () => (
@@ -347,6 +373,15 @@ export const ListIcon = () => (
     <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" strokeWidth="2.6" />
   </Icon>
 );
+export const RankedIcon = () => (
+  <Icon>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <path
+      d="M4 4.8l1.3-.8v4M3.8 11h2.6l-2.6 3h2.6M3.8 17.2h2.6l-1 1.1c.9 0 1.3.6 1.3 1.2 0 .7-.6 1.3-1.5 1.3-.5 0-.9-.1-1.3-.4"
+      strokeWidth="1.5"
+    />
+  </Icon>
+);
 export const CategoryIcon = () => (
   <Icon>
     <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h5.4a1.5 1.5 0 0 1 1.06.44l7.6 7.6a1.5 1.5 0 0 1 0 2.12l-5.4 5.4a1.5 1.5 0 0 1-2.12 0l-7.6-7.6A1.5 1.5 0 0 1 4 10.9z" />
@@ -520,6 +555,17 @@ export const ArrowUpIcon = () => (
 export const ArrowDownIcon = () => (
   <Icon>
     <path d="M12 5v14M6 13l6 6 6-6" />
+  </Icon>
+);
+export const GripIcon = () => (
+  <Icon strokeWidth="2.6">
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+  </Icon>
+);
+export const KeyboardIcon = () => (
+  <Icon>
+    <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+    <path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7 14h10" />
   </Icon>
 );
 export const ChevronUpIcon = () => (

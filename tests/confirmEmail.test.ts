@@ -65,8 +65,9 @@ describe("confirming an email", { skip: !local && "no local database" }, () => {
         ((await early.json()) as { code: string }).code,
         "EMAIL_NOT_VERIFIED",
       );
-      await wait();
-      assert.ok(linkOf(), "signing in early sent a new link");
+      // The sign-up link went out seconds ago, so no second one is sent yet.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      assert.equal(linkOf(), undefined, "no second link within the minute");
 
       // The link signs them in and confirms the address.
       const opened = await auth.handler(
@@ -97,6 +98,7 @@ describe("confirming an email", { skip: !local && "no local database" }, () => {
     } finally {
       console.info = info;
       await db.user.deleteMany({ where: { email } });
+      await db.confirmationSend.deleteMany({ where: { email } });
     }
   });
 

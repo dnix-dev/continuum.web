@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
-import { BarsIcon, CloudIcon, HistoryIcon } from "@/components/ui/icons";
+import { CuteBookmark } from "./CuteBookmark";
+import { CuteCloud } from "./CuteCloud";
+import { CuteProgress } from "./CuteProgress";
 
 const FEATURES: { icon: ReactNode; text: string }[] = [
-  { icon: <HistoryIcon />, text: "Track your progress" },
-  { icon: <BarsIcon />, text: "Pick up right where you left off" },
+  { icon: <CuteProgress />, text: "Track your progress" },
+  { icon: <CuteBookmark />, text: "Pick up right where you left off" },
   // The library belongs to the account, so any device you sign in on has it.
-  { icon: <CloudIcon />, text: "Sign in on any device" },
+  { icon: <CuteCloud />, text: "Sign in on any device" },
 ];
 
 /** Three short promises under the headline: an icon beside each, one per line. */
@@ -14,7 +16,7 @@ export function FeatureRow() {
     <ul className="flex flex-col gap-1.5 max-lg:mx-auto max-lg:w-fit">
       {FEATURES.map(({ icon, text }) => (
         <li key={text} className="flex items-center gap-3">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-(--tile-glass-line) bg-(--tile-glass) text-accent lg:size-8 lg:rounded-md [&_svg]:size-3 [&_svg]:stroke-[2.5] lg:[&_svg]:size-[18px]">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] border border-(--tile-glass-line) bg-(--tile-glass) text-accent lg:size-10 lg:rounded-[12px] [&_svg]:size-[22px] lg:[&_svg]:size-7">
             {icon}
           </span>
           <span className="text-body font-medium text-primary">{text}</span>

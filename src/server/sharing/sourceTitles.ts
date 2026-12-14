@@ -1,18 +1,35 @@
 // The titles behind a share link, as the source ids the library uses.
 import type { Tx } from "@/server/library/context";
+import { inListOrder } from "@/lib/listOrder";
 import { pictureOf } from "@/server/sharing/shared";
 
-export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
+export async function sharedSources(
+  db: Pick<Tx, "group">,
+  tokens: string[],
+  viewerId?: string,
+) {
   const groups = await db.group.findMany({
     where: { shareToken: { in: tokens } },
     select: {
       shareToken: true,
+      description: true,
+      kind: true,
+      seriesOrder: true,
+      ranked: true,
+      _count: { select: { hearts: true } },
+      hearts: viewerId
+        ? { where: { userId: viewerId }, select: { userId: true } }
+        : false,
       user: { select: { name: true, image: true } },
       memberships: {
         select: {
+          itemId: true,
+          position: true,
+          addedAt: true,
           item: {
             select: {
               customTypeId: true,
+              catalogTitleId: true,
               catalogTitle: { select: { source: true, externalId: true } },
             },
           },
@@ -25,7 +42,24 @@ export async function sharedSources(db: Pick<Tx, "group">, tokens: string[]) {
       group.shareToken!,
       {
         creator: group.user.name,
+        description: group.description ?? undefined,
+        // What the creator says it is, and how a series is ordered.
+        kind: group.kind ?? "recommendations",
+        seriesOrder:
+          group.kind === "series" ? (group.seriesOrder ?? "custom") : undefined,
+        // Whether the creator shows rank numbers: a ranking is theirs to order.
+        ranked: group.ranked,
         picture: pictureOf(group.user.image, group.shareToken!),
+        hearts: group._count.hearts,
+        hearted: Array.isArray(group.hearts) && group.hearts.length > 0,
+        // The titles from a source in the creator's order, if they placed any.
+        order: group.memberships.some((m) => m.position !== null)
+          ? inListOrder(group.memberships).flatMap(({ item }) =>
+              item.catalogTitleId && !item.customTypeId
+                ? [item.catalogTitleId]
+                : [],
+            )
+          : undefined,
         // As an import takes them: only titles from a source.
         titles: group.memberships.flatMap(({ item }) =>
           item.catalogTitle && !item.customTypeId

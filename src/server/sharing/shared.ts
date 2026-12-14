@@ -4,6 +4,7 @@
 import type { MediaType } from "@/types/media";
 import { basedOn } from "@/lib/originals";
 import { db } from "@/server/db";
+import { LIST_ORDER } from "@/server/library/listOps";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
@@ -20,6 +21,10 @@ export type SharedTitle = {
 
 export type SharedGroup = {
   name: string;
+  /** What the creator says about the group, if they wrote anything. */
+  description?: string;
+  /** Shown with rank numbers, in the group's order. */
+  ranked: boolean;
   sharer: {
     name: string;
     /** Where the picture is: a drawing, a Google photo, or the sharer's upload. */
@@ -28,8 +33,16 @@ export type SharedGroup = {
   titles: SharedTitle[];
   /** When the current link was made. */
   sharedAt?: number;
+  /** What the creator says it is. */
+  kind: "series" | "recommendations";
+  /** How a series is ordered. */
+  seriesOrder?: "release" | "timeline" | "custom";
   /** How many times it has been copied. */
   imports: number;
+  /** How many people have hearted it: said aloud only from a few up. */
+  hearts: number;
+  /** The viewer has hearted it. */
+  hearted: boolean;
   /** Whose group it began as a copy of: their name, or "your". */
   basedOn?: string;
   /** Followers are also offered the entries the sharer typed in. */
@@ -38,6 +51,11 @@ export type SharedGroup = {
   added: boolean;
   /** The viewer's group that holds it, to open from this page. */
   addedGroupId?: string;
+  /**
+   * Not added from this link, but a group of theirs has this name and every
+   * one of its titles: nothing to add, and the group to open instead.
+   */
+  holdsGroup?: { id: string; name: string };
   /** A group of the viewer's with this name that lacks some of these titles. */
   sameName?: { name: string; fresh: number };
   /** Another group of the viewer's that holds every one of these titles. */
@@ -68,8 +86,12 @@ export async function loadSharedGroup(
     where: { shareToken: token },
     include: {
       user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: viewerId
+        ? { where: { userId: viewerId }, select: { userId: true } }
+        : false,
       memberships: {
-        orderBy: { addedAt: "asc" },
+        orderBy: LIST_ORDER,
         include: {
           item: {
             include: {
@@ -128,13 +150,17 @@ export async function loadSharedGroup(
     viewerId && group.userId !== viewerId
       ? await addedCheck(viewerId)
       : undefined;
-  const addedGroupId = has?.(group.name, catalogIds, token);
-  // Not added, but a group of theirs is alike: said on the page, as in search.
-  const sameName = addedGroupId
+  // Added means it follows this link. A group of theirs with the same name and
+  // every title, from somewhere else, is said apart: it is not this group.
+  const addedGroupId = has?.following(token);
+  const holdsGroup = addedGroupId
     ? undefined
-    : has?.sameName(group.name, catalogIds);
+    : has?.holding(group.name, catalogIds, token);
+  // Not added, but a group of theirs is alike: said on the page, as in search.
+  const alike = addedGroupId || holdsGroup;
+  const sameName = alike ? undefined : has?.sameName(group.name, catalogIds);
   const identicalGroup =
-    addedGroupId || sameName ? undefined : has?.identical(catalogIds);
+    alike || sameName ? undefined : has?.identical(catalogIds);
 
   const all = await sharedEntries();
   const entry = all.get(token);
@@ -142,14 +168,22 @@ export async function loadSharedGroup(
 
   return {
     name: group.name,
+    description: group.description ?? undefined,
+    ranked: group.ranked,
     addedEntries: group.shareAddedEntries,
     basedOn: origin && (origin.userId === viewerId ? "your" : origin.creator),
     sharer: { name: group.user.name, picture },
     titles,
+    kind: group.kind ?? "recommendations",
+    seriesOrder:
+      group.kind === "series" ? (group.seriesOrder ?? "custom") : undefined,
     imports: group.importCount,
+    hearts: group._count.hearts,
+    hearted: Array.isArray(group.hearts) && group.hearts.length > 0,
     sharedAt: group.sharedAt?.getTime(),
     added: Boolean(addedGroupId),
     addedGroupId,
+    holdsGroup,
     sameName,
     identicalGroup,
     mine: group.userId === viewerId,

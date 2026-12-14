@@ -149,6 +149,9 @@
   --heart-bg: #fdeaf1;
   --heart-line: #f6c6d8;
   --heart-text: #b8325f;
+  /* The "still following" chip on the share stats: green in every theme. */
+  --follow-bg: #e6f4ee;
+  --follow-text: #1f7a53;
   /* Something held back but not gone, such as sharing blocked. Amber in every
      accent. */
   --warn-text: #8a5a00;
@@ -283,6 +286,8 @@
   --heart-bg: #3a1826;
   --heart-line: #6b2b45;
   --heart-text: #ff9dbd;
+  --follow-bg: #14301f;
+  --follow-text: #7fd6a8;
   --warn-bg: #33260c;
   --warn-border: #5c4617;
   --tile-glass: rgb(255 255 255 / 0.1);
@@ -657,5 +662,543 @@ li[data-settling] {
   textarea,
   select {
     font-size: max(16px, 1em);
+  }
+}
+
+/* The first-visit tour (driver.js), in the app's own tokens. */
+.driver-popover.continuum-tour {
+  min-width: 260px;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-modal);
+  font-family: inherit;
+}
+.continuum-tour .driver-popover-title {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 700;
+  padding-right: 28px;
+}
+.continuum-tour .driver-popover-description {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.continuum-tour .driver-popover-progress-text {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.continuum-tour .driver-popover-close-btn {
+  color: var(--text-muted);
+}
+.continuum-tour .driver-popover-close-btn:hover,
+.continuum-tour .driver-popover-close-btn:focus-visible {
+  color: var(--text);
+}
+.continuum-tour .driver-popover-footer {
+  margin-top: 16px;
+}
+.continuum-tour .driver-popover-footer-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-md, 12px);
+  background-color: var(--hover);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 40px;
+  text-shadow: none;
+}
+.continuum-tour .driver-popover-footer-btn:hover,
+.continuum-tour .driver-popover-footer-btn:focus-visible {
+  background-color: var(--selected);
+}
+.continuum-tour .driver-popover-footer .driver-popover-next-btn {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+.continuum-tour .driver-popover-footer .driver-popover-next-btn:hover,
+.continuum-tour .driver-popover-footer .driver-popover-next-btn:focus-visible {
+  background-color: var(--accent-hover);
+}
+.continuum-tour .driver-popover-footer-btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.continuum-tour .continuum-tour-skip {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-md, 12px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.continuum-tour .continuum-tour-skip:hover,
+.continuum-tour .continuum-tour-skip:focus-visible {
+  background-color: var(--hover);
+  color: var(--text);
+}
+.continuum-tour .continuum-tour-skip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.driver-popover.continuum-tour .driver-popover-arrow {
+  border-width: 7px;
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--surface-raised);
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--surface-raised);
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--surface-raised);
+}
+.driver-popover.continuum-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--surface-raised);
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The landing page's little TV: a gentle loop, in the accent colour. */
+/* The drawing swings outside its own box (the clapper, the antennae). */
+.cute-tv {
+  overflow: visible;
+}
+.cute-tv-body,
+.cute-tv-ant,
+.cute-tv-eye,
+.cute-tv-screen,
+.cute-book-page,
+.cute-book-mark,
+.cute-clap-top {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cute-tv-body {
+  transform-origin: 50% 100%;
+  animation: cute-tv-hop 2.6s ease-in-out infinite;
+}
+.cute-tv-ant {
+  transform-origin: 50% 100%;
+}
+.cute-tv-ant-l {
+  transform-origin: 100% 100%;
+  animation: cute-tv-wiggle-l 2.6s ease-in-out infinite;
+}
+.cute-tv-ant-r {
+  transform-origin: 0% 100%;
+  animation: cute-tv-wiggle-r 2.6s ease-in-out infinite;
+}
+.cute-tv-screen {
+  opacity: 0.18;
+  animation: cute-tv-glow 2.6s ease-in-out infinite;
+}
+.cute-tv-eye {
+  animation: cute-tv-blink 3.9s ease-in-out infinite;
+}
+.cute-book-page {
+  transform-origin: 0% 50%;
+  animation: cute-book-flip 3.6s ease-in-out infinite;
+}
+.cute-book-mark {
+  animation: cute-book-bob 2.6s ease-in-out infinite;
+}
+.cute-arrow,
+.cute-badge,
+.cute-plus,
+.cute-lens,
+.cute-swing,
+.cute-float {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cute-arrow {
+  animation: cute-arrow 2.2s ease-in-out infinite;
+}
+.cute-badge {
+  animation: cute-badge 3.2s ease-in-out infinite;
+}
+.cute-plus {
+  animation: cute-plus 3s ease-in-out infinite;
+}
+.cute-lens {
+  transform-origin: 90% 90%;
+  animation: cute-lens 3.2s ease-in-out infinite;
+}
+.cute-draw {
+  stroke-dasharray: 1;
+  animation: cute-draw 2.8s ease-in-out infinite;
+}
+.cute-ring {
+  stroke-dasharray: 1;
+  animation: cute-ring 3.6s ease-in-out infinite;
+}
+.cute-swing {
+  transform-origin: 50% 0%;
+  animation: cute-swing 3s ease-in-out infinite;
+}
+.cute-float {
+  animation: cute-float 3.4s ease-in-out infinite;
+}
+@keyframes cute-ring {
+  0%,
+  10% {
+    stroke-dashoffset: 1;
+  }
+  60%,
+  85% {
+    stroke-dashoffset: 0.08;
+  }
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes cute-swing {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-10deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  65% {
+    transform: rotate(-3deg);
+  }
+  80% {
+    transform: rotate(0);
+  }
+}
+@keyframes cute-float {
+  0%,
+  100% {
+    transform: translateY(0.6px);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes cute-plus {
+  0%,
+  15% {
+    transform: scale(0) rotate(-90deg);
+  }
+  30% {
+    transform: scale(1.2) rotate(8deg);
+  }
+  38%,
+  85% {
+    transform: scale(1) rotate(0);
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+  }
+}
+@keyframes cute-lens {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-9deg);
+  }
+  55% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(0);
+  }
+}
+@keyframes cute-draw {
+  0%,
+  15% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes cute-arrow {
+  0%,
+  100% {
+    transform: translateY(-0.6px);
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(2.2px);
+    opacity: 0.55;
+  }
+  70% {
+    transform: translateY(-0.6px);
+    opacity: 1;
+  }
+}
+@keyframes cute-badge {
+  0%,
+  20% {
+    transform: scale(0);
+  }
+  32% {
+    transform: scale(1.18);
+  }
+  40%,
+  88% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+.cute-clap-top {
+  transform-origin: 0% 100%;
+  animation: cute-clap 2.6s ease-in-out infinite;
+}
+@keyframes cute-book-flip {
+  0%,
+  35%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(-1);
+    opacity: 1;
+  }
+  62% {
+    transform: scaleX(-1);
+    opacity: 0;
+  }
+}
+@keyframes cute-book-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(1.2px);
+  }
+}
+@keyframes cute-clap {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  18% {
+    transform: rotate(-20deg);
+  }
+  30% {
+    transform: rotate(-20deg);
+  }
+  38% {
+    transform: rotate(1deg);
+  }
+}
+@keyframes cute-tv-hop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  30% {
+    transform: translateY(-1.6px) scale(0.97, 1.05);
+  }
+  42% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+}
+@keyframes cute-tv-wiggle-l {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes cute-tv-wiggle-r {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(14deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes cute-tv-glow {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  40% {
+    opacity: 0.34;
+  }
+}
+@keyframes cute-tv-blink {
+  0%,
+  44%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cute-tv-body,
+  .cute-tv-ant-l,
+  .cute-tv-ant-r,
+  .cute-tv-screen,
+  .cute-book-page,
+  .cute-book-mark,
+  .cute-clap-top,
+  .cute-arrow,
+  .cute-badge,
+  .cute-plus,
+  .cute-lens,
+  .cute-swing,
+  .cute-float,
+  .cute-tv-eye {
+    animation: none;
+  }
+  .cute-ring {
+    animation: none;
+    stroke-dashoffset: 0.08;
+  }
+  .cute-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The landing page's first screen: each part rises into place in turn. */
+.landing-rise {
+  animation: landing-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-rise {
+    animation: none;
+  }
+}
+
+/* The slanted "i" in a group's About card: the dot hops, then the stem leans in. */
+@keyframes info-i-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-2.5px);
+  }
+  80% {
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes info-i-stem {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  72% {
+    transform: rotate(-6deg);
+  }
+  84% {
+    transform: rotate(3deg);
+  }
+}
+.info-i-dot,
+.info-i-stem {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation-duration: 3.6s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.info-i-dot {
+  animation-name: info-i-dot;
+}
+@keyframes info-i-spark {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(45deg);
+  }
+}
+.info-i-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: info-i-spark 2.4s ease-in-out infinite;
+}
+.info-i-stem {
+  animation-name: info-i-stem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-i-dot,
+  .info-i-stem,
+  .info-i-spark {
+    animation: none;
   }
 }

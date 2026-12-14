@@ -44,7 +44,11 @@ export function AccountCard() {
 
   return (
     <>
-      <section aria-labelledby="account" className={CARD}>
+      <section
+        aria-labelledby="account"
+        data-tour="settings-account"
+        className={CARD}
+      >
         <h2 id="account" className="text-body font-bold">
           Account
         </h2>

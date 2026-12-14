@@ -1,5 +1,6 @@
 "use client";
 
+import { isInLibrary } from "@/lib/libraryMatch";
 import { isMovieType } from "@/lib/entries";
 import { isEmptySource, type ItemSource } from "@/lib/sources";
 import {
@@ -11,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { fetchLibrary } from "@/app/app/actions";
+import { initTours } from "@/components/tour/tourState";
 import {
   buildCustomItem,
   defaultEntryTitle,
@@ -20,7 +22,12 @@ import {
 } from "@/lib/customMedia";
 import type { Groups } from "@/lib/group";
 import { newId } from "@/lib/ids";
-import type { LibraryData, LibraryOp } from "@/lib/libraryOps";
+import type {
+  GroupKind,
+  LibraryData,
+  LibraryOp,
+  SeriesOrder,
+} from "@/lib/libraryOps";
 import { groupsOf, inGroup, withGroups } from "@/lib/membership";
 import type {
   Entry,
@@ -81,6 +88,12 @@ interface LibraryContextValue {
   groups: Groups;
   /** Returns the new group's id. */
   createGroup: (name: string, itemIds: string[]) => string;
+  /** The groups with an order of their own, or numbered, by group id. */
+  orders: LibraryData["orders"];
+  /** Puts a group's titles in this order (every title of it). */
+  reorderGroup: (groupId: string, itemIds: string[]) => void;
+  /** Shows or hides the rank numbers on a group's titles. */
+  setGroupRanked: (groupId: string, ranked: boolean) => void;
   addToGroup: (groupId: string, itemIds: string[]) => void;
   removeFromGroup: (groupId: string, itemId: string) => void;
   renameGroup: (groupId: string, name: string) => void;
@@ -92,12 +105,19 @@ interface LibraryContextValue {
   imports: Record<string, number>;
   /** Imported groups that can be checked for new titles. */
   updatable: Set<string>;
+  /** Linked copies of a ranked list whose order is not the creator's. */
+  orderDiffers: Set<string>;
   /** Unlinked groups whose creator can be followed again. */
   relinkable: Set<string>;
+  sourceGone: Set<string>;
   /** Followed groups, with what their creator has in them. */
   follows: LibraryData["follows"];
   /** Groups others would not see listed, for one just like it. */
   unlisted: LibraryData["unlisted"];
+  /** What each group's creator says about it. */
+  descriptions: LibraryData["descriptions"];
+  /** Sets (or with empty text clears) your own group's description. */
+  describeGroup: (groupId: string, description: string) => void;
   /** Shared groups whose followers get the entries typed in by hand. */
   sharingEntries: Set<string>;
   setShareEntries: (groupId: string, on: boolean) => void;
@@ -110,8 +130,19 @@ interface LibraryContextValue {
   isAdmin: boolean;
   /** Copies still following each shared group. */
   followers: Record<string, number>;
+  hearts: Record<string, number>;
+  /** What each shared group was said to be, by group id. */
+  kinds: Record<string, GroupKind>;
+  /** How each shared series is ordered, by group id. */
+  seriesOrders: Record<string, SeriesOrder>;
   /** Makes the group's link; the link shows once the server has it. */
-  shareGroup: (groupId: string) => Promise<void>;
+  shareGroup: (
+    groupId: string,
+    kind: GroupKind,
+    order?: SeriesOrder,
+  ) => Promise<void>;
+  setShareKind: (groupId: string, kind: GroupKind) => void;
+  setShareOrder: (groupId: string, order: SeriesOrder) => void;
   /** Kills the group's link; copies people made are not affected. */
   unshareGroup: (groupId: string) => void;
   setTag: (itemId: string, tag?: string) => void;
@@ -161,19 +192,32 @@ export function LibraryProvider({
   const [shares, setShares] = useState(initial.shares);
   const [imports, setImports] = useState(initial.imports);
   const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
+  const [orderDiffers, setOrderDiffers] = useState(
+    () => new Set(initial.orderDiffers),
+  );
   const [follows, setFollows] = useState(initial.follows);
   const [unlisted, setUnlisted] = useState(initial.unlisted);
+  const [descriptions, setDescriptions] = useState(initial.descriptions);
   const [linkOnly, setLinkOnly] = useState(() => new Set(initial.linkOnly));
   const [held, setHeld] = useState(initial.held);
   const [sharingBlocked, setSharingBlocked] = useState(initial.sharingBlocked);
   const [isAdmin, setIsAdmin] = useState(initial.isAdmin);
+  const [orders, setOrders] = useState(initial.orders);
+  // Before anything below draws: the tours read this when they mount.
+  useState(() => initTours(initial.tours));
   const [sharingEntries, setSharingEntries] = useState(
     () => new Set(initial.sharingEntries),
+  );
+  const [sourceGone, setSourceGone] = useState(
+    () => new Set(initial.sourceGone),
   );
   const [relinkable, setRelinkable] = useState(
     () => new Set(initial.relinkable),
   );
   const [followers, setFollowers] = useState(initial.followers);
+  const [hearts, setHearts] = useState(initial.hearts);
+  const [kinds, setKinds] = useState(initial.kinds);
+  const [seriesOrders, setSeriesOrders] = useState(initial.seriesOrders);
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -186,16 +230,24 @@ export function LibraryProvider({
     setGroups(data.groups);
     setShares(data.shares);
     setImports(data.imports);
+    setKinds(data.kinds);
+    setSeriesOrders(data.seriesOrders);
     setUpdatable(new Set(data.updatable));
+    setOrderDiffers(new Set(data.orderDiffers));
     setFollows(data.follows);
     setUnlisted(data.unlisted);
+    setDescriptions(data.descriptions);
     setSharingEntries(new Set(data.sharingEntries));
     setLinkOnly(new Set(data.linkOnly));
     setHeld(data.held);
     setSharingBlocked(data.sharingBlocked);
     setIsAdmin(data.isAdmin);
+    setOrders(data.orders);
+    initTours(data.tours);
     setRelinkable(new Set(data.relinkable));
+    setSourceGone(new Set(data.sourceGone));
     setFollowers(data.followers);
+    setHearts(data.hearts);
     setDismissed(new Set(data.dismissed));
     setNewestFirst(new Set(data.newestFirst));
   };
@@ -255,14 +307,7 @@ export function LibraryProvider({
   };
 
   const findInLibrary = (result: SearchResult) =>
-    library.find(
-      (item) =>
-        item.sourceId === result.id ||
-        ((item.type === result.type ||
-          (result.type === "movie" && item.type === "collection")) &&
-          item.title === result.title &&
-          item.year === result.year),
-    );
+    library.find((item) => isInLibrary(item, result));
 
   const addItem = async (result: SearchResult, chapters?: number) => {
     const existing = findInLibrary(result);
@@ -574,6 +619,18 @@ export function LibraryProvider({
 
   const addToGroup = (groupId: string, itemIds: string[]) => {
     joinGroup(groupId, itemIds);
+    // A group that has an order takes new titles at its end.
+    setOrders((current) => {
+      const own = current[groupId];
+      if (!own?.order.length) return current;
+      const fresh = [...new Set(itemIds)].filter(
+        (id) => !own.order.includes(id),
+      );
+      return {
+        ...current,
+        [groupId]: { ...own, order: [...own.order, ...fresh] },
+      };
+    });
     send({ type: "addToGroup", groupId, itemIds });
   };
 
@@ -585,8 +642,37 @@ export function LibraryProvider({
     return groupId;
   };
 
+  const reorderGroup = (groupId: string, itemIds: string[]) => {
+    setOrders((current) => ({
+      ...current,
+      [groupId]: { ranked: current[groupId]?.ranked ?? false, order: itemIds },
+    }));
+    send({ type: "reorderGroup", groupId, itemIds });
+  };
+
+  const setGroupRanked = (groupId: string, ranked: boolean) => {
+    setOrders((current) => {
+      const next = { ...current };
+      const order = current[groupId]?.order ?? [];
+      if (!ranked && !order.length) delete next[groupId];
+      else next[groupId] = { ranked, order };
+      return next;
+    });
+    send({ type: "setGroupRanked", groupId, ranked });
+  };
+
   // Takes the title out of this group only.
-  const leaveGroup = (groupId: string, itemIds: string[]) =>
+  const leaveGroup = (groupId: string, itemIds: string[]) => {
+    setOrders((current) => {
+      const own = current[groupId];
+      if (!own?.order.length) return current;
+      const order = own.order.filter((id) => !itemIds.includes(id));
+      const next = { ...current };
+      // A group with no titles is gone, as the server tidies it.
+      if (order.length) next[groupId] = { ...own, order };
+      else delete next[groupId];
+      return next;
+    });
     setLibrary((items) =>
       items.map((item) =>
         itemIds.includes(item.id) && inGroup(item, groupId)
@@ -599,6 +685,7 @@ export function LibraryProvider({
           : item,
       ),
     );
+  };
 
   const removeFromGroup = (groupId: string, itemId: string) => {
     leaveGroup(groupId, [itemId]);
@@ -613,20 +700,57 @@ export function LibraryProvider({
     send({ type: "removeFromGroup", groupId, itemIds });
   };
 
-  const shareGroup = async (groupId: string) => {
+  const shareGroup = async (
+    groupId: string,
+    kind: GroupKind,
+    order?: SeriesOrder,
+  ) => {
     if (readOnly) return;
-    const outcome = await save({ type: "shareGroup", groupId });
+    const outcome = await save({ type: "shareGroup", groupId, kind, order });
     if (outcome.ok && outcome.shareToken) {
       const token = outcome.shareToken;
       // As the server makes a new link: link only, typed entries included.
       setLinkOnly((current) => new Set(current).add(groupId));
       setSharingEntries((current) => new Set(current).add(groupId));
       setShares((current) => ({ ...current, [groupId]: token }));
+      setKinds((current) => ({ ...current, [groupId]: kind }));
+      if (kind === "series") {
+        setSeriesOrders((current) => ({
+          ...current,
+          [groupId]: order ?? "custom",
+        }));
+      }
     }
+  };
+
+  const setShareOrder = (groupId: string, order: SeriesOrder) => {
+    setSeriesOrders((current) => ({ ...current, [groupId]: order }));
+    send({ type: "setShareOrder", groupId, order });
+  };
+
+  const setShareKind = (groupId: string, kind: GroupKind) => {
+    setKinds((current) => ({ ...current, [groupId]: kind }));
+    setSeriesOrders((current) => {
+      const next = { ...current };
+      if (kind === "series") next[groupId] = next[groupId] ?? "custom";
+      else delete next[groupId];
+      return next;
+    });
+    send({ type: "setShareKind", groupId, kind });
   };
 
   const unshareGroup = (groupId: string) => {
     setShares((current) => {
+      const next = { ...current };
+      delete next[groupId];
+      return next;
+    });
+    setKinds((current) => {
+      const next = { ...current };
+      delete next[groupId];
+      return next;
+    });
+    setSeriesOrders((current) => {
       const next = { ...current };
       delete next[groupId];
       return next;
@@ -670,6 +794,16 @@ export function LibraryProvider({
       items.map((item) => (inGroup(item, groupId) ? touch(item) : item)),
     );
     send({ type: "renameGroup", groupId, name });
+  };
+
+  const describeGroup = (groupId: string, description: string) => {
+    setDescriptions((current) => {
+      const next = { ...current };
+      if (description) next[groupId] = description;
+      else delete next[groupId];
+      return next;
+    });
+    send({ type: "setGroupDescription", groupId, description });
   };
 
   const dismissSuggestion = (itemId: string) => {
@@ -716,6 +850,9 @@ export function LibraryProvider({
         removeItems,
         groups,
         createGroup,
+        orders,
+        reorderGroup,
+        setGroupRanked,
         addToGroup,
         reload: refresh,
         removeFromGroup,
@@ -723,9 +860,14 @@ export function LibraryProvider({
         dissolveGroup,
         shares,
         imports,
+        kinds,
+        seriesOrders,
         updatable,
+        orderDiffers,
         follows,
         unlisted,
+        descriptions,
+        describeGroup,
         sharingEntries,
         setShareEntries,
         linkOnly,
@@ -734,8 +876,12 @@ export function LibraryProvider({
         sharingBlocked,
         isAdmin,
         relinkable,
+        sourceGone,
         followers,
+        hearts,
         shareGroup,
+        setShareKind,
+        setShareOrder,
         unshareGroup,
         setTag,
         dismissedSuggestions,

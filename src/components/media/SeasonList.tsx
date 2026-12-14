@@ -9,6 +9,7 @@ import { EntriesViewToggle } from "./EntriesViewToggle";
 import { SeasonGroup } from "./SeasonGroup";
 import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
+import { HEADER_BUTTON, HEADER_TOGGLE } from "./headerControls";
 
 /**
  * Every season in one card with its heading, in either order; the one you're
@@ -66,13 +67,13 @@ export function SeasonList({
           </span>
           <div className="ml-auto flex items-center gap-2">
             {/* One choice for every season, so it sits once, beside the sort. */}
-            <EntriesViewToggle total={props.entries.length} />
+            <EntriesViewToggle
+              total={props.entries.length}
+              className={HEADER_TOGGLE}
+            />
             <div className="max-[720px]:hidden">
               {/* As tall as the list / grid switch and the season buttons. */}
-              <SortButton
-                groupName={heading}
-                className="min-h-8 min-[1025px]:min-h-12"
-              />
+              <SortButton groupName={heading} className={HEADER_BUTTON} />
             </div>
           </div>
           {menu.length > 0 && (

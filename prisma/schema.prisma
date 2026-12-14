@@ -59,7 +59,16 @@ model User {
   isAdmin          Boolean  @default(false)
   /// Set by a moderator: this account can't share groups.
   sharingBlocked   Boolean  @default(false)
+  /// Tours this account has seen or closed, by id (see src/lib/tours.ts).
+  toursDone        String[] @default([])
+  /// Google Drive backup: when the last copy was saved, a fingerprint of it
+  /// (so a library that hasn't changed isn't saved again), and what went wrong.
+  driveBackupAt    DateTime?
+  driveBackupHash  String?   @db.VarChar(64)
+  driveBackupError String?   @db.VarChar(20)
   reports          GroupReport[]
+  hearts           GroupHeart[]
+  imports          GroupImport[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt
 
@@ -257,6 +266,8 @@ model UserEntry {
   releaseDate DateTime? @db.Date
   /// When the user added a film to a collection; empty for what was there from the start.
   addedAt     DateTime?
+  /// Copied from the creator of a shared group the user follows, so the creator taking it out can be told.
+  fromCreator Boolean   @default(false)
 
   item         LibraryItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
   catalogEntry CatalogEntry? @relation(fields: [catalogEntryId], references: [id], onDelete: SetNull)
@@ -269,6 +280,10 @@ model Group {
   id          String    @id @default(cuid())
   userId      String
   name        String    @db.VarChar(120)
+  /// What the creator says about it, shown to people it is shared with.
+  description String?   @db.VarChar(500)
+  /// Whether the titles are drawn with rank numbers, in the group's order.
+  ranked      Boolean   @default(false)
   /// Set while the group is shared; clearing it kills the link.
   shareToken  String?   @unique
   sharedAt    DateTime?
@@ -278,22 +293,41 @@ model Group {
   sourceToken String?
   /// The link it was unlinked from, so following can be taken up again.
   formerSourceToken String?
+  /// What the creator's group held when the follower was last told about
+  /// changes, so the same change is announced once.
+  updatesToldHash String? @db.VarChar(40)
+  /// When the follower was told the creator stopped sharing.
+  sourceGoneToldAt DateTime?
   /// Followers are offered the chapters and episodes the sharer typed in.
   shareAddedEntries Boolean @default(false)
   /// Catalogue ids a follower has seen in the creator's group, so a title the
   /// creator removes can be told from one the follower added.
   creatorTitleIds String[] @default([])
+  /// What the creator says it is, set while the group is shared: a set of
+  /// related titles (a series) or a list of picks to pass on (recommendations).
+  kind GroupKind?
+  /// How a series is ordered: by release year, by its story timeline (arranged
+  /// by the creator), or as the creator likes. Set only for a shared series.
+  seriesOrder SeriesOrder?
   /// Shown in search and presets while shared; off leaves only the link.
   listed Boolean @default(true)
   /// Set by a moderator: kept out of search and presets.
   hiddenByModerator Boolean       @default(false)
   reports           GroupReport[]
+  hearts            GroupHeart[]
+  importers         GroupImport[]
 
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       LibraryItem[]
   memberships GroupMembership[]
 
   @@index([userId])
+}
+
+/// A tour an admin has switched off for everyone. Tours are on unless listed.
+model DisabledTour {
+  id        String   @id
+  createdAt DateTime @default(now())
 }
 
 /// An address that may not sign up. Kept in lower case.
@@ -317,12 +351,28 @@ model GroupReport {
   @@index([reporterId])
 }
 
+/// Someone liking a shared group. One per person per group; the creator never
+/// sees who, only how many.
+model GroupHeart {
+  groupId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
 /// A title in a group. A title can be in several groups; the group field on the
 /// title is the one from before, kept until the app reads these rows.
 model GroupMembership {
   groupId String
   itemId  String
   addedAt DateTime @default(now())
+  /// Place in a list, from 1. Empty in a plain group, or before it is placed.
+  position Int?
 
   group Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
   item  LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
@@ -360,4 +410,53 @@ model ItemPoster {
   updatedAt DateTime @default(now()) @updatedAt
 
   item LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+/// One confirmation email sent to an address, so no inbox is flooded: at most
+/// one a minute and five an hour per address, whatever triggered them.
+model ConfirmationSend {
+  id     String   @id @default(cuid())
+  email  String   @db.VarChar(254)
+  sentAt DateTime @default(now())
+
+  @@index([email, sentAt])
+}
+
+/// Better Auth's request counts for its rate limits, kept here because the
+/// live site runs on servers that don't share memory.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+/// Someone who has copied a shared group. One per person per group, kept even
+/// after they delete the copy, so adding and deleting again never counts twice.
+/// The creator sees how many, never who.
+model GroupImport {
+  groupId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+/// How a shared series is put in order.
+enum SeriesOrder {
+  release
+  timeline
+  custom
+}
+
+/// What a shared group is: related titles, or a list of picks.
+enum GroupKind {
+  series
+  recommendations
 }

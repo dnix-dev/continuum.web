@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { setTourEnabled } from "@/server/tours";
 import { adminId } from "@/server/admin/access";
 import { dismissReports, endLink, setHidden } from "@/server/admin/groups";
 import {
@@ -65,4 +66,11 @@ export async function removeBlockedEmail(email: unknown): Promise<boolean> {
   await unblockEmail(email);
   revalidatePath("/admin");
   return true;
+}
+
+export async function switchTour(id: unknown, on: unknown): Promise<boolean> {
+  if (!(await adminId())) return false;
+  const done = await setTourEnabled(id, on);
+  revalidatePath("/admin");
+  return done;
 }

@@ -106,4 +106,15 @@ export interface RestoreResult {
 
 export type RestoreAnswer =
   | { ok: true; preview?: RestorePreview; result?: RestoreResult }
-  | { ok: false; reason: "invalid" | "too-big" | "limited" | "failed" };
+  | {
+      ok: false;
+      reason:
+        | "invalid"
+        | "too-big"
+        | "limited"
+        | "failed"
+        /** Google Drive has no backup yet. */
+        | "no-copy"
+        /** Google no longer lets the app use Drive. */
+        | "reconnect";
+    };

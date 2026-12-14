@@ -8,7 +8,8 @@ import type { SharedGroupHit } from "@/server/sharing/searchGroups";
 import { SharedGroupCard, SharedGroupRow } from "./SharedGroupEntry";
 
 const LIST = {
-  grid: "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]",
+  // Two to a row on a phone, and as many 270px cards as fit from a tablet up.
+  grid: "grid grid-cols-2 gap-3 max-[459.98px]:gap-2 min-[720px]:grid-cols-[repeat(auto-fill,minmax(270px,1fr))] min-[720px]:gap-4",
   list: "flex flex-col gap-2",
 };
 
@@ -60,7 +61,7 @@ export function SharedGroupSkeletons({ view }: { view: View }) {
           className={cn(
             "motion-reduce:animate-none",
             view === "grid"
-              ? "h-[222px] rounded-lg min-[720px]:h-[285px]"
+              ? "h-[300px] rounded-lg min-[720px]:h-[285px]"
               : "h-[138px] rounded-[18px] min-[720px]:h-[88px]",
           )}
         />

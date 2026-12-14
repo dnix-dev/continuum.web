@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { PullToRefresh } from "@/components/layout/PullToRefresh";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { GroupView } from "@/components/views/GroupView";
 import { MonthlyView } from "@/components/views/MonthlyView";
@@ -53,6 +54,7 @@ export function MainPane() {
   const { view, replaceView } = useView();
   const { library, groups } = useLibrary();
   const mainRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const previousView = useRef(view);
 
   // An address for a title or group that is gone (deleted, or someone else's)
@@ -82,9 +84,11 @@ export function MainPane() {
         // `relative`: the page's hidden screen-reader text (one in every list row) is
         // placed against this box and scrolls with it. Without it, that text is
         // placed against the whole window and gives the document its own scrollbar.
-        className="relative isolate min-h-0 flex-1 overflow-y-auto outline-hidden"
+        className="relative isolate min-h-0 flex-1 overflow-y-auto overscroll-y-contain outline-hidden"
       >
+        <PullToRefresh scrollRef={mainRef} contentRef={contentRef} />
         <div
+          ref={contentRef}
           className={cn(
             "mx-auto w-full p-4 lg:p-8",
             // Only the dashboard fills the screen with columns of cards; the rest

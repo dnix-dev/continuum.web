@@ -36,7 +36,11 @@ export function Lightbox({
       onOpenChangeComplete={(next) => !next && onClose()}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-30 bg-(--lightbox-scrim) transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+        {/* forceRender: still drawn when opened from inside another dialog. */}
+        <Dialog.Backdrop
+          forceRender
+          className="fixed inset-0 z-30 bg-(--lightbox-scrim) transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+        />
         <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center">
           <Dialog.Popup className="pointer-events-auto outline-hidden transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none">
             <Dialog.Title className="sr-only">{title}</Dialog.Title>

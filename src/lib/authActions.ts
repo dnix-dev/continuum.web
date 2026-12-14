@@ -1,4 +1,5 @@
 import { authClient } from "@/lib/authClient";
+import { DRIVE_SCOPE } from "@/lib/drive";
 
 interface AuthFailure {
   code?: string;
@@ -12,7 +13,13 @@ function messageFor({ code, status }: AuthFailure) {
   if (code === "EMAIL_NOT_VERIFIED") {
     return "Confirm your email first. We’ve sent you a new link.";
   }
+  if (code === "EMAIL_BUSY") {
+    return "Too many emails are going out right now. Try again later, or continue with Google.";
+  }
   if (code === "EMAIL_BLOCKED") return "This email can’t be used.";
+  if (code === "INVALID_TOKEN") {
+    return "That link has expired or was already used. Ask for a new one.";
+  }
   if (code === "INVALID_PASSWORD") return "Your current password is wrong.";
   if (code === "PASSWORD_REQUIRED") return "Enter your password.";
   if (code === "INVALID_EMAIL_OR_PASSWORD") {
@@ -80,6 +87,19 @@ export const resendConfirmation = (email: string) =>
     "Too many tries. Wait a minute and try again.",
   );
 
+/** Always succeeds in the same words: it doesn't say whether the address has an account. */
+export const requestPasswordReset = (email: string) =>
+  run(
+    () =>
+      authClient.requestPasswordReset({ email, redirectTo: "/reset-password" }),
+    undefined,
+    "Too many tries. Wait a while and try again.",
+  );
+
+/** With the token from the link in the email. */
+export const resetPassword = (token: string, newPassword: string) =>
+  run(() => authClient.resetPassword({ token, newPassword }));
+
 /** Also signs out every other device. */
 export const changePassword = (currentPassword: string, newPassword: string) =>
   run(() =>
@@ -104,4 +124,22 @@ export const signInWithGoogle = () =>
         errorCallbackURL: "/",
       }),
     "Google sign-in isn't available right now.",
+  );
+
+/**
+ * Asks Google for the app's own Drive folder, on top of the sign-in. Offline
+ * access and a fresh consent give a refresh token, so the daily backup can run
+ * without them. Leaves the page; comes back to Settings with `?drive=`.
+ */
+export const connectGoogleDrive = () =>
+  run(
+    () =>
+      authClient.linkSocial({
+        provider: "google",
+        scopes: [DRIVE_SCOPE],
+        callbackURL: "/app?drive=connected#/settings",
+        errorCallbackURL: "/app?drive=failed#/settings",
+        additionalParams: { access_type: "offline", prompt: "consent" },
+      }),
+    "Couldn't reach Google. Try again.",
   );

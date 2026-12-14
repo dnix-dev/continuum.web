@@ -1,11 +1,13 @@
 // New titles in the shared group an imported group was copied from. Only the
 // owner's title list is read, and only while the link used is still live.
 // Titles are only ever added; what the owner removes stays.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { entryRanges, missingEntries, missingFilms } from "@/lib/addedEntries";
-import { compareWithCreator } from "@/lib/creatorRemoved";
+import { compareWithCreator, isNewFromCreator } from "@/lib/creatorRemoved";
 import { entryNoun } from "@/lib/customMedia";
 import { isMovieType } from "@/lib/entries";
+import { inListOrder } from "@/lib/listOrder";
+import { orderDiffers } from "@/lib/orderDiffers";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { db } from "@/server/db";
@@ -137,6 +139,99 @@ async function addedFilms(
   });
 }
 
+/**
+ * The chapters, episodes and films the viewer copied from the creator that the
+ * creator has since taken out of a title they still share. Only entries copied
+ * by the check are told: the viewer's own typing never is.
+ */
+async function removedEntries(
+  mine: {
+    memberships: { item: { id: string; catalogTitleId: string | null } }[];
+  },
+  source: { memberships: { item: Parameters<typeof rowsOf>[0] }[] },
+  names: Map<string, string>,
+) {
+  const theirs = new Map(
+    source.memberships.flatMap(({ item }) =>
+      item.catalogTitleId && !item.customTypeId
+        ? [[item.catalogTitleId, item] as const]
+        : [],
+    ),
+  );
+  const own = mine.memberships.flatMap(({ item }) =>
+    item.catalogTitleId && theirs.has(item.catalogTitleId)
+      ? [{ id: item.id, catalogTitleId: item.catalogTitleId }]
+      : [],
+  );
+  if (!own.length) return [];
+  const copied = await db.userEntry.findMany({
+    where: {
+      itemId: { in: own.map((item) => item.id) },
+      fromCreator: true,
+      hidden: false,
+    },
+    select: {
+      id: true,
+      itemId: true,
+      season: true,
+      number: true,
+      title: true,
+      tmdbId: true,
+    },
+  });
+  const gone = copied.flatMap((row) => {
+    const own_ = own.find((item) => item.id === row.itemId);
+    const item = own_ && theirs.get(own_.catalogTitleId);
+    if (!item) return [];
+    const kept = item.entries.filter(
+      (entry) => !entry.catalogEntryId && !entry.hidden,
+    );
+    const film = isMovieType(typeOf(item));
+    const still = film
+      ? kept.some(
+          (entry) =>
+            (row.tmdbId && entry.tmdbId === row.tmdbId) ||
+            (entry.title ?? "").trim().toLowerCase() ===
+              (row.title ?? "").trim().toLowerCase(),
+        )
+      : kept.some(
+          (entry) =>
+            (entry.season ?? null) === (row.season ?? null) &&
+            Number(entry.number) === Number(row.number),
+        );
+    return still ? [] : [{ row, film, type: typeOf(item) }];
+  });
+  const byItem = Map.groupBy(gone, ({ row }) => row.itemId);
+  return [...byItem].map(([itemId, list]) => {
+    const film = list[0].film;
+    const noun = film ? "film" : entryNoun(list[0].type);
+    return {
+      itemId,
+      name: names.get(itemId) ?? "Untitled",
+      noun,
+      label: film
+        ? list.map(({ row }) => row.title ?? "A film").join(", ")
+        : entryRanges(
+            noun,
+            list.map(({ row }) => ({
+              season: row.season ?? undefined,
+              number: Number(row.number),
+              title: row.title ?? "",
+            })),
+          ),
+      count: list.length,
+      entryIds: list.map(({ row }) => row.id),
+    };
+  });
+}
+
+/** Notes that an entry came from the creator, so their removing it is told. */
+const markCopied = (entryId: string) =>
+  db.userEntry.updateMany({
+    where: { id: entryId },
+    data: { fromCreator: true },
+  });
+
 /** What the source has that this group of the viewer's does not. */
 async function missing(userId: string, groupId: string) {
   const mine = await db.group.findFirst({
@@ -146,10 +241,14 @@ async function missing(userId: string, groupId: string) {
       creatorTitleIds: true,
       memberships: {
         select: {
+          itemId: true,
+          position: true,
+          addedAt: true,
           item: {
             select: {
               id: true,
               catalogTitleId: true,
+              customTypeId: true,
               title: true,
               catalogTitle: { select: { title: true } },
             },
@@ -171,27 +270,33 @@ async function missing(userId: string, groupId: string) {
   });
   if (!source) return null;
   const have = new Set(mine.memberships.map((m) => m.item.catalogTitleId));
+  // Titles of theirs that came from the creator and were taken out are not new.
+  const known = new Set(mine.creatorTitleIds);
   const creator = {
     name: source.user.name,
     picture: pictureOf(source.user.image, mine.sourceToken),
   };
-  const titles = new Map(
-    source.memberships.flatMap(({ item }) =>
-      item.catalogTitle && !item.customTypeId && !have.has(item.catalogTitle.id)
-        ? [
-            [
-              item.catalogTitle.id,
-              {
-                ...item.catalogTitle,
-                kind: typeLabel(typeOf(item)),
-                from: item,
-                poster: posterFor(item, mine.sourceToken!),
-              },
-            ] as const,
-          ]
-        : [],
-    ),
+  // The creator's titles the viewer lacks, as the check lists them: those that
+  // are new to the viewer, and those they took out of their copy themselves.
+  const lacking = source.memberships.flatMap(({ item }) =>
+    item.catalogTitle && !item.customTypeId && !have.has(item.catalogTitle.id)
+      ? [
+          [
+            item.catalogTitle.id,
+            {
+              ...item.catalogTitle,
+              kind: typeLabel(typeOf(item)),
+              from: item,
+              poster: posterFor(item, mine.sourceToken!),
+            },
+          ] as const,
+        ]
+      : [],
   );
+  const titles = new Map(
+    lacking.filter(([id]) => isNewFromCreator(id, have, known)),
+  );
+  const dropped = new Map(lacking.filter(([id]) => !titles.has(id)));
   // And the other way round: what is only in the viewer's.
   const theirs = new Set(
     source.memberships.flatMap(({ item }) =>
@@ -222,13 +327,53 @@ async function missing(userId: string, groupId: string) {
       ? []
       : [{ itemId: item.id, name: nameOf(item) }],
   );
+  const goneEntries = source.shareAddedEntries
+    ? await removedEntries(
+        mine,
+        source,
+        new Map(mine.memberships.map(({ item }) => [item.id, nameOf(item)])),
+      )
+    : [];
   const entries = source.shareAddedEntries
     ? await typedEntries(userId, source.memberships, mine.sourceToken)
     : [];
   const films = source.shareAddedEntries
     ? await addedFilms(userId, source.memberships, mine.sourceToken)
     : [];
-  return { creator, titles, extra, removed, entries, films };
+  // A ranked list is the creator's order: where the copy's differs, it can be
+  // put in theirs (its own additions after).
+  const creatorOrder = inListOrder(source.memberships).flatMap(({ item }) =>
+    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
+  );
+  const myOrder = inListOrder(mine.memberships).flatMap(({ item }) =>
+    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
+  );
+  const orderChanged =
+    source.ranked &&
+    source.kind !== "series" &&
+    source.memberships.some((member) => member.position !== null) &&
+    orderDiffers(creatorOrder, myOrder);
+  const mineByCatalog = new Map(
+    mine.memberships.flatMap(({ itemId, item }) =>
+      item.catalogTitleId && !item.customTypeId
+        ? [[item.catalogTitleId, itemId] as const]
+        : [],
+    ),
+  );
+  const theirOrder = creatorOrder.flatMap((id) => mineByCatalog.get(id) ?? []);
+  return {
+    creator,
+    titles,
+    dropped,
+    extra,
+    removed,
+    entries,
+    films,
+    goneEntries,
+    orderChanged,
+    theirOrder,
+    creatorOrder,
+  };
 }
 
 export async function sourceUpdates(
@@ -241,7 +386,7 @@ export async function sourceUpdates(
     ok: true,
     creator: found.creator,
     extra: found.extra,
-    removed: found.removed.map((title) => title.name),
+    removed: found.removed,
     entries: [
       ...found.entries.map(({ catalogId, title, type, entries, poster }) => ({
         id: catalogId,
@@ -265,14 +410,88 @@ export async function sourceUpdates(
         count: films.length,
       })),
     ],
-    titles: [...found.titles].map(([id, catalog]) => ({
-      id,
-      name: catalog.title,
-      type: catalog.kind,
-      year: catalog.year ?? undefined,
-      posterUrl: catalog.poster,
-    })),
+    removedEntries: found.goneEntries.map(
+      ({ itemId, name, noun, label, count }) => ({
+        itemId,
+        name,
+        noun,
+        label,
+        count,
+      }),
+    ),
+    orderChanged: found.orderChanged,
+    titles: [...found.titles].map(listed),
+    dropped: [...found.dropped].map(listed),
   };
+}
+
+/**
+ * Puts a copy of a ranked list in the creator's order. The titles they have
+ * come first, as they place them; the copy's own additions stay after.
+ */
+export async function followCreatorOrder(
+  userId: string,
+  groupId: string,
+): Promise<{ ok: boolean }> {
+  try {
+    const found = await missing(userId, groupId);
+    if (!found) return { ok: false };
+    if (found.orderChanged && found.theirOrder.length > 0) {
+      await applyOp(
+        userId,
+        parseOp({ type: "reorderGroup", groupId, itemIds: found.theirOrder }),
+      );
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("Following a creator's order failed:", error);
+    return { ok: false };
+  }
+}
+
+/** A title of the creator's, as the check lists it. */
+function listed([id, catalog]: [
+  string,
+  {
+    title: string;
+    kind: string;
+    year: number | null;
+    poster?: string;
+  },
+]) {
+  return {
+    id,
+    name: catalog.title,
+    type: catalog.kind,
+    year: catalog.year ?? undefined,
+    posterUrl: catalog.poster,
+  };
+}
+
+/**
+ * Titles of the creator's that the viewer took out of their copy, put back by
+ * their choice. Only those the check lists as removed by them can be added.
+ */
+export async function addBackTitles(
+  userId: string,
+  groupId: string,
+  ids: string[],
+): Promise<{ ok: boolean }> {
+  try {
+    const found = await missing(userId, groupId);
+    if (!found) return { ok: false };
+    const chosen = new Map(
+      [...found.dropped].filter(([id]) => ids.includes(id)),
+    );
+    if (chosen.size > 0) {
+      const itemIds = await itemsFor(userId, chosen);
+      await applyOp(userId, parseOp({ type: "addToGroup", groupId, itemIds }));
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("Adding titles back from a shared group failed:", error);
+    return { ok: false };
+  }
 }
 
 export async function addSourceTitles(
@@ -296,15 +515,12 @@ export async function addSourceTitles(
       });
       if (!item) continue;
       for (const film of films) {
+        const entryId = randomUUID();
         await applyOp(
           userId,
-          parseOp({
-            type: "addMovie",
-            itemId: item.id,
-            entryId: randomUUID(),
-            ...film,
-          }),
+          parseOp({ type: "addMovie", itemId: item.id, entryId, ...film }),
         );
+        await markCopied(entryId);
       }
     }
     for (const { catalogId, entries } of typed) {
@@ -314,15 +530,12 @@ export async function addSourceTitles(
       });
       if (!item) continue;
       for (const entry of entries) {
+        const entryId = randomUUID();
         await applyOp(
           userId,
-          parseOp({
-            type: "addEntry",
-            itemId: item.id,
-            entryId: randomUUID(),
-            ...entry,
-          }),
+          parseOp({ type: "addEntry", itemId: item.id, entryId, ...entry }),
         );
+        await markCopied(entryId);
       }
     }
     return { ok: true };
@@ -371,6 +584,43 @@ export async function settleRemoved(
   });
 }
 
+/**
+ * What to do with the chapters, episodes and films the creator took out: keep
+ * them as the viewer's own from now on, or delete them from the viewer's titles.
+ */
+export async function settleRemovedEntries(
+  userId: string,
+  groupId: string,
+  keep: boolean,
+) {
+  const found = await missing(userId, groupId);
+  if (!found?.goneEntries.length) return;
+  const ids = found.goneEntries.flatMap((one) => one.entryIds);
+  if (keep) {
+    await db.userEntry.updateMany({
+      where: { id: { in: ids }, item: { userId } },
+      data: { fromCreator: false },
+    });
+    return;
+  }
+  for (const { itemId, entryIds } of found.goneEntries) {
+    for (const entryId of entryIds) {
+      try {
+        await applyOp(
+          userId,
+          parseOp({ type: "removeEntry", itemId, entryId }),
+        );
+      } catch {
+        // The last entry of a title stays: it is kept as the viewer's own.
+        await db.userEntry.updateMany({
+          where: { id: entryId, item: { userId } },
+          data: { fromCreator: false },
+        });
+      }
+    }
+  }
+}
+
 /** Stops following the creator, remembering the link for a relink. */
 export async function unlinkSource(userId: string, groupId: string) {
   const group = await db.group.findFirst({
@@ -378,9 +628,19 @@ export async function unlinkSource(userId: string, groupId: string) {
     select: { sourceToken: true },
   });
   if (!group?.sourceToken) return;
+  // Their words stay as they are now, to keep or change.
+  const source = await db.group.findUnique({
+    where: { shareToken: group.sourceToken },
+    select: { description: true },
+  });
   await db.group.updateMany({
     where: { id: groupId, userId },
-    data: { sourceToken: null, formerSourceToken: group.sourceToken },
+    data: {
+      sourceToken: null,
+      formerSourceToken: group.sourceToken,
+      updatesToldHash: null,
+      ...(source ? { description: source.description } : {}),
+    },
   });
 }
 
@@ -399,6 +659,134 @@ export async function relinkSource(userId: string, groupId: string) {
   if (!live) return;
   await db.group.updateMany({
     where: { id: groupId, userId },
-    data: { sourceToken: token, formerSourceToken: null },
+    data: {
+      sourceToken: token,
+      formerSourceToken: null,
+      updatesToldHash: null,
+      sourceGoneToldAt: null,
+    },
   });
+}
+
+/** What the viewer is told on opening a followed group, at most once a change. */
+export type ChangeNotice =
+  | { kind: "none" }
+  | { kind: "gone" }
+  | { kind: "updates"; creator: string; titles: number; more: number };
+
+/**
+ * Whether there is something to say about a followed group that was not said
+ * yet. The creator's group is summed up as a fingerprint of what is new in it;
+ * the same fingerprint is never announced twice, so opening the group again
+ * stays quiet until the creator changes it once more. A creator who stopped
+ * sharing is announced once.
+ */
+export async function changeNotice(
+  userId: string,
+  groupId: string,
+): Promise<ChangeNotice> {
+  const mine = await db.group.findFirst({
+    where: { id: groupId, userId },
+    select: {
+      sourceToken: true,
+      updatesToldHash: true,
+      sourceGoneToldAt: true,
+    },
+  });
+  if (!mine?.sourceToken) return { kind: "none" };
+  const found = await missing(userId, groupId);
+  if (!found) {
+    if (mine.sourceGoneToldAt) return { kind: "none" };
+    await db.group.updateMany({
+      where: { id: groupId, userId },
+      data: { sourceGoneToldAt: new Date() },
+    });
+    return { kind: "gone" };
+  }
+  const parts = [
+    ...[...found.titles.keys()].map((id) => `t${id}`),
+    ...found.entries.map((e) => `e${e.catalogId}:${e.entries.length}`),
+    ...found.films.map((f) => `f${f.catalogId}:${f.films.length}`),
+    ...found.removed.map((r) => `r${r.itemId}`),
+    ...found.goneEntries.map((g) => `x${g.itemId}:${g.count}`),
+    ...(found.orderChanged ? [`o${found.creatorOrder.join(",")}`] : []),
+  ].sort();
+  const hash = parts.length
+    ? createHash("sha1").update(parts.join("|")).digest("hex")
+    : null;
+  if (hash === mine.updatesToldHash) return { kind: "none" };
+  await db.group.updateMany({
+    where: { id: groupId, userId },
+    data: { updatesToldHash: hash },
+  });
+  if (!hash) return { kind: "none" };
+  return {
+    kind: "updates",
+    creator: found.creator.name,
+    titles: found.titles.size,
+    more:
+      found.entries.length +
+      found.films.length +
+      found.removed.length +
+      found.goneEntries.length +
+      (found.orderChanged ? 1 : 0),
+  };
+}
+
+/**
+ * A cheap fingerprint of the creator's group: how many titles it holds and
+ * when the newest was added. It changes whenever a title is added or removed,
+ * so an open page can ask this every so often and only run the full check
+ * when it has moved. "gone" once the creator has stopped sharing.
+ */
+export async function sourceProbe(
+  userId: string,
+  groupId: string,
+): Promise<string | null> {
+  const mine = await db.group.findFirst({
+    where: { id: groupId, userId },
+    select: { sourceToken: true },
+  });
+  if (!mine?.sourceToken) return null;
+  const source = await db.group.findUnique({
+    where: { shareToken: mine.sourceToken },
+    select: { id: true, ranked: true, shareAddedEntries: true },
+  });
+  if (!source) return "gone";
+  const sum = await db.groupMembership.aggregate({
+    where: { groupId: source.id },
+    _count: true,
+    _max: { addedAt: true },
+  });
+  // Also whether it is ranked and in what order, so a new ranking is noticed.
+  const placed = await db.groupMembership.findMany({
+    where: { groupId: source.id },
+    select: { itemId: true, position: true, addedAt: true },
+  });
+  const order = inListOrder(placed)
+    .map((member) => member.itemId)
+    .join(",");
+  // The chapters, episodes and films the creator typed in, when they share
+  // them: adding or taking one out moves the fingerprint too.
+  const typed = source.shareAddedEntries
+    ? await db.userEntry.findMany({
+        where: {
+          catalogEntryId: null,
+          hidden: false,
+          item: { memberships: { some: { groupId: source.id } } },
+        },
+        select: { itemId: true, season: true, number: true, title: true },
+      })
+    : [];
+  const entries = typed
+    .map(
+      (e) => `${e.itemId}/${e.season ?? ""}/${e.number ?? ""}/${e.title ?? ""}`,
+    )
+    .sort()
+    .join("|");
+  const look = createHash("sha1")
+    .update(`${source.ranked}:${order}:${entries}`)
+    .digest("hex")
+    .slice(0, 8);
+  return `${sum._count}:${sum._max.addedAt?.getTime() ?? 0}:${look}`;
 }

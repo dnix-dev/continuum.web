@@ -1,16 +1,10 @@
 import { gunzipSync } from "node:zlib";
 import { headers } from "next/headers";
-import {
-  backupName,
-  MAX_PACKED,
-  MAX_UNPACKED,
-  type RestoreAnswer,
-} from "@/lib/backup";
+import { backupName, MAX_PACKED, MAX_UNPACKED } from "@/lib/backup";
 import { allowed } from "@/server/allowed";
 import { auth } from "@/server/auth";
 import { buildBackup } from "@/server/library/backup";
-import { BadBackup, readBackup } from "@/server/library/readBackup";
-import { previewRestore, restoreBackup } from "@/server/library/restore";
+import { answer, restoreAnswer } from "@/server/library/restoreAnswer";
 
 // A large file may need titles fetched from their sources.
 export const maxDuration = 300;
@@ -32,9 +26,6 @@ export async function GET(request: Request) {
     },
   });
 }
-
-const answer = (body: RestoreAnswer, status = 200) =>
-  Response.json(body, { status });
 
 /** Whether this request was made by this site's own pages. */
 function sameOrigin(request: Request, host: string | null) {
@@ -65,25 +56,10 @@ export async function POST(request: Request) {
   }
   const packed = new Uint8Array(await request.arrayBuffer());
   if (packed.length > MAX_PACKED) return tooBig();
-  try {
-    const text = gunzipSync(packed, { maxOutputLength: MAX_UNPACKED });
-    const backup = readBackup(JSON.parse(text.toString("utf8")));
-    const { searchParams } = new URL(request.url);
-    return answer(
-      searchParams.get("mode") === "restore"
-        ? { ok: true, result: await restoreBackup(session.user.id, backup) }
-        : { ok: true, preview: await previewRestore(session.user.id, backup) },
-    );
-  } catch (error) {
-    if ((error as { code?: string }).code === "ERR_BUFFER_TOO_LARGE") {
-      return tooBig();
-    }
-    console.error("Restoring a backup failed:", (error as Error).message);
-    // Not a gzip, not JSON, or not shaped like a backup.
-    const bad =
-      error instanceof BadBackup ||
-      error instanceof SyntaxError ||
-      (error as { code?: string }).code === "Z_DATA_ERROR";
-    return answer({ ok: false, reason: bad ? "invalid" : "failed" }, 400);
-  }
+  const { searchParams } = new URL(request.url);
+  return restoreAnswer(session.user.id, searchParams.get("mode"), () =>
+    JSON.parse(
+      gunzipSync(packed, { maxOutputLength: MAX_UNPACKED }).toString("utf8"),
+    ),
+  );
 }

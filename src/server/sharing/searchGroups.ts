@@ -4,7 +4,9 @@
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
+import { plain } from "@/lib/titleMatch";
 import { db } from "@/server/db";
+import type { GroupSort } from "@/lib/groupSort";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { pictureOf } from "@/server/sharing/shared";
@@ -13,10 +15,22 @@ import { addedCheck } from "@/server/sharing/alreadyAdded";
 export type SharedGroupHit = {
   token: string;
   name: string;
+  /** What the creator says about it, if anything. */
+  description?: string;
   /** Titles from search, as the shared page lists them. */
   count: number;
+  /** What the creator says it is. */
+  kind: "series" | "recommendations";
+  /** How a series is ordered. */
+  seriesOrder?: "release" | "timeline" | "custom";
+  /** A list of recommendations the creator ranked: people who add it get the numbers. */
+  ranked?: boolean;
   /** How many times it has been copied: anonymous, shown as a number. */
   imports: number;
+  /** How many people have hearted it: said aloud only from a few up. */
+  hearts: number;
+  /** The viewer has hearted it. */
+  hearted: boolean;
   /** Whose group it began as a copy of: their name, or "your". */
   basedOn?: string;
   /** The viewer has it already, so it can't be added again. */
@@ -43,9 +57,46 @@ export type GroupAnswer =
 
 const LIMIT = 20;
 
+/** The order for a sort; ties go to the most imported, then the newest. */
+function orderFor(sort: GroupSort) {
+  switch (sort) {
+    case "hearts":
+      return [
+        { hearts: { _count: "desc" as const } },
+        { importCount: "desc" as const },
+        { sharedAt: "desc" as const },
+      ];
+    case "newest":
+      return [{ sharedAt: "desc" as const }];
+    case "name":
+      return [{ name: "asc" as const }, { sharedAt: "desc" as const }];
+    default:
+      return [{ importCount: "desc" as const }, { sharedAt: "desc" as const }];
+  }
+}
+
+/**
+ * Shared groups whose name holds the typed letters in other spacing: "deathnote"
+ * for "Death Note". Spaces and punctuation are left out of both sides; three
+ * letters at least, so a pair doesn't reach across two words.
+ */
+async function namedLoosely(viewerId: string, term: string) {
+  const letters = plain(term);
+  if (letters.length < 3) return [];
+  // Letters and digits only, so nothing in it is a wildcard.
+  const rows = await db.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "Group"
+    WHERE "shareToken" IS NOT NULL
+      AND "userId" <> ${viewerId}
+      AND regexp_replace(lower("name"), '[^[:alnum:]]+', '', 'g') LIKE ${"%" + letters + "%"}
+    LIMIT 100`;
+  return rows.map((row) => row.id);
+}
+
 export async function searchSharedGroups(
   viewerId: string,
   term: string,
+  sort: GroupSort = "imports",
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },
@@ -59,12 +110,17 @@ export async function searchSharedGroups(
       // Of the groups with the very same titles, only one is listed.
       shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
-      name: { contains: term, mode: "insensitive" },
+      OR: [
+        { name: { contains: term, mode: "insensitive" } },
+        { id: { in: await namedLoosely(viewerId, term) } },
+      ],
     },
-    orderBy: { sharedAt: "desc" },
+    orderBy: orderFor(sort),
     take: LIMIT,
     include: {
       user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: { where: { userId: viewerId }, select: { userId: true } },
       memberships: { select: MEMBERSHIP_SELECT },
     },
   });
@@ -92,8 +148,14 @@ const MEMBERSHIP_SELECT = {
 
 type Found = {
   name: string;
+  description: string | null;
+  kind: "series" | "recommendations" | null;
+  seriesOrder: "release" | "timeline" | "custom" | null;
+  ranked: boolean;
   shareToken: string | null;
   importCount: number;
+  _count: { hearts: number };
+  hearts: { userId: string }[];
   user: { name: string; image: string | null };
   memberships: {
     item: {
@@ -154,27 +216,37 @@ function toHits(
         : [],
     );
     if (!group.shareToken || shareable.length === 0) return [];
+    const holds = has.holding(
+      group.name,
+      shareable.map((title) => title.catalogId),
+      group.shareToken,
+    );
     return [
       {
         token: group.shareToken,
         name: group.name,
+        description: group.description ?? undefined,
         count: shareable.length,
+        kind: group.kind ?? "recommendations",
+        seriesOrder:
+          group.kind === "series" ? (group.seriesOrder ?? "custom") : undefined,
+        ranked: group.kind !== "series" && group.ranked ? true : undefined,
         imports: group.importCount,
+        hearts: group._count.hearts,
+        hearted: group.hearts.length > 0,
         basedOn: credit(group.shareToken),
-        added: Boolean(
-          has(
-            group.name,
-            shareable.map((title) => title.catalogId),
-            group.shareToken ?? undefined,
-          ),
-        ),
-        sameName: has.sameName(
-          group.name,
-          shareable.map((title) => title.catalogId),
-        ),
-        identicalGroup: has.identical(
-          shareable.map((title) => title.catalogId),
-        ),
+        // Added means it follows this link; a same-named group with every title
+        // from elsewhere is said apart, as "same titles as your ... group".
+        added: Boolean(group.shareToken && has.following(group.shareToken)),
+        sameName: holds
+          ? undefined
+          : has.sameName(
+              group.name,
+              shareable.map((title) => title.catalogId),
+            ),
+        identicalGroup:
+          holds?.name ??
+          has.identical(shareable.map((title) => title.catalogId)),
         kinds: kindsOf(shareable),
         covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({
           id,
@@ -198,6 +270,7 @@ function toHits(
 export async function topSharedGroups(
   viewerId: string,
   limit = 20,
+  sort: GroupSort = "imports",
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },
@@ -214,10 +287,12 @@ export async function topSharedGroups(
         some: { item: { catalogTitleId: { not: null }, customTypeId: null } },
       },
     },
-    orderBy: [{ importCount: "desc" }, { sharedAt: "desc" }],
+    orderBy: orderFor(sort),
     take: limit,
     include: {
       user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: { where: { userId: viewerId }, select: { userId: true } },
       memberships: { select: MEMBERSHIP_SELECT },
     },
   });

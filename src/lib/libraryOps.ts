@@ -3,6 +3,12 @@ import type { ItemSource } from "@/lib/sources";
 import type { Groups } from "@/lib/group";
 import type { Entry, MediaItem } from "@/types/media";
 
+/** What a shared group is: related titles, or a list of picks to pass on. */
+export type GroupKind = "series" | "recommendations";
+
+/** How a shared series is ordered: by release, by story timeline, or free. */
+export type SeriesOrder = "release" | "timeline" | "custom";
+
 /** Everything the library screen needs, as loaded from the server. */
 export interface LibraryData {
   items: MediaItem[];
@@ -17,10 +23,20 @@ export interface LibraryData {
   imports: Record<string, number>;
   /** Copies still following each shared group, by group id. A number only. */
   followers: Record<string, number>;
+  /** What each shared group was said to be, by group id. For the owner. */
+  kinds: Record<string, GroupKind>;
+  /** How each shared series is ordered, by group id. For the owner. */
+  seriesOrders: Record<string, SeriesOrder>;
+  /** Hearts on each shared group, by group id; only those with any. */
+  hearts: Record<string, number>;
   /** Imported groups whose source is still shared. */
   updatable: string[];
+  /** Linked copies of a ranked list whose order is not the creator's. */
+  orderDiffers: string[];
   /** Unlinked groups whose creator can be followed again. */
   relinkable: string[];
+  /** Followed groups whose creator has stopped sharing, not yet told so. */
+  sourceGone: string[];
   /** Groups copied from a live link, followed or not: whose, and its titles. */
   /** Groups that would not be listed to others: the one listed instead. */
   unlisted: Record<string, { token: string; creator: string; mine: boolean }>;
@@ -34,6 +50,18 @@ export interface LibraryData {
   sharingBlocked: boolean;
   /** Shows the way to /admin; the page checks for itself. */
   isAdmin: boolean;
+  /**
+   * The groups with an order of their own (title ids, as placed) or with rank
+   * numbers shown, by group id. A group not here is in its usual order.
+   */
+  orders: Record<string, { ranked: boolean; order: string[] }>;
+  /** Tours this account has finished, and tours an admin has switched off. */
+  tours: { done: string[]; off: string[] };
+  /**
+   * What each group's creator says about it, by group id. A copy that still
+   * follows its creator shows theirs; any other shows its own.
+   */
+  descriptions: Record<string, string>;
   follows: Record<
     string,
     {
@@ -41,6 +69,14 @@ export interface LibraryData {
       creator: string;
       picture?: { src: string };
       titles: string[];
+      /** Hearts on the creator's group, and whether the viewer gave one. */
+      hearts: number;
+      hearted: boolean;
+      /** What the creator says it is. */
+      kind?: GroupKind;
+      seriesOrder?: SeriesOrder;
+      /** The creator shows rank numbers, so the order is theirs. */
+      ranked?: boolean;
     }
   >;
 }
@@ -121,11 +157,28 @@ export type LibraryOp =
       suggestionDismissed?: boolean;
     }
   | { type: "removeItems"; itemIds: string[] }
-  | { type: "createGroup"; groupId: string; name: string; itemIds: string[] }
+  | {
+      type: "createGroup";
+      groupId: string;
+      name: string;
+      itemIds: string[];
+    }
   | { type: "addToGroup"; groupId: string; itemIds: string[] }
   | { type: "removeFromGroup"; groupId: string; itemIds: string[] }
   | { type: "renameGroup"; groupId: string; name: string }
-  | { type: "shareGroup"; groupId: string }
+  /** Shows or hides the rank numbers on a group's titles. */
+  | { type: "setGroupRanked"; groupId: string; ranked: boolean }
+  /** Moves the named titles to the front of the group, in this order. */
+  | { type: "reorderGroup"; groupId: string; itemIds: string[] }
+  | { type: "setGroupDescription"; groupId: string; description: string }
+  | {
+      type: "shareGroup";
+      groupId: string;
+      kind: GroupKind;
+      order?: SeriesOrder;
+    }
+  | { type: "setShareKind"; groupId: string; kind: GroupKind }
+  | { type: "setShareOrder"; groupId: string; order: SeriesOrder }
   | { type: "unshareGroup"; groupId: string };
 
 export type SaveResult =

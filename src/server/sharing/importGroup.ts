@@ -3,19 +3,23 @@
 // catalogue. The copy is a group of its own.
 import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
+import { LIST_ORDER } from "@/server/library/listOps";
 import { applyOp } from "@/server/library/apply";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaType } from "@/types/media";
 import { statusOf, type Status } from "@/lib/status";
 import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
-import { alreadyAdded } from "@/server/sharing/alreadyAdded";
+import { alreadyHas } from "@/server/sharing/alreadyAdded";
 import { posterFor } from "@/server/sharing/posters";
 import { itemsFor } from "@/server/sharing/titleItems";
 
 export type ImportResult =
   | { ok: true; groupId: string }
-  | { ok: false; reason: "gone" | "empty" | "own" | "added" | "failed" };
+  | {
+      ok: false;
+      reason: "gone" | "empty" | "own" | "added" | "holds" | "failed";
+    };
 
 export async function importSharedGroup(
   userId: string,
@@ -29,7 +33,7 @@ export async function importSharedGroup(
     where: { shareToken: token },
     include: {
       memberships: {
-        orderBy: { addedAt: "asc" },
+        orderBy: LIST_ORDER,
         include: {
           item: {
             include: {
@@ -71,9 +75,8 @@ export async function importSharedGroup(
     ),
   );
   if (titles.size === 0) return { ok: false, reason: "empty" };
-  if (await alreadyAdded(userId, group.name, [...titles.keys()], token)) {
-    return { ok: false, reason: "added" };
-  }
+  const had = await alreadyHas(userId, group.name, [...titles.keys()], token);
+  if (had) return { ok: false, reason: had };
 
   try {
     const itemIds = await itemsFor(userId, titles);
@@ -107,6 +110,19 @@ export async function importSharedGroup(
           itemIds,
         }),
       );
+      // It arrives in the creator's order, and numbered if theirs is.
+      if (group.memberships.some((member) => member.position !== null)) {
+        await applyOp(
+          userId,
+          parseOp({ type: "reorderGroup", groupId, itemIds }),
+        );
+      }
+      if (group.ranked) {
+        await applyOp(
+          userId,
+          parseOp({ type: "setGroupRanked", groupId, ranked: true }),
+        );
+      }
     }
     if (follow) {
       await db.group.updateMany({
@@ -123,11 +139,18 @@ export async function importSharedGroup(
         data: { formerSourceToken: token, creatorTitleIds: [...titles.keys()] },
       });
     }
-    // Counted anonymously, for the presets on the dashboard.
-    await db.group.updateMany({
-      where: { shareToken: token },
-      data: { importCount: { increment: 1 } },
+    // Counted anonymously, for the presets on the dashboard. A person counts
+    // once for a group, however many times they add it and delete the copy.
+    const first = await db.groupImport.createMany({
+      data: [{ groupId: group.id, userId }],
+      skipDuplicates: true,
     });
+    if (first.count > 0) {
+      await db.group.updateMany({
+        where: { id: group.id },
+        data: { importCount: { increment: 1 } },
+      });
+    }
     return { ok: true, groupId };
   } catch (error) {
     console.error("Importing a shared group failed:", error);
@@ -169,7 +192,7 @@ export type ImportPreview =
       /** ...or follows another: that creator's name, so following can't be switched. */
       mergeFollowsOther?: string;
     }
-  | { ok: false; reason: "gone" | "empty" | "own" | "added" };
+  | { ok: false; reason: "gone" | "empty" | "own" | "added" | "holds" };
 
 /**
  * What adding would do, shown before the viewer confirms: how many titles
@@ -199,9 +222,8 @@ export async function previewSharedGroup(
   );
   const catalogIds = [...shared.keys()];
   if (catalogIds.length === 0) return { ok: false, reason: "empty" };
-  if (await alreadyAdded(userId, group.name, catalogIds, token)) {
-    return { ok: false, reason: "added" };
-  }
+  const had = await alreadyHas(userId, group.name, catalogIds, token);
+  if (had) return { ok: false, reason: had };
   const owned = await db.libraryItem.findMany({
     where: { userId, catalogTitleId: { in: catalogIds } },
     include: ITEM_INCLUDE,

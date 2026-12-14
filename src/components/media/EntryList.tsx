@@ -13,6 +13,7 @@ import { GroupedEntries } from "./GroupedEntries";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
 import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
+import { HEADER_BUTTON, HEADER_TOGGLE } from "./headerControls";
 
 /** A single list, for anything not split into seasons. */
 export function EntryList({
@@ -81,21 +82,25 @@ export function EntryList({
           {entries.length}
         </span>
         <div className="ml-auto flex items-center gap-2">
-          {gridable && <EntriesViewToggle total={entries.length} />}
-          {type === "collection" && <FilmsViewToggle />}
+          {gridable && (
+            <EntriesViewToggle
+              total={entries.length}
+              className={HEADER_TOGGLE}
+            />
+          )}
+          {type === "collection" && (
+            <FilmsViewToggle className={HEADER_TOGGLE} />
+          )}
           <div className="flex items-center gap-2 max-[720px]:hidden">
-            {/* As tall as the list / grid switch beside them. */}
+            {/* As tall as the list / grid switch beside them, and the menu button. */}
             {sortable && (
-              <SortButton
-                groupName={heading}
-                className="min-h-8 min-[1025px]:min-h-12"
-              />
+              <SortButton groupName={heading} className={HEADER_BUTTON} />
             )}
             {markable && (
               <MarkAllButton
                 {...props}
                 groupName={heading}
-                className="min-h-8 min-[1025px]:min-h-12"
+                className={HEADER_BUTTON}
               />
             )}
           </div>

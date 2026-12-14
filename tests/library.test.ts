@@ -519,11 +519,13 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   });
 
   test("one user can't read or change another's library", async () => {
+    // Bob's own title from the test above.
+    const bobs = `dune-b-${run}`;
     await save(bob, {
       type: "createGroup",
       groupId: `bg-${run}`,
       name: "Bob's",
-      itemIds: [],
+      itemIds: [bobs],
     });
     const mine = await item(alice, show);
     const attempts: LibraryOp[] = [
@@ -570,6 +572,129 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.deepEqual(await item(alice, show), mine);
   });
 
+  test("a shared group says what it is: series or recommendations", async () => {
+    const groupId = `sk-${run}`;
+    await save(alice, {
+      type: "createGroup",
+      groupId,
+      name: "Kinds",
+      itemIds: [show],
+    });
+    const row = () => db.group.findUniqueOrThrow({ where: { id: groupId } });
+
+    // Sharing needs an answer, and only the two are accepted.
+    await assert.rejects(async () =>
+      save(alice, { type: "shareGroup", groupId } as unknown as LibraryOp),
+    );
+    await assert.rejects(async () =>
+      save(alice, {
+        type: "shareGroup",
+        groupId,
+        kind: "playlist",
+      } as unknown as LibraryOp),
+    );
+    assert.equal((await row()).shareToken, null);
+
+    await save(alice, { type: "shareGroup", groupId, kind: "series" });
+    assert.equal((await row()).kind, "series");
+    assert.equal((await load(alice)).kinds[groupId], "series");
+
+    // Changed later, by its owner only.
+    await save(alice, {
+      type: "setShareKind",
+      groupId,
+      kind: "recommendations",
+    });
+    assert.equal((await row()).kind, "recommendations");
+    await assert.rejects(
+      save(bob, { type: "setShareKind", groupId, kind: "series" }),
+    );
+    assert.equal((await row()).kind, "recommendations");
+
+    // Stopping clears it; a group that isn't shared takes none.
+    await save(alice, { type: "unshareGroup", groupId });
+    assert.equal((await row()).kind, null);
+    await save(alice, { type: "setShareKind", groupId, kind: "series" });
+    assert.equal((await row()).kind, null);
+    assert.equal((await load(alice)).kinds[groupId], undefined);
+  });
+
+  test("a series is ordered by release, timeline or its own order", async () => {
+    const groupId = `so-${run}`;
+    await save(alice, {
+      type: "createGroup",
+      groupId,
+      name: "Franchise",
+      itemIds: [show, searchTitle],
+    });
+    // The one added first is the newer one.
+    await db.libraryItem.update({ where: { id: show }, data: { year: 2010 } });
+    await db.libraryItem.update({
+      where: { id: searchTitle },
+      data: { year: 1999 },
+    });
+    const placed = async () =>
+      (
+        await db.groupMembership.findMany({
+          where: { groupId },
+          orderBy: { position: { sort: "asc", nulls: "last" } },
+          select: { itemId: true, position: true },
+        })
+      ).map((row) => row.itemId);
+    const row = () => db.group.findUniqueOrThrow({ where: { id: groupId } });
+
+    // Only a series is ordered; a refused word changes nothing.
+    await assert.rejects(async () =>
+      save(alice, {
+        type: "setShareOrder",
+        groupId,
+        order: "random",
+      } as unknown as LibraryOp),
+    );
+
+    // By release: put in year order when it is shared.
+    await save(alice, {
+      type: "shareGroup",
+      groupId,
+      kind: "series",
+      order: "release",
+    });
+    assert.equal((await row()).seriesOrder, "release");
+    assert.deepEqual(await placed(), [searchTitle, show]);
+    assert.equal((await load(alice)).seriesOrders[groupId], "release");
+
+    // Their own order: nothing is moved; the order is only said.
+    await save(alice, {
+      type: "reorderGroup",
+      groupId,
+      itemIds: [show, searchTitle],
+    });
+    await save(alice, { type: "setShareOrder", groupId, order: "timeline" });
+    assert.equal((await row()).seriesOrder, "timeline");
+    assert.deepEqual(await placed(), [show, searchTitle]);
+
+    // Back to release sorts again; only the owner can say it.
+    await assert.rejects(
+      save(bob, { type: "setShareOrder", groupId, order: "release" }),
+    );
+    await save(alice, { type: "setShareOrder", groupId, order: "release" });
+    assert.deepEqual(await placed(), [searchTitle, show]);
+
+    // A group of picks has no order, and stopping clears it.
+    await save(alice, {
+      type: "setShareKind",
+      groupId,
+      kind: "recommendations",
+    });
+    assert.equal((await row()).seriesOrder, null);
+    await save(alice, { type: "setShareOrder", groupId, order: "release" });
+    assert.equal((await row()).seriesOrder, null);
+    await save(alice, { type: "setShareKind", groupId, kind: "series" });
+    assert.equal((await row()).seriesOrder, "custom");
+    await save(alice, { type: "unshareGroup", groupId });
+    assert.equal((await row()).seriesOrder, null);
+  });
+
   test("sharing a group gives a link; stopping kills it and keeps the titles", async () => {
     const groupId = `sg-${run}`;
     await save(alice, {
@@ -582,17 +707,19 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     const row = () => db.group.findUniqueOrThrow({ where: { id: groupId } });
 
     assert.equal((await row()).shareToken, null);
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     const first = (await row()).shareToken;
     assert.ok(first && first.length >= 30, "a link token is made");
     assert.ok((await row()).sharedAt, "the share time is kept");
 
     // Sharing again keeps the same link.
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     assert.equal((await row()).shareToken, first);
 
     // Someone else cannot share or stop it.
-    await assert.rejects(save(bob, { type: "shareGroup", groupId }));
+    await assert.rejects(
+      save(bob, { type: "shareGroup", groupId, kind: "recommendations" }),
+    );
     await assert.rejects(save(bob, { type: "unshareGroup", groupId }));
     assert.equal((await row()).shareToken, first);
 
@@ -604,7 +731,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.deepEqual(await item(alice, show), before);
 
     // Sharing again makes a new link; the old one does not come back.
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     assert.notEqual((await row()).shareToken, first);
   });
 
@@ -649,7 +776,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
 
   test("importing a shared group keeps titles the viewer has, adds the rest, and counts the copy", async () => {
     const groupId = `sg-${run}`;
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
     const searched = await db.libraryItem.findFirstOrThrow({
@@ -700,6 +827,20 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       2,
     );
 
+    // Deleting the copy and adding it again does not count a second time.
+    await db.group.deleteMany({ where: { id: carolResult.groupId } });
+    for (let round = 0; round < 3; round += 1) {
+      const again = await importGroup(carol, token);
+      assert.ok(again.ok, "carol can add it again after deleting her copy");
+      await db.group.deleteMany({ where: { id: again.groupId } });
+    }
+    assert.equal(
+      (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
+        .importCount,
+      2,
+      "adding and deleting again leaves the count where it was",
+    );
+
     // Once stopped, the link brings nothing.
     await save(alice, { type: "unshareGroup", groupId });
     assert.deepEqual(await importGroup(carol, token), {
@@ -710,7 +851,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
 
   test("shared groups turn up by name for others, not for their owner, and not once the viewer turns them off", async () => {
     const groupId = `sg-${run}`;
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
 
@@ -766,8 +907,16 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       name: "Second list",
       itemIds: [searched],
     });
-    await save(alice, { type: "shareGroup", groupId: one });
-    await save(alice, { type: "shareGroup", groupId: two });
+    await save(alice, {
+      type: "shareGroup",
+      groupId: one,
+      kind: "recommendations",
+    });
+    await save(alice, {
+      type: "shareGroup",
+      groupId: two,
+      kind: "recommendations",
+    });
     await save(alice, { type: "setShareListed", groupId: one, on: true });
     await save(alice, { type: "setShareListed", groupId: two, on: true });
     const tokenOf = async (id: string) =>
@@ -816,7 +965,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
       name: "Only mine",
       itemIds: [searched],
     });
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
 
@@ -839,7 +988,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
 
   test("importing joins a group you already have with the same name, not a second one", async () => {
     const groupId = `sg-${run}`;
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
 
@@ -883,17 +1032,22 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     );
     assert.equal(members.length, 2, "her own title and the copied one");
 
-    // She has it now, so it can't be added again until that group is gone.
-    const refused = { ok: false, reason: "added" };
+    // She has all of it now, in a group that was not added from this link: it
+    // can't be added again until that group is gone, and the page says whose.
+    const refused = { ok: false, reason: "holds" };
     assert.deepEqual(await importGroup(erin, token), refused);
     assert.deepEqual(await previewGroup(erin, token), refused);
-    assert.equal((await loadShared(token, erin))?.added, true);
+    const page = await loadShared(token, erin);
+    assert.equal(page?.added, false, "not added from this link");
+    assert.equal(page?.holdsGroup?.id, erinGroup, "it names her group");
     await save(erin, {
       type: "removeFromGroup",
       groupId: erinGroup,
       itemIds: members.map((entry) => entry.id),
     });
-    assert.equal((await loadShared(token, erin))?.added, false);
+    const after = await loadShared(token, erin);
+    assert.equal(after?.added, false);
+    assert.equal(after?.holdsGroup, undefined, "nothing holds it any more");
 
     await save(alice, { type: "unshareGroup", groupId });
   });

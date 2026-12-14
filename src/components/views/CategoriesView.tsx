@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoriesTour } from "@/components/tour/CategoriesTour";
 import { CategoryCard } from "@/components/library/category-card";
 import { Button } from "@/components/ui/Button";
 import { FolderIcon } from "@/components/ui/icons";
@@ -39,6 +40,7 @@ export function CategoriesView() {
   return (
     // Below 1024px, the same room at the bottom as a group's page.
     <div className="flex w-full flex-col gap-6 max-lg:gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
+      <CategoriesTour />
       <div className="flex items-end justify-between gap-3">
         <header className="flex flex-col gap-1 max-lg:sr-only">
           <h1 className="text-[22px] leading-tight font-bold tracking-tight min-[720px]:text-[26px]">
@@ -54,6 +56,7 @@ export function CategoriesView() {
         </header>
         {/* The same size as the switch on All Library and the other pages. */}
         <div
+          data-tour="cat-layout"
           className={cn(
             "ml-auto shrink-0 min-[1025px]:[&_button]:size-8",
             SMALL_TOGGLE,
@@ -64,6 +67,7 @@ export function CategoriesView() {
       </div>
       {/* As many equal columns as fit: three on a desktop, two, then one. */}
       <ul
+        data-tour="cat-cards"
         className={
           layout === "list"
             ? "flex flex-col gap-2.5"
@@ -71,7 +75,7 @@ export function CategoriesView() {
         }
       >
         {grouped && (
-          <li className="min-w-0">
+          <li data-tour="cat-groups" className="min-w-0">
             <CategoryCard
               icon={<FolderIcon />}
               layout={layout}

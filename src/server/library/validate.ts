@@ -15,6 +15,11 @@ import type { Entry, MediaType } from "@/types/media";
 
 export class InvalidInput extends Error {}
 
+const nonEmpty = <T>(list: T[], what: string) => {
+  if (!list.length) throw new InvalidInput(what);
+  return list;
+};
+
 type Data = Record<string, unknown>;
 
 function check(condition: unknown, what: string): asserts condition {
@@ -29,6 +34,20 @@ function object(value: unknown): Data {
 function id(value: unknown): string {
   check(typeof value === "string" && /^[\w:-]{1,80}$/.test(value), "id");
   return value;
+}
+
+/** What a shared group is; anything else is refused. */
+function kind(value: unknown): "series" | "recommendations" {
+  if (value === "series" || value === "recommendations") return value;
+  throw new InvalidInput("say what kind of group this is");
+}
+
+/** How a series is ordered; anything else is refused. */
+function seriesOrder(value: unknown): "release" | "timeline" | "custom" {
+  if (value === "release" || value === "timeline" || value === "custom") {
+    return value;
+  }
+  throw new InvalidInput("say how this series is ordered");
 }
 
 function text(value: unknown, max: number, what: string, min = 1): string {
@@ -300,7 +319,8 @@ export function parseOp(value: unknown): LibraryOp {
         type: data.type,
         groupId: id(data.groupId),
         name: text(data.name, 120, "name"),
-        itemIds: itemIds(),
+        // A group with no titles would vanish at once, so it is refused.
+        itemIds: nonEmpty(itemIds(), "a group needs at least one title"),
       };
     case "addToGroup":
     case "removeFromGroup":
@@ -315,6 +335,25 @@ export function parseOp(value: unknown): LibraryOp {
         groupId: id(data.groupId),
         name: text(data.name, 120, "name"),
       };
+    case "setGroupRanked":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        ranked: flag(data.ranked),
+      };
+    case "reorderGroup":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        itemIds: itemIds(),
+      };
+    case "setGroupDescription":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        // May be empty: that clears it.
+        description: text(data.description, 500, "description", 0),
+      };
     case "setShareListed":
     case "setShareEntries":
       return {
@@ -323,6 +362,24 @@ export function parseOp(value: unknown): LibraryOp {
         on: data.on === true,
       };
     case "shareGroup":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        kind: kind(data.kind),
+        ...(data.order === undefined ? {} : { order: seriesOrder(data.order) }),
+      };
+    case "setShareKind":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        kind: kind(data.kind),
+      };
+    case "setShareOrder":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        order: seriesOrder(data.order),
+      };
     case "unshareGroup":
       return { type: data.type, groupId: id(data.groupId) };
     default:

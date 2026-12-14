@@ -101,7 +101,10 @@ export function ContinueFrom({
   const words = progressWords(item.type);
 
   return (
-    <div className="flex flex-col gap-2 min-[720px]:flex-row min-[720px]:items-center">
+    <div
+      data-tour="title-next"
+      className="flex flex-col gap-2 min-[720px]:flex-row min-[720px]:items-center"
+    >
       <dl
         aria-live="polite"
         className="grid min-w-0 flex-1 grid-cols-1 gap-2 min-[360px]:grid-cols-2"

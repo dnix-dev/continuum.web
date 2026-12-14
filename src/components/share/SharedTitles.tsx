@@ -25,9 +25,23 @@ const smallBox =
 const card =
   "rounded-lg border border-border bg-surface shadow-(--shadow-entry)";
 
-function Row({ title, pill }: { title: SharedTitle; pill: boolean }) {
+function Row({
+  title,
+  pill,
+  rank,
+}: {
+  title: SharedTitle;
+  pill: boolean;
+  rank?: number;
+}) {
   return (
     <li className="flex h-[76px] items-center gap-3.5 rounded-[14px] pr-3 pl-2.5 hover:bg-bg min-[720px]:h-[84px]">
+      {rank !== undefined && (
+        <span className="w-5 shrink-0 text-center text-[15px] font-bold text-accent tabular-nums">
+          <span className="sr-only">Number </span>
+          {rank}
+        </span>
+      )}
       <span className="flex h-[63px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-hover text-muted shadow-(--shadow-poster-row) min-[720px]:h-[69px] min-[720px]:w-[46px]">
         {title.posterUrl ? (
           <Poster
@@ -65,7 +79,15 @@ function Row({ title, pill }: { title: SharedTitle; pill: boolean }) {
 }
 
 /** One title as a poster card, for the grid. */
-function Tile({ title, pill }: { title: SharedTitle; pill: boolean }) {
+function Tile({
+  title,
+  pill,
+  rank,
+}: {
+  title: SharedTitle;
+  pill: boolean;
+  rank?: number;
+}) {
   return (
     <li className={cn(card, "min-w-0 rounded-[16px] p-2")}>
       <span className="relative flex aspect-2/3 items-center justify-center overflow-hidden rounded-[10px] bg-hover text-muted">
@@ -78,6 +100,12 @@ function Tile({ title, pill }: { title: SharedTitle; pill: boolean }) {
           />
         ) : (
           <ClapperIcon />
+        )}
+        {rank !== undefined && (
+          <span className="absolute top-1.5 left-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-[12px] font-bold text-on-accent tabular-nums shadow-(--shadow-media)">
+            <span className="sr-only">Number </span>
+            {rank}
+          </span>
         )}
         {pill && (
           <span className="absolute top-1.5 right-1.5 flex size-[26px] items-center justify-center rounded-full bg-surface text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] [&_svg]:size-3.5">
@@ -107,8 +135,11 @@ export function SharedTitles({
   titles,
   mine,
   drawn,
+  numbered = false,
 }: {
   titles: SharedTitle[];
+  /** A ranked list: each title shows its place in the whole list. */
+  numbered?: boolean;
   /** List or grid, as the server knows it from the cookie. */
   drawn?: LibraryLayout;
   /** The viewer's own group: every title is theirs, so none is marked. */
@@ -184,13 +215,23 @@ export function SharedTitles({
         layout === "list" ? (
           <ul className={`${card} mt-3 flex flex-col gap-0.5 p-2`}>
             {shown.map((title) => (
-              <Row key={title.id} title={title} pill={!mine && title.owned} />
+              <Row
+                key={title.id}
+                title={title}
+                pill={!mine && title.owned}
+                rank={numbered ? titles.indexOf(title) + 1 : undefined}
+              />
             ))}
           </ul>
         ) : (
-          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 min-[720px]:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
+          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 max-[796.98px]:grid-cols-[repeat(auto-fill,min(170px,calc(50%-6px)))] min-[720px]:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
             {shown.map((title) => (
-              <Tile key={title.id} title={title} pill={!mine && title.owned} />
+              <Tile
+                key={title.id}
+                title={title}
+                pill={!mine && title.owned}
+                rank={numbered ? titles.indexOf(title) + 1 : undefined}
+              />
             ))}
           </ul>
         )

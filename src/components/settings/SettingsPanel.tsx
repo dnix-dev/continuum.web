@@ -24,7 +24,11 @@ export function SettingsPanel({
   asideClassName?: string;
 }) {
   return (
-    <section aria-labelledby={id} className="@container">
+    <section
+      aria-labelledby={id}
+      data-tour={`settings-${id}`}
+      className="@container"
+    >
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] content-start gap-x-4 rounded-lg border border-border bg-surface p-[18px] @min-[500px]:p-5 @min-[860px]:px-6 @min-[860px]:py-[22px]">
         <span
           aria-hidden="true"

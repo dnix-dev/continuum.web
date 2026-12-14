@@ -1,9 +1,21 @@
 "use client";
 
+import { KindFilterSelect } from "@/components/shared-groups/KindFilterSelect";
 import { useEffect, useState } from "react";
 import { searchSharedGroups } from "@/app/app/actions";
 import { MIN_LENGTH } from "@/components/search/useTitleSearch";
 import { SharedPresets } from "@/components/home/SharedPresets";
+import {
+  AddedFilterTabs,
+  filterGroups,
+  ofKind,
+  NothingHere,
+  useAddedFilter,
+} from "@/components/shared-groups/AddedFilter";
+import {
+  GroupSortSelect,
+  useGroupSort,
+} from "@/components/shared-groups/GroupSortSelect";
 import {
   SharedGroupList,
   SharedGroupSkeletons,
@@ -49,12 +61,15 @@ export function SharedGroupSearch({
   onAddTitle: () => void;
 }) {
   const { showView } = useView();
+  const filter = useAddedFilter();
+  const sort = useGroupSort();
   const [view, setView] = useSharedView();
   const trimmed = term.trim();
   const asked = trimmed === entered.trim();
   const wanted = Boolean(trimmed) && (asked || trimmed.length >= MIN_LENGTH);
   const [answer, setAnswer] = useState<{
     word: string;
+    sort: string;
     reply: GroupAnswer | null;
   }>();
 
@@ -63,9 +78,11 @@ export function SharedGroupSearch({
     let current = true;
     const timer = setTimeout(
       async () => {
-        const reply = await searchSharedGroups(trimmed).catch(() => null);
+        const reply = await searchSharedGroups(trimmed, sort.value).catch(
+          () => null,
+        );
         // A slower, older search must not replace a newer one.
-        if (current) setAnswer({ word: trimmed, reply });
+        if (current) setAnswer({ word: trimmed, sort: sort.value, reply });
       },
       asked ? 0 : DELAY_MS,
     );
@@ -73,12 +90,14 @@ export function SharedGroupSearch({
       current = false;
       clearTimeout(timer);
     };
-  }, [trimmed, wanted, asked]);
+  }, [trimmed, wanted, asked, sort.value]);
 
   // Nothing typed: the same list as on an empty dashboard.
   if (!trimmed) {
     return (
       <SharedPresets
+        filter={filter}
+        sort={sort}
         renderEmpty={(kind) =>
           kind === "off" ? (
             <div role="status">
@@ -142,7 +161,7 @@ export function SharedGroupSearch({
       </p>
     );
   }
-  if (answer?.word !== trimmed) {
+  if (answer?.word !== trimmed || answer.sort !== sort.value) {
     return <SharedGroupSkeletons view={view} />;
   }
   const { reply } = answer;
@@ -191,12 +210,27 @@ export function SharedGroupSearch({
       </div>
     );
   }
+  const ofType = ofKind(reply.groups, filter.kind);
+  const shown = filterGroups(ofType, filter.value);
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex justify-end">
-        <SharedViewToggle value={view} onChange={setView} />
+      <div className="flex items-center justify-between gap-3">
+        <AddedFilterTabs groups={ofType} filter={filter} />
+        <div className="flex items-center gap-2">
+          <KindFilterSelect filter={filter} />
+          <GroupSortSelect sort={sort} />
+          <SharedViewToggle value={view} onChange={setView} />
+        </div>
       </div>
-      <SharedGroupList groups={reply.groups} view={view} />
+      {shown.length > 0 ? (
+        <SharedGroupList groups={shown} view={view} />
+      ) : (
+        <NothingHere
+          filter={filter}
+          onShowAll={() => filter.onChange("all")}
+          noneOfKind={ofType.length === 0}
+        />
+      )}
     </div>
   );
 }

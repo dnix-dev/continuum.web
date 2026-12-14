@@ -12,6 +12,7 @@ import { useView } from "@/context/ViewProvider";
 import { GroupPicker, titleMeta, type PickerRow } from "./GroupPicker";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useWide } from "@/hooks/useWide";
+import { looseIncludes } from "@/lib/titleMatch";
 import { Marquee } from "@/components/ui/Marquee";
 
 /**
@@ -40,7 +41,7 @@ export function AddToGroup({
   const term = query.trim().toLowerCase();
   const rows: PickerRow[] = library
     .filter((item) => !inGroup(item, groupId))
-    .filter((item) => !term || item.title.toLowerCase().includes(term))
+    .filter((item) => !term || looseIncludes(item.title, term))
     .map((item) => ({
       id: item.id,
       title: item.title,

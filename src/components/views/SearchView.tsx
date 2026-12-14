@@ -1,8 +1,11 @@
 "use client";
 
+import { NewGroupCard } from "@/components/group/NewGroup";
 import { cn } from "@/lib/cn";
+import { isReturning } from "@/lib/sharedReturn";
 import { useEffect, useRef, useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
+import { AddTour } from "@/components/tour/AddTour";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchResults } from "@/components/search/SearchResults";
 import { SharedGroupSearch } from "@/components/search/SharedGroupSearch";
@@ -107,8 +110,12 @@ export function SearchView({
   const searchBox = useRef<HTMLInputElement>(null);
 
   // Ready to type on arrival, and again each time ＋ is chosen. Not on a phone
-  // or tablet, where that would open the keyboard before it is wanted.
+  // or tablet, where that would open the keyboard before it is wanted. And not
+  // on coming back from a shared group, which was opened to look, not to type.
+  const comingBack = useRef(isReturning());
+  const arrivedAs = useRef(view);
   useEffect(() => {
+    if (comingBack.current && view === arrivedAs.current) return;
     if (window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches) {
       return;
     }
@@ -188,9 +195,10 @@ export function SearchView({
           can&apos;t be added here.
         </p>
       )}
+      <AddTour />
       {/* Chosen before typing; beside the box from 640px. */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="min-w-0 flex-1">
+        <div data-tour="add-search" className="min-w-0 flex-1">
           <SearchBox
             ref={searchBox}
             value={query}
@@ -207,7 +215,10 @@ export function SearchView({
         </div>
         {!collectionId && (
           // Narrower up to 1127px, so the search box beside it is the wider one.
-          <div className="min-[1128px]:w-96 sm:w-64 sm:shrink-0">
+          <div
+            data-tour="add-scope"
+            className="min-[1128px]:w-96 sm:w-64 sm:shrink-0"
+          >
             <SegmentedTabs
               aria-label="Search in"
               items={(groupId ? SEARCH_SCOPES : SEARCH_TABS).map((one) => ({
@@ -232,6 +243,7 @@ export function SearchView({
           </div>
         )}
       </div>
+      {tab === "group" && !query.trim() && <NewGroupCard />}
       {tab === "group" ? (
         <SharedGroupSearch
           term={query}
@@ -239,7 +251,9 @@ export function SearchView({
           onClear={() => {
             setQuery("");
             setEntered("");
-            searchBox.current?.focus();
+            // Not on a phone: focusing the box would pop the keyboard up.
+            if (!window.matchMedia("(pointer: coarse)").matches)
+              searchBox.current?.focus();
           }}
           onAddTitle={() => setTab(SEARCH_TABS[0].value)}
         />
@@ -253,7 +267,10 @@ export function SearchView({
             collectionId={collectionId}
             onRetry={() => setAttempt((value) => value + 1)}
           />
-          <div className="flex flex-col items-center gap-2 text-center">
+          <div
+            data-tour="add-own"
+            className="flex flex-col items-center gap-2 text-center"
+          >
             <p className="text-secondary">Not listed?</p>
             <Button variant="secondary" onClick={() => setAdding(true)}>
               Add your own

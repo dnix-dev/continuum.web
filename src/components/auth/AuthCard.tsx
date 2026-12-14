@@ -5,6 +5,7 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { signInWithGoogle } from "@/lib/authActions";
 import { DemoButton } from "./DemoButton";
 import { CheckEmail } from "./CheckEmail";
+import { ForgotPassword } from "./ForgotPassword";
 import { GoogleButton } from "./GoogleButton";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
@@ -24,6 +25,8 @@ export function AuthCard({ google }: { google: boolean }) {
   const [busy, setBusy] = useState<Busy>(null);
   // The address a confirmation link was sent to.
   const [sent, setSent] = useState<string | null>(null);
+  // "Forgot password?" is showing in place of the forms.
+  const [forgot, setForgot] = useState(false);
   // `null` until the form reports something of its own.
   const [formError, setError] = useState<string | null>(null);
   const returnError = useReturnError();
@@ -31,6 +34,7 @@ export function AuthCard({ google }: { google: boolean }) {
   const card = useRef<HTMLElement>(null);
   const show = useCallback((next: AuthTab) => {
     setTab(next);
+    setForgot(false);
     setError("");
   }, []);
   useOpenAuth(card, show);
@@ -66,6 +70,12 @@ export function AuthCard({ google }: { google: boolean }) {
     >
       {sent ? (
         <CheckEmail email={sent} onBack={() => setSent(null)} />
+      ) : forgot ? (
+        <ForgotPassword
+          email={email}
+          onEmailChange={setEmail}
+          onBack={() => setForgot(false)}
+        />
       ) : (
         <>
           <SegmentedTabs
@@ -77,8 +87,8 @@ export function AuthCard({ google }: { google: boolean }) {
               setError("");
             }}
           />
-          {/* Google signs in, and makes the account the first time; Sign up is for a password. */}
-          {google && tab === "sign-in" && (
+          {/* Google signs in, and makes the account the first time, so it is on both tabs. */}
+          {google && (
             <>
               <GoogleButton
                 loading={busy === "google"}
@@ -100,7 +110,20 @@ export function AuthCard({ google }: { google: boolean }) {
               {error}
             </p>
           )}
-          <Form email={email} onEmailChange={setEmail} busy={busy} run={run} />
+          <Form
+            email={email}
+            onEmailChange={setEmail}
+            busy={busy}
+            run={run}
+            onForgot={
+              tab === "sign-in"
+                ? () => {
+                    setError("");
+                    setForgot(true);
+                  }
+                : undefined
+            }
+          />
         </>
       )}
       {/* A way to look around first, without an account. */}

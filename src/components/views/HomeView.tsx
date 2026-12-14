@@ -34,6 +34,7 @@ import { viewToHash } from "@/lib/viewUrl";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { Entry, MediaItem } from "@/types/media";
 import { EmptyView } from "./EmptyView";
+import { HomeTour } from "@/components/tour/HomeTour";
 import { LayoutToggle } from "./LayoutToggle";
 import { useLayoutChoice } from "./useLibraryLayout";
 
@@ -197,10 +198,15 @@ export function HomeView() {
     // Below 1024px, the same room at the bottom as a group's page.
     <div className="flex flex-col gap-8 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
       {heading}
+      <HomeTour />
       {/* Only what you have started. With nothing started yet, and nothing
           finished, there is nothing to say here: the new titles are below. */}
       {(unfinished.length > 0 || finished.length > 0) && (
-        <section aria-labelledby="continue" className="flex flex-col gap-3">
+        <section
+          aria-labelledby="continue"
+          data-tour="home-continue"
+          className="flex flex-col gap-3"
+        >
           <div className="flex min-h-10 items-center justify-between gap-3">
             <div className="min-w-0">
               <h2
@@ -217,7 +223,11 @@ export function HomeView() {
               )}
             </div>
             {/* One choice for all three sections, so it is set here. */}
-            {unfinished.length > 0 && <LayoutToggle name="home" />}
+            {unfinished.length > 0 && (
+              <div data-tour="home-layout" className="shrink-0">
+                <LayoutToggle name="home" />
+              </div>
+            )}
           </div>
           {unfinished.length && layout === "list" ? (
             <ContinueList
@@ -239,7 +249,11 @@ export function HomeView() {
       )}
 
       {newlyAdded.length > 0 && (
-        <section aria-labelledby="added" className="flex flex-col gap-3">
+        <section
+          aria-labelledby="added"
+          data-tour="home-added"
+          className="flex flex-col gap-3"
+        >
           <h2 id="added" className="text-body font-semibold lg:text-[18px]">
             Newly added
           </h2>
@@ -268,7 +282,11 @@ export function HomeView() {
       )}
 
       {finished.length > 0 && (
-        <section aria-labelledby="finished" className="flex flex-col gap-3">
+        <section
+          aria-labelledby="finished"
+          data-tour="home-done"
+          className="flex flex-col gap-3"
+        >
           <h2 id="finished" className="text-body font-semibold lg:text-[18px]">
             Done and caught up
           </h2>

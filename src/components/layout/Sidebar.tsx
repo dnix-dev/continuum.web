@@ -71,6 +71,7 @@ export function Sidebar({
       <SidebarHeader collapsed={collapsed} onClose={onClose} />
       <nav
         aria-label="Primary"
+        data-tour="nav"
         className={cn("grid gap-1 py-1", !collapsed && "px-3")}
       >
         <SidebarLink

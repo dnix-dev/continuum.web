@@ -1,5 +1,6 @@
 // Accounts as the admin sees them, and what can be done to one. Also used by
 // `npm run moderate`, so nothing here may need a request.
+import { blockedEmailsLoosely, userIdsLoosely } from "./looseMatch";
 import { DEMO_DOMAIN } from "@/lib/demo";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
@@ -28,7 +29,13 @@ export async function adminUsers(
   const match = query && { contains: query, mode: "insensitive" as const };
   const where = {
     NOT: { email: { endsWith: `@${DEMO_DOMAIN}` } },
-    ...(match && { OR: [{ name: match }, { email: match }] }),
+    ...(match && {
+      OR: [
+        { name: match },
+        { email: match },
+        { id: { in: await userIdsLoosely(query) } },
+      ],
+    }),
   } satisfies Prisma.UserWhereInput;
   const { skip, take, ...paging } = pageOf(
     await db.user.count({ where }),
@@ -108,7 +115,12 @@ export async function blockedEmails(
   page = 1,
 ): Promise<Paged<string>> {
   const where = query
-    ? { email: { contains: query, mode: "insensitive" as const } }
+    ? {
+        OR: [
+          { email: { contains: query, mode: "insensitive" as const } },
+          { email: { in: await blockedEmailsLoosely(query) } },
+        ],
+      }
     : undefined;
   const { skip, take, ...paging } = pageOf(
     await db.blockedEmail.count({ where }),

@@ -21,9 +21,12 @@ export function sourceTarget(sourceId?: string) {
 export function SourceLink({
   sourceId,
   className,
+  button,
 }: {
   sourceId?: string;
   className?: string;
+  /** A soft button reading "View on TMDB", not an underlined link. */
+  button?: boolean;
 }) {
   const target = sourceTarget(sourceId);
   if (!target) return null;
@@ -37,11 +40,13 @@ export function SourceLink({
       title={`Data from ${target.name}`}
       className={cn(
         "inline-flex min-h-11 items-center gap-1.5 text-caption text-secondary underline underline-offset-2 hover:text-primary [&_svg]:size-3.5 [&_svg]:shrink-0",
+        button &&
+          "min-h-10 rounded-md bg-hover px-4 text-sm font-semibold text-secondary no-underline transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected hover:text-primary focus-visible:shadow-(--shadow-add-focus) max-sm:min-h-12 max-sm:justify-center [&_svg]:size-4 [&_svg]:text-secondary",
         className,
       )}
     >
       <ExternalIcon />
-      {target.name}
+      {button ? `View on ${target.name}` : target.name}
     </a>
   );
 }

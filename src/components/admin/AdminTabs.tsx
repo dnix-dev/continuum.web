@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   FlagIcon,
+  InfoIcon,
   LayersIcon,
   MailXIcon,
   UsersIcon,
@@ -13,6 +14,7 @@ export const TABS = [
   { value: "groups", label: "Shared groups", Icon: LayersIcon },
   { value: "users", label: "Users", Icon: UsersIcon },
   { value: "emails", label: "Blocked emails", Icon: MailXIcon },
+  { value: "tours", label: "Tours", Icon: InfoIcon },
 ] as const;
 
 export type AdminTab = (typeof TABS)[number]["value"];

@@ -7,6 +7,7 @@ import type {
 import { buildCustomItem } from "@/lib/customMedia";
 import type { LibraryOp } from "@/lib/libraryOps";
 import { isCustomType, typeInfo } from "@/lib/mediaTypes";
+import { reordered } from "@/lib/listOrder";
 import { sameTitles } from "@/lib/sameTitles";
 import { sourceKind } from "@/lib/sources";
 import { sharedSources } from "@/server/sharing/sourceTitles";
@@ -21,6 +22,7 @@ import {
   type Tx,
 } from "./context";
 import type { EntryOp } from "./entryOps";
+import { addMembers, membersOf, placeAll, placeByRelease } from "./listOps";
 import {
   ITEM_INCLUDE,
   rowsOf,
@@ -217,12 +219,13 @@ export async function applyTitleOp(
     case "createGroup":
       await ownItems(tx, userId, op.itemIds);
       await tx.group.create({
-        data: { id: op.groupId, userId, name: op.name },
+        data: {
+          id: op.groupId,
+          userId,
+          name: op.name,
+        },
       });
-      await tx.groupMembership.createMany({
-        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
-        skipDuplicates: true,
-      });
+      await addMembers(tx, op.groupId, op.itemIds);
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
         data: { updatedAt: new Date() },
@@ -233,10 +236,7 @@ export async function applyTitleOp(
     case "addToGroup":
       await ownItems(tx, userId, op.itemIds);
       await ownGroup(tx, userId, op.groupId);
-      await tx.groupMembership.createMany({
-        data: op.itemIds.map((itemId) => ({ groupId: op.groupId, itemId })),
-        skipDuplicates: true,
-      });
+      await addMembers(tx, op.groupId, op.itemIds);
       await tx.libraryItem.updateMany({
         where: { id: { in: op.itemIds }, userId },
         data: { updatedAt: new Date() },
@@ -266,6 +266,34 @@ export async function applyTitleOp(
       await touch(tx, { groupId: op.groupId, userId });
       return;
 
+    case "setGroupRanked":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { ranked: op.ranked },
+      });
+      return;
+
+    case "reorderGroup": {
+      await ownGroup(tx, userId, op.groupId);
+      const members = await membersOf(tx, op.groupId);
+      const next = reordered(
+        members.map((member) => member.itemId),
+        op.itemIds,
+      );
+      if (!next) throw new NotAllowed("order");
+      await placeAll(tx, op.groupId, next);
+      return;
+    }
+
+    case "setGroupDescription":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { description: op.description || null },
+      });
+      return;
+
     case "setShareEntries":
       await ownGroup(tx, userId, op.groupId);
       await tx.group.update({
@@ -281,6 +309,34 @@ export async function applyTitleOp(
         data: { listed: op.on },
       });
       return;
+
+    case "setShareKind": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      // Said of a shared group only.
+      if (!group.shareToken) return;
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: {
+          kind: op.kind,
+          // Only a series has an order; one that becomes a series keeps its own.
+          seriesOrder:
+            op.kind === "series" ? (group.seriesOrder ?? "custom") : null,
+        },
+      });
+      return;
+    }
+
+    case "setShareOrder": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      if (!group.shareToken || group.kind !== "series") return;
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { seriesOrder: op.order },
+      });
+      // By release: the list is put in year order now.
+      if (op.order === "release") await placeByRelease(tx, op.groupId);
+      return;
+    }
 
     case "shareGroup": {
       const group = await ownGroup(tx, userId, op.groupId);
@@ -301,8 +357,13 @@ export async function applyTitleOp(
           // A new link starts private (not listed), with typed entries on.
           listed: false,
           shareAddedEntries: true,
+          kind: op.kind,
+          seriesOrder: op.kind === "series" ? (op.order ?? "custom") : null,
         },
       });
+      if (op.kind === "series" && op.order === "release") {
+        await placeByRelease(tx, op.groupId);
+      }
       return;
     }
 
@@ -317,6 +378,8 @@ export async function applyTitleOp(
           sharedAt: null,
           shareAddedEntries: false,
           listed: true,
+          kind: null,
+          seriesOrder: null,
         },
       });
       return;

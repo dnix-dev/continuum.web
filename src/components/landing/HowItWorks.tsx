@@ -1,26 +1,24 @@
-import {
-  ArrowRightIcon,
-  CheckAllIcon,
-  PlusIcon,
-  SearchIcon,
-  SparkleIcon,
-} from "@/components/ui/icons";
+import { ArrowRightIcon, SparkleIcon } from "@/components/ui/icons";
+import { CuteChecks } from "./CuteChecks";
+import { CutePlus } from "./CutePlus";
+import { CuteSearch } from "./CuteSearch";
 import { Eyebrow } from "./Eyebrow";
+import { Reveal } from "./Reveal";
 import { StepCard } from "./StepCard";
 
 const STEPS = [
   {
-    icon: <SearchIcon />,
+    icon: <CuteSearch />,
     title: "Search a title",
     text: "Find the series, movie, anime, comic or novel you want to keep track of.",
   },
   {
-    icon: <PlusIcon />,
+    icon: <CutePlus />,
     title: "Add it",
     text: "Its episodes, chapters or releases are listed for you, in order.",
   },
   {
-    icon: <CheckAllIcon />,
+    icon: <CuteChecks />,
     title: "Tick off what you've finished",
     text: "Next time, your place is right there.",
   },
@@ -46,18 +44,18 @@ export function HowItWorks() {
         {STEPS.map((step, index) => {
           const last = index === STEPS.length - 1;
           return (
-            <li key={step.title} className="relative">
+            <Reveal key={step.title} className="relative" delay={index * 120}>
               <StepCard number={index + 1} last={last} {...step} />
               {!last && (
                 // In the gap: under the icon on a phone, beside it otherwise.
                 <span
                   aria-hidden="true"
-                  className="absolute top-full left-[33px] flex h-7 w-[18px] items-center justify-center text-[color-mix(in_srgb,var(--accent)_38%,var(--surface))] min-[720px]:top-11 min-[720px]:left-full min-[720px]:h-[18px] min-[720px]:w-5 min-[1100px]:top-12 min-[1100px]:w-7 [&_svg]:size-[18px] max-[719px]:[&_svg]:rotate-90"
+                  className="absolute top-full left-[33px] flex h-7 w-[18px] items-center justify-center text-[color-mix(in_srgb,var(--accent)_38%,var(--surface))] transition-[opacity,translate] delay-500 duration-500 ease-(--ease) motion-reduce:transition-none min-[720px]:top-11 min-[720px]:left-full min-[720px]:h-[18px] min-[720px]:w-5 min-[1100px]:top-12 min-[1100px]:w-7 [&_svg]:size-[18px] max-[719.98px]:[&_svg]:rotate-90 [[data-reveal=waiting]_&]:-translate-x-2 [[data-reveal=waiting]_&]:opacity-0 max-[719.98px]:[[data-reveal=waiting]_&]:translate-x-0"
                 >
                   <ArrowRightIcon />
                 </span>
               )}
-            </li>
+            </Reveal>
           );
         })}
       </ol>

@@ -1,7 +1,21 @@
 "use client";
 
+import { KindFilterSelect } from "@/components/shared-groups/KindFilterSelect";
 import { useEffect, useState, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { loadSharedPresets } from "@/app/app/actions";
+import {
+  AddedFilterTabs,
+  filterGroups,
+  ofKind,
+  NothingHere,
+  type AddedFilterState,
+} from "@/components/shared-groups/AddedFilter";
+import {
+  GroupSortSelect,
+  useGroupSort,
+  type GroupSortState,
+} from "@/components/shared-groups/GroupSortSelect";
 import {
   SharedGroupList,
   SharedViewToggle,
@@ -15,7 +29,13 @@ import type { GroupAnswer } from "@/server/sharing/searchGroups";
  */
 export function SharedPresets({
   renderEmpty,
+  filter,
+  sort: given,
 }: {
+  /** The order, when the page around it keeps it; otherwise its own. */
+  sort?: GroupSortState;
+  /** Adds a Not added | All | Added filter above the groups. */
+  filter?: AddedFilterState;
   /** Drawn when there are none, or the person turned them off; without it,
    * nothing is drawn for "none" and a short note for "off". */
   renderEmpty?: (kind: "none" | "off") => ReactNode;
@@ -23,16 +43,18 @@ export function SharedPresets({
   // `undefined` while loading; `null` when it could not be loaded.
   const [reply, setReply] = useState<GroupAnswer | null | undefined>();
   const [view, setView] = useSharedView();
+  const own = useGroupSort();
+  const sort = given ?? own;
 
   useEffect(() => {
     let live = true;
-    loadSharedPresets()
+    loadSharedPresets(sort.value)
       .then((answer) => live && setReply(answer))
       .catch(() => live && setReply(null));
     return () => {
       live = false;
     };
-  }, []);
+  }, [sort.value]);
 
   // No placeholders while asking: there may be nothing to hold a place for.
   if (!reply) return null;
@@ -49,29 +71,50 @@ export function SharedPresets({
     return renderEmpty ? renderEmpty("none") : null;
   }
 
+  const ofType = filter ? ofKind(reply.groups, filter.kind) : reply.groups;
+  const shown = filter ? filterGroups(ofType, filter.value) : ofType;
+
   return (
     <section aria-labelledby="start-shared" className="w-full text-left">
-      <div className="mb-3.5 flex items-end gap-3">
+      <div className={cn("flex items-end gap-3", !filter && "mb-3.5")}>
         <div className="min-w-0 flex-1">
           <h2
             id="start-shared"
-            className="text-body font-bold tracking-[-0.01em] lg:text-[17px]"
+            className="text-[19px] leading-tight font-bold tracking-[-0.01em]"
           >
             Start with a shared group
           </h2>
-          <p className="mt-0.5 text-[0.84375rem] text-muted">
+          <p className="mt-[3px] text-[14px] leading-[1.5] text-secondary">
             <span className="max-[720px]:hidden">
-              Groups other people share, the most added first. Open one to add
-              its titles.
+              Groups other people share. Open one to add its titles.
             </span>
             <span className="min-[720px]:hidden">
-              Most added first. Open one to add its titles.
+              Open one to add its titles.
             </span>
           </p>
         </div>
-        <SharedViewToggle value={view} onChange={setView} />
+        <div className="flex items-center gap-2">
+          {filter && <KindFilterSelect filter={filter} />}
+          <GroupSortSelect sort={sort} />
+          <SharedViewToggle value={view} onChange={setView} />
+        </div>
       </div>
-      <SharedGroupList groups={reply.groups} view={view} />
+      {filter && (
+        <div className="mt-4 mb-[18px]">
+          <AddedFilterTabs groups={ofType} filter={filter} />
+        </div>
+      )}
+      {shown.length > 0 ? (
+        <SharedGroupList groups={shown} view={view} />
+      ) : (
+        filter && (
+          <NothingHere
+            filter={filter}
+            onShowAll={() => filter.onChange("all")}
+            noneOfKind={ofType.length === 0}
+          />
+        )
+      )}
     </section>
   );
 }

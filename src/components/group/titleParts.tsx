@@ -161,9 +161,23 @@ export function NextTag({
   );
 }
 
-export function TypeChip({ children }: { children: React.ReactNode }) {
+export function TypeChip({
+  children,
+  small = false,
+}: {
+  children: React.ReactNode;
+  /** A little smaller, for a row of them on a phone. */
+  small?: boolean;
+}) {
   return (
-    <span className="inline-flex h-[22px] shrink-0 items-center rounded-[7px] bg-hover px-2 text-[12px] font-semibold whitespace-nowrap text-secondary">
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center font-semibold whitespace-nowrap text-secondary",
+        small
+          ? "h-[22px] rounded-[7px] bg-hover px-2 text-[12px]"
+          : "h-[22px] rounded-[7px] bg-hover px-2 text-[12px]",
+      )}
+    >
       {children}
     </span>
   );

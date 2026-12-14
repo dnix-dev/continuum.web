@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { STATUS_LABEL, statusOf } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
-import { SharedMark } from "./SharedMark";
+import { CopiedMark, SharedMark } from "./SharedMark";
 
 export interface GroupEntry {
   id: string;
@@ -21,7 +21,7 @@ export interface GroupEntry {
 /** One card for each group, which opens the group's own page. */
 export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
   const { showView } = useView();
-  const { shares, followers, unlisted } = useLibrary();
+  const { shares, follows, followers, unlisted } = useLibrary();
 
   return (
     <ul
@@ -37,6 +37,7 @@ export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
         const titles = `${items.length} ${items.length === 1 ? "title" : "titles"}`;
         const solo = items.length === 1;
         const shared = Boolean(shares[id]);
+        const copied = !shared && Boolean(follows[id]);
         return (
           <li key={id} className="min-w-0">
             <a
@@ -53,7 +54,7 @@ export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
                 event.preventDefault();
                 showView(view);
               }}
-              aria-label={`${name}, ${titles}, ${done} done, ${STATUS_LABEL[status]}${shared ? `, shared${unlisted[id] ? "" : `, ${followers[id] ?? 0} following`}` : ""}`}
+              aria-label={`${name}, ${titles}, ${done} done, ${STATUS_LABEL[status]}${shared ? `, shared${unlisted[id] ? "" : `, ${followers[id] ?? 0} following`}` : ""}${copied ? ", copied from a shared group" : ""}`}
               className="group block outline-none"
             >
               <span className="relative block">
@@ -63,6 +64,9 @@ export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
                     followers={unlisted[id] ? undefined : (followers[id] ?? 0)}
                     className="absolute top-[9px] left-[9px] z-10 size-7 rounded-[9px] shadow-(--shadow-deck-pill) [&_svg]:size-[18px]"
                   />
+                )}
+                {copied && (
+                  <CopiedMark className="absolute top-[9px] left-[9px] z-10 size-7 rounded-[9px] shadow-(--shadow-deck-pill) [&_svg]:size-[16px]" />
                 )}
                 {!solo && (
                   <span

@@ -11,7 +11,14 @@ import { lanAddresses } from "@/lib/lanAddresses";
 import { isDemoEmail } from "@/lib/demo";
 import { cleanName } from "@/lib/names";
 import { db } from "./db";
-import { confirmEmails, sendConfirmation } from "./email";
+import { confirmEmails, sendConfirmation, sendPasswordReset } from "./email";
+import {
+  confirmationsBusy,
+  confirmationWait,
+  resetsBusy,
+  takeConfirmationSlot,
+  takeResetSlot,
+} from "./confirmLimit";
 import { googleKeys } from "./google";
 
 export const auth = betterAuth({
@@ -21,10 +28,32 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     requireEmailVerification: confirmEmails,
+    // "Forgot password?": a link that works once, for an hour. Everything signed
+    // in with the old password is signed out when it is changed.
+    resetPasswordTokenExpiresIn: 3600,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      // Too many to this address lately, or the plan's allowance is used up:
+      // nothing is sent. The answer is the same either way, so this can't be
+      // used to find out which addresses have an account.
+      if (!(await takeResetSlot(user.email))) return;
+      const password = await db.account.findFirst({
+        where: { userId: user.id, providerId: "credential" },
+        select: { id: true },
+      });
+      await sendPasswordReset(user, url, Boolean(password));
+    },
   },
   emailVerification: {
-    sendVerificationEmail: ({ user, url }) => sendConfirmation(user, url),
-    sendOnSignUp: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      // Too many to this address lately: nothing is sent, and the earlier link
+      // still works. Nobody is told, so this can't be used to probe addresses.
+      if (!(await takeConfirmationSlot(user.email))) return;
+      await sendConfirmation(user, url);
+    },
+    // Only when confirming is on: otherwise every sign-up, tests included,
+    // would send a real email nobody needs.
+    sendOnSignUp: confirmEmails,
     // Signing in before confirming sends a fresh link. Only someone with the
     // right password gets that far, so it can't be used to flood an inbox.
     sendOnSignIn: true,
@@ -34,15 +63,42 @@ export const auth = betterAuth({
   },
   socialProviders: googleKeys ? { google: googleKeys } : {},
   // A Google sign-in must never take over a password account by email alone.
-  account: { accountLinking: { disableImplicitLinking: true } },
+  account: {
+    accountLinking: { disableImplicitLinking: true },
+    // The Drive refresh token is a key to someone's backup folder: kept
+    // scrambled in the database, not as plain text.
+    encryptOAuthTokens: true,
+  },
   // The app has no use for it, and it would let any address be set as a
   // profile picture.
   disabledPaths: ["/update-user"],
-  user: { deleteUser: { enabled: true } },
+  user: {
+    deleteUser: {
+      enabled: true,
+      // The copy in their Drive goes with the account. Never a reason to keep
+      // the account: whatever can't be reached is left to Google's own settings.
+      beforeDelete: async (user) => {
+        try {
+          // Loaded here, as that file uses this one.
+          const { disconnectDrive } = await import("./driveBackup");
+          await disconnectDrive(user.id);
+        } catch (error) {
+          console.error("Drive not cleared:", (error as Error).message);
+        }
+      },
+    },
+  },
   // Applies in production only, counted by address. The library's own limit
   // (3 tries in 10 seconds) would still let one make a thousand an hour.
   rateLimit: {
-    customRules: { "/sign-up/email": { window: 3600, max: 5 } },
+    // In the database: the live site's servers don't share memory, so counts
+    // kept there would start over all the time.
+    storage: "database",
+    customRules: {
+      "/sign-up/email": { window: 3600, max: 5 },
+      // By address, like sign-ups: enough for a real mistake, not for a flood.
+      "/request-password-reset": { window: 3600, max: 5 },
+    },
   },
   hooks: {
     // The library lets a recent sign-in delete without a password. An account
@@ -56,6 +112,35 @@ export const auth = betterAuth({
         isDemoEmail(String(context.body?.email ?? ""))
       ) {
         throw new APIError("BAD_REQUEST", { message: "Use your own email." });
+      }
+      // The plan's email allowance is used up: say so, rather than let someone
+      // wait for a link that will not come.
+      if (
+        (context.path === "/sign-up/email" ||
+          context.path === "/send-verification-email" ||
+          context.path === "/request-password-reset") &&
+        (await confirmationsBusy())
+      ) {
+        throw new APIError("SERVICE_UNAVAILABLE", {
+          code: "EMAIL_BUSY",
+          message: "Too many emails are going out right now. Try again later.",
+        });
+      }
+      // Resets have their own share of the day's allowance.
+      if (context.path === "/request-password-reset" && (await resetsBusy())) {
+        throw new APIError("SERVICE_UNAVAILABLE", {
+          code: "EMAIL_BUSY",
+          message: "Too many emails are going out right now. Try again later.",
+        });
+      }
+      // The resend button: refused with a reason while this address is waiting.
+      if (context.path === "/send-verification-email") {
+        const wait = await confirmationWait(String(context.body?.email ?? ""));
+        if (wait > 0) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: `Wait ${wait} seconds before asking for another link.`,
+          });
+        }
       }
       if (context.path !== "/delete-user" || context.body?.password) return;
       const session = await getSessionFromCtx(context);

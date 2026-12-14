@@ -1,8 +1,11 @@
+import { SettingsTour } from "@/components/tour/SettingsTour";
 import { AccentPicker } from "@/components/settings/AccentPicker";
 import { AccountCard } from "@/components/settings/AccountCard";
 import { BackupCard } from "@/components/settings/BackupCard";
+import { DriveBackupCard } from "@/components/settings/DriveBackupCard";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { CARD } from "@/components/settings/card";
+import { TourCard } from "@/components/settings/TourCard";
 import { InstallCard } from "@/components/settings/InstallCard";
 import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
 import { HelpCards } from "@/components/settings/HelpCards";
@@ -10,6 +13,7 @@ import { HelpCards } from "@/components/settings/HelpCards";
 export function SettingsView() {
   return (
     <div className="flex w-full flex-col gap-5 max-lg:gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
+      <SettingsTour />
       <header className="max-lg:sr-only">
         <h1 className="text-[22px] leading-tight font-bold tracking-tight max-lg:sr-only min-[720px]:text-[26px]">
           Settings
@@ -18,7 +22,11 @@ export function SettingsView() {
           Appearance and account for Continuum
         </p>
       </header>
-      <section aria-labelledby="appearance" className={CARD}>
+      <section
+        aria-labelledby="appearance"
+        data-tour="settings-appearance"
+        className={CARD}
+      >
         <h2 id="appearance" className="text-body font-bold">
           Appearance
         </h2>
@@ -49,7 +57,9 @@ export function SettingsView() {
       <div className="flex flex-col gap-4">
         <SharedGroupsCard />
         <BackupCard />
+        <DriveBackupCard />
         <InstallCard />
+        <TourCard />
       </div>
       <AccountCard />
       <HelpCards />

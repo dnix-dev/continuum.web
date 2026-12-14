@@ -2,7 +2,13 @@
 
 import { CoverStack } from "@/components/library/cover-stack";
 import { Poster } from "@/components/media/Poster";
-import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
+import {
+  BookmarkIcon,
+  ClockIcon,
+  DoneIcon,
+  LinkIcon,
+  ShareIcon,
+} from "@/components/ui/icons";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type Status } from "@/lib/status";
@@ -47,6 +53,42 @@ function StatusChip({ status }: { status: Status }) {
   );
 }
 
+/** What a group's share badge says; the row's name carries it for a screen reader. */
+export const SHARE_NOTE = {
+  shared: "shared by you",
+  copied: "copied from a shared group",
+} as const;
+export type ShareKind = keyof typeof SHARE_NOTE;
+
+/** What the badge's hover hint says. */
+const SHARE_HINT = {
+  shared: "Shared by you",
+  copied: "Copied from a shared group",
+} as const;
+
+/**
+ * A small share mark on the corner of a group's covers: shared, or a copy of
+ * one. Its hint is for the pointer; the row's own name already says it for a
+ * screen reader, so the mark itself is hidden from one.
+ */
+function ShareBadge({ kind }: { kind: ShareKind }) {
+  return (
+    <Tip label={SHARE_HINT[kind]}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute -top-[3px] -right-[3px] flex size-4 items-center justify-center rounded-full ring-2 ring-surface [&_svg]:size-2.5 [&_svg]:stroke-[2.6]",
+          // Shared by you or copied from another: the same tile, told apart by
+          // the icon (the share arrow or the link).
+          "bg-surface bg-[linear-gradient(var(--accent-soft),var(--accent-soft))] text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_45%,transparent)]",
+        )}
+      >
+        {kind === "shared" ? <ShareIcon /> : <LinkIcon />}
+      </span>
+    </Tip>
+  );
+}
+
 /**
  * A group's covers in the sidebar's 40px square: up to three, stacked as on the
  * group's card.
@@ -81,6 +123,7 @@ export function SidebarRow({
   status,
   active,
   collapsed,
+  share,
   onSelect,
 }: {
   posterId: string;
@@ -92,8 +135,11 @@ export function SidebarRow({
   status: Status;
   active: boolean;
   collapsed: boolean;
+  /** A group that is shared, or copied from a shared one. */
+  share?: ShareKind;
   onSelect: () => void;
 }) {
+  const said = `${title}, ${detail}${share ? `, ${SHARE_NOTE[share]}` : ""}, ${STATUS_LABEL[status]}`;
   if (collapsed) {
     return (
       // A 56px slot with the 40px cover in its middle: the row it will be when
@@ -101,7 +147,7 @@ export function SidebarRow({
       <button
         type="button"
         onClick={onSelect}
-        aria-label={`${title}, ${detail}, ${STATUS_LABEL[status]}`}
+        aria-label={said}
         aria-current={active ? "page" : undefined}
         className="group relative flex h-14 w-full items-center justify-center rounded-md outline-none focus-visible:shadow-(--shadow-add-focus)"
       >
@@ -122,6 +168,7 @@ export function SidebarRow({
               className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
             />
           )}
+          {share && <ShareBadge kind={share} />}
           <span
             aria-hidden="true"
             className={cn(
@@ -146,23 +193,26 @@ export function SidebarRow({
         type="button"
         onClick={onSelect}
         // The chip speaks for itself below; the row's name carries the rest.
-        aria-label={`${title}, ${detail}, ${STATUS_LABEL[status]}`}
+        aria-label={said}
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex h-14 w-full items-center gap-3 rounded-md pr-11 pl-2 text-left transition-colors duration-150 outline-none focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none",
           active ? "bg-accent/10" : "hover:bg-hover",
         )}
       >
-        {covers ? (
-          <GroupCovers covers={covers} />
-        ) : (
-          <Poster
-            id={posterId}
-            title={title}
-            src={posterUrl}
-            className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
-          />
-        )}
+        <span className="relative shrink-0">
+          {covers ? (
+            <GroupCovers covers={covers} />
+          ) : (
+            <Poster
+              id={posterId}
+              title={title}
+              src={posterUrl}
+              className="aspect-square size-10 rounded-sm shadow-[0_0_0_1px_var(--border)]"
+            />
+          )}
+          {share && <ShareBadge kind={share} />}
+        </span>
         <span aria-hidden="true" className="min-w-0 flex-1">
           <span
             className={cn(
