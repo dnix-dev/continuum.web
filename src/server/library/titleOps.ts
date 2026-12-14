@@ -310,6 +310,17 @@ export async function applyTitleOp(
       });
       return;
 
+    case "setShareKind": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      // Said of a shared group only.
+      if (!group.shareToken) return;
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { kind: op.kind },
+      });
+      return;
+    }
+
     case "shareGroup": {
       const group = await ownGroup(tx, userId, op.groupId);
       // Already shared: the same link stays.
@@ -329,6 +340,7 @@ export async function applyTitleOp(
           // A new link starts private (not listed), with typed entries on.
           listed: false,
           shareAddedEntries: true,
+          kind: op.kind,
         },
       });
       return;
@@ -345,6 +357,7 @@ export async function applyTitleOp(
           sharedAt: null,
           shareAddedEntries: false,
           listed: true,
+          kind: null,
         },
       });
       return;

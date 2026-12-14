@@ -22,7 +22,7 @@ import {
 } from "@/lib/customMedia";
 import type { Groups } from "@/lib/group";
 import { newId } from "@/lib/ids";
-import type { LibraryData, LibraryOp } from "@/lib/libraryOps";
+import type { GroupKind, LibraryData, LibraryOp } from "@/lib/libraryOps";
 import { groupsOf, inGroup, withGroups } from "@/lib/membership";
 import type {
   Entry,
@@ -124,8 +124,11 @@ interface LibraryContextValue {
   /** Copies still following each shared group. */
   followers: Record<string, number>;
   hearts: Record<string, number>;
+  /** What each shared group was said to be, by group id. */
+  kinds: Record<string, GroupKind>;
   /** Makes the group's link; the link shows once the server has it. */
-  shareGroup: (groupId: string) => Promise<void>;
+  shareGroup: (groupId: string, kind: GroupKind) => Promise<void>;
+  setShareKind: (groupId: string, kind: GroupKind) => void;
   /** Kills the group's link; copies people made are not affected. */
   unshareGroup: (groupId: string) => void;
   setTag: (itemId: string, tag?: string) => void;
@@ -196,6 +199,7 @@ export function LibraryProvider({
   );
   const [followers, setFollowers] = useState(initial.followers);
   const [hearts, setHearts] = useState(initial.hearts);
+  const [kinds, setKinds] = useState(initial.kinds);
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -208,6 +212,7 @@ export function LibraryProvider({
     setGroups(data.groups);
     setShares(data.shares);
     setImports(data.imports);
+    setKinds(data.kinds);
     setUpdatable(new Set(data.updatable));
     setFollows(data.follows);
     setUnlisted(data.unlisted);
@@ -675,20 +680,31 @@ export function LibraryProvider({
     send({ type: "removeFromGroup", groupId, itemIds });
   };
 
-  const shareGroup = async (groupId: string) => {
+  const shareGroup = async (groupId: string, kind: GroupKind) => {
     if (readOnly) return;
-    const outcome = await save({ type: "shareGroup", groupId });
+    const outcome = await save({ type: "shareGroup", groupId, kind });
     if (outcome.ok && outcome.shareToken) {
       const token = outcome.shareToken;
       // As the server makes a new link: link only, typed entries included.
       setLinkOnly((current) => new Set(current).add(groupId));
       setSharingEntries((current) => new Set(current).add(groupId));
       setShares((current) => ({ ...current, [groupId]: token }));
+      setKinds((current) => ({ ...current, [groupId]: kind }));
     }
+  };
+
+  const setShareKind = (groupId: string, kind: GroupKind) => {
+    setKinds((current) => ({ ...current, [groupId]: kind }));
+    send({ type: "setShareKind", groupId, kind });
   };
 
   const unshareGroup = (groupId: string) => {
     setShares((current) => {
+      const next = { ...current };
+      delete next[groupId];
+      return next;
+    });
+    setKinds((current) => {
       const next = { ...current };
       delete next[groupId];
       return next;
@@ -798,6 +814,7 @@ export function LibraryProvider({
         dissolveGroup,
         shares,
         imports,
+        kinds,
         updatable,
         follows,
         unlisted,
@@ -815,6 +832,7 @@ export function LibraryProvider({
         followers,
         hearts,
         shareGroup,
+        setShareKind,
         unshareGroup,
         setTag,
         dismissedSuggestions,

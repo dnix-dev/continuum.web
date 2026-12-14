@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { UnlistedNote } from "@/components/group/UnlistedNote";
 import { Switch } from "@/components/ui/Switch";
-import type { LibraryData } from "@/lib/libraryOps";
+import type { GroupKind, LibraryData } from "@/lib/libraryOps";
 import { useEffect, useId, useState, type RefObject } from "react";
 import {
   CheckIcon,
@@ -56,6 +56,8 @@ export function ShareBody({
   hearts = 0,
   sheet,
   first,
+  kind,
+  onKind,
   onCreate,
   onStop,
 }: {
@@ -84,10 +86,15 @@ export function ShareBody({
   sheet: boolean;
   /** The control focus goes to on opening. */
   first: RefObject<HTMLElement | null>;
-  onCreate: () => Promise<void>;
+  /** What the shared group was said to be. */
+  kind?: GroupKind;
+  onKind: (kind: GroupKind) => void;
+  onCreate: (kind: GroupKind) => Promise<void>;
   onStop: () => void;
 }) {
   const [creating, setCreating] = useState(false);
+  // Said before the link is made: there is no default.
+  const [chosen, setChosen] = useState<GroupKind | undefined>();
   const [copied, setCopied] = useState(false);
   const entriesId = useId();
   const findableId = useId();
@@ -109,8 +116,9 @@ export function ShareBody({
   };
 
   const create = async () => {
+    if (!chosen) return;
     setCreating(true);
-    await onCreate();
+    await onCreate(chosen);
     setCreating(false);
   };
 
@@ -155,11 +163,16 @@ export function ShareBody({
           Share the titles in {group} with a link. Anyone signed in can add them
           to their own library.
         </p>
+        <KindChoice
+          value={chosen}
+          onChange={setChosen}
+          sheet={sheet}
+          first={first as RefObject<HTMLButtonElement>}
+        />
         <button
-          ref={first as RefObject<HTMLButtonElement>}
           type="button"
           onClick={create}
-          disabled={creating}
+          disabled={creating || !chosen}
           aria-busy={creating}
           className={cn(
             primary,
@@ -220,6 +233,7 @@ export function ShareBody({
         {copied ? "Link copied" : ""}
       </span>
       <StatTiles imports={imports} followers={followers} hearts={hearts} />
+      <KindSwitch value={kind ?? "recommendations"} onChange={onKind} />
       <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
         <div className="min-w-0 flex-1">
           <p id={findableId} className="text-[13px] font-semibold text-primary">
@@ -278,6 +292,134 @@ export function ShareBody({
         </button>
       </div>
     </>
+  );
+}
+
+const KINDS: { value: GroupKind; label: string; hint: string }[] = [
+  {
+    value: "series",
+    label: "Series",
+    hint: "Related titles, like the anime, movies and manga of one franchise.",
+  },
+  {
+    value: "recommendations",
+    label: "Recommendations",
+    hint: "A list of picks you want to pass on to other people.",
+  },
+];
+
+/** Before the link: what is this group? Two choices, none picked for them. */
+function KindChoice({
+  value,
+  onChange,
+  sheet,
+  first,
+}: {
+  value?: GroupKind;
+  onChange: (kind: GroupKind) => void;
+  sheet: boolean;
+  first: RefObject<HTMLButtonElement>;
+}) {
+  const label = useId();
+  return (
+    <div className="mt-3">
+      <p id={label} className="text-[13px] font-semibold text-primary">
+        What is this group?
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby={label}
+        className="mt-1.5 flex flex-col gap-1.5"
+      >
+        {KINDS.map((option, at) => {
+          const on = value === option.value;
+          return (
+            <button
+              key={option.value}
+              ref={at === 0 ? first : undefined}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(option.value)}
+              className={cn(
+                ring,
+                "flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
+                sheet && "min-h-12",
+                on
+                  ? "bg-(--soft) shadow-[inset_0_0_0_1.5px_var(--accent)]"
+                  : "bg-hover hover:bg-selected",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2",
+                  on ? "border-accent" : "border-muted/60",
+                )}
+              >
+                {on && <span className="size-2 rounded-full bg-accent" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13.5px] font-semibold text-primary">
+                  {option.label}
+                </span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-muted">
+                  {option.hint}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** After the link: the same two, as a switch to change it. */
+function KindSwitch({
+  value,
+  onChange,
+}: {
+  value: GroupKind;
+  onChange: (kind: GroupKind) => void;
+}) {
+  const label = useId();
+  return (
+    <div className="mt-3 rounded-[12px] bg-hover px-3 py-2.5">
+      <p id={label} className="text-[13px] font-semibold text-primary">
+        This group is
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby={label}
+        className="mt-1.5 grid grid-cols-2 gap-1 rounded-[10px] bg-surface p-1"
+      >
+        {KINDS.map((option) => {
+          const on = value === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => !on && onChange(option.value)}
+              className={cn(
+                ring,
+                "h-9 rounded-[8px] text-[13px] font-semibold transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
+                on
+                  ? "bg-accent text-on-accent"
+                  : "text-secondary hover:bg-hover hover:text-primary",
+              )}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-1.5 text-[12px] leading-snug text-muted">
+        {KINDS.find((option) => option.value === value)?.hint}
+      </p>
+    </div>
   );
 }
 

@@ -50,6 +50,8 @@ export function GroupShare({
     followers,
     hearts,
     shareGroup,
+    setShareKind,
+    kinds,
     unshareGroup,
     reload,
   } = useLibrary();
@@ -119,7 +121,9 @@ export function GroupShare({
       hearts={hearts[groupId] ?? 0}
       sheet={narrow}
       first={first}
-      onCreate={() => shareGroup(groupId)}
+      kind={kinds[groupId]}
+      onKind={(kind) => setShareKind(groupId, kind)}
+      onCreate={(kind) => shareGroup(groupId, kind)}
       onStop={() => {
         setOpen(false);
         setStopping(true);

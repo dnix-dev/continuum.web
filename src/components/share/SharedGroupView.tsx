@@ -1,3 +1,4 @@
+import { KIND_WORDS } from "@/lib/groupKind";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
@@ -73,7 +74,7 @@ export function SharedGroupView({
         {/* Beside the cover: what it is called. */}
         <div className="col-start-2 row-start-1 min-w-0 self-start max-sm:pr-[4.25rem] sm:max-[899.98px]:pr-[4.25rem]">
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
-            Shared group
+            Shared {KIND_WORDS[group.kind].toLowerCase()}
           </p>
           <h1 className="mt-2 text-[18px] leading-6 font-bold tracking-tight text-primary max-[499.98px]:text-[14.5px] min-[1024px]:text-[26px] min-[1024px]:leading-8">
             {/* One line; a longer name slides to its end and back. */}

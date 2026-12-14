@@ -301,6 +301,9 @@ model Group {
   /// Catalogue ids a follower has seen in the creator's group, so a title the
   /// creator removes can be told from one the follower added.
   creatorTitleIds String[] @default([])
+  /// What the creator says it is, set while the group is shared: a set of
+  /// related titles (a series) or a list of picks to pass on (recommendations).
+  kind GroupKind?
   /// Shown in search and presets while shared; off leaves only the link.
   listed Boolean @default(true)
   /// Set by a moderator: kept out of search and presets.
@@ -438,4 +441,10 @@ model GroupImport {
 
   @@id([groupId, userId])
   @@index([userId])
+}
+
+/// What a shared group is: related titles, or a list of picks.
+enum GroupKind {
+  series
+  recommendations
 }

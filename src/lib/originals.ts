@@ -15,6 +15,8 @@ export interface SharedEntry {
   from?: string;
   /** The titles from search it holds. */
   titles: string[];
+  /** What the creator says it is. */
+  kind?: "series" | "recommendations";
 }
 
 /**

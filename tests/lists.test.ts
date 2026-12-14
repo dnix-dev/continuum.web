@@ -260,7 +260,7 @@ describe("group order", { skip: !local && "no local database" }, () => {
       itemIds: [found[1], found[2], found[0]],
     });
     await save(alice, { type: "setGroupRanked", groupId, ranked: true });
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
     const shared = await loadShared(token, bob);
@@ -300,7 +300,7 @@ describe("group order", { skip: !local && "no local database" }, () => {
       name: "Franchise",
       itemIds: [found[0], found[1]],
     });
-    await save(alice, { type: "shareGroup", groupId });
+    await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
     assert.equal((await loadShared(token, bob))?.ranked, false);

@@ -14,6 +14,7 @@ export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
       formerSourceToken: true,
       userId: true,
       listed: true,
+      kind: true,
       name: true,
       hiddenByModerator: true,
       shareAddedEntries: true,
@@ -62,6 +63,7 @@ export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
           held,
           linkOnly: !group.listed || Boolean(held),
           sharedAt: group.sharedAt?.getTime() ?? 0,
+          kind: group.kind ?? undefined,
           from: group.sourceToken ?? group.formerSourceToken ?? undefined,
           titles: group.memberships.flatMap(({ item }) =>
             item.catalogTitleId && !item.customTypeId

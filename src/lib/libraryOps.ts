@@ -3,6 +3,9 @@ import type { ItemSource } from "@/lib/sources";
 import type { Groups } from "@/lib/group";
 import type { Entry, MediaItem } from "@/types/media";
 
+/** What a shared group is: related titles, or a list of picks to pass on. */
+export type GroupKind = "series" | "recommendations";
+
 /** Everything the library screen needs, as loaded from the server. */
 export interface LibraryData {
   items: MediaItem[];
@@ -17,6 +20,8 @@ export interface LibraryData {
   imports: Record<string, number>;
   /** Copies still following each shared group, by group id. A number only. */
   followers: Record<string, number>;
+  /** What each shared group was said to be, by group id. For the owner. */
+  kinds: Record<string, GroupKind>;
   /** Hearts on each shared group, by group id; only those with any. */
   hearts: Record<string, number>;
   /** Imported groups whose source is still shared. */
@@ -60,6 +65,8 @@ export interface LibraryData {
       /** Hearts on the creator's group, and whether the viewer gave one. */
       hearts: number;
       hearted: boolean;
+      /** What the creator says it is. */
+      kind?: GroupKind;
     }
   >;
 }
@@ -154,7 +161,8 @@ export type LibraryOp =
   /** Moves the named titles to the front of the group, in this order. */
   | { type: "reorderGroup"; groupId: string; itemIds: string[] }
   | { type: "setGroupDescription"; groupId: string; description: string }
-  | { type: "shareGroup"; groupId: string }
+  | { type: "shareGroup"; groupId: string; kind: GroupKind }
+  | { type: "setShareKind"; groupId: string; kind: GroupKind }
   | { type: "unshareGroup"; groupId: string };
 
 export type SaveResult =

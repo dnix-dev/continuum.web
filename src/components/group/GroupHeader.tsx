@@ -1,5 +1,6 @@
 "use client";
 
+import { KIND_WORDS } from "@/lib/groupKind";
 import { cn } from "@/lib/cn";
 import { useRef, useState } from "react";
 import { relinkCreator, unlinkCreator } from "@/app/app/actions";
@@ -54,6 +55,7 @@ export function GroupHeader({
     updatable,
     relinkable,
     follows,
+    kinds,
     shares,
     followers,
     reload,
@@ -94,6 +96,9 @@ export function GroupHeader({
   // Whose group this was copied from, to name them before unlinking.
   const source = follows[id];
   const copied = !!source;
+  // What a group was said to be: the creator's word on a copy, or one's own.
+  const sharedKind =
+    (updatable.has(id) ? source?.kind : undefined) ?? kinds[id];
 
   const creatorLine = source && (
     <CreatorPill
@@ -200,7 +205,11 @@ export function GroupHeader({
           className="flex min-w-0 flex-col min-[1024px]:min-h-[76px] min-[1024px]:justify-between"
         >
           <p className="text-[10px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
-            {updatable.has(id) ? "Shared group" : "Group"}
+            {sharedKind
+              ? `Shared ${KIND_WORDS[sharedKind].toLowerCase()}`
+              : updatable.has(id)
+                ? "Shared group"
+                : "Group"}
           </p>
           <EditableTitle
             name={name}

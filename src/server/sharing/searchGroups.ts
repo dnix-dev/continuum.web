@@ -19,6 +19,8 @@ export type SharedGroupHit = {
   description?: string;
   /** Titles from search, as the shared page lists them. */
   count: number;
+  /** What the creator says it is. */
+  kind: "series" | "recommendations";
   /** How many times it has been copied: anonymous, shown as a number. */
   imports: number;
   /** How many people have hearted it: said aloud only from a few up. */
@@ -143,6 +145,7 @@ const MEMBERSHIP_SELECT = {
 type Found = {
   name: string;
   description: string | null;
+  kind: "series" | "recommendations" | null;
   shareToken: string | null;
   importCount: number;
   _count: { hearts: number };
@@ -218,6 +221,7 @@ function toHits(
         name: group.name,
         description: group.description ?? undefined,
         count: shareable.length,
+        kind: group.kind ?? "recommendations",
         imports: group.importCount,
         hearts: group._count.hearts,
         hearted: group.hearts.length > 0,

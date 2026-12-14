@@ -234,6 +234,11 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
         group.shareToken ? [[group.id, group.importCount]] : [],
       ),
     ),
+    kinds: Object.fromEntries(
+      groups.flatMap((group) =>
+        group.shareToken ? [[group.id, group.kind ?? "recommendations"]] : [],
+      ),
+    ),
     hearts: Object.fromEntries(
       groups.flatMap((group) => {
         const n = group.shareToken ? (heartCounts.get(group.id) ?? 0) : 0;

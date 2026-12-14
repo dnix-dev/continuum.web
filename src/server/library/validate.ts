@@ -31,6 +31,12 @@ function id(value: unknown): string {
   return value;
 }
 
+/** What a shared group is; anything else is refused. */
+function kind(value: unknown): "series" | "recommendations" {
+  if (value === "series" || value === "recommendations") return value;
+  throw new InvalidInput("say what kind of group this is");
+}
+
 function text(value: unknown, max: number, what: string, min = 1): string {
   check(typeof value === "string", what);
   const trimmed = value.trim();
@@ -342,6 +348,12 @@ export function parseOp(value: unknown): LibraryOp {
         on: data.on === true,
       };
     case "shareGroup":
+    case "setShareKind":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        kind: kind(data.kind),
+      };
     case "unshareGroup":
       return { type: data.type, groupId: id(data.groupId) };
     default:
