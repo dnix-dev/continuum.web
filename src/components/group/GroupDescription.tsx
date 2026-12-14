@@ -67,7 +67,8 @@ export function GroupDescription({ id }: { id: string }) {
 
   // Following the creator: their words, not to be changed here.
   if (updatable.has(id)) {
-    return text || creator ? (
+    // With no words from them, their name is shown with the group's facts.
+    return text.trim() ? (
       <DescriptionCard text={text} creator={creator} copied />
     ) : null;
   }

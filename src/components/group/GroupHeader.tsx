@@ -14,6 +14,7 @@ import { TypeChip } from "@/components/group/titleParts";
 import { CreatorPill } from "@/components/share/CreatorPill";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
+import { CopiedFrom } from "@/components/group/CopiedFrom";
 import { GroupDescription } from "@/components/group/GroupDescription";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
@@ -57,6 +58,7 @@ export function GroupHeader({
     orderDiffers,
     relinkable,
     follows,
+    descriptions,
     kinds,
     seriesOrders,
     shares,
@@ -255,6 +257,17 @@ export function GroupHeader({
           >
             {meta}
           </p>
+          {/* Following a creator who wrote nothing: there is no About card to hold
+              their name, so it goes under the facts. */}
+          {source && updatable.has(id) && !descriptions[id]?.trim() && (
+            <div className="mt-1.5 mb-2.5 @min-[481px]:mb-3.5">
+              <CopiedFrom
+                label="Created by"
+                name={source.creator}
+                picture={source.picture}
+              />
+            </div>
+          )}
         </div>
         <div
           className={cn(

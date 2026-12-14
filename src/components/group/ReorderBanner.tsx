@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, SortIcon } from "@/components/ui/icons";
+import { CheckIcon, GripIcon } from "@/components/ui/icons";
 
 /** "Order saved", for a moment after each change. */
 function SavedChip({ className, live }: { className?: string; live: boolean }) {
@@ -43,7 +43,7 @@ export function ReorderBanner({
           aria-hidden="true"
           className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-surface text-accent shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-5"
         >
-          <SortIcon />
+          <GripIcon />
         </span>
         <div className="min-w-0 flex-1 basis-40">
           <p className="text-[15px] leading-5 font-bold text-primary">

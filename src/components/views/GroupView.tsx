@@ -27,7 +27,7 @@ import { groupMembers } from "@/lib/group";
 import { statusOf } from "@/lib/status";
 import { cn } from "@/lib/cn";
 import { CountBadge } from "@/components/ui/CountBadge";
-import { SortIcon } from "@/components/ui/icons";
+import { GripIcon, SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { sortTitles, type SortOrder } from "@/lib/libraryFilter";
 import type { Entry } from "@/types/media";
@@ -289,7 +289,7 @@ export function GroupView({ id }: { id: string }) {
                   "mr-auto inline-flex h-8 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:h-9 min-[1025px]:h-10 [&_svg]:size-[18px]",
                 )}
               >
-                <SortIcon />
+                <GripIcon />
                 Reorder
               </button>
             )}
