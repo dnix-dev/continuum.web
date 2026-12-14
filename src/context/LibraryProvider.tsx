@@ -22,7 +22,12 @@ import {
 } from "@/lib/customMedia";
 import type { Groups } from "@/lib/group";
 import { newId } from "@/lib/ids";
-import type { GroupKind, LibraryData, LibraryOp } from "@/lib/libraryOps";
+import type {
+  GroupKind,
+  LibraryData,
+  LibraryOp,
+  SeriesOrder,
+} from "@/lib/libraryOps";
 import { groupsOf, inGroup, withGroups } from "@/lib/membership";
 import type {
   Entry,
@@ -126,9 +131,16 @@ interface LibraryContextValue {
   hearts: Record<string, number>;
   /** What each shared group was said to be, by group id. */
   kinds: Record<string, GroupKind>;
+  /** How each shared series is ordered, by group id. */
+  seriesOrders: Record<string, SeriesOrder>;
   /** Makes the group's link; the link shows once the server has it. */
-  shareGroup: (groupId: string, kind: GroupKind) => Promise<void>;
+  shareGroup: (
+    groupId: string,
+    kind: GroupKind,
+    order?: SeriesOrder,
+  ) => Promise<void>;
   setShareKind: (groupId: string, kind: GroupKind) => void;
+  setShareOrder: (groupId: string, order: SeriesOrder) => void;
   /** Kills the group's link; copies people made are not affected. */
   unshareGroup: (groupId: string) => void;
   setTag: (itemId: string, tag?: string) => void;
@@ -200,6 +212,7 @@ export function LibraryProvider({
   const [followers, setFollowers] = useState(initial.followers);
   const [hearts, setHearts] = useState(initial.hearts);
   const [kinds, setKinds] = useState(initial.kinds);
+  const [seriesOrders, setSeriesOrders] = useState(initial.seriesOrders);
   const [dismissedSuggestions, setDismissed] = useState(
     () => new Set(initial.dismissed),
   );
@@ -213,6 +226,7 @@ export function LibraryProvider({
     setShares(data.shares);
     setImports(data.imports);
     setKinds(data.kinds);
+    setSeriesOrders(data.seriesOrders);
     setUpdatable(new Set(data.updatable));
     setFollows(data.follows);
     setUnlisted(data.unlisted);
@@ -680,9 +694,13 @@ export function LibraryProvider({
     send({ type: "removeFromGroup", groupId, itemIds });
   };
 
-  const shareGroup = async (groupId: string, kind: GroupKind) => {
+  const shareGroup = async (
+    groupId: string,
+    kind: GroupKind,
+    order?: SeriesOrder,
+  ) => {
     if (readOnly) return;
-    const outcome = await save({ type: "shareGroup", groupId, kind });
+    const outcome = await save({ type: "shareGroup", groupId, kind, order });
     if (outcome.ok && outcome.shareToken) {
       const token = outcome.shareToken;
       // As the server makes a new link: link only, typed entries included.
@@ -690,11 +708,28 @@ export function LibraryProvider({
       setSharingEntries((current) => new Set(current).add(groupId));
       setShares((current) => ({ ...current, [groupId]: token }));
       setKinds((current) => ({ ...current, [groupId]: kind }));
+      if (kind === "series") {
+        setSeriesOrders((current) => ({
+          ...current,
+          [groupId]: order ?? "custom",
+        }));
+      }
     }
+  };
+
+  const setShareOrder = (groupId: string, order: SeriesOrder) => {
+    setSeriesOrders((current) => ({ ...current, [groupId]: order }));
+    send({ type: "setShareOrder", groupId, order });
   };
 
   const setShareKind = (groupId: string, kind: GroupKind) => {
     setKinds((current) => ({ ...current, [groupId]: kind }));
+    setSeriesOrders((current) => {
+      const next = { ...current };
+      if (kind === "series") next[groupId] = next[groupId] ?? "custom";
+      else delete next[groupId];
+      return next;
+    });
     send({ type: "setShareKind", groupId, kind });
   };
 
@@ -705,6 +740,11 @@ export function LibraryProvider({
       return next;
     });
     setKinds((current) => {
+      const next = { ...current };
+      delete next[groupId];
+      return next;
+    });
+    setSeriesOrders((current) => {
       const next = { ...current };
       delete next[groupId];
       return next;
@@ -815,6 +855,7 @@ export function LibraryProvider({
         shares,
         imports,
         kinds,
+        seriesOrders,
         updatable,
         follows,
         unlisted,
@@ -833,6 +874,7 @@ export function LibraryProvider({
         hearts,
         shareGroup,
         setShareKind,
+        setShareOrder,
         unshareGroup,
         setTag,
         dismissedSuggestions,

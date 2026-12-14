@@ -6,8 +6,8 @@ import {
 } from "@/components/ui/icons";
 import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { cn } from "@/lib/cn";
-import { KIND_WORDS } from "@/lib/groupKind";
-import type { GroupKind } from "@/lib/libraryOps";
+import { KIND_WORDS, ORDER_WORDS } from "@/lib/groupKind";
+import type { GroupKind, SeriesOrder } from "@/lib/libraryOps";
 import { heartsShown } from "@/lib/hearts";
 import { kindsLine } from "@/lib/kindsLine";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
@@ -147,10 +147,11 @@ function Imports({ children }: { children: React.ReactNode }) {
 }
 
 /** Series or Recommendations, over the name. */
-function KindLabel({ kind }: { kind: GroupKind }) {
+function KindLabel({ kind, order }: { kind: GroupKind; order?: SeriesOrder }) {
   return (
     <p className="mb-0.5 text-[10.5px] leading-3 font-bold tracking-[0.06em] text-accent uppercase max-[459.98px]:text-[10px]">
       {KIND_WORDS[kind]}
+      {kind === "series" && order && ` · ${ORDER_WORDS[order]}`}
     </p>
   );
 }
@@ -194,7 +195,7 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
         <CoverHearts count={group.hearts} />
       </div>
       <div className="flex flex-1 flex-col px-1 pt-3 pb-1 max-[619.98px]:px-0.5 max-[619.98px]:pt-2 max-[619.98px]:pb-0">
-        <KindLabel kind={group.kind} />
+        <KindLabel kind={group.kind} order={group.seriesOrder} />
         <Title
           group={group}
           className="text-[16px] max-[619.98px]:text-[14.5px]"
@@ -258,7 +259,7 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         <CoverHearts count={group.hearts} small />
       </div>
       <div className="min-w-0 flex-1 max-[720px]:basis-[150px]">
-        <KindLabel kind={group.kind} />
+        <KindLabel kind={group.kind} order={group.seriesOrder} />
         <Title group={group} className="text-[15.5px]" />
         {group.description && (
           <p className="mt-0.5 line-clamp-1 text-[13px] break-words text-secondary">

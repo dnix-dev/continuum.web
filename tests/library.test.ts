@@ -617,6 +617,82 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.equal((await load(alice)).kinds[groupId], undefined);
   });
 
+  test("a series is ordered by release, timeline or its own order", async () => {
+    const groupId = `so-${run}`;
+    await save(alice, {
+      type: "createGroup",
+      groupId,
+      name: "Franchise",
+      itemIds: [show, searchTitle],
+    });
+    // The one added first is the newer one.
+    await db.libraryItem.update({ where: { id: show }, data: { year: 2010 } });
+    await db.libraryItem.update({
+      where: { id: searchTitle },
+      data: { year: 1999 },
+    });
+    const placed = async () =>
+      (
+        await db.groupMembership.findMany({
+          where: { groupId },
+          orderBy: { position: { sort: "asc", nulls: "last" } },
+          select: { itemId: true, position: true },
+        })
+      ).map((row) => row.itemId);
+    const row = () => db.group.findUniqueOrThrow({ where: { id: groupId } });
+
+    // Only a series is ordered; a refused word changes nothing.
+    await assert.rejects(async () =>
+      save(alice, {
+        type: "setShareOrder",
+        groupId,
+        order: "random",
+      } as unknown as LibraryOp),
+    );
+
+    // By release: put in year order when it is shared.
+    await save(alice, {
+      type: "shareGroup",
+      groupId,
+      kind: "series",
+      order: "release",
+    });
+    assert.equal((await row()).seriesOrder, "release");
+    assert.deepEqual(await placed(), [searchTitle, show]);
+    assert.equal((await load(alice)).seriesOrders[groupId], "release");
+
+    // Their own order: nothing is moved; the order is only said.
+    await save(alice, {
+      type: "reorderGroup",
+      groupId,
+      itemIds: [show, searchTitle],
+    });
+    await save(alice, { type: "setShareOrder", groupId, order: "timeline" });
+    assert.equal((await row()).seriesOrder, "timeline");
+    assert.deepEqual(await placed(), [show, searchTitle]);
+
+    // Back to release sorts again; only the owner can say it.
+    await assert.rejects(
+      save(bob, { type: "setShareOrder", groupId, order: "release" }),
+    );
+    await save(alice, { type: "setShareOrder", groupId, order: "release" });
+    assert.deepEqual(await placed(), [searchTitle, show]);
+
+    // A group of picks has no order, and stopping clears it.
+    await save(alice, {
+      type: "setShareKind",
+      groupId,
+      kind: "recommendations",
+    });
+    assert.equal((await row()).seriesOrder, null);
+    await save(alice, { type: "setShareOrder", groupId, order: "release" });
+    assert.equal((await row()).seriesOrder, null);
+    await save(alice, { type: "setShareKind", groupId, kind: "series" });
+    assert.equal((await row()).seriesOrder, "custom");
+    await save(alice, { type: "unshareGroup", groupId });
+    assert.equal((await row()).seriesOrder, null);
+  });
+
   test("sharing a group gives a link; stopping kills it and keeps the titles", async () => {
     const groupId = `sg-${run}`;
     await save(alice, {

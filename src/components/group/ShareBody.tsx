@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { UnlistedNote } from "@/components/group/UnlistedNote";
 import { Switch } from "@/components/ui/Switch";
-import type { GroupKind, LibraryData } from "@/lib/libraryOps";
+import type { GroupKind, LibraryData, SeriesOrder } from "@/lib/libraryOps";
 import { useEffect, useId, useState, type RefObject } from "react";
 import {
   CheckIcon,
@@ -58,6 +58,10 @@ export function ShareBody({
   first,
   kind,
   onKind,
+  order,
+  onOrder,
+  ranked,
+  onRanked,
   onCreate,
   onStop,
 }: {
@@ -89,12 +93,21 @@ export function ShareBody({
   /** What the shared group was said to be. */
   kind?: GroupKind;
   onKind: (kind: GroupKind) => void;
-  onCreate: (kind: GroupKind) => Promise<void>;
+  /** How a shared series is ordered. */
+  order?: SeriesOrder;
+  onOrder: (order: SeriesOrder) => void;
+  /** Whether the titles are drawn with rank numbers. */
+  ranked: boolean;
+  onRanked: (on: boolean) => void;
+  onCreate: (kind: GroupKind, order?: SeriesOrder) => Promise<void>;
   onStop: () => void;
 }) {
   const [creating, setCreating] = useState(false);
   // Said before the link is made: there is no default.
   const [chosen, setChosen] = useState<GroupKind | undefined>();
+  // A series is put in release order unless the creator says otherwise.
+  const [chosenOrder, setChosenOrder] = useState<SeriesOrder>("release");
+  const rankedId = useId();
   const [copied, setCopied] = useState(false);
   const entriesId = useId();
   const findableId = useId();
@@ -118,7 +131,7 @@ export function ShareBody({
   const create = async () => {
     if (!chosen) return;
     setCreating(true);
-    await onCreate(chosen);
+    await onCreate(chosen, chosen === "series" ? chosenOrder : undefined);
     setCreating(false);
   };
 
@@ -169,6 +182,9 @@ export function ShareBody({
           sheet={sheet}
           first={first as RefObject<HTMLButtonElement>}
         />
+        {chosen === "series" && (
+          <OrderChoice value={chosenOrder} onChange={setChosenOrder} />
+        )}
         <button
           type="button"
           onClick={create}
@@ -234,6 +250,27 @@ export function ShareBody({
       </span>
       <StatTiles imports={imports} followers={followers} hearts={hearts} />
       <KindSwitch value={kind ?? "recommendations"} onChange={onKind} />
+      {kind === "series" ? (
+        <OrderChoice value={order ?? "custom"} onChange={onOrder} />
+      ) : (
+        <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p id={rankedId} className="text-[13px] font-semibold text-primary">
+              Show rank numbers
+            </p>
+            <p className="mt-0.5 text-[12px] leading-snug text-muted">
+              {ranked
+                ? "A ranking, like a top 10: people who add it get the numbers."
+                : "Loose picks: people who add it get no numbers."}
+            </p>
+          </div>
+          <Switch
+            checked={ranked}
+            onCheckedChange={onRanked}
+            aria-labelledby={rankedId}
+          />
+        </div>
+      )}
       <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
         <div className="min-w-0 flex-1">
           <p id={findableId} className="text-[13px] font-semibold text-primary">
@@ -418,6 +455,72 @@ function KindSwitch({
       </div>
       <p className="mt-1.5 text-[12px] leading-snug text-muted">
         {KINDS.find((option) => option.value === value)?.hint}
+      </p>
+    </div>
+  );
+}
+
+const ORDERS: { value: SeriesOrder; label: string; hint: string }[] = [
+  {
+    value: "release",
+    label: "Release order",
+    hint: "Sorted by year now. Titles added later go at the end.",
+  },
+  {
+    value: "timeline",
+    label: "Timeline order",
+    hint: "The story’s own order. You arrange it with Reorder.",
+  },
+  {
+    value: "custom",
+    label: "My own order",
+    hint: "Keep the order the group has now.",
+  },
+];
+
+/** A series: how its titles are ordered, said to the people who add it. */
+function OrderChoice({
+  value,
+  onChange,
+}: {
+  value: SeriesOrder;
+  onChange: (order: SeriesOrder) => void;
+}) {
+  const label = useId();
+  return (
+    <div className="mt-3 rounded-[12px] bg-hover px-3 py-2.5">
+      <p id={label} className="text-[13px] font-semibold text-primary">
+        How is it ordered?
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby={label}
+        className="mt-1.5 grid grid-cols-3 gap-1 rounded-[10px] bg-surface p-1"
+      >
+        {ORDERS.map((option) => {
+          const on = value === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => !on && onChange(option.value)}
+              className={cn(
+                ring,
+                "min-h-9 rounded-[8px] px-1 text-[12px] leading-tight font-semibold transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
+                on
+                  ? "bg-accent text-on-accent"
+                  : "text-secondary hover:bg-hover hover:text-primary",
+              )}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-1.5 text-[12px] leading-snug text-muted">
+        {ORDERS.find((option) => option.value === value)?.hint}
       </p>
     </div>
   );

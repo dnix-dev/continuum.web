@@ -37,6 +37,14 @@ function kind(value: unknown): "series" | "recommendations" {
   throw new InvalidInput("say what kind of group this is");
 }
 
+/** How a series is ordered; anything else is refused. */
+function seriesOrder(value: unknown): "release" | "timeline" | "custom" {
+  if (value === "release" || value === "timeline" || value === "custom") {
+    return value;
+  }
+  throw new InvalidInput("say how this series is ordered");
+}
+
 function text(value: unknown, max: number, what: string, min = 1): string {
   check(typeof value === "string", what);
   const trimmed = value.trim();
@@ -348,11 +356,23 @@ export function parseOp(value: unknown): LibraryOp {
         on: data.on === true,
       };
     case "shareGroup":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        kind: kind(data.kind),
+        ...(data.order === undefined ? {} : { order: seriesOrder(data.order) }),
+      };
     case "setShareKind":
       return {
         type: data.type,
         groupId: id(data.groupId),
         kind: kind(data.kind),
+      };
+    case "setShareOrder":
+      return {
+        type: data.type,
+        groupId: id(data.groupId),
+        order: seriesOrder(data.order),
       };
     case "unshareGroup":
       return { type: data.type, groupId: id(data.groupId) };

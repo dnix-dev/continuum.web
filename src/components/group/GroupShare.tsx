@@ -51,6 +51,10 @@ export function GroupShare({
     hearts,
     shareGroup,
     setShareKind,
+    setShareOrder,
+    setGroupRanked,
+    orders,
+    seriesOrders,
     kinds,
     unshareGroup,
     reload,
@@ -123,7 +127,18 @@ export function GroupShare({
       first={first}
       kind={kinds[groupId]}
       onKind={(kind) => setShareKind(groupId, kind)}
-      onCreate={(kind) => shareGroup(groupId, kind)}
+      order={seriesOrders[groupId]}
+      onOrder={(order) => {
+        setShareOrder(groupId, order);
+        // By release it sorts the list: the library asks for it again.
+        if (order === "release") window.setTimeout(() => void reload(), 600);
+      }}
+      ranked={orders[groupId]?.ranked ?? false}
+      onRanked={(on) => setGroupRanked(groupId, on)}
+      onCreate={async (kind, order) => {
+        await shareGroup(groupId, kind, order);
+        if (order === "release") await reload();
+      }}
       onStop={() => {
         setOpen(false);
         setStopping(true);

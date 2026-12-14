@@ -6,6 +6,9 @@ import type { Entry, MediaItem } from "@/types/media";
 /** What a shared group is: related titles, or a list of picks to pass on. */
 export type GroupKind = "series" | "recommendations";
 
+/** How a shared series is ordered: by release, by story timeline, or free. */
+export type SeriesOrder = "release" | "timeline" | "custom";
+
 /** Everything the library screen needs, as loaded from the server. */
 export interface LibraryData {
   items: MediaItem[];
@@ -22,6 +25,8 @@ export interface LibraryData {
   followers: Record<string, number>;
   /** What each shared group was said to be, by group id. For the owner. */
   kinds: Record<string, GroupKind>;
+  /** How each shared series is ordered, by group id. For the owner. */
+  seriesOrders: Record<string, SeriesOrder>;
   /** Hearts on each shared group, by group id; only those with any. */
   hearts: Record<string, number>;
   /** Imported groups whose source is still shared. */
@@ -161,8 +166,14 @@ export type LibraryOp =
   /** Moves the named titles to the front of the group, in this order. */
   | { type: "reorderGroup"; groupId: string; itemIds: string[] }
   | { type: "setGroupDescription"; groupId: string; description: string }
-  | { type: "shareGroup"; groupId: string; kind: GroupKind }
+  | {
+      type: "shareGroup";
+      groupId: string;
+      kind: GroupKind;
+      order?: SeriesOrder;
+    }
   | { type: "setShareKind"; groupId: string; kind: GroupKind }
+  | { type: "setShareOrder"; groupId: string; order: SeriesOrder }
   | { type: "unshareGroup"; groupId: string };
 
 export type SaveResult =

@@ -22,7 +22,7 @@ import {
   type Tx,
 } from "./context";
 import type { EntryOp } from "./entryOps";
-import { addMembers, membersOf, placeAll } from "./listOps";
+import { addMembers, membersOf, placeAll, placeByRelease } from "./listOps";
 import {
   ITEM_INCLUDE,
   rowsOf,
@@ -316,8 +316,25 @@ export async function applyTitleOp(
       if (!group.shareToken) return;
       await tx.group.update({
         where: { id: op.groupId },
-        data: { kind: op.kind },
+        data: {
+          kind: op.kind,
+          // Only a series has an order; one that becomes a series keeps its own.
+          seriesOrder:
+            op.kind === "series" ? (group.seriesOrder ?? "custom") : null,
+        },
       });
+      return;
+    }
+
+    case "setShareOrder": {
+      const group = await ownGroup(tx, userId, op.groupId);
+      if (!group.shareToken || group.kind !== "series") return;
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { seriesOrder: op.order },
+      });
+      // By release: the list is put in year order now.
+      if (op.order === "release") await placeByRelease(tx, op.groupId);
       return;
     }
 
@@ -341,8 +358,12 @@ export async function applyTitleOp(
           listed: false,
           shareAddedEntries: true,
           kind: op.kind,
+          seriesOrder: op.kind === "series" ? (op.order ?? "custom") : null,
         },
       });
+      if (op.kind === "series" && op.order === "release") {
+        await placeByRelease(tx, op.groupId);
+      }
       return;
     }
 
@@ -358,6 +379,7 @@ export async function applyTitleOp(
           shareAddedEntries: false,
           listed: true,
           kind: null,
+          seriesOrder: null,
         },
       });
       return;

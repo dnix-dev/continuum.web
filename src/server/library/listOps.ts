@@ -18,6 +18,35 @@ export async function membersOf(tx: Tx, groupId: string): Promise<Placed[]> {
   return inListOrder(rows);
 }
 
+/**
+ * Puts a group's titles in release order: by year, the ones with no year at
+ * the end, and titles of one year as they were.
+ */
+export async function placeByRelease(tx: Tx, groupId: string) {
+  const members = await membersOf(tx, groupId);
+  if (members.length < 2) return;
+  const years = await tx.libraryItem.findMany({
+    where: { id: { in: members.map((member) => member.itemId) } },
+    select: { id: true, year: true, catalogTitle: { select: { year: true } } },
+  });
+  // A title from search keeps its year with the catalogue; a typed one, itself.
+  const yearOf = new Map(
+    years.map((row) => [row.id, row.year ?? row.catalogTitle?.year ?? null]),
+  );
+  const sorted = members
+    .map((member, index) => ({ id: member.itemId, index }))
+    .sort((a, b) => {
+      const x = yearOf.get(a.id) ?? Infinity;
+      const y = yearOf.get(b.id) ?? Infinity;
+      return x === y ? a.index - b.index : x - y;
+    });
+  await placeAll(
+    tx,
+    groupId,
+    sorted.map((member) => member.id),
+  );
+}
+
 /** Gives the titles places 1, 2, 3... in the order given. */
 export async function placeAll(tx: Tx, groupId: string, itemIds: string[]) {
   if (!itemIds.length) return;

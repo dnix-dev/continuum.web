@@ -304,6 +304,9 @@ model Group {
   /// What the creator says it is, set while the group is shared: a set of
   /// related titles (a series) or a list of picks to pass on (recommendations).
   kind GroupKind?
+  /// How a series is ordered: by release year, by its story timeline (arranged
+  /// by the creator), or as the creator likes. Set only for a shared series.
+  seriesOrder SeriesOrder?
   /// Shown in search and presets while shared; off leaves only the link.
   listed Boolean @default(true)
   /// Set by a moderator: kept out of search and presets.
@@ -441,6 +444,13 @@ model GroupImport {
 
   @@id([groupId, userId])
   @@index([userId])
+}
+
+/// How a shared series is put in order.
+enum SeriesOrder {
+  release
+  timeline
+  custom
 }
 
 /// What a shared group is: related titles, or a list of picks.

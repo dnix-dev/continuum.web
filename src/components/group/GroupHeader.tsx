@@ -1,6 +1,6 @@
 "use client";
 
-import { KIND_WORDS } from "@/lib/groupKind";
+import { KIND_WORDS, ORDER_WORDS } from "@/lib/groupKind";
 import { cn } from "@/lib/cn";
 import { useRef, useState } from "react";
 import { relinkCreator, unlinkCreator } from "@/app/app/actions";
@@ -56,6 +56,7 @@ export function GroupHeader({
     relinkable,
     follows,
     kinds,
+    seriesOrders,
     shares,
     followers,
     reload,
@@ -206,7 +207,11 @@ export function GroupHeader({
         >
           <p className="text-[10px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             {sharedKind
-              ? `Shared ${KIND_WORDS[sharedKind].toLowerCase()}`
+              ? `Shared ${KIND_WORDS[sharedKind].toLowerCase()}${
+                  sharedKind === "series" && seriesOrders[id]
+                    ? ` · ${ORDER_WORDS[seriesOrders[id]]}`
+                    : ""
+                }`
               : updatable.has(id)
                 ? "Shared group"
                 : "Group"}

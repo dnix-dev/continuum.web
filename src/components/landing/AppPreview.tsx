@@ -47,6 +47,7 @@ export function AppPreview({ titles }: { titles: TrendingTitle[] }) {
             dismissed: [],
             shares: {},
             kinds: {},
+            seriesOrders: {},
             imports: {},
             updatable: [],
             follows: {},
