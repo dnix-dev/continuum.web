@@ -124,5 +124,64 @@ describe(
       });
       assert.notEqual(await updates.sourceProbe(bob, copyId), before_);
     });
+
+    test("an episode the creator took out is told, and the follower chooses", async () => {
+      const add = async (n: number) =>
+        save(alice, {
+          type: "addEntry",
+          itemId: item,
+          entryId: `again-${n}-${run}`,
+          season: 1,
+          number: n,
+          title: `Episode ${n}`,
+        });
+      await add(5);
+      await add(6);
+      assert.ok((await updates.addSourceTitles(bob, copyId)).ok);
+      const mineRows = () =>
+        db.userEntry.findMany({
+          where: { item: { userId: bob }, fromCreator: true },
+        });
+      assert.equal((await mineRows()).length, 2, "copied entries are marked");
+      // Nothing was removed yet.
+      let found = await updates.sourceUpdates(bob, copyId);
+      assert.ok(found.ok);
+      assert.equal(found.removedEntries.length, 0);
+
+      await save(alice, {
+        type: "removeEntry",
+        itemId: item,
+        entryId: `again-5-${run}`,
+      });
+      found = await updates.sourceUpdates(bob, copyId);
+      assert.ok(found.ok);
+      assert.equal(found.removedEntries.length, 1);
+      assert.equal(found.removedEntries[0].count, 1);
+      assert.match(found.removedEntries[0].label, /5/);
+      assert.equal((await updates.changeNotice(bob, copyId)).kind, "updates");
+
+      // Keeping makes it the follower's own: no longer told.
+      await updates.settleRemovedEntries(bob, copyId, true);
+      found = await updates.sourceUpdates(bob, copyId);
+      assert.ok(found.ok);
+      assert.equal(found.removedEntries.length, 0);
+      assert.equal((await mineRows()).length, 1);
+
+      // Removing deletes the copy.
+      await save(alice, {
+        type: "removeEntry",
+        itemId: item,
+        entryId: `again-6-${run}`,
+      });
+      await updates.settleRemovedEntries(bob, copyId, false);
+      assert.equal((await mineRows()).length, 0);
+      const numbers = (
+        await db.userEntry.findMany({
+          where: { item: { userId: bob }, catalogEntryId: null },
+          select: { number: true },
+        })
+      ).map((row) => Number(row.number));
+      assert.deepEqual(numbers.sort(), [5]);
+    });
   },
 );

@@ -35,6 +35,15 @@ export type SourceUpdates =
         label: string;
         count: number;
       }[];
+      /** Copied from the creator, who has since taken them out: the viewer decides. */
+      removedEntries: {
+        itemId: string;
+        name: string;
+        /** "chapter", "episode" or "film". */
+        noun: string;
+        label: string;
+        count: number;
+      }[];
     }
   | { ok: false; reason: "gone" }
   /** Asked too often; `wait` is the seconds until it may be asked again. */

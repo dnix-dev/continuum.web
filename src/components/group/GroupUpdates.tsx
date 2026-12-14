@@ -8,6 +8,7 @@ import {
   addNewTitles,
   applyCreatorOrder,
   checkNewTitles,
+  settleRemovedEntryRows,
   settleRemovedTitles,
 } from "@/app/app/actions";
 import { announceChanges, probeSource } from "@/app/app/actions";
@@ -283,6 +284,7 @@ export function GroupUpdates({
       result.titles.length === 0 &&
       result.entries.length === 0 &&
       result.removed.length === 0 &&
+      result.removedEntries.length === 0 &&
       result.dropped.length === 0 &&
       !result.orderChanged &&
       result.extra.length === 0
@@ -342,6 +344,7 @@ export function GroupUpdates({
         !result.entries.length &&
         !result.dropped.length &&
         !result.removed.length &&
+        !result.removedEntries.length &&
         !result.extra.length &&
         !result.orderChanged
       ) {
@@ -376,6 +379,7 @@ export function GroupUpdates({
         !result.entries.length &&
         !result.dropped.length &&
         !result.removed.length &&
+        !result.removedEntries.length &&
         !result.extra.length &&
         !result.orderChanged
       ) {
@@ -401,6 +405,33 @@ export function GroupUpdates({
         !result.titles.length &&
         !result.entries.length &&
         !result.dropped.length &&
+        !result.removedEntries.length &&
+        !result.orderChanged
+      ) {
+        setOpen(false);
+      }
+    } catch {
+      setFound({ ok: false, reason: "failed" });
+    }
+    await reload();
+    setAdding(false);
+  };
+
+  // Keep the entries the creator took out, or delete them from the titles.
+  const settleEntries = async (keep: boolean) => {
+    setAdding(true);
+    try {
+      await settleRemovedEntryRows(groupId, keep);
+      const result = await checkNewTitles(groupId);
+      setFound(result);
+      if (
+        result.ok &&
+        !result.titles.length &&
+        !result.entries.length &&
+        !result.dropped.length &&
+        !result.removed.length &&
+        !result.removedEntries.length &&
+        !result.extra.length &&
         !result.orderChanged
       ) {
         setOpen(false);
@@ -425,6 +456,7 @@ export function GroupUpdates({
     if (
       !what &&
       !removed.length &&
+      !goneEntries.length &&
       !dropped.length &&
       !orderChanged &&
       !left.length
@@ -439,6 +471,7 @@ export function GroupUpdates({
   };
 
   const removed = found?.ok ? found.removed : [];
+  const goneEntries = found?.ok ? found.removedEntries : [];
   const dropped = found?.ok ? found.dropped : [];
   const orderChanged = found?.ok ? found.orderChanged : false;
   const titles = found?.ok ? found.titles : [];
@@ -541,7 +574,11 @@ export function GroupUpdates({
             <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
               <CreatorPill label="Created by" sharer={found.creator} />
               {/* One switch for the creator's rows and the viewer's own. */}
-              {rows.length + extra.length + removed.length + dropped.length >
+              {rows.length +
+                extra.length +
+                removed.length +
+                goneEntries.length +
+                dropped.length >
                 0 && (
                 <ViewToggle
                   size="sm"
@@ -555,7 +592,11 @@ export function GroupUpdates({
           )}
           {found?.ok &&
             (orderChanged ||
-              rows.length + removed.length + dropped.length + extra.length >
+              rows.length +
+                removed.length +
+                goneEntries.length +
+                dropped.length +
+                extra.length >
                 0) && (
               <div className="mb-3.5 flex flex-wrap gap-2">
                 {orderChanged && (
@@ -568,6 +609,12 @@ export function GroupUpdates({
                   <SummaryChip
                     count={removed.length}
                     label="removed by creator"
+                  />
+                )}
+                {goneEntries.length > 0 && (
+                  <SummaryChip
+                    count={goneEntries.reduce((n, one) => n + one.count, 0)}
+                    label="entries removed by creator"
                   />
                 )}
                 {dropped.length > 0 && (
@@ -586,7 +633,9 @@ export function GroupUpdates({
                   ? "The creator has stopped sharing this group."
                   : "That didn’t work. Please try again."
                 : !what
-                  ? "The group’s creator hasn’t added anything new."
+                  ? removed.length + goneEntries.length > 0
+                    ? "The group’s creator has taken things out."
+                    : "The group’s creator hasn’t added anything new."
                   : `The group’s creator has ${what} you don’t have.`}
           </p>
           <div className="mt-3 flex flex-col gap-3.5 empty:hidden">
@@ -795,6 +844,56 @@ export function GroupUpdates({
                             detail={rest.join(" · ")}
                           />
                         )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </UpdatesSection>
+            )}
+            {goneEntries.length > 0 && (
+              <UpdatesSection
+                tone="neutral"
+                icon={<MinusCircleIcon />}
+                title="Entries removed by the creator"
+                count={goneEntries.length}
+                help="They took these chapters, episodes or films out of their titles. They’re still in yours, with your progress. Remove them only if you don’t need them."
+                action={
+                  <>
+                    <Button
+                      variant="soft"
+                      className={cn(
+                        TINT_BUTTON,
+                        "bg-(--soft) text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] hover:bg-(--soft2)",
+                      )}
+                      disabled={adding}
+                      onClick={() => settleEntries(true)}
+                    >
+                      <CheckIcon />
+                      Keep
+                    </Button>
+                    <Button
+                      variant="soft"
+                      className={cn(TINT_BUTTON, DANGER_TINT)}
+                      disabled={adding}
+                      onClick={() => settleEntries(false)}
+                    >
+                      <TrashIcon />
+                      Remove them
+                    </Button>
+                  </>
+                }
+              >
+                <ul className="flex flex-col gap-2">
+                  {goneEntries.map((one) => {
+                    const item = library.find((it) => it.id === one.itemId);
+                    return (
+                      <li key={one.itemId} className="min-w-0">
+                        <UpdateRow
+                          name={one.name}
+                          posterUrl={item?.posterUrl}
+                          chip={`${one.count} ${one.noun}${one.count === 1 ? "" : "s"}`}
+                          detail={one.label}
+                        />
                       </li>
                     );
                   })}

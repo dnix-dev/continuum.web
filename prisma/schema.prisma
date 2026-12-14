@@ -266,6 +266,8 @@ model UserEntry {
   releaseDate DateTime? @db.Date
   /// When the user added a film to a collection; empty for what was there from the start.
   addedAt     DateTime?
+  /// Copied from the creator of a shared group the user follows, so the creator taking it out can be told.
+  fromCreator Boolean   @default(false)
 
   item         LibraryItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
   catalogEntry CatalogEntry? @relation(fields: [catalogEntryId], references: [id], onDelete: SetNull)

@@ -139,6 +139,99 @@ async function addedFilms(
   });
 }
 
+/**
+ * The chapters, episodes and films the viewer copied from the creator that the
+ * creator has since taken out of a title they still share. Only entries copied
+ * by the check are told: the viewer's own typing never is.
+ */
+async function removedEntries(
+  mine: {
+    memberships: { item: { id: string; catalogTitleId: string | null } }[];
+  },
+  source: { memberships: { item: Parameters<typeof rowsOf>[0] }[] },
+  names: Map<string, string>,
+) {
+  const theirs = new Map(
+    source.memberships.flatMap(({ item }) =>
+      item.catalogTitleId && !item.customTypeId
+        ? [[item.catalogTitleId, item] as const]
+        : [],
+    ),
+  );
+  const own = mine.memberships.flatMap(({ item }) =>
+    item.catalogTitleId && theirs.has(item.catalogTitleId)
+      ? [{ id: item.id, catalogTitleId: item.catalogTitleId }]
+      : [],
+  );
+  if (!own.length) return [];
+  const copied = await db.userEntry.findMany({
+    where: {
+      itemId: { in: own.map((item) => item.id) },
+      fromCreator: true,
+      hidden: false,
+    },
+    select: {
+      id: true,
+      itemId: true,
+      season: true,
+      number: true,
+      title: true,
+      tmdbId: true,
+    },
+  });
+  const gone = copied.flatMap((row) => {
+    const own_ = own.find((item) => item.id === row.itemId);
+    const item = own_ && theirs.get(own_.catalogTitleId);
+    if (!item) return [];
+    const kept = item.entries.filter(
+      (entry) => !entry.catalogEntryId && !entry.hidden,
+    );
+    const film = isMovieType(typeOf(item));
+    const still = film
+      ? kept.some(
+          (entry) =>
+            (row.tmdbId && entry.tmdbId === row.tmdbId) ||
+            (entry.title ?? "").trim().toLowerCase() ===
+              (row.title ?? "").trim().toLowerCase(),
+        )
+      : kept.some(
+          (entry) =>
+            (entry.season ?? null) === (row.season ?? null) &&
+            Number(entry.number) === Number(row.number),
+        );
+    return still ? [] : [{ row, film, type: typeOf(item) }];
+  });
+  const byItem = Map.groupBy(gone, ({ row }) => row.itemId);
+  return [...byItem].map(([itemId, list]) => {
+    const film = list[0].film;
+    const noun = film ? "film" : entryNoun(list[0].type);
+    return {
+      itemId,
+      name: names.get(itemId) ?? "Untitled",
+      noun,
+      label: film
+        ? list.map(({ row }) => row.title ?? "A film").join(", ")
+        : entryRanges(
+            noun,
+            list.map(({ row }) => ({
+              season: row.season ?? undefined,
+              number: Number(row.number),
+              title: row.title ?? "",
+            })),
+          ),
+      count: list.length,
+      entryIds: list.map(({ row }) => row.id),
+    };
+  });
+}
+
+/** Notes that an entry came from the creator, so their removing it is told. */
+const markCopied = (entryId: string) =>
+  db.userEntry.updateMany({
+    where: { id: entryId },
+    data: { fromCreator: true },
+  });
+
 /** What the source has that this group of the viewer's does not. */
 async function missing(userId: string, groupId: string) {
   const mine = await db.group.findFirst({
@@ -234,6 +327,13 @@ async function missing(userId: string, groupId: string) {
       ? []
       : [{ itemId: item.id, name: nameOf(item) }],
   );
+  const goneEntries = source.shareAddedEntries
+    ? await removedEntries(
+        mine,
+        source,
+        new Map(mine.memberships.map(({ item }) => [item.id, nameOf(item)])),
+      )
+    : [];
   const entries = source.shareAddedEntries
     ? await typedEntries(userId, source.memberships, mine.sourceToken)
     : [];
@@ -269,6 +369,7 @@ async function missing(userId: string, groupId: string) {
     removed,
     entries,
     films,
+    goneEntries,
     orderChanged,
     theirOrder,
     creatorOrder,
@@ -309,6 +410,15 @@ export async function sourceUpdates(
         count: films.length,
       })),
     ],
+    removedEntries: found.goneEntries.map(
+      ({ itemId, name, noun, label, count }) => ({
+        itemId,
+        name,
+        noun,
+        label,
+        count,
+      }),
+    ),
     orderChanged: found.orderChanged,
     titles: [...found.titles].map(listed),
     dropped: [...found.dropped].map(listed),
@@ -405,15 +515,12 @@ export async function addSourceTitles(
       });
       if (!item) continue;
       for (const film of films) {
+        const entryId = randomUUID();
         await applyOp(
           userId,
-          parseOp({
-            type: "addMovie",
-            itemId: item.id,
-            entryId: randomUUID(),
-            ...film,
-          }),
+          parseOp({ type: "addMovie", itemId: item.id, entryId, ...film }),
         );
+        await markCopied(entryId);
       }
     }
     for (const { catalogId, entries } of typed) {
@@ -423,15 +530,12 @@ export async function addSourceTitles(
       });
       if (!item) continue;
       for (const entry of entries) {
+        const entryId = randomUUID();
         await applyOp(
           userId,
-          parseOp({
-            type: "addEntry",
-            itemId: item.id,
-            entryId: randomUUID(),
-            ...entry,
-          }),
+          parseOp({ type: "addEntry", itemId: item.id, entryId, ...entry }),
         );
+        await markCopied(entryId);
       }
     }
     return { ok: true };
@@ -478,6 +582,43 @@ export async function settleRemoved(
       creatorTitleIds: group.creatorTitleIds.filter((id) => !kept.has(id)),
     },
   });
+}
+
+/**
+ * What to do with the chapters, episodes and films the creator took out: keep
+ * them as the viewer's own from now on, or delete them from the viewer's titles.
+ */
+export async function settleRemovedEntries(
+  userId: string,
+  groupId: string,
+  keep: boolean,
+) {
+  const found = await missing(userId, groupId);
+  if (!found?.goneEntries.length) return;
+  const ids = found.goneEntries.flatMap((one) => one.entryIds);
+  if (keep) {
+    await db.userEntry.updateMany({
+      where: { id: { in: ids }, item: { userId } },
+      data: { fromCreator: false },
+    });
+    return;
+  }
+  for (const { itemId, entryIds } of found.goneEntries) {
+    for (const entryId of entryIds) {
+      try {
+        await applyOp(
+          userId,
+          parseOp({ type: "removeEntry", itemId, entryId }),
+        );
+      } catch {
+        // The last entry of a title stays: it is kept as the viewer's own.
+        await db.userEntry.updateMany({
+          where: { id: entryId, item: { userId } },
+          data: { fromCreator: false },
+        });
+      }
+    }
+  }
 }
 
 /** Stops following the creator, remembering the link for a relink. */
@@ -567,6 +708,7 @@ export async function changeNotice(
     ...found.entries.map((e) => `e${e.catalogId}:${e.entries.length}`),
     ...found.films.map((f) => `f${f.catalogId}:${f.films.length}`),
     ...found.removed.map((r) => `r${r.itemId}`),
+    ...found.goneEntries.map((g) => `x${g.itemId}:${g.count}`),
     ...(found.orderChanged ? [`o${found.creatorOrder.join(",")}`] : []),
   ].sort();
   const hash = parts.length
@@ -586,6 +728,7 @@ export async function changeNotice(
       found.entries.length +
       found.films.length +
       found.removed.length +
+      found.goneEntries.length +
       (found.orderChanged ? 1 : 0),
   };
 }

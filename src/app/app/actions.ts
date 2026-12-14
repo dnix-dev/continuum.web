@@ -23,6 +23,7 @@ import {
   sourceUpdates,
   relinkSource,
   settleRemoved,
+  settleRemovedEntries,
   unlinkSource,
 } from "@/server/sharing/updates";
 import { isGroupSort } from "@/lib/groupSort";
@@ -697,6 +698,15 @@ export async function settleRemovedTitles(
   const userId = await currentUserId();
   if (!userId || typeof groupId !== "string") return;
   await settleRemoved(userId, groupId, keep === true);
+}
+
+export async function settleRemovedEntryRows(
+  groupId: unknown,
+  keep: unknown,
+): Promise<void> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return;
+  await settleRemovedEntries(userId, groupId, keep === true);
 }
 
 export async function relinkCreator(groupId: unknown): Promise<void> {
