@@ -1,5 +1,6 @@
 // The titles behind a share link, as the source ids the library uses.
 import type { Tx } from "@/server/library/context";
+import { inListOrder } from "@/lib/listOrder";
 import { pictureOf } from "@/server/sharing/shared";
 
 export async function sharedSources(
@@ -22,9 +23,13 @@ export async function sharedSources(
       user: { select: { name: true, image: true } },
       memberships: {
         select: {
+          itemId: true,
+          position: true,
+          addedAt: true,
           item: {
             select: {
               customTypeId: true,
+              catalogTitleId: true,
               catalogTitle: { select: { source: true, externalId: true } },
             },
           },
@@ -47,6 +52,14 @@ export async function sharedSources(
         picture: pictureOf(group.user.image, group.shareToken!),
         hearts: group._count.hearts,
         hearted: Array.isArray(group.hearts) && group.hearts.length > 0,
+        // The titles from a source in the creator's order, if they placed any.
+        order: group.memberships.some((m) => m.position !== null)
+          ? inListOrder(group.memberships).flatMap(({ item }) =>
+              item.catalogTitleId && !item.customTypeId
+                ? [item.catalogTitleId]
+                : [],
+            )
+          : undefined,
         // As an import takes them: only titles from a source.
         titles: group.memberships.flatMap(({ item }) =>
           item.catalogTitle && !item.customTypeId

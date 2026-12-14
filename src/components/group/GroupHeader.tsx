@@ -54,6 +54,7 @@ export function GroupHeader({
     dissolveGroup,
     removeItems,
     updatable,
+    orderDiffers,
     relinkable,
     follows,
     kinds,
@@ -107,7 +108,9 @@ export function GroupHeader({
   const rankingPromise = !!shares[id] && kinds[id] === "recommendations";
   // A linked copy is ranked only while its creator's list is, and its own
   // numbers are on. Once unlinked it has no creator's ranking to name.
-  const rankedNow = copied ? !!source?.ranked && ranked : ranked;
+  const rankedNow = copied
+    ? !!source?.ranked && ranked && !orderDiffers.has(id)
+    : ranked;
 
   const creatorLine = source && (
     <CreatorPill

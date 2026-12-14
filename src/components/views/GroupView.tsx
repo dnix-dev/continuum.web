@@ -40,6 +40,7 @@ export function GroupView({ id }: { id: string }) {
     removeItems,
     follows,
     updatable,
+    orderDiffers,
   } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
@@ -256,7 +257,11 @@ export function GroupView({ id }: { id: string }) {
             )}
           >
             {members.length > 1 && rankLocked && source && (
-              <RankedLock id={id} creator={source.creator} />
+              <RankedLock
+                id={id}
+                creator={source.creator}
+                differs={orderDiffers.has(id)}
+              />
             )}
             {members.length > 1 && !rankLocked && (
               <button

@@ -6,6 +6,8 @@ import { entryRanges, missingEntries, missingFilms } from "@/lib/addedEntries";
 import { compareWithCreator, isNewFromCreator } from "@/lib/creatorRemoved";
 import { entryNoun } from "@/lib/customMedia";
 import { isMovieType } from "@/lib/entries";
+import { inListOrder } from "@/lib/listOrder";
+import { orderDiffers } from "@/lib/orderDiffers";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
 import { db } from "@/server/db";
@@ -146,10 +148,14 @@ async function missing(userId: string, groupId: string) {
       creatorTitleIds: true,
       memberships: {
         select: {
+          itemId: true,
+          position: true,
+          addedAt: true,
           item: {
             select: {
               id: true,
               catalogTitleId: true,
+              customTypeId: true,
               title: true,
               catalogTitle: { select: { title: true } },
             },
@@ -234,7 +240,39 @@ async function missing(userId: string, groupId: string) {
   const films = source.shareAddedEntries
     ? await addedFilms(userId, source.memberships, mine.sourceToken)
     : [];
-  return { creator, titles, dropped, extra, removed, entries, films };
+  // A ranked list is the creator's order: where the copy's differs, it can be
+  // put in theirs (its own additions after).
+  const creatorOrder = inListOrder(source.memberships).flatMap(({ item }) =>
+    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
+  );
+  const myOrder = inListOrder(mine.memberships).flatMap(({ item }) =>
+    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
+  );
+  const orderChanged =
+    source.ranked &&
+    source.kind !== "series" &&
+    source.memberships.some((member) => member.position !== null) &&
+    orderDiffers(creatorOrder, myOrder);
+  const mineByCatalog = new Map(
+    mine.memberships.flatMap(({ itemId, item }) =>
+      item.catalogTitleId && !item.customTypeId
+        ? [[item.catalogTitleId, itemId] as const]
+        : [],
+    ),
+  );
+  const theirOrder = creatorOrder.flatMap((id) => mineByCatalog.get(id) ?? []);
+  return {
+    creator,
+    titles,
+    dropped,
+    extra,
+    removed,
+    entries,
+    films,
+    orderChanged,
+    theirOrder,
+    creatorOrder,
+  };
 }
 
 export async function sourceUpdates(
@@ -271,9 +309,34 @@ export async function sourceUpdates(
         count: films.length,
       })),
     ],
+    orderChanged: found.orderChanged,
     titles: [...found.titles].map(listed),
     dropped: [...found.dropped].map(listed),
   };
+}
+
+/**
+ * Puts a copy of a ranked list in the creator's order. The titles they have
+ * come first, as they place them; the copy's own additions stay after.
+ */
+export async function followCreatorOrder(
+  userId: string,
+  groupId: string,
+): Promise<{ ok: boolean }> {
+  try {
+    const found = await missing(userId, groupId);
+    if (!found) return { ok: false };
+    if (found.orderChanged && found.theirOrder.length > 0) {
+      await applyOp(
+        userId,
+        parseOp({ type: "reorderGroup", groupId, itemIds: found.theirOrder }),
+      );
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("Following a creator's order failed:", error);
+    return { ok: false };
+  }
 }
 
 /** A title of the creator's, as the check lists it. */
@@ -504,6 +567,7 @@ export async function changeNotice(
     ...found.entries.map((e) => `e${e.catalogId}:${e.entries.length}`),
     ...found.films.map((f) => `f${f.catalogId}:${f.films.length}`),
     ...found.removed.map((r) => `r${r.itemId}`),
+    ...(found.orderChanged ? [`o${found.creatorOrder.join(",")}`] : []),
   ].sort();
   const hash = parts.length
     ? createHash("sha1").update(parts.join("|")).digest("hex")
@@ -518,7 +582,11 @@ export async function changeNotice(
     kind: "updates",
     creator: found.creator.name,
     titles: found.titles.size,
-    more: found.entries.length + found.films.length + found.removed.length,
+    more:
+      found.entries.length +
+      found.films.length +
+      found.removed.length +
+      (found.orderChanged ? 1 : 0),
   };
 }
 
@@ -539,7 +607,7 @@ export async function sourceProbe(
   if (!mine?.sourceToken) return null;
   const source = await db.group.findUnique({
     where: { shareToken: mine.sourceToken },
-    select: { id: true },
+    select: { id: true, ranked: true },
   });
   if (!source) return "gone";
   const sum = await db.groupMembership.aggregate({
@@ -547,5 +615,17 @@ export async function sourceProbe(
     _count: true,
     _max: { addedAt: true },
   });
-  return `${sum._count}:${sum._max.addedAt?.getTime() ?? 0}`;
+  // Also whether it is ranked and in what order, so a new ranking is noticed.
+  const placed = await db.groupMembership.findMany({
+    where: { groupId: source.id },
+    select: { itemId: true, position: true, addedAt: true },
+  });
+  const order = inListOrder(placed)
+    .map((member) => member.itemId)
+    .join(",");
+  const look = createHash("sha1")
+    .update(`${source.ranked}:${order}`)
+    .digest("hex")
+    .slice(0, 8);
+  return `${sum._count}:${sum._max.addedAt?.getTime() ?? 0}:${look}`;
 }

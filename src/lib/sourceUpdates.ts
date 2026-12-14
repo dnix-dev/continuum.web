@@ -11,6 +11,8 @@ export type SourceUpdates =
         year?: number;
         posterUrl?: string;
       }[];
+      /** A ranked list whose order the viewer's copy does not follow. */
+      orderChanged: boolean;
       /** The creator's titles the viewer took out of their copy: theirs to add back. */
       dropped: {
         id: string;

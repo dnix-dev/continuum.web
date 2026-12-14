@@ -50,6 +50,7 @@ export function AppPreview({ titles }: { titles: TrendingTitle[] }) {
             seriesOrders: {},
             imports: {},
             updatable: [],
+            orderDiffers: [],
             follows: {},
             unlisted: {},
             descriptions: {},

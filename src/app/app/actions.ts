@@ -15,6 +15,7 @@ import {
 import {
   addBackTitles as addBackSourceTitles,
   addSourceTitles,
+  followCreatorOrder,
   changeNotice,
   sourceProbe,
   type ChangeNotice,
@@ -591,6 +592,14 @@ export async function addBackTitles(
     return { ok: false };
   }
   return addBackSourceTitles(userId, groupId, ids);
+}
+
+export async function applyCreatorOrder(
+  groupId: unknown,
+): Promise<{ ok: boolean }> {
+  const userId = await currentUserId();
+  if (!userId || typeof groupId !== "string") return { ok: false };
+  return followCreatorOrder(userId, groupId);
 }
 
 export async function unlinkCreator(groupId: unknown): Promise<void> {

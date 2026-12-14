@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   addBackTitles,
   addNewTitles,
+  applyCreatorOrder,
   checkNewTitles,
   settleRemovedTitles,
 } from "@/app/app/actions";
@@ -23,6 +24,7 @@ import {
   CheckIcon,
   MinusCircleIcon,
   PlusIcon,
+  RankedIcon,
   RefreshIcon,
   TrashIcon,
   UnlinkIcon,
@@ -132,6 +134,8 @@ export function GroupUpdates({
   const [found, setFound] = useState<Found>();
   const [adding, setAdding] = useState(false);
   const [ticked, setTicked] = useState(() => new Set<string>());
+  // Asked before a ranked list takes the creator's order over the viewer's.
+  const [confirmingOrder, setConfirmingOrder] = useState(false);
   // The group page's own choice, so the two switches always agree.
   const [view, setView] = useLayoutChoice("group");
   const button = useRef<HTMLButtonElement>(null);
@@ -255,6 +259,7 @@ export function GroupUpdates({
       result.entries.length === 0 &&
       result.removed.length === 0 &&
       result.dropped.length === 0 &&
+      !result.orderChanged &&
       result.extra.length === 0
     ) {
       show({
@@ -284,6 +289,46 @@ export function GroupUpdates({
     else setFound({ ok: false, reason: "failed" });
   };
 
+  // A ranked list in the creator's order, in place of the viewer's.
+  const useTheirOrder = async () => {
+    setAdding(true);
+    setConfirmingOrder(false);
+    try {
+      const done = await applyCreatorOrder(groupId);
+      if (!done.ok) throw new Error("not done");
+      const result = await checkNewTitles(groupId);
+      setFound(result);
+      show({
+        variant: "success",
+        title: "In their order",
+        description: (
+          <>
+            Now in{" "}
+            <BoldNames
+              names={[found?.ok ? found.creator.name : "the creator"]}
+            />
+            ’s ranking.
+          </>
+        ),
+      });
+      if (
+        result.ok &&
+        !result.titles.length &&
+        !result.entries.length &&
+        !result.dropped.length &&
+        !result.removed.length &&
+        !result.extra.length &&
+        !result.orderChanged
+      ) {
+        setOpen(false);
+      }
+    } catch {
+      setFound({ ok: false, reason: "failed" });
+    }
+    await reload();
+    setAdding(false);
+  };
+
   // Titles the viewer took out that the creator still has: back, by choice.
   const addBack = async () => {
     setAdding(true);
@@ -306,7 +351,8 @@ export function GroupUpdates({
         !result.entries.length &&
         !result.dropped.length &&
         !result.removed.length &&
-        !result.extra.length
+        !result.extra.length &&
+        !result.orderChanged
       ) {
         setOpen(false);
       }
@@ -329,7 +375,8 @@ export function GroupUpdates({
         result.ok &&
         !result.titles.length &&
         !result.entries.length &&
-        !result.dropped.length
+        !result.dropped.length &&
+        !result.orderChanged
       ) {
         setOpen(false);
       }
@@ -350,7 +397,13 @@ export function GroupUpdates({
     // Stays open while there is anything left to add or to answer.
     const left = extra.filter((title) => !ticked.has(title.itemId));
     if (found?.ok) setFound({ ...found, extra: left });
-    if (!what && !removed.length && !dropped.length && !left.length) {
+    if (
+      !what &&
+      !removed.length &&
+      !dropped.length &&
+      !orderChanged &&
+      !left.length
+    ) {
       setOpen(false);
     }
     show({
@@ -362,6 +415,7 @@ export function GroupUpdates({
 
   const removed = found?.ok ? found.removed : [];
   const dropped = found?.ok ? found.dropped : [];
+  const orderChanged = found?.ok ? found.orderChanged : false;
   const titles = found?.ok ? found.titles : [];
   const count = `${titles.length} ${titles.length === 1 ? "title" : "titles"}`;
   const entries = found?.ok ? found.entries : [];
@@ -466,9 +520,13 @@ export function GroupUpdates({
             </div>
           )}
           {found?.ok &&
-            rows.length + removed.length + dropped.length + extra.length >
-              0 && (
+            (orderChanged ||
+              rows.length + removed.length + dropped.length + extra.length >
+                0) && (
               <div className="mb-3.5 flex flex-wrap gap-2">
+                {orderChanged && (
+                  <SummaryChip accent count={1} label="order changed" />
+                )}
                 {rows.length > 0 && (
                   <SummaryChip accent count={rows.length} label="to add" />
                 )}
@@ -498,6 +556,63 @@ export function GroupUpdates({
                   : `The group’s creator has ${what} you don’t have.`}
           </p>
           <div className="mt-3 flex flex-col gap-3.5 empty:hidden">
+            {orderChanged && found?.ok && (
+              <UpdatesSection
+                tone="accent"
+                icon={<RankedIcon />}
+                title="Order changed"
+                help={`${found.creator.name} ranked this list, and your order is different. Titles you added yourself stay after theirs.`}
+                action={
+                  confirmingOrder ? (
+                    <>
+                      <Button
+                        variant="soft"
+                        className={cn(TINT_BUTTON, DANGER_TINT)}
+                        disabled={adding}
+                        onClick={useTheirOrder}
+                      >
+                        Replace my order
+                      </Button>
+                      <Button
+                        variant="soft"
+                        className={TINT_BUTTON}
+                        disabled={adding}
+                        onClick={() => setConfirmingOrder(false)}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        variant="soft"
+                        className={cn(
+                          TINT_BUTTON,
+                          "bg-(--soft) text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] hover:bg-(--soft2)",
+                        )}
+                        disabled={adding}
+                        onClick={() => setConfirmingOrder(true)}
+                      >
+                        <RankedIcon />
+                        Use their ranking
+                      </Button>
+                      <Button
+                        variant="soft"
+                        className={TINT_BUTTON}
+                        disabled={adding}
+                        onClick={() => {
+                          setOpen(false);
+                          onUnlink();
+                        }}
+                      >
+                        <UnlinkIcon />
+                        Keep mine, unlink
+                      </Button>
+                    </>
+                  )
+                }
+              />
+            )}
             {rows.length > 0 && (
               <UpdatesSection
                 tone="accent"

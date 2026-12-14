@@ -7,6 +7,7 @@ import type { LibraryData } from "@/lib/libraryOps";
 import { isMovieType } from "@/lib/entries";
 import { inListOrder } from "@/lib/listOrder";
 import { makeCustomType } from "@/lib/mediaTypes";
+import { orderDiffers } from "@/lib/orderDiffers";
 import { db } from "@/server/db";
 import { loadTours } from "@/server/tours";
 import type { MediaItem, MediaType, TypeAction } from "@/types/media";
@@ -259,6 +260,30 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
           : [],
       ),
     ),
+    // Linked copies of a ranked list whose order is not the creator's.
+    orderDiffers: groups.flatMap((group) => {
+      const source = group.sourceToken
+        ? live.get(group.sourceToken)
+        : undefined;
+      if (!source?.ranked || source.kind === "series" || !source.order) {
+        return [];
+      }
+      const mine = inListOrder(
+        records.flatMap((record) => {
+          const link = record.memberships.find((m) => m.groupId === group.id);
+          return link && record.catalogTitleId && !record.customTypeId
+            ? [
+                {
+                  ...link,
+                  itemId: record.id,
+                  catalogTitleId: record.catalogTitleId,
+                },
+              ]
+            : [];
+        }),
+      ).map((member) => member.catalogTitleId);
+      return orderDiffers(source.order, mine) ? [group.id] : [];
+    }),
     updatable: groups.flatMap((group) =>
       group.sourceToken && live.has(group.sourceToken) ? [group.id] : [],
     ),
@@ -291,7 +316,11 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
         // Unlinked or not: a copy of theirs is still their titles.
         const token = group.sourceToken ?? group.formerSourceToken;
         const source = token ? live.get(token) : undefined;
-        return source ? [[group.id, { token: token!, ...source }]] : [];
+        if (!source) return [];
+        // Their order is only for comparing here, not for the page.
+        const { order: _order, ...shown } = source;
+        void _order;
+        return [[group.id, { token: token!, ...shown }]];
       }),
     ),
     newestFirst: records.filter((r) => r.newestFirst).map((r) => r.id),

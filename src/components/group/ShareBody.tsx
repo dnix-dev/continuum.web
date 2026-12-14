@@ -278,7 +278,7 @@ export function ShareBody({
               </p>
               <p className="mt-0.5 text-[12px] leading-snug text-muted">
                 {ranked
-                  ? "A ranking, like a top 10: people who add it get the numbers, and keep your order while linked."
+                  ? `A ranking, like a top 10: people who add it get the numbers, and keep your order while linked.${followers > 0 ? " If you reorder it, they are asked to use your new order." : ""}`
                   : "Loose picks: people who add it get no numbers and can reorder freely."}
               </p>
             </div>

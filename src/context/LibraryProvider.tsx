@@ -105,6 +105,8 @@ interface LibraryContextValue {
   imports: Record<string, number>;
   /** Imported groups that can be checked for new titles. */
   updatable: Set<string>;
+  /** Linked copies of a ranked list whose order is not the creator's. */
+  orderDiffers: Set<string>;
   /** Unlinked groups whose creator can be followed again. */
   relinkable: Set<string>;
   sourceGone: Set<string>;
@@ -190,6 +192,9 @@ export function LibraryProvider({
   const [shares, setShares] = useState(initial.shares);
   const [imports, setImports] = useState(initial.imports);
   const [updatable, setUpdatable] = useState(() => new Set(initial.updatable));
+  const [orderDiffers, setOrderDiffers] = useState(
+    () => new Set(initial.orderDiffers),
+  );
   const [follows, setFollows] = useState(initial.follows);
   const [unlisted, setUnlisted] = useState(initial.unlisted);
   const [descriptions, setDescriptions] = useState(initial.descriptions);
@@ -228,6 +233,7 @@ export function LibraryProvider({
     setKinds(data.kinds);
     setSeriesOrders(data.seriesOrders);
     setUpdatable(new Set(data.updatable));
+    setOrderDiffers(new Set(data.orderDiffers));
     setFollows(data.follows);
     setUnlisted(data.unlisted);
     setDescriptions(data.descriptions);
@@ -857,6 +863,7 @@ export function LibraryProvider({
         kinds,
         seriesOrders,
         updatable,
+        orderDiffers,
         follows,
         unlisted,
         descriptions,

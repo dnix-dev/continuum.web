@@ -72,10 +72,11 @@ export function UpdatesSection({
   tone: keyof typeof TILE;
   icon: ReactNode;
   title: string;
-  count: number;
+  /** Left out for a section that is one thing to answer, not a list. */
+  count?: number;
   help: string;
   action?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const heading = useId();
   return (
@@ -99,7 +100,7 @@ export function UpdatesSection({
             className="flex items-center gap-2 text-[15px] font-bold text-primary"
           >
             {title}
-            <CountBadge count={count} />
+            {count !== undefined && <CountBadge count={count} />}
           </h3>
           <p className="text-[13px] text-muted">{help}</p>
         </div>

@@ -31,6 +31,8 @@ export interface LibraryData {
   hearts: Record<string, number>;
   /** Imported groups whose source is still shared. */
   updatable: string[];
+  /** Linked copies of a ranked list whose order is not the creator's. */
+  orderDiffers: string[];
   /** Unlinked groups whose creator can be followed again. */
   relinkable: string[];
   /** Followed groups whose creator has stopped sharing, not yet told so. */
