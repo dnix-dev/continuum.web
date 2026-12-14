@@ -1,17 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import {
+  Hint,
+  Segmented,
+  SettingCard,
+  type Segment,
+} from "@/components/group/SettingSegments";
 import { UnlistedNote } from "@/components/group/UnlistedNote";
 import { Switch } from "@/components/ui/Switch";
 import type { GroupKind, LibraryData, SeriesOrder } from "@/lib/libraryOps";
 import { useEffect, useId, useState, type RefObject } from "react";
 import {
+  CalendarIcon,
   CheckIcon,
+  ClockIcon,
   CopyIcon,
   DownloadIcon,
+  GripIcon,
   HeartIcon,
   InfoIcon,
+  LayersIcon,
+  ListIcon,
   RefreshIcon,
+  StarIcon,
   LinkIcon,
   LockIcon,
   UnlinkIcon,
@@ -412,7 +424,23 @@ function KindChoice({
   );
 }
 
-/** After the link: the same two, as a switch to change it. */
+const KIND_SEGMENTS: Segment<GroupKind>[] = [
+  { value: "series", label: "Series", name: "Series", icon: <LayersIcon /> },
+  {
+    value: "recommendations",
+    label: "Recommendations",
+    name: "Recommendations",
+    icon: <StarIcon />,
+  },
+];
+
+const KIND_HINTS: Record<GroupKind, string> = {
+  series: "Related titles, like the anime, movies and manga of one franchise.",
+  recommendations:
+    "A list of picks, like a top 10, shown in the order you choose.",
+};
+
+/** After the link: what the group is, as a switch to change it. */
 function KindSwitch({
   value,
   onChange,
@@ -422,61 +450,45 @@ function KindSwitch({
 }) {
   const label = useId();
   return (
-    <div className="mt-3 rounded-[12px] bg-hover px-3 py-2.5">
-      <p id={label} className="text-[13px] font-semibold text-primary">
-        This group is
-      </p>
-      <div
-        role="radiogroup"
-        aria-labelledby={label}
-        className="mt-1.5 grid grid-cols-2 gap-1 rounded-[10px] bg-surface p-1"
-      >
-        {KINDS.map((option) => {
-          const on = value === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => !on && onChange(option.value)}
-              className={cn(
-                ring,
-                "h-9 rounded-[8px] text-[13px] font-semibold transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
-                on
-                  ? "bg-accent text-on-accent"
-                  : "text-secondary hover:bg-hover hover:text-primary",
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-      <p className="mt-1.5 text-[12px] leading-snug text-muted">
-        {KINDS.find((option) => option.value === value)?.hint}
-      </p>
-    </div>
+    <SettingCard icon={<LayersIcon />} title="This group is" titleId={label}>
+      <Segmented
+        items={KIND_SEGMENTS}
+        value={value}
+        onChange={onChange}
+        labelledBy={label}
+      />
+      <Hint>{KIND_HINTS[value]}</Hint>
+    </SettingCard>
   );
 }
 
-const ORDERS: { value: SeriesOrder; label: string; hint: string }[] = [
+const ORDER_SEGMENTS: Segment<SeriesOrder>[] = [
   {
     value: "release",
-    label: "Release order",
-    hint: "Sorted by year now. Titles added later go at the end.",
+    label: "Release",
+    name: "Release order",
+    icon: <CalendarIcon />,
   },
   {
     value: "timeline",
-    label: "Timeline order",
-    hint: "The story’s own order. You arrange it with Reorder.",
+    label: "Timeline",
+    name: "Timeline order",
+    icon: <ClockIcon />,
   },
   {
     value: "custom",
-    label: "My own order",
-    hint: "Keep the order the group has now.",
+    label: "My order",
+    name: "My own order",
+    icon: <GripIcon />,
   },
 ];
+
+const ORDER_HINTS: Record<SeriesOrder, string> = {
+  release:
+    "Titles follow their release dates. Sorted by year now; titles added later go at the end.",
+  timeline: "The story’s own order. You arrange it with Reorder.",
+  custom: "Keep the order the group has now.",
+};
 
 /** A series: how its titles are ordered, said to the people who add it. */
 function OrderChoice({
@@ -488,41 +500,15 @@ function OrderChoice({
 }) {
   const label = useId();
   return (
-    <div className="mt-3 rounded-[12px] bg-hover px-3 py-2.5">
-      <p id={label} className="text-[13px] font-semibold text-primary">
-        How is it ordered?
-      </p>
-      <div
-        role="radiogroup"
-        aria-labelledby={label}
-        className="mt-1.5 grid grid-cols-3 gap-1 rounded-[10px] bg-surface p-1"
-      >
-        {ORDERS.map((option) => {
-          const on = value === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => !on && onChange(option.value)}
-              className={cn(
-                ring,
-                "min-h-9 rounded-[8px] px-1 text-[12px] leading-tight font-semibold transition-colors duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
-                on
-                  ? "bg-accent text-on-accent"
-                  : "text-secondary hover:bg-hover hover:text-primary",
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-      <p className="mt-1.5 text-[12px] leading-snug text-muted">
-        {ORDERS.find((option) => option.value === value)?.hint}
-      </p>
-    </div>
+    <SettingCard icon={<ListIcon />} title="How is it ordered?" titleId={label}>
+      <Segmented
+        items={ORDER_SEGMENTS}
+        value={value}
+        onChange={onChange}
+        labelledBy={label}
+      />
+      <Hint>{ORDER_HINTS[value]}</Hint>
+    </SettingCard>
   );
 }
 

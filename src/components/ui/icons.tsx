@@ -104,6 +104,11 @@ export const HomeIcon = () => (
     <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5" />
   </Icon>
 );
+export const StarIcon = () => (
+  <Icon>
+    <path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />
+  </Icon>
+);
 export const InfoIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />
