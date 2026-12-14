@@ -114,7 +114,9 @@ describe("forgot password", { skip: !local && "no local database" }, () => {
     } finally {
       console.info = info;
       await db.user.deleteMany({ where: { email } });
-      await db.confirmationSend.deleteMany({ where: { email } });
+      await db.confirmationSend.deleteMany({
+        where: { email: { in: [email, `reset:${email}`] } },
+      });
     }
   });
 
@@ -155,7 +157,62 @@ describe("forgot password", { skip: !local && "no local database" }, () => {
     } finally {
       console.info = info;
       await db.user.deleteMany({ where: { email } });
-      await db.confirmationSend.deleteMany({ where: { email } });
+      await db.confirmationSend.deleteMany({
+        where: { email: { in: [email, `reset:${email}`] } },
+      });
+    }
+  });
+
+  test("resets count apart: a sign-up email is not held up by one", async () => {
+    const { takeConfirmationSlot, takeResetSlot } =
+      await import("@/server/confirmLimit");
+    const { db } = await import("@/server/db");
+    const email = `apart-${Date.now().toString(36)}@example.com`;
+    try {
+      assert.equal(await takeResetSlot(email), true);
+      // Straight after: another reset waits its minute, a confirmation does not.
+      assert.equal(await takeResetSlot(email), false);
+      assert.equal(await takeConfirmationSlot(email), true);
+    } finally {
+      await db.confirmationSend.deleteMany({
+        where: { email: { in: [email, `reset:${email}`] } },
+      });
+    }
+  });
+
+  test("resets stop at their own share of the day", async () => {
+    const { resetsBusy } = await import("@/server/confirmLimit");
+    const { db } = await import("@/server/db");
+    const tag = `share-${Date.now().toString(36)}`;
+    const before = await db.confirmationSend.count({
+      where: {
+        email: { startsWith: "reset:" },
+        sentAt: { gt: new Date(Date.now() - 86_400_000) },
+      },
+    });
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.EMAIL_RESET_DAILY_CAP = String(before + 2);
+    try {
+      assert.equal(await resetsBusy(), false);
+      await db.confirmationSend.createMany({
+        data: [`reset:${tag}-a@example.com`, `reset:${tag}-b@example.com`].map(
+          (email) => ({ email }),
+        ),
+      });
+      assert.equal(await resetsBusy(), true);
+      // Sign-up emails are not counted in the share, so they are not stopped.
+      const { confirmationsBusy } = await import("@/server/confirmLimit");
+      process.env.EMAIL_DAILY_CAP = "100000";
+      assert.equal(await confirmationsBusy(), false);
+      delete process.env.RESEND_API_KEY;
+      assert.equal(await resetsBusy(), false);
+    } finally {
+      delete process.env.RESEND_API_KEY;
+      delete process.env.EMAIL_RESET_DAILY_CAP;
+      delete process.env.EMAIL_DAILY_CAP;
+      await db.confirmationSend.deleteMany({
+        where: { email: { startsWith: `reset:${tag}` } },
+      });
     }
   });
 });

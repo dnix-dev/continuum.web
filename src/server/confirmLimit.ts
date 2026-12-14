@@ -15,6 +15,11 @@ const number = (value: string | undefined, fallback: number) =>
     : fallback;
 const dailyCap = () => number(process.env.EMAIL_DAILY_CAP, 80);
 const monthlyCap = () => number(process.env.EMAIL_MONTHLY_CAP, 2800);
+// Password resets may use only part of the day's allowance, so asking for them
+// over and over can never leave the sign-up emails with none.
+const resetDailyCap = () => number(process.env.EMAIL_RESET_DAILY_CAP, 30);
+/** Resets are kept under this prefix, so they count apart from the rest. */
+const RESET = "reset:";
 
 /** True when the whole site has sent as many emails as the plan allows. */
 export async function confirmationsBusy() {
@@ -29,6 +34,18 @@ export async function confirmationsBusy() {
     }),
   ]);
   return day >= dailyCap() || month >= monthlyCap();
+}
+
+/** True when password resets have used their share of the day's allowance. */
+export async function resetsBusy() {
+  if (!process.env.RESEND_API_KEY) return false;
+  const day = await db.confirmationSend.count({
+    where: {
+      email: { startsWith: RESET },
+      sentAt: { gt: new Date(Date.now() - DAY_MS) },
+    },
+  });
+  return day >= resetDailyCap();
 }
 
 const clean = (email: string) => email.trim().toLowerCase().slice(0, 254);
@@ -54,6 +71,19 @@ export async function confirmationWait(email: string, now = Date.now()) {
 
 /** Takes a place for one email: false when this address has had enough. */
 export async function takeConfirmationSlot(email: string) {
+  return take(email);
+}
+
+/** The same for a password reset: counted apart, and with a share of its own. */
+export async function takeResetSlot(email: string) {
+  if (await resetsBusy()) {
+    console.error("Password reset emails: today's share of the cap is used.");
+    return false;
+  }
+  return take(`${RESET}${email}`);
+}
+
+async function take(email: string) {
   if ((await confirmationWait(email)) > 0) return false;
   if (await confirmationsBusy()) {
     console.error(

@@ -15,7 +15,9 @@ import { confirmEmails, sendConfirmation, sendPasswordReset } from "./email";
 import {
   confirmationsBusy,
   confirmationWait,
+  resetsBusy,
   takeConfirmationSlot,
+  takeResetSlot,
 } from "./confirmLimit";
 import { googleKeys } from "./google";
 
@@ -34,7 +36,7 @@ export const auth = betterAuth({
       // Too many to this address lately, or the plan's allowance is used up:
       // nothing is sent. The answer is the same either way, so this can't be
       // used to find out which addresses have an account.
-      if (!(await takeConfirmationSlot(user.email))) return;
+      if (!(await takeResetSlot(user.email))) return;
       const password = await db.account.findFirst({
         where: { userId: user.id, providerId: "credential" },
         select: { id: true },
@@ -119,6 +121,13 @@ export const auth = betterAuth({
           context.path === "/request-password-reset") &&
         (await confirmationsBusy())
       ) {
+        throw new APIError("SERVICE_UNAVAILABLE", {
+          code: "EMAIL_BUSY",
+          message: "Too many emails are going out right now. Try again later.",
+        });
+      }
+      // Resets have their own share of the day's allowance.
+      if (context.path === "/request-password-reset" && (await resetsBusy())) {
         throw new APIError("SERVICE_UNAVAILABLE", {
           code: "EMAIL_BUSY",
           message: "Too many emails are going out right now. Try again later.",

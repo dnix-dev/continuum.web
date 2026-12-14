@@ -4,7 +4,12 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { requestPasswordReset } from "@/lib/authActions";
+import { useCoolOff } from "@/lib/useCoolOff";
 import { validateEmail } from "./validation";
+
+const WAIT_MS = 60_000;
+/** When this page last asked, kept outside the component so leaving does not reset it. */
+let lastAskedAt = 0;
 
 /**
  * "Forgot password?": an address in, and always the same answer out, so it
@@ -22,21 +27,34 @@ export function ForgotPassword({
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const cool = useCoolOff();
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const address = email.trim();
-    const problem = validateEmail(address);
-    setError(problem);
-    if (problem) return;
+  // One ask a minute from this page, even after leaving it and coming back.
+  const ask = async (address: string) => {
+    const wait = Math.ceil((WAIT_MS - (Date.now() - lastAskedAt)) / 1000);
+    if (wait > 0) {
+      setError(`Wait ${wait} seconds before asking again.`);
+      return;
+    }
     setBusy(true);
+    setError(undefined);
     try {
       await requestPasswordReset(address);
+      lastAskedAt = Date.now();
+      cool.start(WAIT_MS / 1000);
       setSentTo(address);
     } catch (reason) {
       setError((reason as Error).message);
     }
     setBusy(false);
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const address = email.trim();
+    const problem = validateEmail(address);
+    setError(problem);
+    if (!problem) void ask(address);
   };
 
   if (sentTo) {
@@ -52,9 +70,27 @@ export function ForgotPassword({
           Nothing there? Look in spam. An account made with Google has no
           password: use Continue with Google instead.
         </p>
-        <Button variant="soft" onClick={onBack}>
-          Back to sign in
+        <Button
+          variant="soft"
+          disabled={cool.left > 0 || busy}
+          onClick={() => void ask(sentTo)}
+        >
+          {cool.left > 0
+            ? `Send again in ${cool.left}s`
+            : "Send the link again"}
         </Button>
+        {error && (
+          <p role="alert" className="text-caption text-danger">
+            {error}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={onBack}
+          className="rounded-sm text-caption text-accent underline underline-offset-2 outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+        >
+          Back to sign in
+        </button>
       </div>
     );
   }
