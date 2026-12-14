@@ -358,6 +358,15 @@ export const ListIcon = () => (
     <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" strokeWidth="2.6" />
   </Icon>
 );
+export const RankedIcon = () => (
+  <Icon>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <path
+      d="M4 4.8l1.3-.8v4M3.8 11h2.6l-2.6 3h2.6M3.8 17.2h2.6l-1 1.1c.9 0 1.3.6 1.3 1.2 0 .7-.6 1.3-1.5 1.3-.5 0-.9-.1-1.3-.4"
+      strokeWidth="1.5"
+    />
+  </Icon>
+);
 export const CategoryIcon = () => (
   <Icon>
     <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h5.4a1.5 1.5 0 0 1 1.06.44l7.6 7.6a1.5 1.5 0 0 1 0 2.12l-5.4 5.4a1.5 1.5 0 0 1-2.12 0l-7.6-7.6A1.5 1.5 0 0 1 4 10.9z" />

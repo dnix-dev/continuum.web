@@ -23,6 +23,8 @@ export type SharedGroupHit = {
   kind: "series" | "recommendations";
   /** How a series is ordered. */
   seriesOrder?: "release" | "timeline" | "custom";
+  /** A list of recommendations the creator ranked: people who add it get the numbers. */
+  ranked?: boolean;
   /** How many times it has been copied: anonymous, shown as a number. */
   imports: number;
   /** How many people have hearted it: said aloud only from a few up. */
@@ -149,6 +151,7 @@ type Found = {
   description: string | null;
   kind: "series" | "recommendations" | null;
   seriesOrder: "release" | "timeline" | "custom" | null;
+  ranked: boolean;
   shareToken: string | null;
   importCount: number;
   _count: { hearts: number };
@@ -227,6 +230,7 @@ function toHits(
         kind: group.kind ?? "recommendations",
         seriesOrder:
           group.kind === "series" ? (group.seriesOrder ?? "custom") : undefined,
+        ranked: group.kind !== "series" && group.ranked ? true : undefined,
         imports: group.importCount,
         hearts: group._count.hearts,
         hearted: group.hearts.length > 0,

@@ -3,6 +3,7 @@
 import { groupsOf } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useEffect, useState } from "react";
+import { RankedLock } from "@/components/group/RankedLock";
 import { ReorderBanner } from "@/components/group/ReorderBanner";
 import { ReorderList } from "@/components/group/ReorderList";
 import { AddToGroup } from "@/components/group/AddToGroup";
@@ -38,6 +39,7 @@ export function GroupView({ id }: { id: string }) {
     removeFromGroup,
     removeItems,
     follows,
+    updatable,
   } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
@@ -61,6 +63,12 @@ export function GroupView({ id }: { id: string }) {
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
+  // A copy of a ranked list that still follows its creator keeps their order;
+  // unlinking hands it over. A series is not a ranking, so it is free.
+  const source = follows[id];
+  const rankLocked =
+    updatable.has(id) && !!source?.ranked && source.kind !== "series";
+  const isReordering = reordering && !rankLocked;
 
   const own = orders[id];
   // The titles you watch first, then those you read, unless the group has an
@@ -91,6 +99,15 @@ export function GroupView({ id }: { id: string }) {
     setPicked(new Set());
   };
 
+  // On a linked, ranked copy: the creator's list is not touched.
+  const copyOnly =
+    rankLocked && source ? (
+      <span className="mt-0.5 block">
+        Your copy only: <BoldNames names={[source.creator]} />
+        ’s list is unchanged.
+      </span>
+    ) : null;
+
   const remove = () => {
     const ids = [...picked];
     ids.forEach((itemId) => removeFromGroup(id, itemId));
@@ -102,6 +119,7 @@ export function GroupView({ id }: { id: string }) {
         <>
           {ids.length} {ids.length === 1 ? "title" : "titles"} from{" "}
           <BoldNames names={[name]} />
+          {copyOnly}
         </>
       ),
     });
@@ -121,7 +139,12 @@ export function GroupView({ id }: { id: string }) {
     show({
       variant: "success",
       title: "Deleted from library",
-      description: `${ids.length} ${ids.length === 1 ? "title" : "titles"}`,
+      description: (
+        <>
+          {ids.length} {ids.length === 1 ? "title" : "titles"}
+          {copyOnly}
+        </>
+      ),
     });
     if (ids.length === members.length) {
       showView({ name: "home" });
@@ -148,7 +171,7 @@ export function GroupView({ id }: { id: string }) {
     // back-to-top button and the browser's bar.
     <div className="flex w-full flex-col gap-3 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))] min-[720px]:gap-4">
       <GroupTour id={id} />
-      <Locked locked={selecting || reordering} faded={reordering}>
+      <Locked locked={selecting || isReordering} faded={isReordering}>
         <GroupHeader
           id={id}
           name={name}
@@ -214,7 +237,7 @@ export function GroupView({ id }: { id: string }) {
         </div>
       )}
       <div className="flex flex-col gap-3">
-        {reordering ? (
+        {isReordering ? (
           <ReorderBanner
             saved={savedAt > 0}
             onDone={() => {
@@ -232,7 +255,10 @@ export function GroupView({ id }: { id: string }) {
               !selecting && "-mt-2 min-[720px]:-mt-3",
             )}
           >
-            {members.length > 1 && (
+            {members.length > 1 && rankLocked && source && (
+              <RankedLock id={id} creator={source.creator} />
+            )}
+            {members.length > 1 && !rankLocked && (
               <button
                 type="button"
                 data-tour="group-reorder"
@@ -249,7 +275,7 @@ export function GroupView({ id }: { id: string }) {
             <LayoutToggle name="group" />
           </Locked>
         )}
-        {reordering ? (
+        {isReordering ? (
           <ReorderList
             items={ordered}
             onReorder={(ids) => {

@@ -72,6 +72,9 @@ export interface LibraryData {
       hearted: boolean;
       /** What the creator says it is. */
       kind?: GroupKind;
+      seriesOrder?: SeriesOrder;
+      /** The creator shows rank numbers, so the order is theirs. */
+      ranked?: boolean;
     }
   >;
 }

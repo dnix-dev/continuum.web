@@ -1,6 +1,7 @@
 "use client";
 
-import { KIND_WORDS, ORDER_WORDS } from "@/lib/groupKind";
+import { kindLine } from "@/lib/groupKind";
+import { RankedBadge } from "@/components/shared-groups/RankedBadge";
 import { cn } from "@/lib/cn";
 import { useRef, useState } from "react";
 import { relinkCreator, unlinkCreator } from "@/app/app/actions";
@@ -29,7 +30,7 @@ import {
 } from "@/components/ui/icons";
 import type { MediaItem } from "@/types/media";
 
-type Panel = "dissolve" | "delete" | "unlink" | "relink";
+type Panel = "dissolve" | "delete" | "unlink" | "relink" | "unrank";
 
 /** The group heading: renamed in place, with its ⋮ menu holds select and the two deletes. */
 export function GroupHeader({
@@ -101,6 +102,13 @@ export function GroupHeader({
   const sharedKind =
     (updatable.has(id) ? source?.kind : undefined) ?? kinds[id];
 
+  // A shared recommendations list that is ranked is a promise to those who
+  // follow it: turning it off says so first.
+  const rankingPromise = !!shares[id] && kinds[id] === "recommendations";
+  // A linked copy is ranked only while its creator's list is, and its own
+  // numbers are on. Once unlinked it has no creator's ranking to name.
+  const rankedNow = copied ? !!source?.ranked && ranked : ranked;
+
   const creatorLine = source && (
     <CreatorPill
       className="mb-3"
@@ -156,6 +164,9 @@ export function GroupHeader({
     `${members.length} ${members.length === 1 ? "title" : "titles"}`,
     // One badge for each kind of title in the group.
     <span key="kinds" className="inline-flex flex-wrap items-center gap-1">
+      {sharedKind === "recommendations" && rankedNow && (
+        <RankedBadge by={source?.creator} />
+      )}
       {[...new Set(members.map((item) => typeLabel(item.type)))].map((kind) => (
         <TypeChip key={kind}>{kind}</TypeChip>
       ))}
@@ -207,11 +218,10 @@ export function GroupHeader({
         >
           <p className="text-[10px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             {sharedKind
-              ? `Shared ${KIND_WORDS[sharedKind].toLowerCase()}${
-                  sharedKind === "series" && seriesOrders[id]
-                    ? ` · ${ORDER_WORDS[seriesOrders[id]]}`
-                    : ""
-                }`
+              ? `Shared ${kindLine(sharedKind, {
+                  order: seriesOrders[id] ?? source?.seriesOrder,
+                  ranked: rankedNow,
+                }).toLowerCase()}`
               : updatable.has(id)
                 ? "Shared group"
                 : "Group"}
@@ -279,8 +289,17 @@ export function GroupHeader({
                 },
                 {
                   icon: <BarsIcon />,
-                  label: ranked ? "Hide rank numbers" : "Show rank numbers",
-                  onSelect: () => setGroupRanked(id, !ranked),
+                  label: rankingPromise
+                    ? ranked
+                      ? "Turn off ranking"
+                      : "Turn on ranking"
+                    : ranked
+                      ? "Hide rank numbers"
+                      : "Show rank numbers",
+                  onSelect: () =>
+                    rankingPromise && ranked && following > 0
+                      ? show("unrank")
+                      : setGroupRanked(id, !ranked),
                 },
                 ...(updatable.has(id)
                   ? [
@@ -337,6 +356,21 @@ export function GroupHeader({
           confirmClassName="bg-pick text-on-pick"
           destructive={false}
           onConfirm={unlink}
+          onCancel={() => setOpen(null)}
+          returnFocus={menuButton}
+        />
+      )}
+      {open === "unrank" && (
+        <ConfirmDialog
+          title="Turn off ranking?"
+          message={`${following} ${following === 1 ? "person follows" : "people follow"} this group. They’ll be able to put their copies in any order, and the rank numbers go.`}
+          confirmLabel="Turn off ranking"
+          confirmClassName="bg-pick text-on-pick"
+          destructive={false}
+          onConfirm={() => {
+            setOpen(null);
+            setGroupRanked(id, false);
+          }}
           onCancel={() => setOpen(null)}
           returnFocus={menuButton}
         />

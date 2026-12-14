@@ -13,6 +13,7 @@ import {
   type GroupAnswer,
 } from "@/server/sharing/searchGroups";
 import {
+  addBackTitles as addBackSourceTitles,
   addSourceTitles,
   changeNotice,
   sourceProbe,
@@ -574,6 +575,22 @@ export async function addNewTitles(groupId: unknown): Promise<{ ok: boolean }> {
   const userId = await currentUserId();
   if (!userId || typeof groupId !== "string") return { ok: false };
   return addSourceTitles(userId, groupId);
+}
+
+export async function addBackTitles(
+  groupId: unknown,
+  ids: unknown,
+): Promise<{ ok: boolean }> {
+  const userId = await currentUserId();
+  if (
+    !userId ||
+    typeof groupId !== "string" ||
+    !Array.isArray(ids) ||
+    !ids.every((id) => typeof id === "string")
+  ) {
+    return { ok: false };
+  }
+  return addBackSourceTitles(userId, groupId, ids);
 }
 
 export async function unlinkCreator(groupId: unknown): Promise<void> {

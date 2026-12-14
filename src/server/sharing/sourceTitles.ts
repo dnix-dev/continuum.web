@@ -12,6 +12,9 @@ export async function sharedSources(
     select: {
       shareToken: true,
       description: true,
+      kind: true,
+      seriesOrder: true,
+      ranked: true,
       _count: { select: { hearts: true } },
       hearts: viewerId
         ? { where: { userId: viewerId }, select: { userId: true } }
@@ -35,6 +38,12 @@ export async function sharedSources(
       {
         creator: group.user.name,
         description: group.description ?? undefined,
+        // What the creator says it is, and how a series is ordered.
+        kind: group.kind ?? "recommendations",
+        seriesOrder:
+          group.kind === "series" ? (group.seriesOrder ?? "custom") : undefined,
+        // Whether the creator shows rank numbers: a ranking is theirs to order.
+        ranked: group.ranked,
         picture: pictureOf(group.user.image, group.shareToken!),
         hearts: group._count.hearts,
         hearted: Array.isArray(group.hearts) && group.hearts.length > 0,

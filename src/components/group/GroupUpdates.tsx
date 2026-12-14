@@ -3,6 +3,7 @@
 import { Poster } from "@/components/media/Poster";
 import { useEffect, useRef, useState } from "react";
 import {
+  addBackTitles,
   addNewTitles,
   checkNewTitles,
   settleRemovedTitles,
@@ -253,6 +254,7 @@ export function GroupUpdates({
       result.titles.length === 0 &&
       result.entries.length === 0 &&
       result.removed.length === 0 &&
+      result.dropped.length === 0 &&
       result.extra.length === 0
     ) {
       show({
@@ -282,6 +284,39 @@ export function GroupUpdates({
     else setFound({ ok: false, reason: "failed" });
   };
 
+  // Titles the viewer took out that the creator still has: back, by choice.
+  const addBack = async () => {
+    setAdding(true);
+    try {
+      const done = await addBackTitles(
+        groupId,
+        dropped.map((title) => title.id),
+      );
+      if (!done.ok) throw new Error("not added");
+      const result = await checkNewTitles(groupId);
+      setFound(result);
+      show({
+        variant: "success",
+        title: "Added back",
+        description: <BoldNames names={dropped.map((title) => title.name)} />,
+      });
+      if (
+        result.ok &&
+        !result.titles.length &&
+        !result.entries.length &&
+        !result.dropped.length &&
+        !result.removed.length &&
+        !result.extra.length
+      ) {
+        setOpen(false);
+      }
+    } catch {
+      setFound({ ok: false, reason: "failed" });
+    }
+    await reload();
+    setAdding(false);
+  };
+
   // Keep the titles the creator removed, or take them out of the group.
   const settle = async (keep: boolean) => {
     setAdding(true);
@@ -290,7 +325,12 @@ export function GroupUpdates({
       const result = await checkNewTitles(groupId);
       setFound(result);
       // Nothing else to answer: done with the dialog.
-      if (result.ok && !result.titles.length && !result.entries.length) {
+      if (
+        result.ok &&
+        !result.titles.length &&
+        !result.entries.length &&
+        !result.dropped.length
+      ) {
         setOpen(false);
       }
     } catch {
@@ -310,7 +350,9 @@ export function GroupUpdates({
     // Stays open while there is anything left to add or to answer.
     const left = extra.filter((title) => !ticked.has(title.itemId));
     if (found?.ok) setFound({ ...found, extra: left });
-    if (!what && !removed.length && !left.length) setOpen(false);
+    if (!what && !removed.length && !dropped.length && !left.length) {
+      setOpen(false);
+    }
     show({
       variant: "success",
       title: "Removed from group",
@@ -319,6 +361,7 @@ export function GroupUpdates({
   };
 
   const removed = found?.ok ? found.removed : [];
+  const dropped = found?.ok ? found.dropped : [];
   const titles = found?.ok ? found.titles : [];
   const count = `${titles.length} ${titles.length === 1 ? "title" : "titles"}`;
   const entries = found?.ok ? found.entries : [];
@@ -410,7 +453,8 @@ export function GroupUpdates({
             <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
               <CreatorPill label="Created by" sharer={found.creator} />
               {/* One switch for the creator's rows and the viewer's own. */}
-              {rows.length + extra.length + removed.length > 0 && (
+              {rows.length + extra.length + removed.length + dropped.length >
+                0 && (
                 <ViewToggle
                   size="sm"
                   shortcuts={false}
@@ -421,22 +465,27 @@ export function GroupUpdates({
               )}
             </div>
           )}
-          {found?.ok && rows.length + removed.length + extra.length > 0 && (
-            <div className="mb-3.5 flex flex-wrap gap-2">
-              {rows.length > 0 && (
-                <SummaryChip accent count={rows.length} label="to add" />
-              )}
-              {removed.length > 0 && (
-                <SummaryChip
-                  count={removed.length}
-                  label="removed by creator"
-                />
-              )}
-              {extra.length > 0 && (
-                <SummaryChip count={extra.length} label="only yours" />
-              )}
-            </div>
-          )}
+          {found?.ok &&
+            rows.length + removed.length + dropped.length + extra.length >
+              0 && (
+              <div className="mb-3.5 flex flex-wrap gap-2">
+                {rows.length > 0 && (
+                  <SummaryChip accent count={rows.length} label="to add" />
+                )}
+                {removed.length > 0 && (
+                  <SummaryChip
+                    count={removed.length}
+                    label="removed by creator"
+                  />
+                )}
+                {dropped.length > 0 && (
+                  <SummaryChip count={dropped.length} label="removed by you" />
+                )}
+                {extra.length > 0 && (
+                  <SummaryChip count={extra.length} label="only yours" />
+                )}
+              </div>
+            )}
           <p role="status" className={cn(found?.ok && what && "sr-only")}>
             {!found
               ? "Checking…"
@@ -485,6 +534,57 @@ export function GroupUpdates({
                       )}
                     </li>
                   ))}
+                </ul>
+              </UpdatesSection>
+            )}
+            {dropped.length > 0 && (
+              <UpdatesSection
+                tone="neutral"
+                icon={<MinusCircleIcon />}
+                title="You removed"
+                count={dropped.length}
+                help={`You took ${dropped.length === 1 ? "this" : "these"} out of your group. The creator still ${dropped.length === 1 ? "has it" : "has them"}. ${dropped.length === 1 ? "It goes" : "They go"} at the end if you add ${dropped.length === 1 ? "it" : "them"} back.`}
+                action={
+                  <Button
+                    variant="soft"
+                    className={cn(
+                      TINT_BUTTON,
+                      "bg-(--soft) text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] hover:bg-(--soft2)",
+                    )}
+                    disabled={adding}
+                    onClick={addBack}
+                  >
+                    <PlusIcon />
+                    Add back
+                  </Button>
+                }
+              >
+                <ul
+                  className={cn(view === "grid" ? GRID : "flex flex-col gap-2")}
+                >
+                  {dropped.map((title) => {
+                    const facts = [title.type, title.year]
+                      .filter(Boolean)
+                      .join(" · ");
+                    return (
+                      <li key={title.id} className="min-w-0">
+                        {view === "grid" ? (
+                          <GridTile
+                            name={title.name}
+                            posterUrl={title.posterUrl}
+                            facts={facts}
+                          />
+                        ) : (
+                          <UpdateRow
+                            name={title.name}
+                            posterUrl={title.posterUrl}
+                            chip={title.type}
+                            detail={title.year ? String(title.year) : ""}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </UpdatesSection>
             )}

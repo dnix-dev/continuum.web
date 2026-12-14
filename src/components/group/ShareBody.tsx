@@ -120,6 +120,8 @@ export function ShareBody({
   // A series is put in release order unless the creator says otherwise.
   const [chosenOrder, setChosenOrder] = useState<SeriesOrder>("release");
   const rankedId = useId();
+  // Turning ranking off, when people follow the group: said first, here.
+  const [unranking, setUnranking] = useState(false);
   const [copied, setCopied] = useState(false);
   const entriesId = useId();
   const findableId = useId();
@@ -265,22 +267,59 @@ export function ShareBody({
       {kind === "series" ? (
         <OrderChoice value={order ?? "custom"} onChange={onOrder} />
       ) : (
-        <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
-          <div className="min-w-0 flex-1">
-            <p id={rankedId} className="text-[13px] font-semibold text-primary">
-              Show rank numbers
-            </p>
-            <p className="mt-0.5 text-[12px] leading-snug text-muted">
-              {ranked
-                ? "A ranking, like a top 10: people who add it get the numbers."
-                : "Loose picks: people who add it get no numbers."}
-            </p>
+        <div className="mt-3 rounded-[12px] bg-hover px-3 py-2.5">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p
+                id={rankedId}
+                className="text-[13px] font-semibold text-primary"
+              >
+                Ranked list
+              </p>
+              <p className="mt-0.5 text-[12px] leading-snug text-muted">
+                {ranked
+                  ? "A ranking, like a top 10: people who add it get the numbers, and keep your order while linked."
+                  : "Loose picks: people who add it get no numbers and can reorder freely."}
+              </p>
+            </div>
+            <Switch
+              checked={ranked}
+              onCheckedChange={(on) => {
+                if (!on && followers > 0) setUnranking(true);
+                else onRanked(on);
+              }}
+              aria-labelledby={rankedId}
+            />
           </div>
-          <Switch
-            checked={ranked}
-            onCheckedChange={onRanked}
-            aria-labelledby={rankedId}
-          />
+          {unranking && (
+            <div
+              role="alert"
+              className="mt-2.5 border-t border-border pt-2.5 text-[12px] leading-snug text-secondary"
+            >
+              {followers} {followers === 1 ? "person follows" : "people follow"}{" "}
+              this group. They’ll be able to put their copies in any order, and
+              the rank numbers go.
+              <span className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUnranking(false);
+                    onRanked(false);
+                  }}
+                  className="h-8 rounded-[10px] bg-pick px-3 text-[13px] font-semibold text-on-pick outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+                >
+                  Turn off ranking
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUnranking(false)}
+                  className="h-8 rounded-[10px] bg-raised px-3 text-[13px] font-semibold text-primary outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+                >
+                  Keep ranking
+                </button>
+              </span>
+            </div>
+          )}
         </div>
       )}
       <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">

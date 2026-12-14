@@ -11,6 +11,14 @@ export type SourceUpdates =
         year?: number;
         posterUrl?: string;
       }[];
+      /** The creator's titles the viewer took out of their copy: theirs to add back. */
+      dropped: {
+        id: string;
+        name: string;
+        type: string;
+        year?: number;
+        posterUrl?: string;
+      }[];
       /** Names of the viewer's titles in the group that the creator's lacks. */
       extra: { itemId: string; name: string }[];
       /** The viewer's titles that the creator has since removed. */

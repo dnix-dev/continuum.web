@@ -3,7 +3,7 @@
 // Titles are only ever added; what the owner removes stays.
 import { createHash, randomUUID } from "node:crypto";
 import { entryRanges, missingEntries, missingFilms } from "@/lib/addedEntries";
-import { compareWithCreator } from "@/lib/creatorRemoved";
+import { compareWithCreator, isNewFromCreator } from "@/lib/creatorRemoved";
 import { entryNoun } from "@/lib/customMedia";
 import { isMovieType } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -171,27 +171,33 @@ async function missing(userId: string, groupId: string) {
   });
   if (!source) return null;
   const have = new Set(mine.memberships.map((m) => m.item.catalogTitleId));
+  // Titles of theirs that came from the creator and were taken out are not new.
+  const known = new Set(mine.creatorTitleIds);
   const creator = {
     name: source.user.name,
     picture: pictureOf(source.user.image, mine.sourceToken),
   };
-  const titles = new Map(
-    source.memberships.flatMap(({ item }) =>
-      item.catalogTitle && !item.customTypeId && !have.has(item.catalogTitle.id)
-        ? [
-            [
-              item.catalogTitle.id,
-              {
-                ...item.catalogTitle,
-                kind: typeLabel(typeOf(item)),
-                from: item,
-                poster: posterFor(item, mine.sourceToken!),
-              },
-            ] as const,
-          ]
-        : [],
-    ),
+  // The creator's titles the viewer lacks, as the check lists them: those that
+  // are new to the viewer, and those they took out of their copy themselves.
+  const lacking = source.memberships.flatMap(({ item }) =>
+    item.catalogTitle && !item.customTypeId && !have.has(item.catalogTitle.id)
+      ? [
+          [
+            item.catalogTitle.id,
+            {
+              ...item.catalogTitle,
+              kind: typeLabel(typeOf(item)),
+              from: item,
+              poster: posterFor(item, mine.sourceToken!),
+            },
+          ] as const,
+        ]
+      : [],
   );
+  const titles = new Map(
+    lacking.filter(([id]) => isNewFromCreator(id, have, known)),
+  );
+  const dropped = new Map(lacking.filter(([id]) => !titles.has(id)));
   // And the other way round: what is only in the viewer's.
   const theirs = new Set(
     source.memberships.flatMap(({ item }) =>
@@ -228,7 +234,7 @@ async function missing(userId: string, groupId: string) {
   const films = source.shareAddedEntries
     ? await addedFilms(userId, source.memberships, mine.sourceToken)
     : [];
-  return { creator, titles, extra, removed, entries, films };
+  return { creator, titles, dropped, extra, removed, entries, films };
 }
 
 export async function sourceUpdates(
@@ -265,14 +271,54 @@ export async function sourceUpdates(
         count: films.length,
       })),
     ],
-    titles: [...found.titles].map(([id, catalog]) => ({
-      id,
-      name: catalog.title,
-      type: catalog.kind,
-      year: catalog.year ?? undefined,
-      posterUrl: catalog.poster,
-    })),
+    titles: [...found.titles].map(listed),
+    dropped: [...found.dropped].map(listed),
   };
+}
+
+/** A title of the creator's, as the check lists it. */
+function listed([id, catalog]: [
+  string,
+  {
+    title: string;
+    kind: string;
+    year: number | null;
+    poster?: string;
+  },
+]) {
+  return {
+    id,
+    name: catalog.title,
+    type: catalog.kind,
+    year: catalog.year ?? undefined,
+    posterUrl: catalog.poster,
+  };
+}
+
+/**
+ * Titles of the creator's that the viewer took out of their copy, put back by
+ * their choice. Only those the check lists as removed by them can be added.
+ */
+export async function addBackTitles(
+  userId: string,
+  groupId: string,
+  ids: string[],
+): Promise<{ ok: boolean }> {
+  try {
+    const found = await missing(userId, groupId);
+    if (!found) return { ok: false };
+    const chosen = new Map(
+      [...found.dropped].filter(([id]) => ids.includes(id)),
+    );
+    if (chosen.size > 0) {
+      const itemIds = await itemsFor(userId, chosen);
+      await applyOp(userId, parseOp({ type: "addToGroup", groupId, itemIds }));
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("Adding titles back from a shared group failed:", error);
+    return { ok: false };
+  }
 }
 
 export async function addSourceTitles(

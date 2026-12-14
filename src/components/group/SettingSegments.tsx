@@ -106,7 +106,7 @@ export function Segmented<T extends string>({
             <span
               aria-hidden="true"
               className={cn(
-                "flex shrink-0 @max-[249px]:hidden",
+                "flex shrink-0 @max-[299px]:hidden",
                 on ? "text-accent" : "text-muted",
               )}
             >
