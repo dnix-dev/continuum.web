@@ -78,11 +78,9 @@ function ShareBadge({ kind }: { kind: ShareKind }) {
         aria-hidden="true"
         className={cn(
           "absolute -top-[3px] -right-[3px] flex size-4 items-center justify-center rounded-full ring-2 ring-surface [&_svg]:size-2.5 [&_svg]:stroke-[2.6]",
-          // Yours to give away: solid, with the share arrow. A copy of someone
-          // else's: a soft tint with a link, since it follows theirs.
-          kind === "shared"
-            ? "bg-accent text-on-accent"
-            : "bg-accent-soft text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_45%,transparent)]",
+          // Shared by you or copied from another: the same tile, told apart by
+          // the icon (the share arrow or the link).
+          "bg-surface bg-[linear-gradient(var(--accent-soft),var(--accent-soft))] text-accent-hover shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_45%,transparent)]",
         )}
       >
         {kind === "shared" ? <ShareIcon /> : <LinkIcon />}
