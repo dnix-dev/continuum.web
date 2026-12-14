@@ -121,6 +121,8 @@ export function GroupHeader({
       sharer={{ name: source.creator, picture: source.picture }}
     />
   );
+  // Following a creator who wrote no description.
+  const noWords = !!source && updatable.has(id) && !descriptions[id]?.trim();
   const creatorName = source ? (
     <BoldNames names={[source.creator]} />
   ) : (
@@ -258,9 +260,10 @@ export function GroupHeader({
             {meta}
           </p>
           {/* Following a creator who wrote nothing: there is no About card to hold
-              their name, so it goes under the facts. */}
-          {source && updatable.has(id) && !descriptions[id]?.trim() && (
-            <div className="mt-1.5 mb-2.5 @min-[481px]:mb-3.5">
+              their name, so it goes under the facts, or with the buttons once they have
+              a row of their own. */}
+          {noWords && (
+            <div className="mt-1.5 mb-2.5 @max-[513.98px]:hidden @min-[481px]:mb-3.5">
               <CopiedFrom
                 label="Created by"
                 name={source.creator}
@@ -273,9 +276,18 @@ export function GroupHeader({
           className={cn(
             "flex items-center gap-2",
             copied &&
-              "@max-[513.98px]:col-span-2 @max-[513.98px]:col-start-1 @max-[513.98px]:row-start-2 @max-[513.98px]:justify-end",
+              "@max-[513.98px]:col-span-2 @max-[513.98px]:col-start-1 @max-[513.98px]:row-start-2 @max-[513.98px]:-mt-1.5 @max-[513.98px]:mb-2 @max-[513.98px]:justify-end",
           )}
         >
+          {noWords && source && (
+            <span className="mr-auto hidden min-w-0 @max-[513.98px]:flex">
+              <CopiedFrom
+                label="Created by"
+                name={source.creator}
+                picture={source.picture}
+              />
+            </span>
+          )}
           {source && (
             <HeartButton
               key={`${source.token}:${source.hearts}:${source.hearted}`}
