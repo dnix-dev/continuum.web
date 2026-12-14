@@ -185,7 +185,7 @@ export function GroupHeader({
               ? cn(
                   "h-[22px] px-2 text-[12px] [&_svg]:size-3.5",
                   // The row's "Created and ranked by" already says it.
-                  named && "@min-[514px]:hidden",
+                  named && "max-[561.98px]:hidden @min-[514px]:hidden",
                 )
               : undefined
           }
@@ -228,10 +228,17 @@ export function GroupHeader({
   );
 
   return (
-    <div className="@container flex flex-col gap-3">
+    <div
+      className={cn(
+        "@container flex flex-col gap-3",
+        // Your own group, on a small screen: its parts sit closer together.
+        !copied && "max-[561.98px]:gap-2 min-[1025px]:gap-2",
+      )}
+    >
       <header
         className={cn(
           "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[18px] gap-y-3 max-[591.98px]:gap-x-2.5",
+          !copied && "max-[561.98px]:gap-y-2",
           // A copied group has more buttons: on a tablet they sit in their
           // own row under the text, on a phone across the full width.
           copied
@@ -293,8 +300,8 @@ export function GroupHeader({
             onSave={rename}
             className={
               copied
-                ? "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[1024.98px]:@min-[514px]:text-[20px] max-[720px]:@min-[514px]:text-[19px] max-[591.98px]:@min-[514px]:text-[16px]"
-                : "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[1024.98px]:@min-[481px]:text-[20px] max-[720px]:@min-[481px]:text-[19px] max-[591.98px]:@min-[481px]:text-[16px]"
+                ? "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[514px]:text-[20px] max-[720px]:@min-[514px]:text-[19px] max-[591.98px]:@min-[514px]:text-[16px] max-[561.98px]:@min-[514px]:text-[20px]"
+                : "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[481px]:text-[20px] max-[720px]:@min-[481px]:text-[19px] max-[591.98px]:@min-[481px]:text-[16px] max-[561.98px]:@min-[481px]:text-[20px]"
             }
             pencilOnDoubleTap
             pencilClassName={
@@ -325,12 +332,17 @@ export function GroupHeader({
             "col-span-full row-start-2 mb-2 flex min-w-0 items-center gap-1.5 min-[1025px]:mt-2",
             // No About card below: room before the toolbar.
             noWords ? "@min-[514px]:mb-4" : "@min-[514px]:mb-0",
+            !copied && "max-[561.98px]:mb-0 min-[1025px]:mt-0",
           )}
         >
-          {/* Before the badges. With a description, a narrower screen has the
-              name in the About card instead. */}
+          {/* Before the badges. On a phone it moves down beside the heart. */}
           {source && updatable.has(id) && (
-            <span className={cn("hidden shrink-0", "@min-[514px]:flex")}>
+            <span
+              className={cn(
+                "hidden shrink-0",
+                "@min-[514px]:flex max-[561.98px]:@min-[514px]:hidden",
+              )}
+            >
               <CopiedFrom
                 label={
                   createdAndRanked ? "Created and ranked by" : "Created by"
@@ -352,14 +364,29 @@ export function GroupHeader({
             "flex items-center gap-2",
             copied &&
               "@max-[513.98px]:col-span-2 @max-[513.98px]:col-start-1 @max-[513.98px]:row-start-3 @max-[513.98px]:-mt-1.5 @max-[513.98px]:mb-2 @max-[513.98px]:justify-end",
+            // Under the description box the row sits close; with none, there is
+            // room before the toolbar.
+            copied &&
+              (noWords
+                ? "max-[561.98px]:@max-[513.98px]:mb-3"
+                : "max-[561.98px]:@max-[513.98px]:-mb-1"),
           )}
         >
-          {noWords && source && (
-            <span className="mr-auto hidden min-w-0 @max-[513.98px]:flex">
+          {source && updatable.has(id) && (
+            <span
+              className={cn(
+                "mr-auto hidden min-w-0 flex-1 max-[561.98px]:flex",
+                noWords && "@max-[513.98px]:flex",
+              )}
+            >
+              {/* Their picture, then the label above the name; wraps rather than run into the buttons. */}
               <CopiedFrom
-                label="Created by"
+                label={
+                  createdAndRanked ? "Created and ranked by" : "Created by"
+                }
                 name={source.creator}
                 picture={source.picture}
+                stacked
               />
             </span>
           )}

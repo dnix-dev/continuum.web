@@ -13,7 +13,6 @@ import {
   ChevronDownIcon,
   ItalicIIcon,
   PencilIcon,
-  TextIcon,
   UsersIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -23,19 +22,14 @@ import { descriptionParagraphs, tidyDescription } from "@/lib/descriptionText";
 export const CARD_SHELL =
   "rounded-[20px] border border-border bg-surface px-[18px] pt-4 pb-3.5 max-sm:px-3.5 max-sm:pt-3.5 max-sm:pb-3";
 
-export function CardTile({ info = false }: { info?: boolean }) {
+/** The animated slanted "i", standing alone with nothing behind it. */
+export function CardTile() {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent",
-        // The slanted "i" stands alone, bigger, with nothing behind it.
-        info
-          ? "max-[1024.98px]:-translate-y-0.5 [&_svg]:size-7 max-[1024.98px]:[&_svg]:size-6"
-          : "bg-(--soft) [&_svg]:size-[17px]",
-      )}
+      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent max-[1024.98px]:-translate-y-0.5 [&_svg]:size-7 max-[1024.98px]:[&_svg]:size-6"
     >
-      {info ? <ItalicIIcon /> : <TextIcon />}
+      <ItalicIIcon />
     </span>
   );
 }
@@ -131,16 +125,22 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
   return (
     <section
       aria-label={heading}
-      className={cn("min-w-0", !plain && CARD_SHELL)}
+      className={cn(
+        "min-w-0",
+        !plain && CARD_SHELL,
+        // Words beside the icon: less room above them on a small screen.
+        !plain && "max-[561.98px]:pt-1.5!",
+      )}
     >
       {!plain && (
         <div className="flex items-center gap-2.5">
-          <CardTile info={copied} />
+          <CardTile />
           <h2
             className={cn(
               "min-w-0 flex-1 text-[15px] font-bold text-primary max-[819.98px]:text-[13px] max-sm:text-[12.5px]",
-              // A followed group's card has no heading: the words come first.
-              copied && "sr-only",
+              // The card has no visible heading: the words come first. It stays
+              // for screen readers.
+              "sr-only",
             )}
           >
             {heading}
@@ -149,7 +149,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
             <span
               className={cn(
                 "ml-auto flex min-w-0",
-                creatorBelow && "@min-[514px]:hidden",
+                creatorBelow && "max-[561.98px]:hidden @min-[514px]:hidden",
               )}
             >
               <CopiedFrom
@@ -166,7 +166,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               onClick={onEdit}
               aria-label="Edit description"
               className={cn(
-                "relative flex size-9 shrink-0 items-center justify-center rounded-[12px] text-muted transition-colors duration-(--dur-fast) ease-(--ease) after:absolute after:-inset-1 hover:bg-hover hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
+                "relative ml-auto flex size-9 shrink-0 items-center justify-center rounded-[12px] text-muted transition-colors duration-(--dur-fast) ease-(--ease) after:absolute after:-inset-1 hover:bg-hover hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
                 FOCUS,
               )}
             >
@@ -186,10 +186,16 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               : cn(
                   "mt-2 max-w-[760px] pl-[42px] leading-[1.6] max-sm:pl-0",
                   // Beside the icon on the row the heading had. On a desktop
-                  // every line is set in from it; below, only the first, and the
+                  // every line is set in from it; below, only the first (a text indent,
+                  // as a float fails inside the clamped box on Safari), and the
                   // rest run full width under the icon.
-                  copied &&
-                    "max-[1024.98px]:pl-0 @min-[514px]:-mt-[30px] @min-[514px]:pt-[3px] @min-[514px]:max-[1024.98px]:before:float-left @min-[514px]:max-[1024.98px]:before:h-[23px] @min-[514px]:max-[1024.98px]:before:w-[42px] @min-[514px]:max-[1024.98px]:before:content-['']",
+                  "-mt-[30px] pt-[3px] max-[1024.98px]:pl-0 max-[1024.98px]:[&>p:first-child]:indent-[42px]",
+                  // Clear of the edit button at the end of the first line, and of
+                  // the creator's name where the card still carries it.
+                  onEdit && "pr-10",
+                  creator &&
+                    creatorBelow &&
+                    "@max-[513.98px]:min-[562px]:pr-44",
                 ),
             !expanded && (plain ? "line-clamp-2" : "line-clamp-3"),
           )}
@@ -210,7 +216,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
             aria-controls={id}
             className={cn(
               "absolute right-0 bottom-0 bg-[linear-gradient(to_right,transparent,var(--surface)_1.5rem)] pl-9 text-[14.5px] leading-[1.6] font-semibold text-accent",
-              copied && "@max-[513.98px]:hidden",
+              copied && "@max-[513.98px]:min-[562px]:hidden",
               FOCUS,
             )}
           >
@@ -226,7 +232,10 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
             !plain && "pl-[42px] max-sm:pl-0",
             // Open or closed, a phone has the toggle here; above it the
             // closed toggle is at the end of the last line.
-            copied && !expanded && !showVisibilityPill && "@min-[514px]:hidden",
+            copied &&
+              !expanded &&
+              !showVisibilityPill &&
+              "max-[561.98px]:hidden @min-[514px]:hidden",
           )}
         >
           {showVisibilityPill && <VisibilityPill />}
@@ -239,7 +248,8 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               className={cn(
                 "inline-flex h-7 items-center rounded-[8px] px-2 text-[13px] font-semibold text-accent",
                 plain ? "-ml-2" : "-mr-2 ml-auto",
-                copied && "@max-[513.98px]:mr-0 @max-[513.98px]:-ml-2",
+                copied &&
+                  "@max-[513.98px]:min-[562px]:mr-0 @max-[513.98px]:min-[562px]:-ml-2",
                 FOCUS,
               )}
             >
@@ -248,7 +258,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "ml-0.5 hidden transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none @max-[513.98px]:flex [&_svg]:size-4",
+                    "ml-0.5 hidden transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none @max-[513.98px]:min-[562px]:flex [&_svg]:size-4",
                     expanded && "rotate-180",
                   )}
                 >
