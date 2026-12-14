@@ -12,15 +12,18 @@ const count = (n: number) => `${n} new ${n === 1 ? "title" : "titles"}`;
  * On the stacked posters, what the group has to do with one of yours: a group
  * of the same name that adding would join, or a group that has every title
  * already. A click opens the whole of it. A row's cover is small, so there the
- * pill is an icon alone.
+ * pill is slimmer and in its top left corner.
  */
 export function CoverNote({
   group,
-  inline = false,
+  small = false,
+  crowded = false,
 }: {
   group: Pick<SharedGroupHit, "added" | "sameName" | "identicalGroup">;
-  /** In the text beside a small cover, with its words, in place of on the posters. */
-  inline?: boolean;
+  /** On a row's small cover: a smaller pill along the bottom, words kept. */
+  small?: boolean;
+  /** On a small cover: the heart count takes the right corner, so keep clear of it. */
+  crowded?: boolean;
 }) {
   if (group.added) return null;
   const note = group.sameName
@@ -47,9 +50,15 @@ export function CoverNote({
         className={cn(
           // Above the entry's own link, which covers the whole of it.
           "z-10 inline-flex cursor-pointer items-center rounded-full bg-(--pill-bg-solid) font-semibold text-(--pill-ink) shadow-(--shadow-deck-pill) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]",
-          inline
-            ? // A row's own: in the flow, with a ring since it sits on the card.
-              "relative h-6 max-w-full gap-1 px-2 text-[11.5px] ring-1 ring-accent/25 [&_svg]:size-3"
+          small
+            ? // A row's cover is small: a slimmer pill in its top left corner,
+              // sliding its words when they are long or the hearts are beside it.
+              cn(
+                "absolute top-1 left-1 h-5 gap-0.5 px-1 text-[10px] [&_svg]:size-2.5",
+                crowded
+                  ? "max-w-[calc(100%-3.75rem)]"
+                  : "max-w-[calc(100%-0.5rem)]",
+              )
             : // On a card's posters: a little larger, beside the heart count.
               "absolute top-2 left-2 h-7 max-w-[calc(100%-4.5rem)] gap-1.5 px-2.5 text-[12.5px] max-[459.98px]:top-1.5 max-[459.98px]:left-1.5 max-[459.98px]:h-6 max-[459.98px]:gap-1 max-[459.98px]:px-2 max-[459.98px]:text-[11.5px] [&_svg]:size-3.5 max-[459.98px]:[&_svg]:size-3",
         )}

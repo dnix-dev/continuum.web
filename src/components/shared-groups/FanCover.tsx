@@ -45,7 +45,9 @@ const PANEL = {
   // as a tablet's do, only smaller; below 620px the panel is a little shorter, and
   // below 460px shorter again, which crops the tops of the posters.
   grid: "@container h-[132px] w-full rounded-[14px] max-[619.98px]:h-[112px] max-[459.98px]:h-[96px] [--u:min(0.95px,calc(100cqw/340))]",
-  list: "h-[62px] w-[86px] rounded-[12px] [--u:0.36px] min-[720px]:h-[68px] min-[720px]:w-28 min-[720px]:[--u:0.44px]",
+  // At least this tall, and as tall as its row when a description makes that taller:
+  // the posters stay at the base, with the space above them.
+  list: "h-full min-h-[62px] w-[86px] rounded-[12px] [--u:0.36px] min-[720px]:min-h-[68px] min-[720px]:w-28 min-[720px]:[--u:0.44px]",
 };
 
 const units = (n: number) => `calc(${n} * var(--u))`;
