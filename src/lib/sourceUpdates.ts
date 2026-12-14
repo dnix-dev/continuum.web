@@ -36,4 +36,6 @@ export type SourceUpdates =
         count: number;
       }[];
     }
-  | { ok: false; reason: "gone" | "limited" };
+  | { ok: false; reason: "gone" }
+  /** Asked too often; `wait` is the seconds until it may be asked again. */
+  | { ok: false; reason: "limited"; wait?: number };

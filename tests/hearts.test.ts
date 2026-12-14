@@ -19,7 +19,7 @@ test("a count is said aloud only from three up", () => {
 test("copying, hearting and syncing have limits per account", async () => {
   const { allow, LIMITS } = await import("@/server/rateLimit");
   const user = `limit-${Date.now()}`;
-  for (const kind of ["import", "heart", "sync"] as const) {
+  for (const kind of ["import", "heart", "sync", "titlecheck"] as const) {
     const now = Date.now();
     for (let n = 0; n < LIMITS[kind]; n += 1) {
       assert.equal(allow(user, kind, null, now), true);

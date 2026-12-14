@@ -6,6 +6,7 @@ import type { SearchAnswer } from "@/lib/searchAnswer";
 import { parseScope } from "@/lib/searchScope";
 import { auth } from "@/server/auth";
 import { allowed } from "@/server/allowed";
+import { holdOf, markDone } from "@/server/rateLimit";
 import { applyOp } from "@/server/library/apply";
 import {
   searchSharedGroups as findSharedGroups,
@@ -422,6 +423,13 @@ export async function fetchResultTrailer(
   }
 }
 
+/** How long what a source said about a title is reused instead of asked again. */
+const CHECK_CACHE_MS = 5 * 60_000;
+type CollectionSet = NonNullable<
+  Awaited<ReturnType<typeof tmdbCollectionFilms>>
+>;
+const collectionAnswers = new Map<string, { at: number; set: CollectionSet }>();
+
 /**
  * TMDB's current list of films for one of your collections, to compare with
  * yours; `null` if it couldn't be asked.
@@ -436,16 +444,36 @@ export async function checkCollection(
     where: { id: itemId, userId },
     include: ITEM_INCLUDE,
   });
-  if (!item || !(await allowed(userId, "details"))) return null;
+  if (!item) return null;
+  // The source is asked for most presses, so a title is held after a few.
+  const handKey = `title:${userId}:${item.id}`;
+  const cool = holdOf(handKey);
+  if (!cool.ok) return { found: false, limited: { wait: cool.seconds } };
+  if (!(await allowed(userId, "titlecheck"))) {
+    return { found: false, limited: {} };
+  }
+  if (!(await allowed(userId, "details"))) return null;
   const catalog = item.catalogTitle;
   const collectionId =
     catalog?.source === "TMDB" && catalog.externalId.startsWith("collection:")
       ? catalog.externalId.slice("collection:".length)
       : undefined;
   const filmId = rowsOf(item).find((row) => row.entry.tmdbId)?.entry.tmdbId;
+  // What TMDB said a moment ago for this collection is still right: no call.
+  const cacheKey = `${collectionId ?? ""}|${filmId ?? ""}`;
+  const cached = collectionAnswers.get(cacheKey);
+  if (cached && Date.now() - cached.at < CHECK_CACHE_MS) {
+    // No call was made, but the press counts: the wait is for the button.
+    markDone(handKey);
+    return { found: true, ...cached.set };
+  }
   try {
     const set = await tmdbCollectionFilms({ collectionId, filmId });
-    return set ? { found: true, ...set } : { found: false };
+    if (!set) return { found: false };
+    collectionAnswers.set(cacheKey, { at: Date.now(), set });
+    if (collectionAnswers.size > 500) collectionAnswers.clear();
+    markDone(handKey);
+    return { found: true, ...set };
   } catch (error) {
     console.error("Collection check failed:", (error as Error).message);
     return null;
@@ -467,7 +495,15 @@ export async function checkEpisodes(
     where: { id: itemId, userId },
     include: ITEM_INCLUDE,
   });
-  if (!item || !(await allowed(userId, "details"))) return null;
+  if (!item) return null;
+  // The source is asked for most presses, so a title is held after a few.
+  const handKey = `title:${userId}:${item.id}`;
+  const cool = holdOf(handKey);
+  if (!cool.ok) return { found: false, limited: { wait: cool.seconds } };
+  if (!(await allowed(userId, "titlecheck"))) {
+    return { found: false, limited: {} };
+  }
+  if (!(await allowed(userId, "details"))) return null;
   const catalog = item.catalogTitle;
   // Shows, and reading that MangaUpdates tracks; films have their own check.
   const show =
@@ -490,12 +526,42 @@ export async function checkEpisodes(
       .filter((row) => !row.removedAt)
       .map((row) => row.externalId),
   );
+  // Asked for in the last few minutes, by anyone: what is stored is current,
+  // so the source is not asked again. A new episode someone else's check
+  // found is already in the list; reloading brings it in.
+  if (Date.now() - catalog.fetchedAt.getTime() < CHECK_CACHE_MS) {
+    // No call was made, but the press counts: the wait is for the button.
+    markDone(handKey);
+    const hiddenIds = new Set(
+      item.entries
+        .filter((row) => row.hidden && row.catalogEntryId)
+        .map((row) => row.catalogEntryId as string),
+    );
+    return {
+      found: true,
+      cached: true,
+      added: [],
+      deleted: [...catalog.entries]
+        .sort((one, two) => one.sortKey - two.sortKey)
+        .filter(
+          (row) => hiddenIds.has(row.id) && !row.removedAt && row.externalId,
+        )
+        .map((row) => ({
+          id: row.id,
+          season: row.season ?? undefined,
+          number: row.number == null ? undefined : Number(row.number),
+          title: row.title,
+          date: row.releaseDate?.toISOString().slice(0, 10),
+        })),
+    };
+  }
   try {
     const data = await fetchCatalog(
       catalog.source as SourceName,
       catalog.externalId,
     );
     const stored = await storeCatalog(data);
+    markDone(handKey);
     // Entries of yours that were deleted but the source still lists.
     const hidden = new Set(
       item.entries
@@ -542,13 +608,25 @@ export async function checkEpisodes(
 }
 
 /** Titles the source of an imported group has that the group doesn't. */
-export async function checkNewTitles(groupId: unknown): Promise<SourceUpdates> {
+export async function checkNewTitles(
+  groupId: unknown,
+  /** From the sync button itself, not a look after an answer. */
+  byHand?: unknown,
+): Promise<SourceUpdates> {
   const userId = await currentUserId();
   if (!userId || typeof groupId !== "string") {
     return { ok: false, reason: "gone" };
   }
+  // The same group may only be checked by hand so often.
+  if (byHand === true) {
+    const cool = holdOf(`sync:${userId}:${groupId}`);
+    if (!cool.ok) return { ok: false, reason: "limited", wait: cool.seconds };
+  }
   if (!(await allowed(userId, "sync"))) return { ok: false, reason: "limited" };
-  return sourceUpdates(userId, groupId);
+  const answer = await sourceUpdates(userId, groupId);
+  // Only a check that worked counts toward the wait.
+  if (byHand === true && answer.ok) markDone(`sync:${userId}:${groupId}`);
+  return answer;
 }
 
 /** On opening a followed group: what is new since the viewer was last told. */

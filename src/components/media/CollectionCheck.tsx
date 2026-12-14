@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoolOff } from "@/lib/useCoolOff";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { checkCollection, fetchRuntime } from "@/app/app/actions";
@@ -60,6 +61,7 @@ export function useCollectionCheck(item: MediaItem) {
   // `undefined` before asking, `null` if TMDB couldn't be asked.
   const [answer, setAnswer] = useState<CollectionAnswer | null>();
   const [checking, setChecking] = useState(false);
+  const coolOff = useCoolOff();
   const [lastChecked, markChecked] = useLastChecked(item.id);
   // The films TMDB has that yours lacks are pointed to until looked at.
   const [seen, setSeen] = useState(false);
@@ -68,6 +70,19 @@ export function useCollectionCheck(item: MediaItem) {
     setChecking(true);
     setSeen(false);
     const found = await checkCollection(item.id).catch(() => null);
+    if (found && !found.found && found.limited) {
+      show({
+        variant: "info",
+        title: "Slow down a little",
+        description: found.limited.wait
+          ? `Please wait ${found.limited.wait} ${found.limited.wait === 1 ? "second" : "seconds"} and try again.`
+          : "Please wait a minute and try again.",
+      });
+      // Nothing was asked, so the last answer stands; the button rests.
+      coolOff.start(found.limited.wait ?? 60);
+      setChecking(false);
+      return;
+    }
     setAnswer(found);
     if (found?.found) {
       markChecked();
@@ -165,6 +180,7 @@ export function useCollectionCheck(item: MediaItem) {
     diff,
     runtimes,
     checking,
+    waitLeft: coolOff.left,
     check,
     adding,
     add,
@@ -177,13 +193,14 @@ export type CollectionCheckState = ReturnType<typeof useCollectionCheck>;
 
 /** The icon button for the title's header; its words are the tooltip. */
 export function CollectionCheckButton({
-  state: { checking, check, lastChecked, fresh },
+  state: { checking, waitLeft, check, lastChecked, fresh },
 }: {
   state: CollectionCheckState;
 }) {
   return (
     <CheckUpdatesButton
       checking={checking}
+      waitLeft={waitLeft}
       onCheck={() => void check()}
       lastChecked={lastChecked}
       fresh={fresh}

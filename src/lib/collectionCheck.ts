@@ -15,7 +15,8 @@ export interface ApiFilm {
 
 /** What TMDB said about a collection; `found` is false for none. */
 export type CollectionAnswer =
-  { found: true; name: string; films: ApiFilm[] } | { found: false };
+  | { found: true; name: string; films: ApiFilm[] }
+  | { found: false; limited?: { wait?: number } };
 
 const norm = (text: string) =>
   text.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();

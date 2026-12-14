@@ -15,5 +15,12 @@ export interface DeletedEpisode extends NewEpisode {
 
 /** What the source said when asked again; `found` is false when it can't be. */
 export type EpisodeAnswer =
-  | { found: true; added: NewEpisode[]; deleted: DeletedEpisode[] }
-  | { found: false };
+  | {
+      found: true;
+      added: NewEpisode[];
+      deleted: DeletedEpisode[];
+      /** Answered from what was stored a moment ago, not asked of the source. */
+      cached?: boolean;
+    }
+  /** Not asked: this title was checked a moment ago, or too many were. */
+  | { found: false; limited?: { wait?: number } };

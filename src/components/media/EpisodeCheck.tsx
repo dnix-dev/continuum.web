@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoolOff } from "@/lib/useCoolOff";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { checkEpisodes } from "@/app/app/actions";
@@ -63,6 +64,7 @@ export function useEpisodeCheck(item: MediaItem) {
   // `undefined` before asking, `null` if the source couldn't be asked.
   const [answer, setAnswer] = useState<EpisodeAnswer | null>();
   const [checking, setChecking] = useState(false);
+  const coolOff = useCoolOff();
   const [lastChecked, markChecked] = useLastChecked(item.id);
   // What a check added is pointed to until it has been looked at.
   const [seen, setSeen] = useState(false);
@@ -71,10 +73,32 @@ export function useEpisodeCheck(item: MediaItem) {
     setChecking(true);
     setSeen(false);
     const found = await checkEpisodes(item.id).catch(() => null);
+    if (found && !found.found && found.limited) {
+      show({
+        variant: "info",
+        title: "Slow down a little",
+        description: found.limited.wait
+          ? `Please wait ${found.limited.wait} ${found.limited.wait === 1 ? "second" : "seconds"} and try again.`
+          : "Please wait a minute and try again.",
+      });
+      // Nothing was asked, so the last answer stands; the button rests.
+      coolOff.start(found.limited.wait ?? 60);
+      setChecking(false);
+      return;
+    }
     setAnswer(found);
     if (found?.found) markChecked();
-    // The new episodes are on the server now; bring them into the list.
-    if (found?.found && found.added.length) {
+    if (found?.found && found.cached) {
+      // Not asked again: the source answered a moment ago. What it found then
+      // is already stored, so reloading brings in anything new.
+      await reload();
+      show({
+        variant: "success",
+        title: "Checked a moment ago",
+        description: `Your list matches what the source said a few minutes ago.`,
+      });
+    } else if (found?.found && found.added.length) {
+      // The new episodes are on the server now; bring them into the list.
       await reload();
       show({
         variant: "success",
@@ -139,6 +163,7 @@ export function useEpisodeCheck(item: MediaItem) {
     noun,
     answer,
     checking,
+    waitLeft: coolOff.left,
     check,
     restoring,
     restore,
@@ -151,13 +176,14 @@ export type EpisodeCheckState = ReturnType<typeof useEpisodeCheck>;
 
 /** The icon button for the title's header; its words are the tooltip. */
 export function EpisodeCheckButton({
-  state: { checking, check, lastChecked, fresh },
+  state: { checking, waitLeft, check, lastChecked, fresh },
 }: {
   state: EpisodeCheckState;
 }) {
   return (
     <CheckUpdatesButton
       checking={checking}
+      waitLeft={waitLeft}
       onCheck={() => void check()}
       lastChecked={lastChecked}
       fresh={fresh}

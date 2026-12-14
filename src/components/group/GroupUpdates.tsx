@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoolOff } from "@/lib/useCoolOff";
 import { Poster } from "@/components/media/Poster";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -135,6 +136,8 @@ export function GroupUpdates({
   const [adding, setAdding] = useState(false);
   // Pressing the button again while a check runs, or just after, does nothing.
   const [checking, setChecking] = useState(false);
+  // After the server says to wait, the button is off until the seconds pass.
+  const coolOff = useCoolOff();
   const [ticked, setTicked] = useState(() => new Set<string>());
   // Asked before a ranked list takes the creator's order over the viewer's.
   const [confirmingOrder, setConfirmingOrder] = useState(false);
@@ -242,7 +245,7 @@ export function GroupUpdates({
     const id = show({ variant: "loading", title: "Checking for new titles…" });
     let result: Found;
     try {
-      result = await checkNewTitles(groupId);
+      result = await checkNewTitles(groupId, true);
     } catch {
       result = { ok: false, reason: "failed" };
     }
@@ -257,11 +260,14 @@ export function GroupUpdates({
         // The button goes with it.
         reload();
       } else if (result.reason === "limited") {
+        coolOff.start(result.wait ?? 60);
         show({
           id,
           variant: "info",
           title: "Slow down a little",
-          description: "Please wait a minute and try again.",
+          description: result.wait
+            ? `Please wait ${result.wait} ${result.wait === 1 ? "second" : "seconds"} and try again.`
+            : "Please wait a minute and try again.",
         });
       } else {
         show({
@@ -474,17 +480,25 @@ export function GroupUpdates({
 
   return (
     <>
-      <Tip label="Check updates" detail="New titles from the creator">
+      <Tip
+        label="Check updates"
+        detail={
+          coolOff.left > 0
+            ? `Available again in ${coolOff.left} s`
+            : "New titles from the creator"
+        }
+      >
         <button
           ref={button}
           data-tour="group-updates"
           type="button"
           onClick={check}
           aria-busy={checking}
+          disabled={coolOff.left > 0}
           aria-label="Check updates"
           aria-haspopup="dialog"
           className={cn(
-            "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:size-9 min-[1025px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
+            "relative flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-primary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-50 min-[720px]:size-9 min-[1025px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
           )}
         >
           <RefreshIcon />

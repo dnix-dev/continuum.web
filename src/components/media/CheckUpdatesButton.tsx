@@ -22,11 +22,14 @@ export interface FreshItems {
  */
 export function CheckUpdatesButton({
   checking,
+  waitLeft = 0,
   onCheck,
   lastChecked,
   fresh,
 }: {
   checking: boolean;
+  /** Seconds the server asked to wait: the button is off until they pass. */
+  waitLeft?: number;
   onCheck: () => void;
   lastChecked?: number;
   fresh?: FreshItems;
@@ -54,22 +57,24 @@ export function CheckUpdatesButton({
         side="bottom"
         label={checking ? "Checking…" : "Check updates"}
         detail={
-          !checking && lastChecked
-            ? `Last checked ${timeAgo(lastChecked)}`
-            : undefined
+          waitLeft > 0
+            ? `Available again in ${waitLeft} s`
+            : !checking && lastChecked
+              ? `Last checked ${timeAgo(lastChecked)}`
+              : undefined
         }
       >
         <button
           type="button"
           aria-label="Check updates"
           aria-busy={checking}
-          disabled={checking}
+          disabled={checking || waitLeft > 0}
           onClick={onCheck}
           className={cn(
             "inline-flex size-8 shrink-0 items-center justify-center rounded-[12px] transition-[background-color,color,scale] duration-(--dur-fast) ease-(--ease) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none min-[720px]:size-9 min-[1025px]:size-10 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
             checking
               ? "bg-accent-soft text-accent-hover"
-              : "bg-hover text-primary hover:bg-selected active:scale-[0.97] motion-reduce:active:scale-100",
+              : "bg-hover text-primary hover:bg-selected active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 motion-reduce:active:scale-100",
           )}
         >
           <span
