@@ -1,11 +1,13 @@
 "use client";
 
+import { KindFilterSelect } from "@/components/shared-groups/KindFilterSelect";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { loadSharedPresets } from "@/app/app/actions";
 import {
   AddedFilterTabs,
   filterGroups,
+  ofKind,
   NothingHere,
   type AddedFilterState,
 } from "@/components/shared-groups/AddedFilter";
@@ -69,9 +71,8 @@ export function SharedPresets({
     return renderEmpty ? renderEmpty("none") : null;
   }
 
-  const shown = filter
-    ? filterGroups(reply.groups, filter.value)
-    : reply.groups;
+  const ofType = filter ? ofKind(reply.groups, filter.kind) : reply.groups;
+  const shown = filter ? filterGroups(ofType, filter.value) : ofType;
 
   return (
     <section aria-labelledby="start-shared" className="w-full text-left">
@@ -93,13 +94,14 @@ export function SharedPresets({
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {filter && <KindFilterSelect filter={filter} />}
           <GroupSortSelect sort={sort} />
           <SharedViewToggle value={view} onChange={setView} />
         </div>
       </div>
       {filter && (
         <div className="mt-4 mb-[18px]">
-          <AddedFilterTabs groups={reply.groups} filter={filter} />
+          <AddedFilterTabs groups={ofType} filter={filter} />
         </div>
       )}
       {shown.length > 0 ? (
@@ -109,6 +111,7 @@ export function SharedPresets({
           <NothingHere
             filter={filter}
             onShowAll={() => filter.onChange("all")}
+            noneOfKind={ofType.length === 0}
           />
         )
       )}

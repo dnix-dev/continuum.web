@@ -1,5 +1,6 @@
 "use client";
 
+import { KindFilterSelect } from "@/components/shared-groups/KindFilterSelect";
 import { useEffect, useState } from "react";
 import { searchSharedGroups } from "@/app/app/actions";
 import { MIN_LENGTH } from "@/components/search/useTitleSearch";
@@ -7,6 +8,7 @@ import { SharedPresets } from "@/components/home/SharedPresets";
 import {
   AddedFilterTabs,
   filterGroups,
+  ofKind,
   NothingHere,
   useAddedFilter,
 } from "@/components/shared-groups/AddedFilter";
@@ -208,12 +210,14 @@ export function SharedGroupSearch({
       </div>
     );
   }
-  const shown = filterGroups(reply.groups, filter.value);
+  const ofType = ofKind(reply.groups, filter.kind);
+  const shown = filterGroups(ofType, filter.value);
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between gap-3">
-        <AddedFilterTabs groups={reply.groups} filter={filter} />
+        <AddedFilterTabs groups={ofType} filter={filter} />
         <div className="flex items-center gap-2">
+          <KindFilterSelect filter={filter} />
           <GroupSortSelect sort={sort} />
           <SharedViewToggle value={view} onChange={setView} />
         </div>
@@ -221,7 +225,11 @@ export function SharedGroupSearch({
       {shown.length > 0 ? (
         <SharedGroupList groups={shown} view={view} />
       ) : (
-        <NothingHere filter={filter} onShowAll={() => filter.onChange("all")} />
+        <NothingHere
+          filter={filter}
+          onShowAll={() => filter.onChange("all")}
+          noneOfKind={ofType.length === 0}
+        />
       )}
     </div>
   );
