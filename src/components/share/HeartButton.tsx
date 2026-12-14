@@ -129,7 +129,14 @@ export function HeartButton({
           "relative inline-flex items-center justify-center outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
           "transition-colors duration-(--dur-fast) ease-(--ease)",
           large
-            ? "h-8 min-w-8 gap-1.5 rounded-[12px] pr-2.5 pl-2 text-[13px] font-bold tabular-nums min-[720px]:h-9 min-[720px]:min-w-9 min-[720px]:pr-3 min-[720px]:pl-2.5 min-[1025px]:h-10 min-[1025px]:min-w-10 min-[1025px]:gap-2 min-[1025px]:pr-3.5 min-[1025px]:pl-3 min-[1025px]:text-[14px] [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5"
+            ? cn(
+                "h-8 min-w-8 gap-1.5 rounded-[12px] text-[13px] font-bold tabular-nums min-[720px]:h-9 min-[720px]:min-w-9 min-[1025px]:h-10 min-[1025px]:min-w-10 min-[1025px]:gap-2 min-[1025px]:text-[14px] [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
+                // With a count the heart sits left of it; without, a square
+                // with the heart in the middle.
+                shown === undefined
+                  ? "px-0"
+                  : "pr-2.5 pl-2 min-[720px]:pr-3 min-[720px]:pl-2.5 min-[1025px]:pr-3.5 min-[1025px]:pl-3",
+              )
             : cn(
                 "h-9 gap-1.5 rounded-full text-[13.5px] font-semibold after:absolute after:-inset-1",
                 round && shown === undefined ? "w-9 px-0" : "px-3",

@@ -37,6 +37,7 @@ export function GroupView({ id }: { id: string }) {
     reorderGroup,
     removeFromGroup,
     removeItems,
+    follows,
   } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
@@ -236,7 +237,10 @@ export function GroupView({ id }: { id: string }) {
                 type="button"
                 data-tour="group-reorder"
                 onClick={() => setReordering(true)}
-                className="mr-auto inline-flex h-10 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px]"
+                className={cn(
+                  "mr-auto inline-flex h-10 items-center gap-2 rounded-[12px] bg-hover px-3.5 text-sm font-semibold text-primary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-[18px]",
+                  follows[id] && "max-[513px]:h-11",
+                )}
               >
                 <SortIcon />
                 Reorder

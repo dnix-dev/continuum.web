@@ -8,7 +8,7 @@ import { EditableTitle } from "@/components/ui/EditableTitle";
 import { GroupShare } from "@/components/group/GroupShare";
 import { GroupUpdates } from "@/components/group/GroupUpdates";
 import { HeartButton } from "@/components/share/HeartButton";
-import { CopiedFrom } from "@/components/group/CopiedFrom";
+import { TypeChip } from "@/components/group/titleParts";
 import { CreatorPill } from "@/components/share/CreatorPill";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
@@ -93,6 +93,7 @@ export function GroupHeader({
 
   // Whose group this was copied from, to name them before unlinking.
   const source = follows[id];
+  const copied = !!source;
 
   const creatorLine = source && (
     <CreatorPill
@@ -147,35 +148,24 @@ export function GroupHeader({
   ).length;
   const facts = [
     `${members.length} ${members.length === 1 ? "title" : "titles"}`,
-    [...new Set(members.map((item) => typeLabel(item.type)))].join(", "),
+    // One badge for each kind of title in the group.
+    <span key="kinds" className="inline-flex flex-wrap items-center gap-1">
+      {[...new Set(members.map((item) => typeLabel(item.type)))].map((kind) => (
+        <TypeChip key={kind}>{kind}</TypeChip>
+      ))}
+    </span>,
     `${doneCount} of ${members.length} done`,
   ];
   const meta = (
     <>
       {facts.map((fact, at) => (
-        <span key={at} className="inline-flex items-center gap-x-2.5">
-          {at > 0 && (
-            <span
-              aria-hidden="true"
-              className="hidden size-[3px] shrink-0 rounded-full bg-border @min-[781px]:block"
-            />
-          )}
+        <span
+          key={at}
+          className="inline-flex items-center gap-x-1.5 min-[1024px]:shrink-0 min-[1024px]:gap-x-1 min-[1024px]:whitespace-nowrap"
+        >
           {fact}
         </span>
       ))}
-      {source && (
-        <span className="inline-flex min-w-0 items-center gap-x-2.5 @max-[780px]:basis-full">
-          <span
-            aria-hidden="true"
-            className="hidden size-[3px] shrink-0 rounded-full bg-border @min-[781px]:block"
-          />
-          <CopiedFrom
-            label={updatable.has(id) ? "Created by" : "Copied from"}
-            name={source.creator}
-            picture={source.picture}
-          />
-        </span>
-      )}
     </>
   );
 
@@ -183,38 +173,67 @@ export function GroupHeader({
     <div className="@container flex flex-col gap-3">
       <header
         className={cn(
-          "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[18px] gap-y-3 @max-[480px]:gap-x-3.5",
-          // A group from a creator has more buttons: below a tablet they drop under the text.
-          source && "@max-[780px]:grid-cols-[auto_minmax(0,1fr)]",
+          "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[18px] gap-y-3",
+          // A copied group has more buttons: on a tablet they sit in their
+          // own row under the text, on a phone across the full width.
+          copied
+            ? "@max-[513.98px]:grid-cols-[auto_minmax(0,1fr)] @max-[513.98px]:gap-x-3.5"
+            : "@max-[480px]:gap-x-3.5",
         )}
       >
         <CoverStack
           items={members}
-          edgeClassName="@max-[480px]:pl-0 @min-[481px]:pl-1"
-          className="h-[52px] w-9 rounded-[12px] @min-[481px]:h-[76px] @min-[481px]:w-14 [&:not(:first-child)]:-ml-[30px] @min-[481px]:[&:not(:first-child)]:-ml-[39px]"
+          edgeClassName={
+            copied
+              ? "@max-[513.98px]:pl-0 @min-[514px]:pl-1"
+              : "@max-[480px]:pl-0 @min-[481px]:pl-1"
+          }
+          className={
+            copied
+              ? "h-[50px] w-8 rounded-[10px] @min-[514px]:h-[76px] @min-[514px]:w-14 @min-[514px]:rounded-[12px] [&:not(:first-child)]:-ml-[26px] @min-[514px]:[&:not(:first-child)]:-ml-[47px]"
+              : "h-[52px] w-9 rounded-[12px] @min-[481px]:h-[76px] @min-[481px]:w-14 [&:not(:first-child)]:-ml-[32px] @min-[481px]:[&:not(:first-child)]:-ml-[47px]"
+          }
         />
         {/* On a phone the name goes under the covers and buttons, the full width. */}
-        <div data-tour="group-name" className="flex min-w-0 flex-col">
-          <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
+        <div
+          data-tour="group-name"
+          className="flex min-w-0 flex-col min-[1024px]:min-h-[76px] min-[1024px]:justify-between"
+        >
+          <p className="text-[10px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
             {updatable.has(id) ? "Shared group" : "Group"}
           </p>
           <EditableTitle
             name={name}
             label={`Rename ${name} group`}
             onSave={rename}
-            className="text-[21px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] @min-[481px]:text-[22px] @min-[900px]:text-[26px]"
+            className={
+              copied
+                ? "text-[19px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] @min-[514px]:text-[18px] @min-[900px]:text-[26px]"
+                : "text-[18.5px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] @min-[481px]:text-[20px] @min-[900px]:text-[26px]"
+            }
             pencilOnDoubleTap
-            pencilClassName="@max-[480px]:-my-1 @max-[480px]:size-6 @max-[480px]:[&_svg]:size-3.5"
+            pencilClassName={
+              copied
+                ? "@max-[513.98px]:-my-1 @max-[513.98px]:size-6 @max-[513.98px]:[&_svg]:size-3.5"
+                : "@max-[480px]:-my-1 @max-[480px]:size-6 @max-[480px]:[&_svg]:size-3.5"
+            }
           />
-          <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] leading-4 text-secondary @max-[780px]:gap-x-3.5 @min-[481px]:text-[13.5px] @min-[481px]:text-muted">
+          <p
+            className={cn(
+              "mt-0.5 flex min-w-0 flex-wrap items-center gap-y-0.5 text-[12px] leading-4 text-secondary min-[1024px]:flex-nowrap",
+              copied
+                ? "gap-x-3.5 @min-[514px]:text-[13.5px] @min-[514px]:text-muted @min-[781px]:gap-x-1.5"
+                : "gap-x-1.5 min-[1024px]:gap-x-1.5 @max-[780.98px]:gap-x-2.5 @min-[481px]:text-[13.5px] @min-[481px]:text-muted",
+            )}
+          >
             {meta}
           </p>
         </div>
         <div
           className={cn(
             "flex items-center gap-2",
-            source &&
-              "@max-[780px]:col-start-2 @max-[780px]:row-start-2 @max-[480px]:col-span-2 @max-[480px]:col-start-1 @max-[480px]:justify-self-start",
+            copied &&
+              "@max-[513.98px]:col-span-2 @max-[513.98px]:col-start-1 @max-[513.98px]:row-start-2 @max-[513.98px]:justify-end",
           )}
         >
           {source && (

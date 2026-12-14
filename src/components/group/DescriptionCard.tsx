@@ -8,7 +8,14 @@ import {
   useState,
   type Ref,
 } from "react";
-import { PencilIcon, TextIcon, UsersIcon } from "@/components/ui/icons";
+import { CopiedFrom } from "@/components/group/CopiedFrom";
+import {
+  ChevronDownIcon,
+  InfoIcon,
+  PencilIcon,
+  TextIcon,
+  UsersIcon,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { descriptionParagraphs, tidyDescription } from "@/lib/descriptionText";
 
@@ -16,13 +23,13 @@ import { descriptionParagraphs, tidyDescription } from "@/lib/descriptionText";
 export const CARD_SHELL =
   "rounded-[20px] border border-border bg-surface px-[18px] pt-4 pb-3.5 max-sm:px-3.5 max-sm:pt-3.5 max-sm:pb-3";
 
-export function CardTile() {
+export function CardTile({ info = false }: { info?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--soft) text-accent [&_svg]:size-[17px]"
     >
-      <TextIcon />
+      {info ? <InfoIcon /> : <TextIcon />}
     </span>
   );
 }
@@ -65,6 +72,8 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
     onEdit,
     showVisibilityPill = false,
     plain = false,
+    creator,
+    copied = false,
   }: {
     text: string;
     /** A heading for the card; "About this group" when it can be edited. */
@@ -74,6 +83,10 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
     showVisibilityPill?: boolean;
     /** Just the words and the toggle: no card around them. */
     plain?: boolean;
+    /** Whose group this was copied from, said in the card's last row. */
+    creator?: { label: string; name: string; picture?: { src: string } };
+    /** A copied group: below a phone, "Show more" gets its own row. */
+    copied?: boolean;
   },
   editButton: Ref<HTMLButtonElement>,
 ) {
@@ -82,7 +95,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
   const [expanded, setExpanded] = useState(false);
   const [truncated, setTruncated] = useState(false);
   const tidy = tidyDescription(text);
-  const heading = title ?? "About this group";
+  const heading = title ?? (copied ? "About" : "About this group");
 
   // Measured after drawing and whenever the width changes. Only while
   // clamped: once open, the toggle stays so it can close again.
@@ -99,10 +112,12 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
   }, [tidy, expanded]);
 
   const toggle = truncated || expanded;
-  // The plain version's "Show more" sits at the end of its last line; the
-  // rest keep it below.
-  const inline = plain && !expanded && truncated;
-  const footer = showVisibilityPill || (toggle && !inline);
+  // "Show more" sits at the end of the last line; "Show less" goes below.
+  const inline = !expanded && truncated;
+  // The closed toggle is at the end of the last line, so the row below
+  // has one only when the text is open, or on a phone for a copied group.
+  const rowToggle = toggle && (!inline || copied);
+  const footer = showVisibilityPill || rowToggle;
 
   return (
     <section
@@ -111,10 +126,19 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
     >
       {!plain && (
         <div className="flex items-center gap-2.5">
-          <CardTile />
-          <h2 className="min-w-0 flex-1 text-[15px] font-bold text-primary max-sm:text-[14.5px]">
+          <CardTile info={copied} />
+          <h2 className="min-w-0 flex-1 text-[15px] font-bold text-primary max-[819.98px]:text-[13px] max-sm:text-[12.5px]">
             {heading}
           </h2>
+          {creator && (
+            <span className="flex min-w-0">
+              <CopiedFrom
+                label={creator.label}
+                name={creator.name}
+                picture={creator.picture}
+              />
+            </span>
+          )}
           {onEdit && (
             <button
               ref={editButton}
@@ -159,6 +183,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
             aria-controls={id}
             className={cn(
               "absolute right-0 bottom-0 bg-[linear-gradient(to_right,transparent,var(--surface)_1.5rem)] pl-9 text-[14.5px] leading-[1.6] font-semibold text-accent",
+              copied && "@max-[513.98px]:hidden",
               FOCUS,
             )}
           >
@@ -172,10 +197,13 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
             "flex flex-wrap items-center gap-2.5",
             plain ? "mt-0.5" : "mt-2.5",
             !plain && "pl-[42px] max-sm:pl-0",
+            // Open or closed, a phone has the toggle here; above it the
+            // closed toggle is at the end of the last line.
+            copied && !expanded && !showVisibilityPill && "@min-[514px]:hidden",
           )}
         >
           {showVisibilityPill && <VisibilityPill />}
-          {toggle && (
+          {rowToggle && (
             <button
               type="button"
               onClick={() => setExpanded((open) => !open)}
@@ -184,10 +212,22 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               className={cn(
                 "inline-flex h-7 items-center rounded-[8px] px-2 text-[13px] font-semibold text-accent",
                 plain ? "-ml-2" : "-mr-2 ml-auto",
+                copied && "@max-[513.98px]:mr-0 @max-[513.98px]:-ml-2",
                 FOCUS,
               )}
             >
               {expanded ? "Show less" : "Show more"}
+              {copied && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "ml-0.5 hidden transition-transform duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none @max-[513.98px]:flex [&_svg]:size-4",
+                    expanded && "rotate-180",
+                  )}
+                >
+                  <ChevronDownIcon />
+                </span>
+              )}
             </button>
           )}
         </div>

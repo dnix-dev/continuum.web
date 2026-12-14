@@ -14,6 +14,7 @@ import {
   DescriptionCard,
   VisibilityPill,
 } from "@/components/group/DescriptionCard";
+import { CopiedFrom } from "@/components/group/CopiedFrom";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -30,7 +31,13 @@ const FOCUS = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
  * Yours to write; a copy that still follows its creator shows theirs instead.
  */
 export function GroupDescription({ id }: { id: string }) {
-  const { descriptions, describeGroup, updatable } = useLibrary();
+  const { descriptions, describeGroup, updatable, follows } = useLibrary();
+  const from = follows[id];
+  const creator = from && {
+    label: updatable.has(id) ? "Created by" : "Copied from",
+    name: from.creator,
+    picture: from.picture,
+  };
   const noun = "group";
   const text = descriptions[id] ?? "";
   const [editing, setEditing] = useState(false);
@@ -60,7 +67,9 @@ export function GroupDescription({ id }: { id: string }) {
 
   // Following the creator: their words, not to be changed here.
   if (updatable.has(id)) {
-    return text ? <DescriptionCard text={text} /> : null;
+    return text || creator ? (
+      <DescriptionCard text={text} creator={creator} copied />
+    ) : null;
   }
 
   const open = () => {
@@ -104,7 +113,7 @@ export function GroupDescription({ id }: { id: string }) {
           <CardTile />
           <label
             htmlFor={fieldId}
-            className="min-w-0 flex-1 text-[15px] font-bold text-primary max-sm:text-[14.5px]"
+            className="min-w-0 flex-1 text-[15px] font-bold text-primary max-[819.98px]:text-[13px] max-sm:text-[12.5px]"
           >
             About this group
           </label>
@@ -180,33 +189,44 @@ export function GroupDescription({ id }: { id: string }) {
 
   if (!text) {
     return (
-      <button
-        ref={trigger}
-        type="button"
-        onClick={open}
-        className={cn(
-          CARD_SHELL,
-          "flex w-full items-center gap-2.5 border-dashed border-(--bord) bg-surface/50 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:border-solid hover:bg-surface motion-reduce:transition-none max-sm:py-3",
-          FOCUS,
-        )}
-      >
-        <CardTile />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] leading-snug font-bold text-primary max-sm:text-[14.5px]">
-            Add a description
-          </span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-muted">
-            Tell people what this {noun} is about. Shown to people you share it
-            with.
-          </span>
-        </span>
-        <span
-          aria-hidden="true"
-          className="flex h-9 shrink-0 items-center rounded-[12px] bg-(--soft) px-4 text-[13px] font-semibold text-accent shadow-[inset_0_0_0_1px_var(--bord)]"
+      <>
+        <button
+          ref={trigger}
+          type="button"
+          onClick={open}
+          className={cn(
+            CARD_SHELL,
+            "flex w-full items-center gap-2.5 border-dashed border-(--bord) bg-surface/50 text-left transition-colors duration-(--dur-fast) ease-(--ease) hover:border-solid hover:bg-surface motion-reduce:transition-none max-sm:py-3",
+            FOCUS,
+          )}
         >
-          Add
-        </span>
-      </button>
+          <CardTile />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] leading-snug font-bold text-primary max-sm:text-[14.5px]">
+              Add a description
+            </span>
+            <span className="mt-0.5 block text-[13px] leading-snug text-muted">
+              Tell people what this {noun} is about. Shown to people you share
+              it with.
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex h-9 shrink-0 items-center rounded-[12px] bg-(--soft) px-4 text-[13px] font-semibold text-accent shadow-[inset_0_0_0_1px_var(--bord)]"
+          >
+            Add
+          </span>
+        </button>
+        {creator && (
+          <div className="mt-2 px-1">
+            <CopiedFrom
+              label={creator.label}
+              name={creator.name}
+              picture={creator.picture}
+            />
+          </div>
+        )}
+      </>
     );
   }
 
@@ -216,6 +236,8 @@ export function GroupDescription({ id }: { id: string }) {
       text={text}
       onEdit={open}
       showVisibilityPill
+      creator={creator}
+      copied={!!from}
     />
   );
 }
