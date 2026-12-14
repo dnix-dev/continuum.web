@@ -3,7 +3,8 @@
 import { kindLine } from "@/lib/groupKind";
 import { RankedBadge } from "@/components/shared-groups/RankedBadge";
 import { cn } from "@/lib/cn";
-import { useRef, useState } from "react";
+import { Marquee } from "@/components/ui/Marquee";
+import { Fragment, useRef, useState } from "react";
 import { relinkCreator, unlinkCreator } from "@/app/app/actions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableTitle } from "@/components/ui/EditableTitle";
@@ -25,6 +26,7 @@ import { TitleMenu } from "@/components/media/TitleMenu";
 import {
   BarsIcon,
   LinkIcon,
+  RankedIcon,
   SelectBoxIcon,
   TrashIcon,
   UnlinkIcon,
@@ -167,28 +169,60 @@ export function GroupHeader({
   const doneCount = members.filter(
     (item) => statusOf(item.entries) === "done",
   ).length;
-  const facts = [
-    `${members.length} ${members.length === 1 ? "title" : "titles"}`,
-    // One badge for each kind of title in the group.
-    <span key="kinds" className="inline-flex flex-wrap items-center gap-1">
+  // One badge for each kind of title in the group.
+  const createdAndRanked = sharedKind === "recommendations" && rankedNow;
+  // The creator is named in the row of badges, on screens wide enough for it.
+  const named = !!source && updatable.has(id);
+  const kindBadges = (oneLine = false) => (
+    <span
+      className={cn("inline-flex items-center gap-1", !oneLine && "flex-wrap")}
+    >
       {sharedKind === "recommendations" && rankedNow && (
-        <RankedBadge by={source?.creator} />
+        <RankedBadge
+          by={source?.creator}
+          className={
+            oneLine
+              ? cn(
+                  "h-[22px] px-2 text-[12px] [&_svg]:size-3.5",
+                  // The row's "Created and ranked by" already says it.
+                  named && "@min-[514px]:hidden",
+                )
+              : undefined
+          }
+        />
       )}
       {[...new Set(members.map((item) => typeLabel(item.type)))].map((kind) => (
-        <TypeChip key={kind}>{kind}</TypeChip>
+        <TypeChip key={kind} small={oneLine}>
+          {kind}
+        </TypeChip>
       ))}
-    </span>,
+    </span>
+  );
+  const facts = [
+    `${members.length} ${members.length === 1 ? "title" : "titles"}`,
+    // Below its own row on a narrow header, so the facts stay on one line.
+    <span key="kinds">{kindBadges()}</span>,
     `${doneCount} of ${members.length} done`,
   ];
   const meta = (
     <>
       {facts.map((fact, at) => (
-        <span
-          key={at}
-          className="inline-flex items-center gap-x-1.5 min-[1024px]:shrink-0 min-[1024px]:gap-x-1 min-[1024px]:whitespace-nowrap"
-        >
-          {fact}
-        </span>
+        <Fragment key={at}>
+          {/* Where the badges have their own row, a dot parts the two facts. */}
+          {at === 2 && (
+            <span aria-hidden="true" className="text-muted/70">
+              ·
+            </span>
+          )}
+          <span
+            className={cn(
+              "inline-flex items-center gap-x-1.5 min-[1024px]:shrink-0 min-[1024px]:gap-x-1 min-[1024px]:whitespace-nowrap",
+              at === 1 && "hidden",
+            )}
+          >
+            {fact}
+          </span>
+        </Fragment>
       ))}
     </>
   );
@@ -197,12 +231,12 @@ export function GroupHeader({
     <div className="@container flex flex-col gap-3">
       <header
         className={cn(
-          "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[18px] gap-y-3",
+          "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[18px] gap-y-3 max-[591.98px]:gap-x-2.5",
           // A copied group has more buttons: on a tablet they sit in their
           // own row under the text, on a phone across the full width.
           copied
-            ? "@max-[513.98px]:grid-cols-[auto_minmax(0,1fr)] @max-[513.98px]:gap-x-3.5"
-            : "@max-[480px]:gap-x-3.5",
+            ? "@max-[513.98px]:grid-cols-[auto_minmax(0,1fr)] @max-[513.98px]:gap-x-3.5 max-[591.98px]:@max-[513.98px]:gap-x-2.5"
+            : "@max-[480px]:gap-x-3.5 max-[591.98px]:@max-[480px]:gap-x-2.5",
         )}
       >
         <CoverStack
@@ -214,24 +248,44 @@ export function GroupHeader({
           }
           className={
             copied
-              ? "h-[50px] w-8 rounded-[10px] @min-[514px]:h-[76px] @min-[514px]:w-14 @min-[514px]:rounded-[12px] [&:not(:first-child)]:-ml-[26px] @min-[514px]:[&:not(:first-child)]:-ml-[47px]"
-              : "h-[52px] w-9 rounded-[12px] @min-[481px]:h-[76px] @min-[481px]:w-14 [&:not(:first-child)]:-ml-[32px] @min-[481px]:[&:not(:first-child)]:-ml-[47px]"
+              ? "h-[50px] w-8 rounded-[10px] max-[591.98px]:h-[64px] max-[591.98px]:w-12 @min-[514px]:h-[76px] @min-[514px]:w-14 @min-[514px]:rounded-[12px] max-[591.98px]:@min-[514px]:h-[64px] max-[591.98px]:@min-[514px]:w-12 [&:not(:first-child)]:-ml-[26px] max-[719.98px]:[&:not(:first-child)]:-ml-[28px] max-[591.98px]:[&:not(:first-child)]:-ml-[42px] @min-[514px]:[&:not(:first-child)]:-ml-[47px] max-[719.98px]:@min-[514px]:[&:not(:first-child)]:-ml-[50px] max-[591.98px]:@min-[514px]:[&:not(:first-child)]:-ml-[42px]"
+              : "h-[52px] w-9 rounded-[12px] max-[591.98px]:h-[64px] max-[591.98px]:w-12 @min-[481px]:h-[76px] @min-[481px]:w-14 max-[591.98px]:@min-[481px]:h-[64px] max-[591.98px]:@min-[481px]:w-12 [&:not(:first-child)]:-ml-[32px] max-[719.98px]:[&:not(:first-child)]:-ml-[33px] max-[591.98px]:[&:not(:first-child)]:-ml-[42px] @min-[481px]:[&:not(:first-child)]:-ml-[47px] max-[719.98px]:@min-[481px]:[&:not(:first-child)]:-ml-[50px] max-[591.98px]:@min-[481px]:[&:not(:first-child)]:-ml-[42px]"
           }
         />
         {/* On a phone the name goes under the covers and buttons, the full width. */}
         <div
           data-tour="group-name"
-          className="flex min-w-0 flex-col min-[1024px]:min-h-[76px] min-[1024px]:justify-between"
+          className="flex min-w-0 flex-col justify-between gap-0.5 self-stretch"
         >
-          <p className="text-[10px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
-            {sharedKind
-              ? `Shared ${kindLine(sharedKind, {
-                  order: seriesOrders[id] ?? source?.seriesOrder,
-                  ranked: rankedNow,
-                }).toLowerCase()}`
-              : updatable.has(id)
-                ? "Shared group"
-                : "Group"}
+          <p
+            className={cn(
+              // Desktop keeps its own size; below it the label is a step under
+              // the facts line.
+              "text-[12px] leading-4 font-bold tracking-[0.05em] text-muted uppercase max-[1024.98px]:text-[10.5px] max-[720px]:text-[9.5px] max-[591.98px]:text-[8.5px]",
+              copied
+                ? "max-[1024.98px]:@min-[514px]:text-[11.5px] max-[720px]:@min-[514px]:text-[10px] max-[591.98px]:@min-[514px]:text-[9px]"
+                : "max-[1024.98px]:@min-[481px]:text-[11.5px] max-[720px]:@min-[481px]:text-[10px] max-[591.98px]:@min-[481px]:text-[9px]",
+            )}
+          >
+            {sharedKind === "recommendations" && rankedNow ? (
+              // "Ranked" in the badge's look: its icon and accent.
+              <span className="inline-flex items-center gap-1.5">
+                Shared recommendations ·
+                <span className="inline-flex items-center gap-1 rounded-sm bg-(--soft) px-1.5 py-px text-(--accent-strong) [&_svg]:size-3">
+                  <RankedIcon />
+                  Ranked
+                </span>
+              </span>
+            ) : sharedKind ? (
+              `Shared ${kindLine(sharedKind, {
+                order: seriesOrders[id] ?? source?.seriesOrder,
+                ranked: rankedNow,
+              }).toLowerCase()}`
+            ) : updatable.has(id) ? (
+              "Shared group"
+            ) : (
+              "Group"
+            )}
           </p>
           <EditableTitle
             name={name}
@@ -239,8 +293,8 @@ export function GroupHeader({
             onSave={rename}
             className={
               copied
-                ? "text-[19px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] @min-[514px]:text-[18px] @min-[900px]:text-[26px]"
-                : "text-[18.5px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] @min-[481px]:text-[20px] @min-[900px]:text-[26px]"
+                ? "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[1024.98px]:@min-[514px]:text-[20px] max-[720px]:@min-[514px]:text-[19px] max-[591.98px]:@min-[514px]:text-[16px]"
+                : "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[1024.98px]:@min-[481px]:text-[20px] max-[720px]:@min-[481px]:text-[19px] max-[591.98px]:@min-[481px]:text-[16px]"
             }
             pencilOnDoubleTap
             pencilClassName={
@@ -251,32 +305,53 @@ export function GroupHeader({
           />
           <p
             className={cn(
-              "mt-0.5 flex min-w-0 flex-wrap items-center gap-y-0.5 text-[12px] leading-4 text-secondary min-[1024px]:flex-nowrap",
+              "flex min-w-0 flex-wrap items-center gap-y-0.5 text-[12px] leading-4 text-secondary min-[1024px]:flex-nowrap",
               copied
-                ? "gap-x-3.5 @min-[514px]:text-[13.5px] @min-[514px]:text-muted @min-[781px]:gap-x-1.5"
-                : "gap-x-1.5 min-[1024px]:gap-x-1.5 @max-[780.98px]:gap-x-2.5 @min-[481px]:text-[13.5px] @min-[481px]:text-muted",
+                ? "gap-x-1.5 @min-[514px]:text-[13.5px] @min-[514px]:text-muted"
+                : "gap-x-1.5 @min-[481px]:text-[13.5px] @min-[481px]:text-muted",
             )}
           >
             {meta}
           </p>
+
           {/* Following a creator who wrote nothing: there is no About card to hold
               their name, so it goes under the facts, or with the buttons once they have
               a row of their own. */}
-          {noWords && (
-            <div className="mt-1.5 mb-2.5 @max-[513.98px]:hidden @min-[481px]:mb-3.5">
+        </div>
+        {/* On its own row under the cover and name: one line, sliding when there
+            are too many to fit. */}
+        <div
+          className={cn(
+            "col-span-full row-start-2 mb-2 flex min-w-0 items-center gap-1.5 min-[1025px]:mt-2",
+            // No About card below: room before the toolbar.
+            noWords ? "@min-[514px]:mb-4" : "@min-[514px]:mb-0",
+          )}
+        >
+          {/* Before the badges. With a description, a narrower screen has the
+              name in the About card instead. */}
+          {source && updatable.has(id) && (
+            <span className={cn("hidden shrink-0", "@min-[514px]:flex")}>
               <CopiedFrom
-                label="Created by"
+                label={
+                  createdAndRanked ? "Created and ranked by" : "Created by"
+                }
                 name={source.creator}
                 picture={source.picture}
               />
-            </div>
+              <span aria-hidden="true" className="ml-1.5 text-muted/70">
+                ·
+              </span>
+            </span>
           )}
+          <div className="min-w-0 flex-1">
+            <Marquee>{kindBadges(true)}</Marquee>
+          </div>
         </div>
         <div
           className={cn(
             "flex items-center gap-2",
             copied &&
-              "@max-[513.98px]:col-span-2 @max-[513.98px]:col-start-1 @max-[513.98px]:row-start-2 @max-[513.98px]:-mt-1.5 @max-[513.98px]:mb-2 @max-[513.98px]:justify-end",
+              "@max-[513.98px]:col-span-2 @max-[513.98px]:col-start-1 @max-[513.98px]:row-start-3 @max-[513.98px]:-mt-1.5 @max-[513.98px]:mb-2 @max-[513.98px]:justify-end",
           )}
         >
           {noWords && source && (

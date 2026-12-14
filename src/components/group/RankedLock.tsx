@@ -76,10 +76,14 @@ export function RankedLock({
           <InfoIcon />
         </span>
         <span>
-          Ranked by <b className="font-semibold text-primary">{creator}</b>.{" "}
-          {differs
-            ? "Your order is different from theirs."
-            : "The order stays theirs while linked."}
+          {differs ? (
+            <>
+              Ranked by <b className="font-semibold text-primary">{creator}</b>.
+              Your order is different from theirs.
+            </>
+          ) : (
+            "Creator's order"
+          )}
         </span>
       </span>
       <span className="flex flex-wrap gap-2">

@@ -1134,3 +1134,71 @@ li[data-settling] {
     animation: none;
   }
 }
+
+/* The slanted "i" in a group's About card: the dot hops, then the stem leans in. */
+@keyframes info-i-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-2.5px);
+  }
+  80% {
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes info-i-stem {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  72% {
+    transform: rotate(-6deg);
+  }
+  84% {
+    transform: rotate(3deg);
+  }
+}
+.info-i-dot,
+.info-i-stem {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation-duration: 3.6s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.info-i-dot {
+  animation-name: info-i-dot;
+}
+@keyframes info-i-spark {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(45deg);
+  }
+}
+.info-i-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: info-i-spark 2.4s ease-in-out infinite;
+}
+.info-i-stem {
+  animation-name: info-i-stem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-i-dot,
+  .info-i-stem,
+  .info-i-spark {
+    animation: none;
+  }
+}

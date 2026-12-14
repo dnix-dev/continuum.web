@@ -11,7 +11,7 @@ import {
 import { CopiedFrom } from "@/components/group/CopiedFrom";
 import {
   ChevronDownIcon,
-  InfoIcon,
+  ItalicIIcon,
   PencilIcon,
   TextIcon,
   UsersIcon,
@@ -27,9 +27,15 @@ export function CardTile({ info = false }: { info?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--soft) text-accent [&_svg]:size-[17px]"
+      className={cn(
+        "flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent",
+        // The slanted "i" stands alone, bigger, with nothing behind it.
+        info
+          ? "max-[1024.98px]:-translate-y-0.5 [&_svg]:size-7 max-[1024.98px]:[&_svg]:size-6"
+          : "bg-(--soft) [&_svg]:size-[17px]",
+      )}
     >
-      {info ? <InfoIcon /> : <TextIcon />}
+      {info ? <ItalicIIcon /> : <TextIcon />}
     </span>
   );
 }
@@ -74,6 +80,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
     plain = false,
     creator,
     copied = false,
+    creatorBelow = false,
   }: {
     text: string;
     /** A heading for the card; "About this group" when it can be edited. */
@@ -87,6 +94,8 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
     creator?: { label: string; name: string; picture?: { src: string } };
     /** A copied group: below a phone, "Show more" gets its own row. */
     copied?: boolean;
+    /** The creator is named elsewhere on a wide screen, so not in the card. */
+    creatorBelow?: boolean;
   },
   editButton: Ref<HTMLButtonElement>,
 ) {
@@ -127,11 +136,22 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
       {!plain && (
         <div className="flex items-center gap-2.5">
           <CardTile info={copied} />
-          <h2 className="min-w-0 flex-1 text-[15px] font-bold text-primary max-[819.98px]:text-[13px] max-sm:text-[12.5px]">
+          <h2
+            className={cn(
+              "min-w-0 flex-1 text-[15px] font-bold text-primary max-[819.98px]:text-[13px] max-sm:text-[12.5px]",
+              // A followed group's card has no heading: the words come first.
+              copied && "sr-only",
+            )}
+          >
             {heading}
           </h2>
           {creator && (
-            <span className="flex min-w-0">
+            <span
+              className={cn(
+                "ml-auto flex min-w-0",
+                creatorBelow && "@min-[514px]:hidden",
+              )}
+            >
               <CopiedFrom
                 label={creator.label}
                 name={creator.name}
@@ -163,7 +183,14 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
             "text-[14.5px] [overflow-wrap:anywhere] text-secondary",
             plain
               ? "leading-[1.6]"
-              : "mt-2 max-w-[760px] pl-[42px] leading-[1.6] max-sm:pl-0",
+              : cn(
+                  "mt-2 max-w-[760px] pl-[42px] leading-[1.6] max-sm:pl-0",
+                  // Beside the icon on the row the heading had. On a desktop
+                  // every line is set in from it; below, only the first, and the
+                  // rest run full width under the icon.
+                  copied &&
+                    "max-[1024.98px]:pl-0 @min-[514px]:-mt-[30px] @min-[514px]:pt-[3px] @min-[514px]:max-[1024.98px]:before:float-left @min-[514px]:max-[1024.98px]:before:h-[23px] @min-[514px]:max-[1024.98px]:before:w-[42px] @min-[514px]:max-[1024.98px]:before:content-['']",
+                ),
             !expanded && (plain ? "line-clamp-2" : "line-clamp-3"),
           )}
         >

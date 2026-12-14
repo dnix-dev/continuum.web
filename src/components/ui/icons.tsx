@@ -115,6 +115,21 @@ export const InfoIcon = () => (
     <path d="M12 11v5M12 8h.01" />
   </Icon>
 );
+/** A cute slanted "i": a chubby stem, a round dot and a twinkling sparkle. */
+export const ItalicIIcon = () => (
+  <Icon strokeWidth="3">
+    <path className="info-i-stem" d="M13 10.5L10.8 19" />
+    <circle
+      className="info-i-dot"
+      cx="14.8"
+      cy="5"
+      r="1.9"
+      fill="currentColor"
+      stroke="none"
+    />
+    <path className="info-i-spark" strokeWidth="1.6" d="M19.5 9v3M18 10.5h3" />
+  </Icon>
+);
 export const PencilIcon = () => (
   <Icon>
     <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3" />
