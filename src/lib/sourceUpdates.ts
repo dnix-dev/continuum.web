@@ -36,4 +36,4 @@ export type SourceUpdates =
         count: number;
       }[];
     }
-  | { ok: false; reason: "gone" };
+  | { ok: false; reason: "gone" | "limited" };

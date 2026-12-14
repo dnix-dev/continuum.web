@@ -12,6 +12,8 @@ export const LIMITS = {
   /** Copying shared groups and hearting them: far above any real use. */
   import: 10,
   heart: 30,
+  /** Checking a copied group against its creator, and answering what it finds. */
+  sync: 20,
 };
 
 /** An address may be a household or an office, so it gets several shares. */

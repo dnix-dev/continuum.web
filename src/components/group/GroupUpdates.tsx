@@ -133,6 +133,8 @@ export function GroupUpdates({
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState<Found>();
   const [adding, setAdding] = useState(false);
+  // Pressing the button again while a check runs, or just after, does nothing.
+  const [checking, setChecking] = useState(false);
   const [ticked, setTicked] = useState(() => new Set<string>());
   // Asked before a ranked list takes the creator's order over the viewer's.
   const [confirmingOrder, setConfirmingOrder] = useState(false);
@@ -225,6 +227,16 @@ export function GroupUpdates({
   // Only new titles need an answer, so only they open the panel; the rest is
   // said in a toast.
   const check = async () => {
+    if (checking) return;
+    setChecking(true);
+    try {
+      await runCheck();
+    } finally {
+      window.setTimeout(() => setChecking(false), 2000);
+    }
+  };
+
+  const runCheck = async () => {
     setFound(undefined);
     setTicked(new Set());
     const id = show({ variant: "loading", title: "Checking for new titles…" });
@@ -244,6 +256,13 @@ export function GroupUpdates({
         });
         // The button goes with it.
         reload();
+      } else if (result.reason === "limited") {
+        show({
+          id,
+          variant: "info",
+          title: "Slow down a little",
+          description: "Please wait a minute and try again.",
+        });
       } else {
         show({
           id,
@@ -461,6 +480,7 @@ export function GroupUpdates({
           data-tour="group-updates"
           type="button"
           onClick={check}
+          aria-busy={checking}
           aria-label="Check updates"
           aria-haspopup="dialog"
           className={cn(

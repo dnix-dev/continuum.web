@@ -547,6 +547,7 @@ export async function checkNewTitles(groupId: unknown): Promise<SourceUpdates> {
   if (!userId || typeof groupId !== "string") {
     return { ok: false, reason: "gone" };
   }
+  if (!(await allowed(userId, "sync"))) return { ok: false, reason: "limited" };
   return sourceUpdates(userId, groupId);
 }
 
@@ -575,6 +576,7 @@ export async function probeSource(groupId: unknown): Promise<string | null> {
 export async function addNewTitles(groupId: unknown): Promise<{ ok: boolean }> {
   const userId = await currentUserId();
   if (!userId || typeof groupId !== "string") return { ok: false };
+  if (!(await allowed(userId, "sync"))) return { ok: false };
   return addSourceTitles(userId, groupId);
 }
 
@@ -591,6 +593,7 @@ export async function addBackTitles(
   ) {
     return { ok: false };
   }
+  if (!(await allowed(userId, "sync"))) return { ok: false };
   return addBackSourceTitles(userId, groupId, ids);
 }
 
@@ -599,6 +602,7 @@ export async function applyCreatorOrder(
 ): Promise<{ ok: boolean }> {
   const userId = await currentUserId();
   if (!userId || typeof groupId !== "string") return { ok: false };
+  if (!(await allowed(userId, "sync"))) return { ok: false };
   return followCreatorOrder(userId, groupId);
 }
 
