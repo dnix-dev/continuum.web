@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { SharedGroupView } from "@/components/share/SharedGroupView";
+import { SharePullToRefresh } from "@/components/share/SharePullToRefresh";
 import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
 import { auth } from "@/server/auth";
 import { loadSharedGroup } from "@/server/sharing/shared";
@@ -25,5 +26,9 @@ export default async function SharePage({
   if (!group) notFound();
   const saved = (await cookies()).get(SHARED_LAYOUT_COOKIE)?.value;
   const layout = saved === "list" || saved === "grid" ? saved : undefined;
-  return <SharedGroupView token={token} group={group} layout={layout} />;
+  return (
+    <SharePullToRefresh>
+      <SharedGroupView token={token} group={group} layout={layout} />
+    </SharePullToRefresh>
+  );
 }

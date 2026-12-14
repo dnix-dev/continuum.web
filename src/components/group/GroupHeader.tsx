@@ -277,7 +277,7 @@ export function GroupHeader({
             {sharedKind === "recommendations" && rankedNow ? (
               // "Ranked" in the badge's look: its icon and accent.
               <span className="inline-flex items-center gap-1.5">
-                Shared recommendations ·
+                Shared recommendations
                 <span className="inline-flex items-center gap-1 rounded-sm bg-(--soft) px-1.5 py-px text-(--accent-strong) [&_svg]:size-3">
                   <RankedIcon />
                   Ranked
