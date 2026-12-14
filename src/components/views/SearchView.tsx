@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
+import { isReturning } from "@/lib/sharedReturn";
 import { useEffect, useRef, useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
 import { AddTour } from "@/components/tour/AddTour";
@@ -108,8 +109,12 @@ export function SearchView({
   const searchBox = useRef<HTMLInputElement>(null);
 
   // Ready to type on arrival, and again each time ＋ is chosen. Not on a phone
-  // or tablet, where that would open the keyboard before it is wanted.
+  // or tablet, where that would open the keyboard before it is wanted. And not
+  // on coming back from a shared group, which was opened to look, not to type.
+  const comingBack = useRef(isReturning());
+  const arrivedAs = useRef(view);
   useEffect(() => {
+    if (comingBack.current && view === arrivedAs.current) return;
     if (window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches) {
       return;
     }

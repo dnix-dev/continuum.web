@@ -19,6 +19,15 @@ export function rememberForReturn() {
   }
 }
 
+/** Whether a shared group was opened from a list and not yet come back from. */
+export function isReturning(): boolean {
+  try {
+    return sessionStorage.getItem(KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 let clearing = false;
 
 /**
