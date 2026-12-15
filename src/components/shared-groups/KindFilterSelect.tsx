@@ -17,9 +17,12 @@ const OPTIONS: { value: KindFilter; label: string }[] = [
 export function KindFilterSelect({
   filter,
   className,
+  valueClassName,
 }: {
   filter: AddedFilterState;
   className?: string;
+  /** Classes for the chosen value's box. */
+  valueClassName?: string;
 }) {
   return (
     <div
@@ -34,6 +37,7 @@ export function KindFilterSelect({
       <Select
         prefix="Type"
         size="lg"
+        valueClassName={valueClassName}
         leadingIcon={<FilterIcon />}
         aria-label="Show groups of type"
         value={filter.kind}

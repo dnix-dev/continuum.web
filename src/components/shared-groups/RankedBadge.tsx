@@ -7,9 +7,12 @@ import { cn } from "@/lib/cn";
  */
 export function RankedBadge({
   by,
+  label,
   className,
 }: {
   by?: string;
+  /** Just these words beside the icon, in place of "Ranked by …". */
+  label?: string;
   className?: string;
 }) {
   return (
@@ -22,7 +25,9 @@ export function RankedBadge({
     >
       <RankedIcon />
       <span className="min-w-0 truncate">
-        {by ? (
+        {label ? (
+          label
+        ) : by ? (
           <>
             Ranked by <b className="font-bold">{by}</b>
           </>

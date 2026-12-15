@@ -127,9 +127,9 @@ export function EditableTitle({
         onClick={start}
         className={cn(
           "inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted opacity-0 transition-[opacity,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-hover hover:text-primary focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4 [@media(hover:hover)]:group-hover/title:opacity-100 [@media(hover:none)]:opacity-100",
-          // While it isn't shown the title has its space. With a mouse that is
-          // until the title is hovered or the pencil focused from the keyboard.
-          "[@media(hover:hover)]:group-[:not(:hover)]/title:not-focus-visible:-ml-2 [@media(hover:hover)]:group-[:not(:hover)]/title:not-focus-visible:w-0 [@media(hover:hover)]:group-[:not(:hover)]/title:not-focus-visible:overflow-hidden",
+          // Its room is kept even while it is hidden: if the title took that room
+          // back and gave it up on hover, a name near the end of a line would
+          // wrap, and the pencil would jump from under the pointer.
           pencilOnDoubleTap && !pencilShown && "max-[720px]:hidden",
           pencilClassName,
         )}

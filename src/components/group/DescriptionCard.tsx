@@ -1,20 +1,8 @@
 "use client";
 
-import {
-  forwardRef,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type Ref,
-} from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { CopiedFrom } from "@/components/group/CopiedFrom";
-import {
-  ChevronDownIcon,
-  ItalicIIcon,
-  PencilIcon,
-  UsersIcon,
-} from "@/components/ui/icons";
+import { ChevronDownIcon, ItalicIIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { descriptionParagraphs, tidyDescription } from "@/lib/descriptionText";
 
@@ -23,11 +11,14 @@ export const CARD_SHELL =
   "rounded-[20px] border border-border bg-surface px-[18px] pt-4 pb-3.5 max-sm:px-3.5 max-sm:pt-3.5 max-sm:pb-3";
 
 /** The animated slanted "i", standing alone with nothing behind it. */
-export function CardTile() {
+export function CardTile({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent max-[1024.98px]:-translate-y-0.5 [&_svg]:size-7 max-[1024.98px]:[&_svg]:size-6"
+      className={cn(
+        "flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent max-[1024.98px]:-translate-y-0.5 [&_svg]:size-7 max-[1024.98px]:[&_svg]:size-6",
+        className,
+      )}
     >
       <ItalicIIcon />
     </span>
@@ -48,7 +39,7 @@ export function VisibilityPill({
     <span
       id={id}
       className={cn(
-        "inline-flex h-[26px] items-center gap-1.5 rounded-full bg-(--soft) px-2.5 text-[12px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-3.5",
+        "inline-flex h-[22px] items-center gap-1.5 rounded-full bg-(--soft) px-2 text-[12px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-3.5",
         className,
       )}
     >
@@ -65,34 +56,26 @@ export function VisibilityPill({
  * use it. Three lines to start, "Show more" only when the text is longer, and
  * paragraphs once open. What is drawn is tidied; what is saved is not touched.
  */
-export const DescriptionCard = forwardRef(function DescriptionCard(
-  {
-    text,
-    title,
-    onEdit,
-    showVisibilityPill = false,
-    plain = false,
-    creator,
-    copied = false,
-    creatorBelow = false,
-  }: {
-    text: string;
-    /** A heading for the card; "About this group" when it can be edited. */
-    title?: string;
-    /** Given, the header has an edit button. */
-    onEdit?: () => void;
-    showVisibilityPill?: boolean;
-    /** Just the words and the toggle: no card around them. */
-    plain?: boolean;
-    /** Whose group this was copied from, said in the card's last row. */
-    creator?: { label: string; name: string; picture?: { src: string } };
-    /** A copied group: below a phone, "Show more" gets its own row. */
-    copied?: boolean;
-    /** The creator is named elsewhere on a wide screen, so not in the card. */
-    creatorBelow?: boolean;
-  },
-  editButton: Ref<HTMLButtonElement>,
-) {
+export function DescriptionCard({
+  text,
+  title,
+  plain = false,
+  creator,
+  copied = false,
+  creatorBelow = false,
+}: {
+  text: string;
+  /** A heading for the card; "About this group" when it can be edited. */
+  title?: string;
+  /** Just the words and the toggle: no card around them. */
+  plain?: boolean;
+  /** Whose group this was copied from, said in the card's last row. */
+  creator?: { label: string; name: string; picture?: { src: string } };
+  /** A copied group: below a phone, "Show more" gets its own row. */
+  copied?: boolean;
+  /** The creator is named elsewhere on a wide screen, so not in the card. */
+  creatorBelow?: boolean;
+}) {
   const id = useId();
   const body = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -120,7 +103,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
   // The closed toggle is at the end of the last line, so the row below
   // has one only when the text is open, or on a phone for a copied group.
   const rowToggle = toggle && (!inline || copied);
-  const footer = showVisibilityPill || rowToggle;
+  const footer = rowToggle;
 
   return (
     <section
@@ -159,20 +142,6 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               />
             </span>
           )}
-          {onEdit && (
-            <button
-              ref={editButton}
-              type="button"
-              onClick={onEdit}
-              aria-label="Edit description"
-              className={cn(
-                "relative ml-auto flex size-9 shrink-0 items-center justify-center rounded-[12px] text-muted transition-colors duration-(--dur-fast) ease-(--ease) after:absolute after:-inset-1 hover:bg-hover hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
-                FOCUS,
-              )}
-            >
-              <PencilIcon />
-            </button>
-          )}
         </div>
       )}
       <div className="relative">
@@ -192,7 +161,6 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
                   "-mt-[30px] pt-[3px] max-[1024.98px]:pl-0 max-[1024.98px]:[&>p:first-child]:indent-[42px]",
                   // Clear of the edit button at the end of the first line, and of
                   // the creator's name where the card still carries it.
-                  onEdit && "pr-10",
                   creator &&
                     creatorBelow &&
                     "@max-[513.98px]:min-[562px]:pr-44",
@@ -232,13 +200,9 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
             !plain && "pl-[42px] max-sm:pl-0",
             // Open or closed, a phone has the toggle here; above it the
             // closed toggle is at the end of the last line.
-            copied &&
-              !expanded &&
-              !showVisibilityPill &&
-              "max-[561.98px]:hidden @min-[514px]:hidden",
+            copied && !expanded && "max-[561.98px]:hidden @min-[514px]:hidden",
           )}
         >
-          {showVisibilityPill && <VisibilityPill />}
           {rowToggle && (
             <button
               type="button"
@@ -271,4 +235,4 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
       )}
     </section>
   );
-});
+}

@@ -75,16 +75,30 @@ export function SharedPresets({
   const shown = filter ? filterGroups(ofType, filter.value) : ofType;
 
   return (
-    <section aria-labelledby="start-shared" className="w-full text-left">
+    <section
+      aria-labelledby="start-shared"
+      // On the Add page (with a filter), less room above it below 1024px.
+      className={cn("w-full text-left", filter && "max-[1023.98px]:-mt-5")}
+    >
       <div className={cn("flex items-end gap-3", !filter && "mb-3.5")}>
         <div className="min-w-0 flex-1">
           <h2
             id="start-shared"
-            className="text-[19px] leading-tight font-bold tracking-[-0.01em]"
+            className={cn(
+              "text-[19px] leading-tight font-bold tracking-[-0.01em]",
+              // On the Add page (with a filter), smaller below 1024px.
+              filter &&
+                "max-[1023.98px]:text-[16px] max-[500.98px]:text-[14px]",
+            )}
           >
             Start with a shared group
           </h2>
-          <p className="mt-[3px] text-[14px] leading-[1.5] text-secondary">
+          <p
+            className={cn(
+              "mt-[3px] text-[14px] leading-[1.5] text-secondary",
+              filter && "max-[1023.98px]:text-[13px]",
+            )}
+          >
             <span className="max-[720px]:hidden">
               Groups other people share. Open one to add its titles.
             </span>
@@ -94,13 +108,24 @@ export function SharedPresets({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {filter && <KindFilterSelect filter={filter} />}
-          <GroupSortSelect sort={sort} />
+          {filter && (
+            <KindFilterSelect
+              filter={filter}
+              className="w-auto!"
+              valueClassName="sr-only"
+            />
+          )}
+          {/* On the Add page (with a filter) the dropdowns show only their names. */}
+          <GroupSortSelect
+            sort={sort}
+            className={filter ? "w-auto!" : undefined}
+            valueClassName={filter ? "sr-only" : undefined}
+          />
           <SharedViewToggle value={view} onChange={setView} />
         </div>
       </div>
       {filter && (
-        <div className="mt-4 mb-[18px]">
+        <div className="mt-9 mb-[18px] max-[1023.98px]:mt-4">
           <AddedFilterTabs groups={ofType} filter={filter} />
         </div>
       )}

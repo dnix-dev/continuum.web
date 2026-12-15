@@ -355,7 +355,18 @@ export function SearchResults({
             key={result.id}
             ref={see}
             data-id={result.id}
-            className="@container"
+            // The card with its sheet open rises over its neighbours, so its ring
+            // is not cut by them.
+            className={cn(
+              "@container",
+              asking === result.id && !findInLibrary(result)
+                ? "relative z-10"
+                : // On a phone, the list's other rows dim while a sheet floats
+                  // over them, and are not pressable.
+                  asking &&
+                    layout === "list" &&
+                    "max-[719.98px]:pointer-events-none max-[719.98px]:opacity-40",
+            )}
           >
             <Result
               result={result}
@@ -417,6 +428,10 @@ export function SearchResults({
                   adding={adding === result.id}
                   onAdd={(chapters) => void add(result, chapters)}
                   onCancel={() => setAsking(undefined)}
+                  row={layout === "list"}
+                  addLabel={
+                    joinGroup && !collectionId ? "Library and group" : undefined
+                  }
                 />
               ) : undefined}
             </Result>

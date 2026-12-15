@@ -106,6 +106,8 @@ interface Props {
   invalid?: boolean;
   /** A value too long for its space slides to its end and back; `false` cuts it with "…". */
   marquee?: boolean;
+  /** Classes for the value's box, e.g. "min-[1025px]:sr-only" to show only the name there. */
+  valueClassName?: string;
   /** Not at its default: tinted with the accent, so you can see what is filtering. */
   active?: boolean;
   /** On a phone, open the options as a bottom sheet in place of a menu. */
@@ -143,6 +145,7 @@ export function Select({
   label,
   prefix,
   marquee = true,
+  valueClassName,
   leadingIcon,
   size = "md",
   optional,
@@ -195,7 +198,13 @@ export function Select({
           {prefix}
         </span>
       )}
-      <span className={cn("min-w-0 flex-1", prefix && "font-semibold")}>
+      <span
+        className={cn(
+          "min-w-0 flex-1",
+          prefix && "font-semibold",
+          valueClassName,
+        )}
+      >
         {/* Filled in by the control; the placeholder is muted. */}
         {marquee ? (
           <Marquee>{currentValue}</Marquee>

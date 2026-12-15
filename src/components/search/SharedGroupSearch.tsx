@@ -43,6 +43,10 @@ const ACTION =
 // Waits a moment after typing, as the title search does.
 const DELAY_MS = 500;
 
+/** Type and Sort show only their names, not their values, at every width. */
+const WIDTH = "w-auto!";
+const VALUE = "sr-only";
+
 /**
  * The Group tab: shared groups by name. Each one opens its shared page, where
  * the viewer confirms adding it.
@@ -214,11 +218,19 @@ export function SharedGroupSearch({
   const shown = filterGroups(ofType, filter.value);
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="mt-4 flex items-center justify-between gap-3">
         <AddedFilterTabs groups={ofType} filter={filter} />
         <div className="flex items-center gap-2">
-          <KindFilterSelect filter={filter} />
-          <GroupSortSelect sort={sort} />
+          <KindFilterSelect
+            filter={filter}
+            className={WIDTH}
+            valueClassName={VALUE}
+          />
+          <GroupSortSelect
+            sort={sort}
+            className={WIDTH}
+            valueClassName={VALUE}
+          />
           <SharedViewToggle value={view} onChange={setView} />
         </div>
       </div>
