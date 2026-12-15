@@ -483,8 +483,8 @@ export function GroupHeader({
           </span>
         </div>
       </header>
-      {/* Room above and below, and for the ring while writing. */}
-      <div className="my-1.5 empty:hidden @min-[481px]:my-2.5">
+      {/* Room above, a little more below, and for the ring while writing. */}
+      <div className="mt-1.5 mb-5 empty:hidden @min-[481px]:mt-2.5 @min-[481px]:mb-7">
         <GroupDescription id={id} />
       </div>
       {open === "unlink" && (
