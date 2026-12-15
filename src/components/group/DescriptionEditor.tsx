@@ -10,9 +10,18 @@ import {
 } from "react";
 import { VisibilityPill } from "@/components/group/DescriptionCard";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, InfoIcon, SparkleIcon } from "@/components/ui/icons";
+import {
+  CheckIcon,
+  CopyIcon,
+  InfoIcon,
+  SparkleIcon,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { suggestDescription, type BlurbTitle } from "@/lib/groupBlurb";
+import {
+  aiRequest,
+  suggestDescription,
+  type BlurbTitle,
+} from "@/lib/groupBlurb";
 import { onDeviceReady, writeOnDevice } from "@/lib/onDeviceAi";
 
 export const DESCRIPTION_MAX = 500;
@@ -107,6 +116,19 @@ export function DescriptionEditor({
   const [before, setBefore] = useState<string>();
   const [writing, setWriting] = useState(false);
   const [said, setSaid] = useState("");
+  // The request for the person's own AI: copied, or shown to copy by hand.
+  const [request, setRequest] = useState<"copied" | "failed">();
+  const copyRequest = async () => {
+    if (!suggest) return;
+    try {
+      await navigator.clipboard.writeText(
+        aiRequest(suggest.name, suggest.titles),
+      );
+      setRequest("copied");
+    } catch {
+      setRequest("failed");
+    }
+  };
   // Whether the browser's own AI is on this device, ready to write.
   const [aiReady, setAiReady] = useState(false);
   useEffect(() => {
@@ -127,6 +149,7 @@ export function DescriptionEditor({
   const helpId = useId();
   const countId = useId();
   const noteId = useId();
+  const requestId = useId();
   const pillId = useId();
 
   const suggestOne = async () => {
@@ -262,6 +285,36 @@ export function DescriptionEditor({
           </p>
         )}
 
+        {request === "copied" && (
+          <p
+            role="status"
+            className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-secondary [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent"
+          >
+            <InfoIcon />
+            Copied. Paste it into the AI you use, then paste its answer here. It
+            will see this group’s name and titles.
+          </p>
+        )}
+        {request === "failed" && suggest && (
+          <div className="-mt-1 flex flex-col gap-1.5">
+            <label
+              htmlFor={requestId}
+              className="text-[12px] leading-[1.4] text-secondary"
+            >
+              Copying isn’t allowed here. Select this text and copy it, then
+              paste it into your AI.
+            </label>
+            <textarea
+              id={requestId}
+              readOnly
+              rows={4}
+              value={aiRequest(suggest.name, suggest.titles)}
+              onFocus={(event) => event.currentTarget.select()}
+              className="block w-full resize-none rounded-[12px] bg-surface px-3 py-2.5 text-[12.5px] leading-[1.5] text-primary shadow-[inset_0_0_0_1px_var(--field-border)] outline-none focus:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)]"
+            />
+          </div>
+        )}
+
         {/* Under the field: suggest, clear it, and how much is left. */}
         <div className="-mt-1 flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-1">
@@ -278,6 +331,16 @@ export function DescriptionEditor({
                   : tries > 0
                     ? "Suggest another"
                     : "Suggest a description"}
+              </button>
+            )}
+            {suggest && suggest.titles.length > 0 && (
+              <button
+                type="button"
+                onClick={() => void copyRequest()}
+                className="flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5"
+              >
+                <CopyIcon />
+                Copy request for your AI
               </button>
             )}
             {before !== undefined && before !== draft && (

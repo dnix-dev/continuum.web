@@ -61,6 +61,29 @@ function span(titles: BlurbTitle[]) {
 }
 
 /**
+ * The words to give any AI to have it write the description: what to write,
+ * how, and the group's name and titles (the first thirty, so it stays short).
+ */
+export function aiRequest(name: string, titles: BlurbTitle[]): string {
+  const lines = titles
+    .slice(0, 30)
+    .map(
+      (one) =>
+        `${one.title} (${typeLabel(one.type)}${one.year ? `, ${one.year}` : ""})`,
+    )
+    .join("; ");
+  return [
+    "Write a friendly description of two or three short sentences, under 350 characters,",
+    "for a list of titles I am sharing with friends.",
+    "No quotation marks, hashtags, emojis or lists. Reply with the description only.",
+    name.trim() ? `List name: ${name.trim()}.` : "",
+    `Titles: ${lines}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/**
  * A description for the group. `attempt` picks the wording and the titles
  * named, so asking again gives another version.
  */

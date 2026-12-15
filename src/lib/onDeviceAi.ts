@@ -2,8 +2,7 @@
 // device, costs nothing, and sends nothing anywhere. Not every browser or
 // computer has it, so everything here may say "not available" and the caller
 // carries on without it.
-import { BLURB_MAX, type BlurbTitle } from "@/lib/groupBlurb";
-import { typeLabel } from "@/lib/mediaTypes";
+import { aiRequest, BLURB_MAX, type BlurbTitle } from "@/lib/groupBlurb";
 
 type Session = {
   prompt: (text: string) => Promise<string>;
@@ -46,22 +45,7 @@ export async function writeOnDevice(
 ): Promise<string | null> {
   const ai = model();
   if (!ai) return null;
-  const lines = titles
-    .slice(0, 20)
-    .map(
-      (one) =>
-        `${one.title} (${typeLabel(one.type)}${one.year ? `, ${one.year}` : ""})`,
-    )
-    .join("; ");
-  const ask = [
-    "Write a friendly description of two or three short sentences, under 350 characters,",
-    "for a list of titles a person is sharing with friends.",
-    "No quotation marks, hashtags, emojis or lists. Reply with the description only.",
-    name.trim() ? `List name: ${name.trim()}.` : "",
-    `Titles: ${lines}.`,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const ask = aiRequest(name, titles);
   let session: Session | undefined;
   try {
     session = await ai.create(LANGUAGE).catch(() => ai.create());
