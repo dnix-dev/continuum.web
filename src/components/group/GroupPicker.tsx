@@ -149,12 +149,12 @@ export function GroupPicker({
                 placeholder="Search your library"
                 aria-label="Search your library"
                 maxLength={100}
-                className="min-w-0 flex-1 bg-transparent text-[13.5px] text-primary outline-none placeholder:text-muted max-lg:text-base"
+                className="min-w-0 flex-1 bg-transparent text-[13.5px] text-primary outline-none placeholder:text-muted max-[561px]:placeholder:text-[13px] max-lg:text-base"
               />
             </label>
           )}
           {filterable && (
-            <div className="w-52 shrink-0 max-sm:w-auto [&_[role=combobox]]:!h-8 [&_[role=combobox]]:rounded-md [&_[role=combobox]]:px-2.5 [&_[role=combobox]]:text-[13px]">
+            <div className="w-52 shrink-0 max-sm:w-auto [&_[role=combobox]]:!h-8 [&_[role=combobox]]:rounded-md [&_[role=combobox]]:px-2.5 [&_[role=combobox]]:text-[13px] max-[561px]:[&_[role=combobox]>span:first-child>span:last-child]:sr-only">
               <Select
                 size="lg"
                 prefix="Type"

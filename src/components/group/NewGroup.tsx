@@ -139,8 +139,9 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
       description="Keep related titles together."
       size="xl"
       onClose={onClose}
+      footerStartAbove
       footerStart={
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:justify-between">
           <Tip
             label={
               needsName
@@ -202,11 +203,11 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
           ) : (
             <Tip label={createReason}>
               <span
-                className="inline-flex"
+                className="inline-flex max-sm:w-full"
                 {...reasonProps({ name: needsName, titles: needsTitle })}
               >
                 <Button
-                  className={`${MODAL_BUTTON} ${FOOTER_BUTTON} pointer-events-none`}
+                  className={`${MODAL_BUTTON} ${FOOTER_BUTTON} pointer-events-none max-sm:min-h-[46px] max-sm:w-full`}
                   disabled
                 >
                   Create group

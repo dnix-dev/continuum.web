@@ -10,7 +10,8 @@ const FLICK_PX_PER_MS = 0.6;
  */
 export function useSheetDrag(
   popup: RefObject<HTMLElement | null>,
-  onClose: () => void,
+  /** Return false to refuse: the sheet then snaps back instead of leaving. */
+  onClose: () => boolean | void,
 ) {
   const start = useRef<{
     y: number;
@@ -68,8 +69,8 @@ export function useSheetDrag(
     if (moved < 8 && event.type === "pointerup")
       from.target.closest<HTMLElement>("[data-drag-through]")?.click();
     if (pulled > CLOSE_PX || (pulled > 20 && speed > FLICK_PX_PER_MS)) {
-      move(window.innerHeight, true);
-      onClose();
+      if (onClose() === false) move(0, true);
+      else move(window.innerHeight, true);
     } else move(0, true);
   };
 
