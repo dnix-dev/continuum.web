@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -80,6 +81,7 @@ export function MediaHeader({
   const fullNote = lastChangedInfo(item);
   const lead = lastChangedLabel(item);
   const { groups, library, renameTitle, updateDetails } = useLibrary();
+  const { show } = useToast();
   const [enlarged, setEnlarged] = useState(false);
   // Renamed where the title stands. A name another title of its type has is
   // refused; a title you added keeps its year.
@@ -93,6 +95,7 @@ export function MediaHeader({
     if (taken) return "That's already in your library.";
     if (item.custom) updateDetails(item.id, next, item.year);
     else renameTitle(item.id, next);
+    show({ variant: "success", title: "Title renamed" });
     return undefined;
   };
 

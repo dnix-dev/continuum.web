@@ -217,13 +217,19 @@ function MediaDetails({ item }: { item: MediaItem }) {
     itemId: item.id,
     sourced: Boolean(item.sourceId),
     all: item.entries,
-    rename: (entry: Entry, title: string) =>
-      renameEntry(item.id, entry.id, title),
+    rename: (entry: Entry, title: string) => {
+      renameEntry(item.id, entry.id, title);
+      show({ variant: "success", title: "Renamed" });
+    },
     remove: setRemoving,
-    move: (entryId: string, targetId: string) =>
-      moveEntry(item.id, entryId, targetId),
-    add: (season: number | undefined, number: number, title: string) =>
-      addEntry(item.id, season, number, title),
+    move: (entryId: string, targetId: string) => {
+      moveEntry(item.id, entryId, targetId);
+      show({ variant: "success", title: "Moved" });
+    },
+    add: (season: number | undefined, number: number, title: string) => {
+      addEntry(item.id, season, number, title);
+      show({ variant: "success", title: `Added ${noun}` });
+    },
     addMovie: (title: string, year?: string, film?: FilmDetails) => {
       addMovie(item.id, title, year, film);
       show({
@@ -232,13 +238,31 @@ function MediaDetails({ item }: { item: MediaItem }) {
         description: <BoldNames names={[title]} />,
       });
     },
-    setShort: (entry: Entry, isShort: boolean) =>
-      setShort(item.id, entry.id, isShort),
-    setPosition: (entry: Entry, position?: number) =>
-      setPosition(item.id, entry.id, position),
-    setNote: (entry: Entry, note: string) =>
-      setEntryNote(item.id, entry.id, note),
-    setTag: (entry: Entry, tag: string) => setEntryTag(item.id, entry.id, tag),
+    setShort: (entry: Entry, isShort: boolean) => {
+      setShort(item.id, entry.id, isShort);
+      show({
+        variant: "success",
+        title: isShort ? "Marked as short" : "Marked as full length",
+      });
+    },
+    setPosition: (entry: Entry, position?: number) => {
+      setPosition(item.id, entry.id, position);
+      show({ variant: "success", title: "Position saved" });
+    },
+    setNote: (entry: Entry, note: string) => {
+      setEntryNote(item.id, entry.id, note);
+      show({
+        variant: "success",
+        title: note.trim() ? "Note saved" : "Note removed",
+      });
+    },
+    setTag: (entry: Entry, tag: string) => {
+      setEntryTag(item.id, entry.id, tag);
+      show({
+        variant: "success",
+        title: tag.trim() ? "Tag saved" : "Tag removed",
+      });
+    },
     newestFirst: newestFirst.has(item.id),
     toggleSort: () => toggleSort(item.id),
     selection: selecting
@@ -297,7 +321,13 @@ function MediaDetails({ item }: { item: MediaItem }) {
           <NotesCard
             notes={item.notes ?? ""}
             autoFocus={addingNote}
-            onSave={(notes) => setNotes(item.id, notes)}
+            onSave={(notes) => {
+              setNotes(item.id, notes);
+              show({
+                variant: "success",
+                title: notes.trim() ? "Note saved" : "Note removed",
+              });
+            }}
             onClose={() => setAddingNote(false)}
           />
         ) : (

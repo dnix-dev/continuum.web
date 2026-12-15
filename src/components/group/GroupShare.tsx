@@ -293,7 +293,7 @@ export function GroupShare({
             >
               <Popover.Popup
                 initialFocus={token ? false : first}
-                className="w-[344px] rounded-[18px] min-[1025px]:w-[420px] bg-raised p-3.5 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
+                className="w-[344px] rounded-[18px] bg-raised p-3.5 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none min-[1025px]:w-[420px]"
               >
                 <Popover.Arrow className="-top-[5px] size-2.5 rotate-45 bg-raised" />
                 <div className="flex items-center gap-2.5">
@@ -335,6 +335,11 @@ export function GroupShare({
           confirmLabel="Stop sharing"
           onConfirm={() => {
             unshareGroup(groupId);
+            toast({
+              variant: "success",
+              title: "Sharing stopped",
+              description: "The link no longer works.",
+            });
             setStopping(false);
           }}
           onCancel={() => setStopping(false)}

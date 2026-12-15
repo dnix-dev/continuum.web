@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { savePosterChoice, savePosterUpload } from "@/app/app/posterActions";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { savesSettled } from "@/context/saveQueue";
 import { shrinkToPoster } from "@/lib/shrinkImage";
@@ -7,6 +8,7 @@ import { shrinkToPoster } from "@/lib/shrinkImage";
 /** Uploading, choosing and resetting one title's poster. */
 export function usePosterChange(itemId: string, onDone: () => void) {
   const { showPoster } = useLibrary();
+  const { show } = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -14,6 +16,7 @@ export function usePosterChange(itemId: string, onDone: () => void) {
     send: () => Promise<{ posterUrl: string | null } | null>,
     own: boolean,
     failure: string,
+    saved: string,
   ) => {
     setBusy(true);
     setError("");
@@ -23,6 +26,7 @@ export function usePosterChange(itemId: string, onDone: () => void) {
       const result = await send();
       if (!result) throw new Error("not saved");
       showPoster(itemId, result.posterUrl ?? undefined, own);
+      show({ variant: "success", title: saved });
       onDone();
     } catch {
       setError(failure);
@@ -43,18 +47,21 @@ export function usePosterChange(itemId: string, onDone: () => void) {
         },
         true,
         "That picture couldn't be used. Try a JPEG or PNG.",
+        "Poster saved",
       ),
     choose: (url: string) =>
       run(
         () => savePosterChoice(itemId, url),
         true,
         "Couldn't save that poster. Try again.",
+        "Poster saved",
       ),
     reset: () =>
       run(
         () => savePosterChoice(itemId, null),
         false,
         "Couldn't reset the poster. Try again.",
+        "Poster reset",
       ),
   };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -42,6 +43,7 @@ export function CustomMediaForm({
   onCancel: () => void;
 }) {
   const { library, addCustom } = useLibrary();
+  const { show } = useToast();
   const { showView } = useView();
   const [tag, setTag] = useState<string | null>("");
   const [errors, setErrors] = useState<CustomErrors>({});
@@ -122,6 +124,12 @@ export function CustomMediaForm({
       tag: tag?.trim() || undefined,
     });
     joinGroup?.(id);
+    if (!joinGroup)
+      show({
+        variant: "success",
+        title: "Added to library",
+        description: title,
+      });
     showView({ name: "media", id });
   };
 

@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { saveDisplayName } from "@/app/app/profileActions";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useAuth } from "@/context/AuthProvider";
 import { cn } from "@/lib/cn";
 import { cleanName, MAX_NAME } from "@/lib/names";
@@ -17,6 +18,7 @@ export function NameForm({
   onClose: () => void;
 }) {
   const { refreshUser } = useAuth();
+  const { show } = useToast();
   const [draft, setDraft] = useState(name);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +37,7 @@ export function NameForm({
     try {
       if (!(await saveDisplayName(draft))) throw new Error("not saved");
       await refreshUser();
+      show({ variant: "success", title: "Name saved" });
       onClose();
     } catch {
       saving.current = false;
@@ -70,7 +73,7 @@ export function NameForm({
           }
         }}
         className={cn(
-          "w-full min-w-0 rounded-[10px] bg-surface px-2 py-0.5 text-[0.9375rem] font-bold max-lg:text-base shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] disabled:opacity-60",
+          "w-full min-w-0 rounded-[10px] bg-surface px-2 py-0.5 text-[0.9375rem] font-bold shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] disabled:opacity-60 max-lg:text-base",
         )}
       />
       {error && (

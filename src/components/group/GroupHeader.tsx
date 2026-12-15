@@ -81,12 +81,27 @@ export function GroupHeader({
 
   const rename = (next: string) => {
     renameGroup(id, next);
+    toast({ variant: "success", title: "Group renamed" });
     return undefined;
+  };
+
+  // The group's rank numbers, on or off.
+  const setRanking = (on: boolean) => {
+    setGroupRanked(id, on);
+    toast({
+      variant: "success",
+      title: on ? "Ranking turned on" : "Ranking turned off",
+    });
   };
 
   // The group goes; its titles stay in the library, with their progress and notes.
   const deleteGroupOnly = () => {
     dissolveGroup(id);
+    toast({
+      variant: "success",
+      title: "Group deleted",
+      description: "Its titles are still in your library.",
+    });
     showView({ name: "media", id: members[0].id });
   };
 
@@ -300,8 +315,8 @@ export function GroupHeader({
             onSave={rename}
             className={
               copied
-                ? "text-[24px] leading-[1.15] pb-[0.2em] -mb-[0.2em] font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[514px]:text-[20px] max-[720px]:@min-[514px]:text-[19px] max-[591.98px]:@min-[514px]:text-[16px] max-[561.98px]:@min-[514px]:text-[20px]"
-                : "text-[24px] leading-[1.15] pb-[0.2em] -mb-[0.2em] font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[481px]:text-[20px] max-[720px]:@min-[481px]:text-[19px] max-[591.98px]:@min-[481px]:text-[16px] max-[561.98px]:@min-[481px]:text-[20px]"
+                ? "-mb-[0.2em] line-clamp-2 pb-[0.2em] text-[24px] leading-[1.15] font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[514px]:text-[20px] max-[720px]:@min-[514px]:text-[19px] max-[591.98px]:@min-[514px]:text-[16px] max-[561.98px]:@min-[514px]:text-[20px]"
+                : "-mb-[0.2em] line-clamp-2 pb-[0.2em] text-[24px] leading-[1.15] font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[481px]:text-[20px] max-[720px]:@min-[481px]:text-[19px] max-[591.98px]:@min-[481px]:text-[16px] max-[561.98px]:@min-[481px]:text-[20px]"
             }
             pencilOnDoubleTap
             pencilClassName={
@@ -429,7 +444,7 @@ export function GroupHeader({
                   onSelect: () =>
                     rankingPromise && ranked && following > 0
                       ? show("unrank")
-                      : setGroupRanked(id, !ranked),
+                      : setRanking(!ranked),
                 },
                 ...(updatable.has(id)
                   ? [
@@ -499,7 +514,7 @@ export function GroupHeader({
           destructive={false}
           onConfirm={() => {
             setOpen(null);
-            setGroupRanked(id, false);
+            setRanking(false);
           }}
           onCancel={() => setOpen(null)}
           returnFocus={menuButton}

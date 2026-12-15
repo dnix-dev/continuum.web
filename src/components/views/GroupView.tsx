@@ -319,6 +319,7 @@ export function GroupView({ id }: { id: string }) {
             onReorder={(ids) => {
               reorderGroup(id, ids);
               setSavedAt(Date.now());
+              show({ variant: "success", title: "Order saved" });
             }}
           />
         ) : (
