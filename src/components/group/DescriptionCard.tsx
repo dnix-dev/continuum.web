@@ -166,7 +166,7 @@ export const DescriptionCard = forwardRef(function DescriptionCard(
               onClick={onEdit}
               aria-label="Edit description"
               className={cn(
-                "relative ml-auto flex size-9 shrink-0 items-center justify-center rounded-[12px] text-muted transition-colors duration-(--dur-fast) ease-(--ease) after:absolute after:-inset-1 hover:bg-hover hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
+                "relative z-10 ml-auto flex size-9 shrink-0 items-center justify-center rounded-[12px] text-muted transition-colors duration-(--dur-fast) ease-(--ease) after:absolute after:-inset-1 hover:bg-hover hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
                 FOCUS,
               )}
             >
