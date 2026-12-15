@@ -3,6 +3,7 @@
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import type { LandingData } from "@/lib/landingData";
+import { FALLBACK_TRENDING } from "@/lib/landingFallback";
 import { mixSlides } from "@/lib/landingMix";
 import { tmdbConfigured } from "@/server/search/tmdb";
 import {
@@ -57,6 +58,9 @@ function source<T>(name: string, ask: (country?: string) => Promise<T>) {
   };
 }
 
+const isWatching = (title: { type: string }) =>
+  ["movie", "series", "anime"].includes(title.type);
+
 const watching = source("watching-4", trendingTitles);
 const reading = source("reading-3", trendingReading);
 const films = source("sample-films", filmCovers);
@@ -103,7 +107,12 @@ export async function landingData(country?: string): Promise<LandingData> {
     films: filmsCard.length ? filmsCard : undefined,
     reader: readerPick ?? undefined,
     removed: removedPick ?? undefined,
-    trending: mixSlides(screen, pages),
+    // Never short: well-known titles fill in what couldn't be fetched, after
+    // the real ones, so a failing source leaves the slider whole.
+    trending: mixSlides(
+      [...screen, ...FALLBACK_TRENDING.filter(isWatching)],
+      [...pages, ...FALLBACK_TRENDING.filter((title) => !isWatching(title))],
+    ),
     covers: {
       series: seriesPoster ?? undefined,
       reader: readerPoster ?? undefined,
