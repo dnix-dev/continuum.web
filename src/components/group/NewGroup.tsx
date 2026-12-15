@@ -28,8 +28,7 @@ const plural = (count: number) =>
   `${count} ${count === 1 ? "title" : "titles"}`;
 
 /** What the name field suggests while it is empty: it slides when too long. */
-const EXAMPLE =
-  "e.g. Attack on Titan, Top 10 Horror Movies, or My Favorite Movies of All Time";
+const EXAMPLE = "e.g. Weekend picks or Top 10 Horror Movies";
 
 const FOOTER_BUTTON =
   "font-semibold whitespace-nowrap sm:px-3.5 sm:text-[13px]";
@@ -38,7 +37,7 @@ const FOOTER_BUTTON =
  * Starts a group from the person's own library: a name and at least one title
  * (a group with no titles would not last). Opens the new group when made.
  */
-function NewGroupDialog({ onClose }: { onClose: () => void }) {
+export function NewGroupDialog({ onClose }: { onClose: () => void }) {
   const { library, groups, createGroup } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
@@ -248,7 +247,7 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
           ) : (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-3.5 left-3.5 flex items-center text-[14.5px] font-normal text-muted max-lg:text-base"
+              className="pointer-events-none absolute inset-y-0 right-3.5 left-3.5 flex items-center text-[14.5px] font-normal text-muted max-[561px]:text-[13px] min-[562px]:max-lg:text-base"
             >
               <Marquee className="w-full">{EXAMPLE}</Marquee>
             </span>
@@ -306,6 +305,57 @@ export function NewGroupButton({
       </Button>
       {open && <NewGroupDialog onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/**
+ * A dashed tile that opens the New group dialog: the first cell of the Groups
+ * grid, or its first row in the list. All colours follow the accent.
+ */
+export function NewGroupTile({
+  row = false,
+  onOpen,
+}: {
+  row?: boolean;
+  /**
+   * Asked for the dialog. The page holds it, not the tile: the tile is
+   * rebuilt when the list / grid choice changes, and the dialog must not go
+   * with it.
+   */
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label="New group"
+      onClick={onOpen}
+      className={cn(
+        "group/new flex w-full cursor-pointer rounded-lg border-2 border-dashed border-[color-mix(in_srgb,var(--accent)_55%,var(--surface))] bg-(--soft) text-center outline-none",
+        "transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
+        "hover:border-solid hover:border-(--bord) hover:bg-(--soft2) focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+        row
+          ? "h-[72px] items-center gap-3.5 rounded-md px-3.5 text-left"
+          : "aspect-2/3 flex-col items-center justify-center gap-3 p-3",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex shrink-0 items-center justify-center rounded-full bg-accent text-on-accent shadow-[0_8px_18px_var(--glow)]",
+          row ? "size-10 [&_svg]:size-5" : "size-12 [&_svg]:size-[22px]",
+        )}
+      >
+        <PlusIcon />
+      </span>
+      <span aria-hidden="true" className="min-w-0">
+        <span className="block text-[14.5px] leading-snug font-bold text-(--accent-strong)">
+          New group
+        </span>
+        <span className="mt-0.5 block text-[12.5px] leading-[1.4] text-muted">
+          Pick titles from your library or add new ones
+        </span>
+      </span>
+    </button>
   );
 }
 

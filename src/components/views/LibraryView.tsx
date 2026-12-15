@@ -1,6 +1,10 @@
 "use client";
 
-import { NewGroupButton } from "@/components/group/NewGroup";
+import {
+  NewGroupButton,
+  NewGroupDialog,
+  NewGroupTile,
+} from "@/components/group/NewGroup";
 import { cn } from "@/lib/cn";
 import { groupsOf, inGroup } from "@/lib/membership";
 import {
@@ -99,6 +103,9 @@ export function LibraryView({
   const scope = categoryPage
     ? library.filter((item) => item.type === type)
     : library;
+  // The New group dialog, opened from the tile. It is kept here: changing the
+  // list / grid choice rebuilds the tile, and the dialog must stay open.
+  const [creating, setCreating] = useState(false);
   const [pageSize, setPageSize] = usePageSize();
   // The page you are on belongs to the filters and size it was chosen under:
   // change either and it is the first page again.
@@ -173,15 +180,24 @@ export function LibraryView({
     pageAt.key === pageKey ? pageAt.page : 1,
     gridSize,
   );
+  // The tile for starting a group comes first on the first page of All and
+  // Ongoing, besides the page's own groups: it isn't counted in any number.
+  const newGroupTile =
+    pagedTiles.page === 1 &&
+    (filter.status === "all" || filter.status === "ongoing") ? (
+      <NewGroupTile row={layout === "list"} onOpen={() => setCreating(true)} />
+    ) : undefined;
   const toolbar = useRef<HTMLDivElement>(null);
   // On a desktop the filters and Sort are 176px wide (224px on a wide screen).
   // When they and the switch no longer fit one line, each hides its value and
   // keeps only its name, so nothing drops to the next line.
   const [compact, setCompact] = useState(false);
   const filtering = count > 0;
-  const fieldWidth = compact
-    ? "lg:w-auto min-[1400px]:w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only"
-    : "lg:w-44 min-[1400px]:w-56";
+  // The Groups page always shows only the name: its value ran out of room.
+  const fieldWidth =
+    compact || groupsPage
+      ? "lg:w-auto min-[1400px]:w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only"
+      : "lg:w-44 min-[1400px]:w-56";
   useLayoutEffect(() => {
     const bar = toolbar.current;
     if (!bar) return;
@@ -283,6 +299,7 @@ export function LibraryView({
       )}
     >
       <LibraryTour />
+      {creating && <NewGroupDialog onClose={() => setCreating(false)} />}
       <header
         className={cn(
           "flex flex-col gap-1.5",
@@ -331,7 +348,11 @@ export function LibraryView({
                 : "lg:basis-full",
             )}
           >
-            <div data-tour="lib-status" className="max-w-full">
+            <div
+              data-tour="lib-status"
+              // On the Groups page the tabs have a line of their own on a phone.
+              className={cn("max-w-full", groupsPage && "max-lg:basis-full")}
+            >
               <StatusSwitch
                 value={filter.status}
                 onChange={(status) => setFilter({ ...filter, status })}
@@ -340,13 +361,6 @@ export function LibraryView({
             </div>
           </div>
           <div className="contents">
-            {groupsPage && (
-              <NewGroupButton
-                variant="soft"
-                className="h-10 min-h-10 max-lg:order-1 max-lg:ml-auto max-lg:w-10 max-lg:px-0 lg:order-3 lg:ml-auto lg:shrink-0 [&_svg]:size-4"
-                compact
-              />
-            )}
             <div
               data-tour="lib-sort"
               className={cn(
@@ -373,6 +387,8 @@ export function LibraryView({
               data-tour="lib-layout"
               className={cn(
                 "max-lg:order-1 lg:order-3 lg:shrink-0",
+                // On the Groups page nothing else sits at the right end.
+                groupsPage && "max-lg:ml-auto",
                 // The same 40px as the filters, and as Sort.
                 "min-[1025px]:[&_button]:size-8",
                 SMALL_TOGGLE,
@@ -538,9 +554,9 @@ export function LibraryView({
         // titles inside it. Each opens the group's own page.
         <div ref={setListTop} className="flex scroll-mt-4 flex-col gap-6">
           {layout === "list" ? (
-            <GroupList groups={pagedTiles.items} />
+            <GroupList groups={pagedTiles.items} leading={newGroupTile} />
           ) : (
-            <GroupGrid groups={pagedTiles.items} />
+            <GroupGrid groups={pagedTiles.items} leading={newGroupTile} />
           )}
           {tiles.length > PAGE_SIZES[0] && (
             <Pagination

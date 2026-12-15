@@ -21,8 +21,7 @@ const FOOTER_BUTTON =
   "font-semibold whitespace-nowrap sm:px-3.5 sm:text-[13px]";
 
 /** What the name field suggests while it is empty: it slides when too long. */
-const EXAMPLE =
-  "e.g. Attack on Titan, Top 10 Horror Movies, or My Favorite Movies of All Time";
+const EXAMPLE = "e.g. Weekend picks or Top 10 Horror Movies";
 
 /**
  * Puts this title in an existing group, or starts a new group with just this
@@ -139,7 +138,7 @@ export function GroupPicker({
               {!name && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-3.5 left-3.5 flex items-center text-[14.5px] font-normal text-muted max-lg:text-base"
+                  className="pointer-events-none absolute inset-y-0 right-3.5 left-3.5 flex items-center text-[14.5px] font-normal text-muted max-[561px]:text-[13px] min-[562px]:max-lg:text-base"
                 >
                   <Marquee className="w-full">{EXAMPLE}</Marquee>
                 </span>

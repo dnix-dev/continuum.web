@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { DeckCover } from "@/components/shared-groups/DeckCover";
 import { LayersIcon } from "@/components/ui/icons";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -19,7 +20,14 @@ export interface GroupEntry {
 }
 
 /** One card for each group, which opens the group's own page. */
-export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
+export function GroupGrid({
+  groups,
+  leading,
+}: {
+  groups: GroupEntry[];
+  /** A first cell before the groups, such as the New group tile. */
+  leading?: ReactNode;
+}) {
   const { showView } = useView();
   const { shares, follows, followers, unlisted } = useLibrary();
 
@@ -28,6 +36,7 @@ export function GroupGrid({ groups }: { groups: GroupEntry[] }) {
       aria-label="Groups"
       className="grid grid-cols-2 items-start gap-x-3.5 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:gap-x-[22px] sm:gap-y-7"
     >
+      {leading && <li className="min-w-0">{leading}</li>}
       {groups.map(({ id, name, items }) => {
         const view = { name: "group", id } as const;
         const done = items.filter(

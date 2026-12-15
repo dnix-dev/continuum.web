@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { CoverStack } from "@/components/library/cover-stack";
 import { ListStatusPill } from "@/components/ui/ListStatusPill";
 import { useLibrary } from "@/context/LibraryProvider";
@@ -18,7 +19,14 @@ const COLUMNS =
   "grid-cols-[minmax(0,1fr)_auto] min-[900px]:grid-cols-[minmax(0,1fr)_130px_110px_128px]";
 
 /** Every group as a row with real columns, the same as the library's list. */
-export function GroupList({ groups }: { groups: GroupEntry[] }) {
+export function GroupList({
+  groups,
+  leading,
+}: {
+  groups: GroupEntry[];
+  /** A first row before the groups, such as the New group tile. */
+  leading?: ReactNode;
+}) {
   const { showView } = useView();
   const { shares, follows, followers, unlisted } = useLibrary();
 
@@ -38,6 +46,7 @@ export function GroupList({ groups }: { groups: GroupEntry[] }) {
         <span>Status</span>
       </div>
       <ul aria-label="Groups" className="flex flex-col gap-2">
+        {leading && <li>{leading}</li>}
         {groups.map(({ id, name, items }) => {
           const view = { name: "group", id } as const;
           const done = items.filter(
