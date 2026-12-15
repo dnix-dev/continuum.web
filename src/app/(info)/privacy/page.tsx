@@ -57,8 +57,8 @@ export default function Privacy() {
         <p>
           &quot;Try the demo&quot; makes a temporary account without your name
           or email, filled with sample titles. What you do in it is removed
-          after a day, usually within the day that follows. Pictures can&apos;t
-          be uploaded to it.
+          after half a day, usually within the day that follows. Pictures
+          can&apos;t be uploaded to it.
         </p>
       </Section>
       <Section heading="Where it runs">

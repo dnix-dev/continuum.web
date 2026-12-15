@@ -229,7 +229,7 @@ The server must enforce these; today they exist only in the browser.
 
 - Every read and write is filtered by the signed-in user. An ID from the browser is never trusted on its own.
 - Security headers are set in `next.config.ts` from `src/lib/securityHeaders.ts`: a content policy (inline scripts allowed, as Next.js and the theme script need them), no framing, no type guessing, a referrer and permissions policy, and HTTPS only outside development. A new picture host goes in `src/lib/imageHosts.ts`, or the browser blocks it.
-- Demo accounts (`src/server/demo.ts`) are real users with an address at `demo.continuum.invalid`, which can't be signed up for. Each gets its own sample library, can't upload pictures, and is removed after 24 hours by the daily job or the next demo. At most 200 at once and 5 an hour per address.
+- Demo accounts (`src/server/demo.ts`) are real users with an address at `demo.continuum.invalid`, which can't be signed up for. Each gets its own sample library, can't upload pictures, and is removed after 12 hours by the daily job or the next demo. At most 150 at once and 5 an hour per address.
 - `/api/cron/daily` (needs `CRON_SECRET`) refreshes 25 of the oldest catalog titles in anyone's library once over 30 days old, drops unused ones and expired demos. A title a source can no longer give is left as it was and logged.
 - Deleting an account is Better Auth's `/delete-user`, with a hook that always requires the password where there is one. A Google-only account needs a sign-in less than a day old. Every table of the user's cascades from `User`.
 - Better Auth keeps sessions in the database. Password hashes live on the Account table, not on User.

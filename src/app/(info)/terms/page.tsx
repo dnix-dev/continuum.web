@@ -34,7 +34,7 @@ export default function Terms() {
       </Section>
       <Section heading="The demo">
         <p>
-          A demo account is temporary and removed after a day. Don&apos;t put
+          A demo account is temporary and removed within a day. Don&apos;t put
           anything in it that you want to keep, or anything personal.
         </p>
       </Section>

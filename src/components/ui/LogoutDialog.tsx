@@ -15,7 +15,7 @@ export function LogoutDialog({ onCancel }: { onCancel: () => void }) {
       title="Log out?"
       message={
         demo
-          ? "This is a demo, so you can't sign back in to it. Logging out leaves its library behind, and it is removed after a day."
+          ? "This is a demo, so you can't sign back in to it. Logging out leaves its library behind, and it is removed within a day."
           : "You'll need to sign in again to see your library."
       }
       confirmLabel="Log out"

@@ -109,7 +109,7 @@ export function AccountCard() {
         </div>
         {demo && (
           <p className="border-t border-border py-3.5 text-caption text-secondary">
-            This is a demo, removed after a day. To keep a library, log out and
+            This is a demo, removed within a day. To keep a library, log out and
             sign up.
           </p>
         )}

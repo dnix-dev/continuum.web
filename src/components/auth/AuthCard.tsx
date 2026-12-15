@@ -130,7 +130,7 @@ export function AuthCard({ google }: { google: boolean }) {
       <div className="flex flex-col gap-2 border-t border-border pt-4">
         <DemoButton variant="soft" className="w-full" />
         <p className="text-center text-caption text-secondary">
-          No sign-up. A sample library, removed after a day.
+          No sign-up. A sample library, removed after about 12 hours.
         </p>
       </div>
     </section>

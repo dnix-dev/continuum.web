@@ -9,7 +9,7 @@ import { applyOp } from "./library/apply";
 import { catalogForResult } from "./search/catalog";
 import { parseResultId } from "./search";
 
-const MAX_DEMOS = 200;
+const MAX_DEMOS = 150;
 const PER_ADDRESS = 5; // an hour
 const HOUR_MS = 3_600_000;
 
