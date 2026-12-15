@@ -33,8 +33,11 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
     text,
     onEdit,
     creator,
+    shared = false,
   }: {
     text: string;
+    /** Shared with other people: only then is "who sees it" said. */
+    shared?: boolean;
     /** Left out when the words are the creator's, not yours to change. */
     onEdit?: () => void;
     /** A copy that no longer follows, or a group you follow: whose it is. */
@@ -49,6 +52,7 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
   const [truncated, setTruncated] = useState(false);
   const tidy = tidyDescription(text);
   const theirs = !onEdit;
+  const badge = !theirs && shared;
 
   // Measured after drawing and whenever the width changes. Only while
   // clamped: once open, the toggle stays so it can close again.
@@ -108,9 +112,11 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
             )
           ) : (
             <>
-              <span className="ml-auto flex max-[1023.98px]:hidden @max-[520px]:order-3 @max-[520px]:ml-0 @max-[520px]:basis-full">
-                <VisibilityPill className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!" />
-              </span>
+              {badge && (
+                <span className="ml-auto flex max-[1023.98px]:hidden @max-[520px]:order-3 @max-[520px]:ml-0 @max-[520px]:basis-full">
+                  <VisibilityPill className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!" />
+                </span>
+              )}
               <button
                 ref={editButton}
                 type="button"
@@ -146,14 +152,14 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
 
         {/* Below 1024px the badge shares this line with the toggle; above that
             the badge is in the header and this line is only the toggle. */}
-        {(truncated || expanded || !theirs) && (
+        {(truncated || expanded || badge) && (
           <div
             className={cn(
               "-mt-1 items-center justify-between gap-2 max-[570.98px]:-mt-2.5",
               truncated || expanded ? "flex" : "hidden max-[1023.98px]:flex",
             )}
           >
-            {!theirs && (
+            {badge && (
               <span className="hidden max-[1023.98px]:flex">
                 <VisibilityPill className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!" />
               </span>

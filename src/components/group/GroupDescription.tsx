@@ -15,7 +15,9 @@ import { useLibrary } from "@/context/LibraryProvider";
  * Yours to write; a copy that still follows its creator shows theirs instead.
  */
 export function GroupDescription({ id }: { id: string }) {
-  const { descriptions, describeGroup, updatable, follows } = useLibrary();
+  const { descriptions, describeGroup, updatable, follows, shares } =
+    useLibrary();
+  const shared = Boolean(shares[id]);
   const { show } = useToast();
   const from = follows[id];
   const creator = from && {
@@ -71,6 +73,7 @@ export function GroupDescription({ id }: { id: string }) {
         changed={changed}
         onSave={save}
         onCancel={close}
+        shared={shared}
       />
     );
   }
@@ -98,6 +101,7 @@ export function GroupDescription({ id }: { id: string }) {
       text={text}
       onEdit={open}
       creator={creator}
+      shared={shared}
     />
   );
 }

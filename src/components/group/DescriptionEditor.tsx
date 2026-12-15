@@ -78,8 +78,11 @@ export function DescriptionEditor({
   changed,
   onSave,
   onCancel,
+  shared = false,
 }: {
   draft: string;
+  /** Shared with other people: only then is "who sees it" said. */
+  shared?: boolean;
   onChange: (next: string) => void;
   changed: boolean;
   onSave: () => void;
@@ -148,12 +151,14 @@ export function DescriptionEditor({
               Tell people what this group is about.
             </p>
           </div>
-          <span className="flex @max-[520px]:order-last @max-[520px]:basis-full">
-            <VisibilityPill
-              id={pillId}
-              className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!"
-            />
-          </span>
+          {shared && (
+            <span className="flex @max-[520px]:order-last @max-[520px]:basis-full">
+              <VisibilityPill
+                id={pillId}
+                className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!"
+              />
+            </span>
+          )}
         </div>
 
         <textarea
@@ -165,7 +170,7 @@ export function DescriptionEditor({
           rows={3}
           placeholder="Describe what this group is, who it's for, or how to use it…"
           aria-labelledby={titleId}
-          aria-describedby={`${helpId} ${pillId} ${countId}`}
+          aria-describedby={`${helpId} ${shared ? `${pillId} ` : ""}${countId}`}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
           // The caret goes to the end of the text.
