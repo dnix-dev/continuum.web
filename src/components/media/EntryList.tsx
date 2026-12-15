@@ -3,6 +3,7 @@ import { IconActions } from "@/components/ui/IconActions";
 import { Locked } from "@/components/ui/Locked";
 import { CheckIcon, SortIcon } from "@/components/ui/icons";
 import { isMovieType, progressWords } from "@/lib/entries";
+import { typeInfo } from "@/lib/mediaTypes";
 import { RANGE_SIZE } from "@/lib/ranges";
 import { EntriesViewToggle, FilmsViewToggle } from "./EntriesViewToggle";
 import { AddEntry } from "./AddEntry";
@@ -34,13 +35,18 @@ export function EntryList({
   const sortable = entries.length > 1;
   // Films are named rather than numbered, so they have no grid.
   const gridable = sortable && !isMovieType(type);
-  // Series and anime offer the check + "Watched" button only with several
-  // batches of episodes; one batch has nothing to mark across. For the rest, a
-  // long list has a button on each range instead.
-  const compactMark = type === "series" || type === "anime";
-  const markable = compactMark
-    ? entries.length > RANGE_SIZE
-    : entries.length <= RANGE_SIZE && canMarkAll(entries);
+  // Series, anime and anything read (comics, novels) offer the check + "Watched"
+  // or "Read" button only with several batches to open; one batch has nothing
+  // to mark across. A short reading list keeps its plain Mark all button.
+  const series = type === "series" || type === "anime";
+  const reading = typeInfo(type).unit === "chapter";
+  const batched = entries.length > RANGE_SIZE;
+  const compactMark = series || (reading && batched);
+  const markable = series
+    ? batched
+    : reading
+      ? batched || canMarkAll(entries)
+      : !batched && canMarkAll(entries);
 
   // On a phone the two buttons move into the card's own menu.
   const complete = entries.every((entry) => entry.watched);
@@ -60,7 +66,13 @@ export function EntryList({
           {
             label: `Mark all ${complete ? `un${done}` : done}`,
             icon: <CheckIcon />,
-            short: complete ? "Unwatch" : "Watched",
+            short: reading
+              ? complete
+                ? "Unread"
+                : "Read"
+              : complete
+                ? "Unwatch"
+                : "Watched",
             tip: complete
               ? `Mark all as un${done}`
               : `Mark all the remaining as ${done}`,
