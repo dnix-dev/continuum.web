@@ -2,6 +2,7 @@
 // day, so nobody can spoil it for the next one.
 import { randomBytes, randomUUID } from "node:crypto";
 import { DEMO_DOMAIN, DEMO_HOURS } from "@/lib/demo";
+import { TOURS } from "@/lib/tours";
 import { auth } from "./auth";
 import { db } from "./db";
 import { applyOp } from "./library/apply";
@@ -128,5 +129,11 @@ export async function createDemo(requestHeaders: Headers) {
     headers: requestHeaders,
   });
   await fillDemo(user.id);
+  // A demo visitor has the whole app to look at and a new account each time,
+  // so the walkthroughs would start again on every visit: they stay off.
+  await db.user.update({
+    where: { id: user.id },
+    data: { toursDone: TOURS.map((tour) => tour.id) },
+  });
   return user.id;
 }
