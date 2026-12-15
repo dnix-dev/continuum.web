@@ -376,10 +376,10 @@ export function NewGroupCard() {
         </span>
       </span>
       <div className="min-w-0 flex-1 max-[639px]:basis-[calc(100%-64px)]">
-        <h2 className="text-[16px] leading-tight font-bold tracking-[-0.01em] text-primary max-[639px]:text-[15.5px]">
+        <h2 className="text-[16px] leading-tight font-bold tracking-[-0.01em] text-primary max-[639px]:text-[15.5px] max-[500.98px]:text-[14px]">
           Make your own group
         </h2>
-        <p className="mt-[3px] text-[13.5px] leading-[1.45] text-secondary">
+        <p className="mt-[3px] text-[13.5px] leading-[1.45] text-secondary max-[500.98px]:text-[12.5px]">
           Name it, then pick titles from your library or add new ones.
         </p>
       </div>

@@ -57,7 +57,7 @@ export function filterGroups(groups: SharedGroupHit[], filter: AddedFilter) {
 // tabs share it. Both heights are the list/grid switch's beside it (48px,
 // then 32px), so the two line up.
 const TABS =
-  "gap-0.5 rounded-[14px] max-lg:w-full max-lg:rounded-md max-lg:p-0.5 [&>button]:h-10 [&>button]:gap-2 [&>button]:rounded-[11px] [&>button]:px-3 [&>button]:text-[14px] [&>button]:font-semibold max-lg:[&>button]:h-7 max-lg:[&>button]:rounded-[10px] max-lg:[&>button]:flex-1 max-lg:[&>button]:gap-1.5 max-lg:[&>button]:px-2 max-lg:[&>button]:text-[13.5px] [&>span]:rounded-[11px] max-lg:[&>span]:top-0.5 max-lg:[&>span]:bottom-0.5 max-lg:[&>span]:rounded-[10px]";
+  "gap-0.5 rounded-[14px] max-lg:w-full max-lg:rounded-md max-lg:p-0.5 [&>button]:h-10 [&>button]:gap-2 [&>button]:rounded-[11px] [&>button]:px-3 [&>button]:text-[14px] [&>button]:font-semibold max-lg:[&>button]:h-7 max-lg:[&>button]:rounded-[10px] max-lg:[&>button]:flex-1 max-lg:[&>button]:gap-1.5 max-lg:[&>button]:px-2 max-lg:[&>button]:text-[13.5px] max-lg:[&>button>span:last-child]:min-w-[18px] max-lg:[&>button>span:last-child]:px-1.5 max-lg:[&>button>span:last-child]:text-[10.5px] max-lg:[&>button>span:last-child]:leading-4 [&>span]:rounded-[11px] max-lg:[&>span]:top-0.5 max-lg:[&>span]:bottom-0.5 max-lg:[&>span]:rounded-[10px]";
 
 /** Not added | All | Added, each with how many there are. */
 export function AddedFilterTabs({
