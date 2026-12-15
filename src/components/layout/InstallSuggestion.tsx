@@ -40,7 +40,7 @@ export function InstallSuggestion() {
   const installed = useSyncExternalStore(unchanging, isInstalled, () => true);
   const byHand = useSyncExternalStore(unchanging, isApplePhone, () => false);
 
-  // A demo is gone in a day, so it isn't worth installing for.
+  // A demo is gone in about 12 hours, so it isn't worth installing for.
   if (!due || installed || !user || isDemoEmail(user.email)) return null;
   if (!prompt && !byHand) return null;
 
