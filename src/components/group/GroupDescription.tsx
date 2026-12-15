@@ -9,12 +9,22 @@ import {
   OwnerDescriptionCard,
 } from "@/components/group/OwnerDescription";
 import { useLibrary } from "@/context/LibraryProvider";
+import type { MediaItem } from "@/types/media";
 
 /**
  * What the creator says about a group, shown to people it is shared with.
  * Yours to write; a copy that still follows its creator shows theirs instead.
  */
-export function GroupDescription({ id }: { id: string }) {
+export function GroupDescription({
+  id,
+  name,
+  members,
+}: {
+  id: string;
+  /** The group and what is in it, for a suggested description. */
+  name?: string;
+  members?: MediaItem[];
+}) {
   const { descriptions, describeGroup, updatable, follows, shares } =
     useLibrary();
   const shared = Boolean(shares[id]);
@@ -74,6 +84,16 @@ export function GroupDescription({ id }: { id: string }) {
         onSave={save}
         onCancel={close}
         shared={shared}
+        suggest={
+          members && {
+            name: name ?? "",
+            titles: members.map(({ title, type, year }) => ({
+              title,
+              type,
+              year,
+            })),
+          }
+        }
       />
     );
   }

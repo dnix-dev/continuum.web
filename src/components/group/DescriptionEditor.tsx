@@ -1,10 +1,19 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { VisibilityPill } from "@/components/group/DescriptionCard";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, InfoIcon } from "@/components/ui/icons";
+import { CheckIcon, InfoIcon, SparkleIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { suggestDescription, type BlurbTitle } from "@/lib/groupBlurb";
+import { onDeviceReady, writeOnDevice } from "@/lib/onDeviceAi";
 
 export const DESCRIPTION_MAX = 500;
 /** From here the counter turns amber. */
@@ -79,6 +88,7 @@ export function DescriptionEditor({
   onSave,
   onCancel,
   shared = false,
+  suggest,
 }: {
   draft: string;
   /** Shared with other people: only then is "who sees it" said. */
@@ -87,13 +97,61 @@ export function DescriptionEditor({
   changed: boolean;
   onSave: () => void;
   onCancel: () => void;
+  /** The group, so a description can be suggested from what is in it. */
+  suggest?: { name: string; titles: BlurbTitle[] };
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
+  // Suggesting: how many tries so far, what was there before the last one (to
+  // bring back), and whether the on-device model is writing.
+  const [tries, setTries] = useState(0);
+  const [before, setBefore] = useState<string>();
+  const [writing, setWriting] = useState(false);
+  const [said, setSaid] = useState("");
+  // Whether the browser's own AI is on this device, ready to write.
+  const [aiReady, setAiReady] = useState(false);
+  useEffect(() => {
+    let current = true;
+    void onDeviceReady().then((ready) => current && setAiReady(ready));
+    return () => {
+      current = false;
+    };
+  }, []);
+  // The last suggestion and where it came from; the note under the box shows
+  // while the words are still exactly those.
+  const [suggested, setSuggested] = useState<{
+    text: string;
+    ai: boolean;
+  }>();
   const fieldId = useId();
   const titleId = useId();
   const helpId = useId();
   const countId = useId();
+  const noteId = useId();
   const pillId = useId();
+
+  const suggestOne = async () => {
+    if (!suggest || writing) return;
+    const attempt = tries;
+    setTries(tries + 1);
+    setBefore(draft);
+    setSaid("");
+    let text: string | null = null;
+    let ai = false;
+    // The browser's own model, only when it is already on the device.
+    if (await onDeviceReady()) {
+      setWriting(true);
+      text = await writeOnDevice(suggest.name, suggest.titles);
+      setWriting(false);
+      ai = Boolean(text);
+    }
+    // Otherwise, or if it had nothing, words from what is in the group.
+    text ||= suggestDescription(suggest.name, suggest.titles, attempt);
+    if (!text) return;
+    setSuggested({ text, ai });
+    onChange(text);
+    setSaid("A description was suggested. Edit it, then save.");
+    field.current?.focus();
+  };
 
   // The box grows with its text, then scrolls.
   useLayoutEffect(() => {
@@ -170,7 +228,7 @@ export function DescriptionEditor({
           rows={3}
           placeholder="Describe what this group is, who it's for, or how to use it…"
           aria-labelledby={titleId}
-          aria-describedby={`${helpId} ${shared ? `${pillId} ` : ""}${countId}`}
+          aria-describedby={`${helpId} ${shared ? `${pillId} ` : ""}${suggested && suggested.text === draft ? `${noteId} ` : ""}${countId}`}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
           // The caret goes to the end of the text.
@@ -181,25 +239,76 @@ export function DescriptionEditor({
           className="block min-h-[112px] w-full resize-none rounded-[14px] bg-surface px-4 py-3.5 text-[15px] leading-[1.6] text-primary shadow-[inset_0_0_0_1px_var(--field-border)] outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)] @max-[520px]:min-h-[132px] @max-[520px]:text-[16px]"
         />
 
-        {/* Under the field: clear it, and how much is left. */}
+        {suggested && suggested.text === draft && (
+          // Until they change a word, so it is clear where the text came from.
+          <p
+            id={noteId}
+            className="-mt-1 flex items-center gap-1.5 text-[12px] text-accent-hover [&_svg]:size-3.5 [&_svg]:shrink-0"
+          >
+            <SparkleIcon />
+            {suggested.ai
+              ? "Written by your browser’s AI. Edit it as you like."
+              : "Suggested from your titles. Edit it as you like."}
+          </p>
+        )}
+
+        {suggest && suggest.titles.length > 0 && tries === 0 && !draft && (
+          // Before the first suggestion: where it will come from.
+          <p className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-muted [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0">
+            <InfoIcon />
+            {aiReady
+              ? "Your browser’s AI is on, so suggestions are written by it, on your device."
+              : "If your browser has built-in AI, it can write the description for you, on your device."}
+          </p>
+        )}
+
+        {/* Under the field: suggest, clear it, and how much is left. */}
         <div className="-mt-1 flex items-center justify-between gap-3">
-          {draft ? (
-            <button
-              type="button"
-              onClick={() => {
-                onChange("");
-                field.current?.focus();
-              }}
-              className="-ml-2 h-7 rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-            >
-              Clear text
-            </button>
-          ) : (
-            <span />
-          )}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-1">
+            {suggest && suggest.titles.length > 0 && (
+              <button
+                type="button"
+                disabled={writing}
+                onClick={() => void suggestOne()}
+                className="-ml-2 flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12.5px] font-semibold text-accent-hover outline-none hover:bg-(--soft) focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 [&_svg]:size-3.5"
+              >
+                <SparkleIcon />
+                {writing
+                  ? "Writing…"
+                  : tries > 0
+                    ? "Suggest another"
+                    : "Suggest a description"}
+              </button>
+            )}
+            {before !== undefined && before !== draft && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(before);
+                  setBefore(undefined);
+                  field.current?.focus();
+                }}
+                className="h-7 rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+              >
+                Undo
+              </button>
+            )}
+            {draft && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange("");
+                  field.current?.focus();
+                }}
+                className="h-7 rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+              >
+                Clear text
+              </button>
+            )}
+          </div>
           <Counter length={draft.length} id={countId} />
           <span role="status" className="sr-only">
-            {notice}
+            {said || notice}
           </span>
         </div>
 
