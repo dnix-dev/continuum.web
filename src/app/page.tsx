@@ -19,16 +19,27 @@ export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ deleted?: string }>;
+  searchParams: Promise<{ deleted?: string; country?: string }>;
 }) {
   // Someone signed in goes straight to the app, rather than seeing this page
   // first and being moved on once the browser knows who they are.
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) redirect("/app");
-  const { deleted } = await searchParams;
+  const { deleted, country: asked } = await searchParams;
+  // Vercel says where the request came from, by country only. While developing
+  // there is no such header, so ?country=US stands in for it.
+  const header = (await headers()).get("x-vercel-ip-country");
+  const guess =
+    header ?? (process.env.NODE_ENV === "production" ? null : asked);
+  const country = /^[A-Za-z]{2}$/.test(guess ?? "")
+    ? guess!.toUpperCase()
+    : undefined;
   return (
     <>
-      <LandingPage data={await landingData()} google={Boolean(googleKeys)} />
+      <LandingPage
+        data={await landingData(country)}
+        google={Boolean(googleKeys)}
+      />
       {deleted && <DeletedNotice />}
     </>
   );

@@ -50,7 +50,7 @@ export function TitlePreview({
             <span className="block text-[10.5px] font-bold tracking-[0.08em] whitespace-nowrap text-(--accent-strong) uppercase @max-[230px]:tracking-[0.02em]">
               {resumeLabel}
             </span>
-            <span className="block origin-left text-[17px] leading-tight font-bold text-primary transition-[scale,opacity] delay-[700ms] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none [[data-reveal=waiting]_&]:scale-90 [[data-reveal=waiting]_&]:opacity-0">
+            <span className="block origin-left truncate text-[17px] leading-tight font-bold text-primary transition-[scale,opacity] delay-[700ms] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none [[data-reveal=waiting]_&]:scale-90 [[data-reveal=waiting]_&]:opacity-0">
               {resumeValue}
             </span>
           </span>

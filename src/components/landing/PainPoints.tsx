@@ -1,6 +1,11 @@
 import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import type { SampleCovers } from "@/lib/landingData";
+import type {
+  SampleCovers,
+  SampleFilm,
+  SampleReader,
+  SampleSeries,
+} from "@/lib/landingData";
 import { CuteBook } from "./CuteBook";
 import { CuteClapper } from "./CuteClapper";
 import { CuteTv } from "./CuteTv";
@@ -8,32 +13,47 @@ import { LibraryPreview } from "./LibraryPreview";
 import { ChapterPreview, EpisodePreview } from "./PainPreviews";
 import { Reveal } from "./Reveal";
 
-const pains = (covers: SampleCovers) => [
+const pains = (
+  covers: SampleCovers,
+  series?: SampleSeries,
+  films?: SampleFilm[],
+  reader?: SampleReader,
+) => [
   {
     question: "“What episode was I on?”",
     text: "You started that series months ago. Don’t hunt for a scene you recognise. Check the last one you watched.",
-    benefit: "Jump straight to Episode 3",
+    benefit: `Jump straight to Episode ${series?.next ?? 3}`,
     icon: <CuteTv />,
-    preview: <EpisodePreview poster={covers.series} />,
+    preview: <EpisodePreview poster={covers.series} series={series} />,
   },
   {
     question: "“Which chapter did I stop at?”",
     text: "Long manga and manhwa blur together. Keep your place by chapter and skip the rereading.",
-    benefit: "Pick up at Chapter 225",
+    benefit: `Pick up at Chapter ${reader ? reader.done + 1 : 225}`,
     icon: <CuteBook />,
-    preview: <ChapterPreview poster={covers.reader} />,
+    preview: <ChapterPreview poster={covers.reader} reader={reader} />,
   },
   {
     question: "“What was that movie called?”",
     text: "You finished it long ago and can’t remember the name. Your watched list still has it.",
     benefit: "Search everything you’ve watched",
     icon: <CuteClapper />,
-    preview: <LibraryPreview posters={covers.films} />,
+    preview: <LibraryPreview posters={covers.films} films={films} />,
   },
 ];
 
 /** Each frustration beside the screen that answers it, sides alternating. */
-export function PainPoints({ covers }: { covers: SampleCovers }) {
+export function PainPoints({
+  covers,
+  series,
+  films,
+  reader,
+}: {
+  covers: SampleCovers;
+  series?: SampleSeries;
+  films?: SampleFilm[];
+  reader?: SampleReader;
+}) {
   return (
     // Its own full-width section, on the plain page colour.
     <section
@@ -61,7 +81,7 @@ export function PainPoints({ covers }: { covers: SampleCovers }) {
       </div>
 
       <ul className="mx-auto flex max-w-[1160px] flex-col gap-[52px] min-[720px]:gap-[84px]">
-        {pains(covers).map(
+        {pains(covers, series, films, reader).map(
           ({ question, text, benefit, icon, preview }, index) => {
             const mirrored = index % 2 === 1;
             return (
