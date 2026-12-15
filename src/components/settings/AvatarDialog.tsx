@@ -86,7 +86,7 @@ export function AvatarDialog({
         <ul
           role="radiogroup"
           aria-label="Avatars"
-          className="grid grid-cols-4 justify-items-center gap-3 sm:gap-3.5"
+          className="grid grid-cols-4 justify-items-center gap-3 p-2 sm:gap-3.5"
         >
           {AVATARS.map(({ id, label }) => {
             const current = pick
@@ -121,7 +121,7 @@ export function AvatarDialog({
           })}
         </ul>
         {pick?.kind === "file" && (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 p-2">
             {/* A preview of the chosen file, on this device only. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
