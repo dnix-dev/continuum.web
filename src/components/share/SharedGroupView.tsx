@@ -47,11 +47,6 @@ export function SharedGroupView({
   // phone.
   const typeChips = (className: string) => (
     <ul className={cn("flex flex-wrap gap-[5px]", className)}>
-      {group.kind === "recommendations" && group.ranked && (
-        <li className="flex max-w-full min-w-0">
-          <RankedBadge by={sharer.name} />
-        </li>
-      )}
       {kinds.map((kind) => (
         <li
           key={kind.type}
@@ -81,11 +76,21 @@ export function SharedGroupView({
         {/* Beside the cover: what it is called. */}
         <div className="col-start-2 row-start-1 min-w-0 self-start max-sm:pr-[4.25rem] sm:max-[899.98px]:pr-[4.25rem]">
           <p className="text-[11.5px] leading-3 font-bold tracking-[0.05em] text-muted uppercase">
-            Shared{" "}
-            {kindLine(group.kind, {
-              order: group.seriesOrder,
-              ranked: group.ranked,
-            }).toLowerCase()}
+            {group.kind === "recommendations" && group.ranked ? (
+              // "Ranked" is a badge, in the look the sharer's one had.
+              <span className="inline-flex items-center gap-1.5">
+                Shared recommendations
+                <RankedBadge label="Ranked" className="-my-1.5" />
+              </span>
+            ) : (
+              <>
+                Shared{" "}
+                {kindLine(group.kind, {
+                  order: group.seriesOrder,
+                  ranked: group.ranked,
+                }).toLowerCase()}
+              </>
+            )}
           </p>
           <h1 className="mt-2 text-[18px] leading-6 font-bold tracking-tight text-primary max-[499.98px]:text-[14.5px] min-[1024px]:text-[26px] min-[1024px]:leading-8">
             {/* One line; a longer name slides to its end and back. */}
@@ -100,7 +105,8 @@ export function SharedGroupView({
             />
             <span className="inline-flex items-center gap-1 [&_svg]:size-3.5">
               <DownloadIcon />
-              Imported {compactCount(imports)} {imports === 1 ? "time" : "times"}
+              Imported {compactCount(imports)}{" "}
+              {imports === 1 ? "time" : "times"}
             </span>
             {typeChips("max-sm:mt-1.5")}
           </div>

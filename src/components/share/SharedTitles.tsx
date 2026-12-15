@@ -224,7 +224,7 @@ export function SharedTitles({
             ))}
           </ul>
         ) : (
-          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 max-[796.98px]:grid-cols-[repeat(auto-fill,min(170px,calc(50%-6px)))] min-[720px]:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
+          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 max-[796.98px]:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] min-[720px]:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
             {shown.map((title) => (
               <Tile
                 key={title.id}
