@@ -18,12 +18,15 @@ export function CoverNote({
   group,
   small = false,
   crowded = false,
+  className,
 }: {
   group: Pick<SharedGroupHit, "added" | "sameName" | "identicalGroup">;
   /** On a row's small cover: a smaller pill along the bottom, words kept. */
   small?: boolean;
   /** On a small cover: the heart count takes the right corner, so keep clear of it. */
   crowded?: boolean;
+  /** Extra classes for the pill. */
+  className?: string;
 }) {
   if (group.added) return null;
   const note = group.sameName
@@ -61,6 +64,7 @@ export function CoverNote({
               )
             : // On a card's posters: a little larger, beside the heart count.
               "absolute top-2 left-2 h-7 max-w-[calc(100%-4.5rem)] gap-1.5 px-2.5 text-[12.5px] max-[459.98px]:top-1.5 max-[459.98px]:left-1.5 max-[459.98px]:h-6 max-[459.98px]:gap-1 max-[459.98px]:px-2 max-[459.98px]:text-[11.5px] [&_svg]:size-3.5 max-[459.98px]:[&_svg]:size-3",
+          className,
         )}
       >
         <span aria-hidden="true" className="shrink-0">
