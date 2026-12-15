@@ -165,7 +165,7 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
                 aria-expanded={expanded}
                 aria-controls={bodyId}
                 className={cn(
-                  "ml-[52px] inline-flex h-8 w-fit items-center gap-1 rounded-[8px] text-[13.5px] font-semibold text-accent-hover max-[1023.98px]:ml-0",
+                  "ml-[52px] inline-flex h-8 w-fit items-center gap-1 rounded-[8px] text-[13.5px] font-semibold text-accent-hover max-[1023.98px]:ml-auto",
                   FOCUS,
                 )}
               >
@@ -203,14 +203,14 @@ export const AddDescriptionCard = forwardRef(function AddDescriptionCard(
         aria-label="Add a description"
         className="flex flex-wrap items-center gap-3.5 rounded-[20px] bg-(--soft) px-5 py-4 shadow-[inset_0_0_0_1.5px_var(--bord)] @max-[520px]:p-4"
       >
-        <span className="flex w-10 shrink-0 justify-center">
-          <CardTile />
+        <span className="flex w-10 shrink-0 justify-center max-[570.98px]:-mr-1 max-[570.98px]:w-5">
+          <CardTile className="max-[570.98px]:size-5 max-[570.98px]:[&_svg]:size-5!" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16px] leading-snug font-bold text-primary">
+          <h2 className="text-[16px] leading-snug font-bold text-primary max-[1023.98px]:text-[14.5px] max-[570.98px]:text-[13px]">
             Add a description
           </h2>
-          <p className="mt-0.5 text-[13px] leading-snug text-secondary">
+          <p className="mt-0.5 text-[13px] leading-snug text-secondary max-[1023.98px]:text-[12.5px] max-[570.98px]:text-[12px]">
             Tell people what this group is about. Shown to people you share it
             with.
           </p>
@@ -220,7 +220,7 @@ export const AddDescriptionCard = forwardRef(function AddDescriptionCard(
           type="button"
           onClick={onOpen}
           className={cn(
-            "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-surface px-4 text-[14px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover motion-reduce:transition-none @max-[520px]:h-11 @max-[520px]:w-full @max-[520px]:basis-full [&_svg]:size-4",
+            "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-surface px-4 text-[14px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-hover motion-reduce:transition-none max-[1023.98px]:text-[13.5px] max-[570.98px]:text-[13px] @max-[520px]:h-11 @max-[520px]:w-full @max-[520px]:basis-full [&_svg]:size-4",
             FOCUS,
           )}
         >
