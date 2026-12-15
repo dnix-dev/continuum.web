@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import {
   useRef,
   useState,
@@ -139,6 +140,7 @@ export function SourceDialog({
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
   const { library, setSource } = useLibrary();
+  const { show } = useToast();
   const current = item.source;
   // Reading has no grid of services: it is a site you name or link.
   const [key, setKey] = useState(
@@ -174,6 +176,10 @@ export function SourceDialog({
             }
           : undefined;
     setSource(item.id, next);
+    show({
+      variant: "success",
+      title: next ? "Source saved" : "Source removed",
+    });
     onClose();
   };
 
@@ -287,6 +293,7 @@ export function SourceDialog({
             className="bg-transparent px-2.5 font-semibold text-secondary hover:bg-hover"
             onClick={() => {
               setSource(item.id, undefined);
+              show({ variant: "success", title: "Source removed" });
               onClose();
             }}
           >

@@ -29,7 +29,27 @@ redirect address.
 
 ## Each release with a database change
 
-Apply migrations before the new code goes live, from your computer. This asks
+Before the migration, do these two things once for the release.
+
+**1. Save a copy of the live data.** Neon's free plan keeps only 6 hours of
+history, so a mistake noticed the next day can't be undone from Neon. This asks
+for the direct address, then writes a dated file in your home folder, outside
+the repository. It needs `pg_dump` version 17 or newer, to match Neon's
+Postgres 17. In zsh:
+
+```
+read -rs "URL?Direct address: " && echo && pg_dump "$URL" -Fc -f ~/continuum-$(date +%F).dump
+```
+
+In bash, begin with `read -rsp "Direct address: " URL` instead. Keep the file
+private: it holds everyone's data.
+
+**2. Try the migration on a branch.** In Neon, create a child branch of
+`production`: it is a copy of the live data. Run the migration below with that
+branch's direct address. If it succeeds, delete the branch and run it again
+with the production direct address. If it fails, nothing live was touched.
+
+Then apply the migrations before the new code goes live, from your computer. This asks
 for Neon's direct address (not the pooled one) without showing it or saving it
 in your history. In bash:
 
@@ -55,4 +75,5 @@ Never run `db:migrate`, `db:admin` or the tests against the live database.
 - Search memory, the MangaUpdates queue and rate limits are per server. With
   several running they are weaker.
 - No password reset or email verification.
-- Neon's free plan keeps a short restore history.
+- Neon's free plan keeps only 6 hours of history, so save a copy before each
+  migration (above). A 7-day restore window needs a paid plan.

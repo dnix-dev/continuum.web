@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ArrowRightIcon, TvOffIcon } from "@/components/ui/icons";
 import { StatusMark } from "@/components/ui/StatusMark";
 import { StatusPill } from "@/components/ui/StatusPill";
+import type { SampleReader, SampleSeries } from "@/lib/landingData";
 import { Cover } from "./PreviewCard";
 
 /** The tinted panel at the foot of a card, read out as one picture. */
@@ -41,16 +42,30 @@ function Pill({ children }: { children: ReactNode }) {
   );
 }
 
-export function RemovedDemo({ poster }: { poster?: string }) {
+export function RemovedDemo({
+  poster,
+  series,
+}: {
+  poster?: string;
+  /** A real series from this week's list; Signal, written here, if none came. */
+  series?: SampleSeries;
+}) {
+  const title = series?.title ?? "Signal";
+  const season = series?.season ?? 1;
+  const total = series?.total ?? 16;
+  // Two episodes short of the end of the season.
+  const done = series ? total - 2 : 14;
   return (
-    <Panel label="Example: Signal has been removed from a streaming service. Your progress is saved at 14 of 16 episodes, and episode 15 is next.">
+    <Panel
+      label={`Example: ${title} has been removed from a streaming service. Your progress is saved at ${done} of ${total} episodes, and episode ${done + 1} is next.`}
+    >
       <div className={ROW}>
         <Cover
-          src={poster}
+          src={series?.poster ?? poster}
           colour="var(--demo-signal)"
           className="h-[46px] w-[34px] rounded-sm"
         />
-        <Words title="Signal" line="Left off at S1 · E14" />
+        <Words title={title} line={`Left off at S${season} · E${done}`} />
         <Pill>
           <TvOffIcon />
           Removed
@@ -62,11 +77,14 @@ export function RemovedDemo({ poster }: { poster?: string }) {
             Progress saved
           </span>
           <span className="mt-1.5 block h-1.5 overflow-hidden rounded-[3px] bg-selected">
-            <span className="block h-full w-[88%] rounded-[3px] bg-accent" />
+            <span
+              className="block h-full rounded-[3px] bg-accent"
+              style={{ width: `${Math.round((done / total) * 100)}%` }}
+            />
           </span>
         </span>
         <span className="shrink-0 text-[13px] font-semibold text-secondary tabular-nums">
-          14 / 16
+          {done} / {total}
         </span>
       </div>
       <div className="flex min-h-12 items-center gap-2.5 rounded-md bg-done px-3 py-1.5 shadow-[inset_0_0_0_1px_var(--bord)]">
@@ -78,7 +96,7 @@ export function RemovedDemo({ poster }: { poster?: string }) {
             Up next
           </span>
           <span className="block text-[14px] leading-tight font-semibold text-primary">
-            S1 · E15
+            S{season} · E{done + 1}
           </span>
         </span>
       </div>
@@ -86,16 +104,21 @@ export function RemovedDemo({ poster }: { poster?: string }) {
   );
 }
 
-const CHAPTERS = [
-  { chapter: "Ch. 70", line: "Last ticked", state: "done" },
-  { chapter: "Ch. 71", line: "Solo Leveling: Ragnarok", state: "progress" },
-  { chapter: "Ch. 72", line: "Not started", state: "new" },
-] as const;
-
-export function DownloadsDemo() {
+export function DownloadsDemo({ reader }: { reader?: SampleReader }) {
+  // The written example, or the card's comic: the last chapter ticked, the one
+  // being read, and the one after.
+  const at = reader ? reader.done : 71;
+  const name = reader?.title ?? "Solo Leveling: Ragnarok";
+  const chapters = [
+    { chapter: `Ch. ${at - 1}`, line: "Last ticked", state: "done" },
+    { chapter: `Ch. ${at}`, line: name, state: "progress" },
+    { chapter: `Ch. ${at + 1}`, line: "Not started", state: "new" },
+  ] as const;
   return (
-    <Panel label="Example: chapter 70 was the last ticked and 71 is ongoing. Chapter 72 is not started.">
-      {CHAPTERS.map(({ chapter, line, state }) => (
+    <Panel
+      label={`Example: chapter ${at - 1} was the last ticked and ${at} is ongoing. Chapter ${at + 1} is not started.`}
+    >
+      {chapters.map(({ chapter, line, state }) => (
         <div key={chapter} className={ROW}>
           {/* The app's own marks: done, ongoing, not started. */}
           <StatusMark status={state} size="sm" />

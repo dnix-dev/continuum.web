@@ -1,10 +1,17 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+  type SyntheticEvent,
+} from "react";
 import { CloseIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { Marquee } from "@/components/ui/Marquee";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useSheetDrag } from "./useSheetDrag";
 
 const WIDTH = {
@@ -49,6 +56,7 @@ export function Modal({
   mediaFromSm = false,
   stackedFooter = false,
   footerStartOnPhone = false,
+  footerStartAbove = false,
   footerLine = true,
   insetFooterLine = false,
   titleOneLine = false,
@@ -80,6 +88,8 @@ export function Modal({
   footerLine?: boolean;
   /** The left footer button shows on a phone only; a desktop puts it elsewhere. */
   footerStartOnPhone?: boolean;
+  /** On a phone the left footer content sits above the buttons, not below them. */
+  footerStartAbove?: boolean;
   /** On a phone the footer's buttons stack, full width, the main one first. */
   stackedFooter?: boolean;
   /** The picture is for a desktop only; a phone's sheet has none on top. */
@@ -95,167 +105,210 @@ export function Modal({
   // closes: that is often a search box (the last thing typed in), and focusing
   // it brings the keyboard up again. Tapping a field is what should do that.
   const backToTrigger = () => !window.matchMedia("(pointer: coarse)").matches;
-  const drag = useSheetDrag(popup, () =>
-    dismissible ? onClose() : onBlocked?.(),
-  );
+  const [asking, setAsking] = useState(false);
+  // Set once something in the sheet has been typed or picked. Closing it
+  // (the X, Escape, a tap outside or a pull down) then asks first, so a slip
+  // doesn't lose it. A Cancel button of the dialog's own is a plain choice.
+  const edited = useRef(false);
+  const noteEdit = (event: SyntheticEvent) => {
+    const target = event.target as HTMLElement;
+    if (event.type === "input") {
+      // Typing in a search box changes nothing that would be lost.
+      if ((target as HTMLInputElement).type !== "search") edited.current = true;
+    } else if (target.closest?.("[role=checkbox], [role=radio]")) {
+      edited.current = true;
+    }
+  };
+  const drag = useSheetDrag(popup, () => {
+    if (!dismissible) {
+      onBlocked?.("drag");
+      return false;
+    }
+    if (edited.current) {
+      setAsking(true);
+      return false;
+    }
+    onClose();
+  });
   // A detail sheet has a picture; on a phone it is as tall as what it says.
   const tall = Boolean(media);
   // Over a phone's picture the handle and close button are glassy.
   const overPicture = tall && !mediaFromSm;
 
   return (
-    // Closing by the X, Escape or the backdrop plays the exit first; the owner
-    // is told once it has finished.
-    <Dialog.Root
-      open={open}
-      onOpenChange={(next, details) => {
-        // Something inside, such as a confirm in place, takes this Escape.
-        const target = details.event.target as Element | null;
-        if (
-          details.reason === "escape-key" &&
-          target?.closest?.("[data-keeps-escape]")
-        )
-          return;
-        if (!next && dismissible) setOpen(false);
-        else if (!next) onBlocked?.(details.reason);
-      }}
-      onOpenChangeComplete={(next) => !next && onClose()}
-    >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-30 bg-(--modal-scrim) backdrop-blur-[2px] transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-        {/* Centres the panel without using the transform the animation needs. */}
-        <div className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:items-center">
-          <Dialog.Popup
-            ref={popup}
-            role={alert ? "alertdialog" : "dialog"}
-            aria-busy={(!dismissible && !onBlocked) || undefined}
-            initialFocus={initialFocus ?? popup}
-            finalFocus={finalFocus ?? backToTrigger}
-            className={cn(
-              "pointer-events-auto relative flex w-full flex-col overflow-hidden border border-border bg-raised outline-hidden",
-              "transition-[opacity,translate,scale] duration-[180ms] ease-out data-ending-style:duration-[120ms] motion-reduce:transition-opacity",
-              // A phone: a sheet from the bottom edge.
-              "max-h-[92dvh] rounded-t-[24px] border-b-0 shadow-(--shadow-sheet) data-ending-style:translate-y-full data-starting-style:translate-y-full",
-              // From 640px: a panel that grows into place.
-              "sm:max-h-[88dvh] sm:rounded-[24px] sm:border-b sm:shadow-(--shadow-modal) sm:data-ending-style:translate-y-0 sm:data-ending-style:scale-[0.98] sm:data-starting-style:translate-y-2 sm:data-starting-style:scale-[0.98]",
-              "data-ending-style:opacity-0 data-starting-style:opacity-0",
-              WIDTH[size],
-              tall && "max-sm:max-h-[calc(100dvh-44px)] sm:flex-row",
-              tall &&
-                (roomy
-                  ? "sm:h-auto sm:min-h-[min(25rem,88dvh)]"
-                  : "sm:h-[min(25rem,88dvh)]"),
-            )}
-          >
-            {media && (
-              <div
-                {...(dismissible ? drag : {})}
-                className={cn(
-                  "relative h-[200px] shrink-0 touch-none overflow-hidden sm:h-auto sm:w-[250px] [&>*]:size-full",
-                  mediaFromSm && "max-sm:hidden sm:w-72",
-                )}
-              >
-                {media}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-(image:--card-scrim) sm:hidden"
-                />
-              </div>
-            )}
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              {/* The handle and the header are what a phone's sheet is pulled by. */}
-              <div {...(dismissible ? drag : {})} className="touch-none">
-                <span
-                  aria-hidden="true"
+    <>
+      {/* Closing by the X, Escape or the backdrop plays the exit first; the
+          owner is told once it has finished. */}
+      <Dialog.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          // Something inside, such as a confirm in place, takes this Escape.
+          const target = details.event.target as Element | null;
+          if (
+            details.reason === "escape-key" &&
+            target?.closest?.("[data-keeps-escape]")
+          )
+            return;
+          if (!next && dismissible) {
+            if (edited.current) setAsking(true);
+            else setOpen(false);
+          } else if (!next) onBlocked?.(details.reason);
+        }}
+        onOpenChangeComplete={(next) => !next && onClose()}
+      >
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-30 bg-(--modal-scrim) backdrop-blur-[2px] transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+          {/* Centres the panel without using the transform the animation needs. */}
+          <div className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:items-center">
+            <Dialog.Popup
+              ref={popup}
+              onInput={noteEdit}
+              onClick={noteEdit}
+              role={alert ? "alertdialog" : "dialog"}
+              aria-busy={(!dismissible && !onBlocked) || undefined}
+              initialFocus={initialFocus ?? popup}
+              finalFocus={finalFocus ?? backToTrigger}
+              className={cn(
+                "pointer-events-auto relative flex w-full flex-col overflow-hidden border border-border bg-raised outline-hidden",
+                "transition-[opacity,translate,scale] duration-[180ms] ease-out data-ending-style:duration-[120ms] motion-reduce:transition-opacity",
+                // A phone: a sheet from the bottom edge.
+                "max-h-[92dvh] rounded-t-[24px] border-b-0 shadow-(--shadow-sheet) data-ending-style:translate-y-full data-starting-style:translate-y-full",
+                // From 640px: a panel that grows into place.
+                "sm:max-h-[88dvh] sm:rounded-[24px] sm:border-b sm:shadow-(--shadow-modal) sm:data-ending-style:translate-y-0 sm:data-ending-style:scale-[0.98] sm:data-starting-style:translate-y-2 sm:data-starting-style:scale-[0.98]",
+                "data-ending-style:opacity-0 data-starting-style:opacity-0",
+                WIDTH[size],
+                tall && "max-sm:max-h-[calc(100dvh-44px)] sm:flex-row",
+                tall &&
+                  (roomy
+                    ? "sm:h-auto sm:min-h-[min(25rem,88dvh)]"
+                    : "sm:h-[min(25rem,88dvh)]"),
+              )}
+            >
+              {media && (
+                <div
+                  {...(dismissible ? drag : {})}
                   className={cn(
-                    "mx-auto mt-2 block h-[5px] w-10 rounded-[3px] bg-(--sheet-handle) sm:hidden",
-                    overPicture &&
-                      "absolute top-0 left-1/2 z-10 -translate-x-1/2 bg-(--lightbox-btn-hover)",
-                  )}
-                />
-                {bare ? (
-                  <Dialog.Title className="sr-only">{title}</Dialog.Title>
-                ) : (
-                  <header className="flex items-start gap-3 pt-3 pr-3.5 pb-1.5 pl-5 sm:pt-5 sm:pr-5 sm:pb-2 sm:pl-6">
-                    <div className="min-w-0 flex-1">
-                      <Dialog.Title className="text-[1.125rem] leading-9 font-bold tracking-[-0.01em] break-words">
-                        {titleOneLine ? <Marquee>{title}</Marquee> : title}
-                      </Dialog.Title>
-                      {description && (
-                        <Dialog.Description className="-mt-1 text-[0.84375rem] text-secondary">
-                          {description}
-                        </Dialog.Description>
-                      )}
-                    </div>
-                    <Dialog.Close
-                      aria-label="Close"
-                      className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-md bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-(--shadow-add-focus) [&_svg]:size-3.5",
-                        // Over a phone's picture: a glassy circle.
-                        overPicture &&
-                          "max-sm:absolute max-sm:top-3 max-sm:right-3 max-sm:z-10 max-sm:rounded-full max-sm:bg-(--lightbox-btn) max-sm:text-(--lightbox-fg) max-sm:hover:bg-(--lightbox-btn-hover)",
-                      )}
-                    >
-                      <CloseIcon />
-                    </Dialog.Close>
-                  </header>
-                )}
-              </div>
-              <div
-                className={cn(
-                  "min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain text-[0.90625rem] leading-[1.55] text-secondary",
-                  bare
-                    ? "px-2.5 pt-2 pb-[calc(1.375rem+env(safe-area-inset-bottom))]"
-                    : "px-5 pt-1 pb-4 sm:px-6 sm:pb-5",
-                )}
-              >
-                {children}
-              </div>
-              {(footer || footerStart) && (
-                <footer
-                  className={cn(
-                    footerLine && "border-t border-border",
-                    footerLine &&
-                      insetFooterLine &&
-                      "relative sm:border-t-0 sm:before:absolute sm:before:inset-x-6 sm:before:top-0 sm:before:border-t sm:before:border-border",
-                    "px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6",
-                    // Even space above and below the buttons.
-                    stackedFooter ? "sm:py-4" : "sm:pt-3.5 sm:pb-5",
-                    media || footerRow
-                      ? // One row: the left button, then the main one.
-                        cn(
-                          "flex items-center justify-end gap-2.5",
-                          stackedFooter &&
-                            "max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2 [&>button]:max-sm:min-h-12 [&>button]:max-sm:w-full",
-                        )
-                      : "flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 [&>button]:max-sm:min-h-[46px] [&>button]:max-sm:w-full",
+                    "relative h-[200px] shrink-0 touch-none overflow-hidden sm:h-auto sm:w-[250px] [&>*]:size-full",
+                    mediaFromSm && "max-sm:hidden sm:w-72",
                   )}
                 >
-                  {footerStart && (
-                    <div
-                      className={cn(
-                        !footerRow && "sm:mr-auto",
-                        !media &&
-                          !footerRow &&
-                          "[&>*]:max-sm:min-h-[46px] [&>*]:max-sm:w-full",
-                        (media || footerRow) && "mr-auto",
-                        footerStartOnPhone && "sm:hidden",
-                        // A roomy sheet's buttons stack, full width.
-                        stackedFooter &&
-                          "max-sm:mr-0 max-sm:w-full [&>*]:max-sm:w-full [&>*]:max-sm:justify-center",
-                      )}
-                    >
-                      {footerStart}
-                    </div>
-                  )}
-                  {footer}
-                </footer>
+                  {media}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-(image:--card-scrim) sm:hidden"
+                  />
+                </div>
               )}
-            </div>
-          </Dialog.Popup>
-        </div>
-      </Dialog.Portal>
-    </Dialog.Root>
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                {/* The handle and the header are what a phone's sheet is pulled by. */}
+                <div {...(dismissible ? drag : {})} className="touch-none">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mx-auto mt-2 block h-[5px] w-10 rounded-[3px] bg-(--sheet-handle) sm:hidden",
+                      overPicture &&
+                        "absolute top-0 left-1/2 z-10 -translate-x-1/2 bg-(--lightbox-btn-hover)",
+                    )}
+                  />
+                  {bare ? (
+                    <Dialog.Title className="sr-only">{title}</Dialog.Title>
+                  ) : (
+                    <header className="flex items-start gap-3 pt-3 pr-3.5 pb-1.5 pl-5 sm:pt-5 sm:pr-5 sm:pb-2 sm:pl-6">
+                      <div className="min-w-0 flex-1">
+                        <Dialog.Title className="text-[1.125rem] leading-9 font-bold tracking-[-0.01em] break-words">
+                          {titleOneLine ? <Marquee>{title}</Marquee> : title}
+                        </Dialog.Title>
+                        {description && (
+                          <Dialog.Description className="-mt-1 text-[0.84375rem] text-secondary">
+                            {description}
+                          </Dialog.Description>
+                        )}
+                      </div>
+                      <Dialog.Close
+                        aria-label="Close"
+                        className={cn(
+                          "flex size-9 shrink-0 items-center justify-center rounded-md bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-selected focus-visible:shadow-(--shadow-add-focus) [&_svg]:size-3.5",
+                          // Over a phone's picture: a glassy circle.
+                          overPicture &&
+                            "max-sm:absolute max-sm:top-3 max-sm:right-3 max-sm:z-10 max-sm:rounded-full max-sm:bg-(--lightbox-btn) max-sm:text-(--lightbox-fg) max-sm:hover:bg-(--lightbox-btn-hover)",
+                        )}
+                      >
+                        <CloseIcon />
+                      </Dialog.Close>
+                    </header>
+                  )}
+                </div>
+                <div
+                  className={cn(
+                    "min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain text-[0.90625rem] leading-[1.55] text-secondary",
+                    bare
+                      ? "px-2.5 pt-2 pb-[calc(1.375rem+env(safe-area-inset-bottom))]"
+                      : "px-5 pt-1 pb-4 sm:px-6 sm:pb-5",
+                  )}
+                >
+                  {children}
+                </div>
+                {(footer || footerStart) && (
+                  <footer
+                    className={cn(
+                      footerLine && "border-t border-border",
+                      footerLine &&
+                        insetFooterLine &&
+                        "relative sm:border-t-0 sm:before:absolute sm:before:inset-x-6 sm:before:top-0 sm:before:border-t sm:before:border-border",
+                      "px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6",
+                      // Even space above and below the buttons.
+                      stackedFooter ? "sm:py-4" : "sm:pt-3.5 sm:pb-5",
+                      media || footerRow
+                        ? // One row: the left button, then the main one.
+                          cn(
+                            "flex items-center justify-end gap-2.5",
+                            stackedFooter &&
+                              "max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2 [&>button]:max-sm:min-h-12 [&>button]:max-sm:w-full",
+                          )
+                        : "flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 [&>button]:max-sm:min-h-[46px] [&>button]:max-sm:w-full",
+                    )}
+                  >
+                    {footerStart && (
+                      <div
+                        className={cn(
+                          !footerRow && "sm:mr-auto",
+                          !media &&
+                            !footerRow &&
+                            "[&>*]:max-sm:min-h-[46px] [&>*]:max-sm:w-full",
+                          (media || footerRow) && "mr-auto",
+                          footerStartOnPhone && "sm:hidden",
+                          footerStartAbove && "max-sm:order-last",
+                          // A roomy sheet's buttons stack, full width.
+                          stackedFooter &&
+                            "max-sm:mr-0 max-sm:w-full [&>*]:max-sm:w-full [&>*]:max-sm:justify-center",
+                        )}
+                      >
+                        {footerStart}
+                      </div>
+                    )}
+                    {footer}
+                  </footer>
+                )}
+              </div>
+            </Dialog.Popup>
+          </div>
+        </Dialog.Portal>
+      </Dialog.Root>
+      {asking && (
+        <ConfirmDialog
+          title="Discard your changes?"
+          message="You have changes that aren’t saved. If you close this, they’re lost."
+          confirmLabel="Discard"
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            edited.current = false;
+            setAsking(false);
+            setOpen(false);
+          }}
+          confirmClassName="min-w-24"
+        />
+      )}
+    </>
   );
 }
 

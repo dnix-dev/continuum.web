@@ -28,9 +28,16 @@ export type View =
   /**
    * The Add screen. `groupId`: titles added from here join that group.
    * `collectionId`: films added from here join that collection.
+   * `newGroup`: a group of this name, made when the first title is added.
    * `query`: words to start searching for.
    */
-  | { name: "search"; groupId?: string; collectionId?: string; query?: string }
+  | {
+      name: "search";
+      groupId?: string;
+      newGroup?: string;
+      collectionId?: string;
+      query?: string;
+    }
   | { name: "group"; id: string }
   /** The group the title was opened from, if any: the screen Back goes to. */
   | { name: "media"; id: string; from?: string }

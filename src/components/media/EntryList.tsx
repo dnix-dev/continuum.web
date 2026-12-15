@@ -13,7 +13,7 @@ import { GroupedEntries } from "./GroupedEntries";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
 import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
-import { HEADER_BUTTON, HEADER_TOGGLE } from "./headerControls";
+import { HEADER_BUTTON, HEADER_MARK, HEADER_TOGGLE } from "./headerControls";
 
 /** A single list, for anything not split into seasons. */
 export function EntryList({
@@ -34,8 +34,13 @@ export function EntryList({
   const sortable = entries.length > 1;
   // Films are named rather than numbered, so they have no grid.
   const gridable = sortable && !isMovieType(type);
-  // Long lists have a button on each range instead.
-  const markable = entries.length <= RANGE_SIZE && canMarkAll(entries);
+  // Series and anime offer the check + "Watched" button only with several
+  // batches of episodes; one batch has nothing to mark across. For the rest, a
+  // long list has a button on each range instead.
+  const compactMark = type === "series" || type === "anime";
+  const markable = compactMark
+    ? entries.length > RANGE_SIZE
+    : entries.length <= RANGE_SIZE && canMarkAll(entries);
 
   // On a phone the two buttons move into the card's own menu.
   const complete = entries.every((entry) => entry.watched);
@@ -56,11 +61,17 @@ export function EntryList({
             label: `Mark all ${complete ? `un${done}` : done}`,
             icon: <CheckIcon />,
             short: complete ? "Unwatch" : "Watched",
+            tip: complete
+              ? `Mark all as un${done}`
+              : `Mark all the remaining as ${done}`,
             onSelect: () => onMark(entries, !complete),
           },
         ]
       : []),
   ];
+
+  const sortActions = menu.filter((action) => !action.short);
+  const markActions = menu.filter((action) => action.short);
 
   // A movie's one release is a card of its own, with no list round it.
   if (type === "movie") {
@@ -81,7 +92,18 @@ export function EntryList({
         <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
           {entries.length}
         </span>
+        {/* Sort, then the list / grid switch, then Mark all, at every width. */}
         <div className="ml-auto flex items-center gap-2">
+          {sortable && (
+            <div className="max-[719.98px]:hidden">
+              <SortButton groupName={heading} className={HEADER_BUTTON} />
+            </div>
+          )}
+          {sortActions.length > 0 && (
+            <div className="min-[720px]:hidden">
+              <IconActions actions={sortActions} />
+            </div>
+          )}
           {gridable && (
             <EntriesViewToggle
               total={entries.length}
@@ -91,25 +113,24 @@ export function EntryList({
           {type === "collection" && (
             <FilmsViewToggle className={HEADER_TOGGLE} />
           )}
-          <div className="flex items-center gap-2 max-[720px]:hidden">
-            {/* As tall as the list / grid switch beside them, and the menu button. */}
-            {sortable && (
-              <SortButton groupName={heading} className={HEADER_BUTTON} />
-            )}
-            {markable && (
-              <MarkAllButton
-                {...props}
-                groupName={heading}
-                className={HEADER_BUTTON}
-              />
-            )}
-          </div>
+          {markable && compactMark && (
+            <IconActions actions={markActions} buttonClassName={HEADER_MARK} />
+          )}
+          {markable && !compactMark && (
+            <>
+              <div className="min-[720px]:hidden">
+                <IconActions actions={markActions} />
+              </div>
+              <div className="max-[719.98px]:hidden">
+                <MarkAllButton
+                  {...props}
+                  groupName={heading}
+                  className={HEADER_BUTTON}
+                />
+              </div>
+            </>
+          )}
         </div>
-        {menu.length > 0 && (
-          <div className="min-[720px]:hidden">
-            <IconActions actions={menu} />
-          </div>
-        )}
       </Locked>
       <SelectionBar />
       {newestFirst && <Locked locked={picking}>{add}</Locked>}

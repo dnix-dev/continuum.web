@@ -3,8 +3,8 @@ import type { MediaType } from "@/types/media";
 
 export const POSTER_WIDTH = 342;
 export const POSTER_HEIGHT = 513;
-/** Uploads are shrunk in the browser first, so this is generous. */
-export const MAX_POSTER_BYTES = 300_000;
+/** Uploads are shrunk in the browser first (typically 30 to 70 kB), so this is generous. */
+export const MAX_POSTER_BYTES = 150_000;
 
 export type PosterSource = "TMDB" | "Open Library" | "Open Library and TMDB";
 

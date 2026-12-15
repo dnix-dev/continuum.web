@@ -47,7 +47,7 @@ export function ClosingCta() {
           >
             <ClockIcon />
           </span>
-          The demo needs no sign-up and is removed after a day.
+          The demo needs no sign-up and is removed after about 12 hours.
         </p>
       </section>
     </Reveal>

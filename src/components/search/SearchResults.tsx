@@ -1,5 +1,6 @@
 "use client";
 
+import { inGroup } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
@@ -47,18 +48,21 @@ export function SearchResults({
   state,
   scope,
   groupId,
+  joinGroup,
   collectionId,
   onRetry,
 }: {
   state: SearchState;
   scope: SearchScope;
+  /** The group being added to, once it exists. */
   groupId?: string;
+  /** Puts an added title in the group being built; none when not adding to one. */
+  joinGroup?: (id: string) => void;
   /** Films added here join this collection instead of the library. */
   collectionId?: string;
   onRetry: () => void;
 }) {
-  const { findInLibrary, addItem, addToGroup, addMovie, library } =
-    useLibrary();
+  const { findInLibrary, addItem, addMovie, library } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
   const [adding, setAdding] = useState<string>();
@@ -134,14 +138,28 @@ export function SearchResults({
     showView({ name: "media", id: collectionId });
   };
 
+  // A title already in the library, put in the group being built.
+  const isInGroup = (result: SearchResult) => {
+    const item = findInLibrary(result);
+    return Boolean(item && groupId && inGroup(item, groupId));
+  };
+  const addExisting = (id: string, title: string) => {
+    joinGroup?.(id);
+    show({
+      variant: "success",
+      title: "Added to group",
+      description: <BoldNames names={[title]} />,
+    });
+  };
+
   const add = async (result: SearchResult, chapters?: number) => {
     if (collectionId) return addFilm(result);
     setAdding(result.id);
     const id = await addItem(result, chapters);
     setAdding(undefined);
     if (!id) return; // The save error is already on screen.
-    if (groupId) {
-      addToGroup(groupId, [id]);
+    if (joinGroup) {
+      joinGroup(id);
       // Adding to a group is often several in a row, so the page stays put.
       show({
         variant: "success",
@@ -345,26 +363,52 @@ export function SearchResults({
               added={
                 collectionId
                   ? inCollection(result)
-                  : Boolean(findInLibrary(result))
+                  : joinGroup
+                    ? isInGroup(result)
+                    : Boolean(findInLibrary(result))
               }
               adding={adding === result.id}
               busy={Boolean(adding)}
-              addLabel={collectionId ? "Add" : undefined}
-              addedLabel={collectionId ? "Already added" : undefined}
-              // In a collection there's no library title to open.
-              onOpen={
+              addLabel={
                 collectionId
+                  ? "Add"
+                  : joinGroup
+                    ? findInLibrary(result)
+                      ? "Add to group"
+                      : "Library and group"
+                    : undefined
+              }
+              addTip={
+                joinGroup && !collectionId && !findInLibrary(result)
+                  ? "Add this new title to your library and to this group"
+                  : undefined
+              }
+              addedLabel={
+                collectionId
+                  ? "Already added"
+                  : joinGroup
+                    ? "In this group"
+                    : undefined
+              }
+              // In a collection there's no library title to open; in a group
+              // being built, a title you have is added to it instead.
+              onOpen={
+                collectionId || joinGroup
                   ? undefined
                   : () => {
                       const item = findInLibrary(result);
                       if (item) showView({ name: "media", id: item.id });
                     }
               }
-              onAdd={() =>
-                typeInfo(result.type).unit === "chapter"
-                  ? setAsking(result.id)
-                  : void add(result)
-              }
+              onAdd={() => {
+                const have = joinGroup && findInLibrary(result);
+                if (have) return addExisting(have.id, result.title);
+                if (typeInfo(result.type).unit === "chapter") {
+                  setAsking(result.id);
+                } else {
+                  void add(result);
+                }
+              }}
             >
               {asking === result.id && !findInLibrary(result) ? (
                 <ChapterPrompt

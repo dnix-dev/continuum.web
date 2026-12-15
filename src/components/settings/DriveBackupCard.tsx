@@ -7,6 +7,7 @@ import {
   loadDriveStatus,
 } from "@/app/app/driveActions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { LinkIcon, UploadIcon } from "@/components/ui/icons";
 import { connectGoogleDrive } from "@/lib/authActions";
 import { cn } from "@/lib/cn";
@@ -47,6 +48,7 @@ export function DriveBackupCard() {
   const [said, setSaid] = useState("");
   const [leaving, setLeaving] = useState(false);
   const came = useComingBack();
+  const { show } = useToast();
 
   useEffect(() => {
     void loadDriveStatus().then(setStatus);
@@ -68,6 +70,12 @@ export function DriveBackupCard() {
     setSaving(true);
     setSaid("");
     const outcome = await backUpNow();
+    if (outcome === "saved" || outcome === "unchanged")
+      show({
+        variant: "success",
+        title: "Backed up",
+        description: "Your library is saved to Google Drive.",
+      });
     setSaid(
       outcome === "saved" || outcome === "unchanged"
         ? "Your library is backed up."

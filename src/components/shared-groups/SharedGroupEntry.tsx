@@ -8,7 +8,7 @@ import { BasedOn } from "@/components/shared-groups/BasedOn";
 import { cn } from "@/lib/cn";
 import { kindLine } from "@/lib/groupKind";
 import type { GroupKind, SeriesOrder } from "@/lib/libraryOps";
-import { heartsShown } from "@/lib/hearts";
+import { compactCount, heartsShown } from "@/lib/hearts";
 import { kindsLine } from "@/lib/kindsLine";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
 import { CoverNote } from "./CoverNote";
@@ -119,8 +119,8 @@ function CoverHearts({
       >
         <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.2 5c2 0 3.6 1.1 4.4 2.6h2.8C14.2 6.1 15.8 5 17.8 5c3.3 0 5.3 3.4 3.8 6.8C19.5 16.4 12 21 12 21z" />
       </svg>
-      {shown}
-      <span className="sr-only"> hearts</span>
+      {compactCount(shown)}
+      <span className="sr-only"> likes</span>
     </span>
   );
 }
@@ -176,7 +176,7 @@ function Title({
         href={`/share/${group.token}`}
         onClick={rememberForReturn}
         title={group.name}
-        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} hearts` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
+        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} likes` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
         // Stretched over the whole entry, and above its other positioned parts
         // (the chips), so a click anywhere on it opens the group.
         className="block min-w-0 outline-none after:absolute after:inset-0 after:z-[1]"
@@ -240,7 +240,7 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
             />
             <span className="flex items-center gap-3">
               <Imports>
-                Imported <Count>{group.imports}x</Count>
+                Imported <Count>{compactCount(group.imports)}x</Count>
               </Imports>
             </span>
           </div>
@@ -297,7 +297,7 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
         />
         <span className="flex items-center gap-3">
           <Imports>
-            Imported <Count>{group.imports}</Count>{" "}
+            Imported <Count>{compactCount(group.imports)}</Count>{" "}
             {group.imports === 1 ? "time" : "times"}
           </Imports>
         </span>
@@ -311,7 +311,7 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
       <div className={cn(footer, "w-full pt-2.5 min-[720px]:hidden")}>
         <Author name={group.sharer.name} picture={group.sharer.picture} />
         <span className="ml-auto flex shrink-0 items-center gap-2.5">
-          Imported {group.imports}×
+          Imported {compactCount(group.imports)}×
         </span>
         <OpenMark
           added={group.added}

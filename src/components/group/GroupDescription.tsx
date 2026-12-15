@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import {
   useEffect,
   useId,
@@ -32,6 +33,7 @@ const FOCUS = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
  */
 export function GroupDescription({ id }: { id: string }) {
   const { descriptions, describeGroup, updatable, follows } = useLibrary();
+  const { show } = useToast();
   const from = follows[id];
   const creator = from && {
     label: updatable.has(id) ? "Created by" : "Copied from",
@@ -85,6 +87,10 @@ export function GroupDescription({ id }: { id: string }) {
   const save = () => {
     if (!changed) return;
     describeGroup(id, draft.trim());
+    show({
+      variant: "success",
+      title: draft.trim() ? "Description saved" : "Description removed",
+    });
     close();
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {

@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CoverStack } from "@/components/library/cover-stack";
 import { Poster } from "@/components/media/Poster";
-import { CheckIcon, SearchIcon } from "@/components/ui/icons";
+import { CheckIcon, FilterIcon, SearchIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/Select";
 import { ViewToggle } from "@/components/ui/view-toggle";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
-import type { MediaItem } from "@/types/media";
+import type { MediaItem, MediaType } from "@/types/media";
 import { Marquee } from "@/components/ui/Marquee";
 
 /** One choice in the picker: a title, or a group. */
@@ -21,6 +22,8 @@ export interface PickerRow {
   covers?: MediaItem[];
   /** Already in the group: shown, but not to be picked. */
   inGroup: boolean;
+  /** The kind of title; given, the picker can filter by it. */
+  type?: MediaType;
 }
 
 /** The small line under a title's name: its type, year or count. */
@@ -36,7 +39,7 @@ export const titleMeta = (item: MediaItem) =>
  * keys move the choice, as in any radio group.
  */
 export function GroupPicker({
-  rows,
+  rows: allRows,
   query,
   onQuery,
   chosen,
@@ -46,6 +49,8 @@ export function GroupPicker({
   layout,
   onLayout,
   listClassName,
+  heightClassName,
+  steady = false,
   toggle = true,
   focusSearch = true,
 }: {
@@ -65,14 +70,44 @@ export function GroupPicker({
   onLayout: (layout: "list" | "grid") => void;
   /** Overrides the list's height, so a taller dialog can show more before it scrolls. */
   listClassName?: string;
+  /** The list's fixed height, so the dialog never grows or shrinks with the results. */
+  heightClassName?: string;
+  /** Keeps that height however few results there are (the default height if none is given). */
+  steady?: boolean;
   /** Left out where the page around it already has the list / grid switch. */
   toggle?: boolean;
   /** Puts the cursor in the search field; off where another field comes first. */
   focusSearch?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
+  // Filter by kind (movie, anime…) when the rows are of more than one.
+  const [kind, setKind] = useState("all");
+  const kinds = useMemo(() => {
+    const counts = new Map<MediaType, number>();
+    for (const row of allRows) {
+      if (row.type) counts.set(row.type, (counts.get(row.type) ?? 0) + 1);
+    }
+    return counts;
+  }, [allRows]);
+  const filterable = kinds.size > 1;
+  // A kind that has gone (its titles were all picked off the list) is "all".
+  const activeKind = kinds.has(kind as MediaType) ? kind : "all";
+  const rows =
+    filterable && activeKind !== "all"
+      ? allRows.filter((row) => row.type === activeKind)
+      : allRows;
   const pickable = rows.filter((row) => !row.inGroup);
   const grid = layout === "grid";
+  // One height whatever is shown: many results scroll, few leave room, none say so.
+  const height =
+    heightClassName ??
+    (steady
+      ? grid
+        ? "h-[320px]"
+        : "h-[276px]"
+      : grid
+        ? "max-h-[320px]"
+        : "max-h-[276px]");
   const isChosen = (id: string) =>
     Array.isArray(chosen) ? chosen.includes(id) : id === chosen;
   const anyChosen = Array.isArray(chosen) ? chosen.length > 0 : !!chosen;
@@ -101,10 +136,10 @@ export function GroupPicker({
     // The 3px of padding, taken back by the margin, leaves room inside the
     // clip for the search box's focus ring.
     <div className="-m-[3px] flex min-w-0 flex-col gap-3 overflow-hidden p-[3px]">
-      {(onQuery || toggle) && (
+      {(onQuery || toggle || filterable) && (
         <div className="flex items-center justify-end gap-2.5">
           {onQuery && (
-            <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[12px] bg-hover px-3.5 text-muted focus-within:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] [&_svg]:size-[17px]">
+            <label className="flex h-8 min-w-0 flex-1 items-center gap-2.5 rounded-md bg-hover px-3 text-muted focus-within:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] [&_svg]:size-4">
               <SearchIcon />
               <input
                 type="search"
@@ -114,9 +149,30 @@ export function GroupPicker({
                 placeholder="Search your library"
                 aria-label="Search your library"
                 maxLength={100}
-                className="min-w-0 flex-1 bg-transparent text-[14.5px] text-primary outline-none placeholder:text-muted max-lg:text-base"
+                className="min-w-0 flex-1 bg-transparent text-[13.5px] text-primary outline-none placeholder:text-muted max-[561px]:placeholder:text-[13px] max-lg:text-base"
               />
             </label>
+          )}
+          {filterable && (
+            <div className="w-52 shrink-0 max-sm:w-auto [&_[role=combobox]]:!h-8 [&_[role=combobox]]:rounded-md [&_[role=combobox]]:px-2.5 [&_[role=combobox]]:text-[13px] max-[561px]:[&_[role=combobox]>span:first-child>span:last-child]:sr-only">
+              <Select
+                size="lg"
+                prefix="Type"
+                leadingIcon={<FilterIcon />}
+                aria-label="Filter by type"
+                value={activeKind}
+                onValueChange={setKind}
+                active={activeKind !== "all"}
+                options={[
+                  { value: "all", label: "All", count: allRows.length },
+                  ...[...kinds].map(([type, count]) => ({
+                    value: type,
+                    label: typeLabel(type),
+                    count,
+                  })),
+                ]}
+              />
+            </div>
           )}
           {/* No L / G keys here: they would change the layout as you type. */}
           {toggle && (
@@ -138,8 +194,9 @@ export function GroupPicker({
             // Only the list scrolls, and only up and down.
             "[scrollbar-width:thin] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[16px] border border-border bg-raised",
             grid
-              ? "grid max-h-[320px] grid-cols-[repeat(auto-fill,minmax(112px,1fr))] content-start gap-2 p-2.5 max-[640px]:grid-cols-3"
-              : "max-h-[276px]",
+              ? "grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] content-start gap-2 p-2.5 max-[640px]:grid-cols-3"
+              : "",
+            height,
             listClassName,
           )}
         >
@@ -258,7 +315,17 @@ export function GroupPicker({
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-secondary">
+        <div
+          className={cn(
+            "flex flex-col items-center gap-2 py-6 text-center text-sm text-secondary",
+            // Held to the list's height, so the dialog doesn't shrink.
+            (steady || heightClassName) &&
+              cn(
+                "justify-center rounded-[16px] border border-border bg-raised",
+                height,
+              ),
+          )}
+        >
           {empty}
         </div>
       )}

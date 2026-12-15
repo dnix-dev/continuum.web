@@ -268,6 +268,7 @@ export function CollectionCheckResults({
   state: CollectionCheckState;
 }) {
   const { renameEntry } = useLibrary();
+  const { show } = useToast();
   const [layout] = useLayoutChoice("collection");
   // Nothing to show when the list matches the source, or no check has run.
   const shown =
@@ -371,11 +372,12 @@ export function CollectionCheckResults({
               </p>
               <Button
                 variant="soft"
-                onClick={() =>
+                onClick={() => {
                   diff.outdated.forEach(({ entry, title }) =>
                     renameEntry(item.id, entry.id, title),
-                  )
-                }
+                  );
+                  show({ variant: "success", title: "Titles updated" });
+                }}
               >
                 Use TMDB&apos;s{" "}
                 {diff.outdated.length === 1 ? "title" : "titles"}

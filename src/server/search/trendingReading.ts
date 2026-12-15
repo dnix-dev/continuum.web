@@ -1,5 +1,5 @@
 // Popular comics and novels for the public landing page.
-import type { TrendingTitle } from "@/lib/landingData";
+import type { SampleReader, TrendingTitle } from "@/lib/landingData";
 import {
   mangaUpdatesDetails,
   popularSeries,
@@ -64,20 +64,73 @@ async function withPlace(title: TrendingTitle): Promise<TrendingTitle> {
   }
 }
 
-/** This week's popular manga, manhwa and novel, those that can be found. */
-export async function trendingReading(): Promise<TrendingTitle[]> {
+// What a country reads most: Korea manhwa, Japan manga, China manhua.
+const FAVOURITE: Record<string, TrendingTitle["type"]> = {
+  KR: "manhwa",
+  JP: "manga",
+  CN: "manhua",
+  TW: "manhua",
+  HK: "manhua",
+};
+
+/**
+ * This week's popular manga, manhwa and novel, those that can be found. For a
+ * country, the kind it reads most comes first.
+ */
+export async function trendingReading(
+  country?: string,
+): Promise<TrendingTitle[]> {
   // Novels rarely rank among everything, so they're asked for on their own.
   const [all, novels] = await Promise.all([
     popularSeries(),
     popularSeries("Novel"),
   ]);
+  const favourite = country ? FAVOURITE[country] : undefined;
   const manga = pickPopular(all, "manga", 50);
   const manhwa =
-    pickPopular(all, "manhwa", 50) ?? pickPopular(all, "manhua", 50);
+    favourite === "manhua"
+      ? (pickPopular(all, "manhua", 50) ?? pickPopular(all, "manhwa", 50))
+      : (pickPopular(all, "manhwa", 50) ?? pickPopular(all, "manhua", 50));
   const novel = pickPopular(novels, "novel", 20);
-  return [manga, manhwa && (await withPlace(manhwa)), novel].filter(
-    (title) => title !== undefined,
-  );
+  const comics = [manga, manhwa && (await withPlace(manhwa))];
+  // The slider takes them in this order, so the favourite goes first.
+  if (favourite === "manhwa" || favourite === "manhua") comics.reverse();
+  return [...comics, novel].filter((title) => title !== undefined);
+}
+
+/**
+ * A comic for the "Which chapter did I stop at?" card: what the country reads
+ * most (manhwa unless it is Japan), with its real chapter count.
+ */
+export async function sampleReader(
+  country?: string,
+): Promise<SampleReader | null> {
+  const favourite = (country && FAVOURITE[country]) || "manhwa";
+  const all = await popularSeries();
+  const order: TrendingTitle["type"][] =
+    favourite === "manga"
+      ? ["manga", "manhwa", "manhua"]
+      : favourite === "manhua"
+        ? ["manhua", "manhwa", "manga"]
+        : ["manhwa", "manhua", "manga"];
+  for (const type of order) {
+    const title = pickPopular(all, type, 50);
+    if (!title) continue;
+    try {
+      const { entries } = await mangaUpdatesDetails(title.id.split(":")[2]);
+      if (entries.length < 30) continue;
+      return {
+        title: title.title,
+        type: title.type,
+        poster: title.posterUrl,
+        total: entries.length,
+        done: Math.floor(entries.length * 0.7),
+      };
+    } catch {
+      // Try the next kind.
+    }
+  }
+  return null;
 }
 
 /** The cover for the sample manhwa of the "Sound familiar?" cards. */

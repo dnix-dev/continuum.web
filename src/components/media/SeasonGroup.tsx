@@ -7,7 +7,9 @@ import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
+import { cn } from "@/lib/cn";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
+import { HEADER_BUTTON } from "./headerControls";
 
 export function SeasonGroup({
   season,
@@ -57,8 +59,12 @@ export function SeasonGroup({
     <MarkAllButton
       {...props}
       responsive
-      // As tall as the list / grid switch and Newest first on a desktop.
-      className="min-h-8 px-3 min-[1025px]:min-h-12"
+      // The same height as the header's check + "Watched" button and Sort.
+      className={cn(
+        HEADER_BUTTON,
+        // The same 12px type as the header's Watched button on a phone.
+        "px-3 max-[719.98px]:text-xs min-[720px]:px-3.5",
+      )}
       groupName={name}
     />
   );

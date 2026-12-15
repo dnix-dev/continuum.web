@@ -1,4 +1,5 @@
 import { DoneIcon, SearchIcon } from "@/components/ui/icons";
+import type { SampleFilm } from "@/lib/landingData";
 import { Cover, PreviewCard } from "./PreviewCard";
 
 const MOVIES = [
@@ -10,10 +11,21 @@ const MOVIES = [
 /** The watched list, with its search. A picture: nothing can be typed. */
 export function LibraryPreview({
   posters,
+  films,
 }: {
   /** In the order of the films above. */
   posters: (string | undefined)[];
+  /** Real films from this week's list; the written ones above if none came. */
+  films?: SampleFilm[];
 }) {
+  const rows = films?.length
+    ? films.map((film) => ({
+        title: film.title,
+        year: film.year,
+        cover: "var(--demo-film-1)",
+        poster: film.poster,
+      }))
+    : MOVIES.map((movie, index) => ({ ...movie, poster: posters[index] }));
   return (
     <PreviewCard>
       <p className="flex items-baseline gap-2.5">
@@ -25,13 +37,13 @@ export function LibraryPreview({
         Search your watched list
       </p>
       <div className="mt-1.5 divide-y divide-border">
-        {MOVIES.map((movie, index) => (
+        {rows.map((movie) => (
           <div
             key={movie.title}
             className="flex items-center gap-3 px-1 py-2.5"
           >
             <Cover
-              src={posters[index]}
+              src={movie.poster}
               colour={movie.cover}
               className="h-[58px] w-10 rounded-[9px]"
             />
@@ -40,7 +52,7 @@ export function LibraryPreview({
                 {movie.title}
               </span>
               <span className="block text-[13px] text-muted">
-                Movie · {movie.year}
+                {movie.year ? `Movie · ${movie.year}` : "Movie"}
               </span>
             </span>
             <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 text-[12.5px] font-semibold text-on-accent [&_svg]:size-3.5">

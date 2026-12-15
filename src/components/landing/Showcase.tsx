@@ -44,7 +44,8 @@ export function Showcase({ titles }: { titles: TrendingTitle[] }) {
       className="min-w-0"
       onPointerEnter={(e) => e.pointerType === "mouse" && setEngaged(true)}
       onPointerLeave={() => setEngaged(false)}
-      onFocus={() => setEngaged(true)}
+      // A tap focuses the deck too; only the keyboard holds it still.
+      onFocus={(e) => e.target.matches(":focus-visible") && setEngaged(true)}
       onBlur={() => setEngaged(false)}
     >
       {/* The size container: the cards and the controls under them all follow

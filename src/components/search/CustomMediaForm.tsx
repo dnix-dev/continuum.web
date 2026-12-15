@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -33,14 +34,16 @@ const builtIn = (action: "watch" | "read") =>
 
 export function CustomMediaForm({
   initialTitle,
-  groupId,
+  joinGroup,
   onCancel,
 }: {
   initialTitle: string;
-  groupId?: string;
+  /** Puts the new title in the group being built. */
+  joinGroup?: (id: string) => void;
   onCancel: () => void;
 }) {
-  const { library, addCustom, addToGroup } = useLibrary();
+  const { library, addCustom } = useLibrary();
+  const { show } = useToast();
   const { showView } = useView();
   const [tag, setTag] = useState<string | null>("");
   const [errors, setErrors] = useState<CustomErrors>({});
@@ -120,7 +123,13 @@ export function CustomMediaForm({
       notes: fields.notes.trim() || undefined,
       tag: tag?.trim() || undefined,
     });
-    if (groupId) addToGroup(groupId, [id]);
+    joinGroup?.(id);
+    if (!joinGroup)
+      show({
+        variant: "success",
+        title: "Added to library",
+        description: title,
+      });
     showView({ name: "media", id });
   };
 

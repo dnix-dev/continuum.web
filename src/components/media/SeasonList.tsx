@@ -3,13 +3,14 @@ import { IconActions } from "@/components/ui/IconActions";
 import { Locked } from "@/components/ui/Locked";
 import { CheckIcon, SortIcon } from "@/components/ui/icons";
 import { groupBySeason, listHeading, progressWords } from "@/lib/entries";
+import { RANGE_SIZE } from "@/lib/ranges";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { EntriesViewToggle } from "./EntriesViewToggle";
 import { SeasonGroup } from "./SeasonGroup";
 import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
-import { HEADER_BUTTON, HEADER_TOGGLE } from "./headerControls";
+import { HEADER_BUTTON, HEADER_MARK, HEADER_TOGGLE } from "./headerControls";
 
 /**
  * Every season in one card with its heading, in either order; the one you're
@@ -28,6 +29,9 @@ export function SeasonList({
   const heading = seasons.length > 1 ? "Seasons" : listHeading(props.type);
   const count = seasons.length > 1 ? seasons.length : props.entries.length;
   const sortable = props.entries.length > 1;
+  // Marking everything is offered for several seasons or several batches of
+  // episodes; one season in one batch has nothing to mark across.
+  const markAll = seasons.length > 1 || props.entries.length > RANGE_SIZE;
 
   // On a phone the sort moves into the card's own menu, with marking them all.
   const complete = props.entries.every((entry) => entry.watched);
@@ -42,17 +46,22 @@ export function SeasonList({
           },
         ]
       : []),
-    ...(props.entries.length > 1
+    ...(markAll
       ? [
           {
             label: `Mark all ${complete ? `un${done}` : done}`,
             icon: <CheckIcon />,
             short: complete ? "Unwatch" : "Watched",
+            tip: complete
+              ? `Mark all as un${done}`
+              : `Mark all the remaining as ${done}`,
             onSelect: () => props.onMark(props.entries, !complete),
           },
         ]
       : []),
   ];
+
+  const sortActions = menu.filter((action) => !action.short);
 
   return (
     <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
@@ -65,22 +74,28 @@ export function SeasonList({
           <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-hover px-2 text-xs font-semibold text-secondary">
             {count}
           </span>
+          {/* Sort, then the list / grid switch, then Mark all, at every width. */}
           <div className="ml-auto flex items-center gap-2">
-            {/* One choice for every season, so it sits once, beside the sort. */}
+            <div className="max-[719.98px]:hidden">
+              <SortButton groupName={heading} className={HEADER_BUTTON} />
+            </div>
+            {sortActions.length > 0 && (
+              <div className="min-[720px]:hidden">
+                <IconActions actions={sortActions} />
+              </div>
+            )}
+            {/* One choice for every season, so it sits once. */}
             <EntriesViewToggle
               total={props.entries.length}
               className={HEADER_TOGGLE}
             />
-            <div className="max-[720px]:hidden">
-              {/* As tall as the list / grid switch and the season buttons. */}
-              <SortButton groupName={heading} className={HEADER_BUTTON} />
-            </div>
+            {markAll && (
+              <IconActions
+                actions={menu.filter((action) => action.short)}
+                buttonClassName={HEADER_MARK}
+              />
+            )}
           </div>
-          {menu.length > 0 && (
-            <div className="min-[720px]:hidden">
-              <IconActions actions={menu} />
-            </div>
-          )}
         </Locked>
       )}
       <SelectionBar />

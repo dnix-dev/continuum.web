@@ -1,14 +1,21 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   GroupPicker as TitleList,
   titleMeta,
   type PickerRow,
 } from "@/components/group/GroupPicker";
 import { Button } from "@/components/ui/Button";
-import { CloseIcon, LayersIcon, PlusIcon } from "@/components/ui/icons";
+import {
+  AlertIcon,
+  CloseIcon,
+  LayersIcon,
+  PlusIcon,
+} from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
+import { Tip } from "@/components/ui/tip";
+import { cn } from "@/lib/cn";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
@@ -16,9 +23,12 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { searchLibrary } from "@/lib/librarySearch";
 
+/** "1 title" or "3 titles". */
+const plural = (count: number) =>
+  `${count} ${count === 1 ? "title" : "titles"}`;
+
 /** What the name field suggests while it is empty: it slides when too long. */
-const EXAMPLE =
-  "e.g. Attack on Titan, Top 10 Horror Movies, or My Favorite Movies of All Time";
+const EXAMPLE = "e.g. Weekend picks or Top 10 Horror Movies";
 
 const FOOTER_BUTTON =
   "font-semibold whitespace-nowrap sm:px-3.5 sm:text-[13px]";
@@ -27,7 +37,7 @@ const FOOTER_BUTTON =
  * Starts a group from the person's own library: a name and at least one title
  * (a group with no titles would not last). Opens the new group when made.
  */
-function NewGroupDialog({ onClose }: { onClose: () => void }) {
+export function NewGroupDialog({ onClose }: { onClose: () => void }) {
   const { library, groups, createGroup } = useLibrary();
   const { showView } = useView();
   const { show } = useToast();
@@ -46,6 +56,7 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
           meta: titleMeta(item),
           posterUrl: item.posterUrl,
           inGroup: false,
+          type: item.type,
         }),
       ),
     [library, groups, query],
@@ -68,7 +79,58 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
     showView({ name: "group", id });
   };
 
+  // Goes to search to add titles that are not in the library yet. With titles
+  // already picked, the group is made now; with none, it is made by the first
+  // title added (a group needs one).
+  const addNew = () => {
+    if (!name.trim()) return;
+    onClose();
+    if (chosen.length) {
+      const id = createGroup(name.trim(), chosen);
+      // The page changes, so say where the picked titles went.
+      show({
+        variant: "success",
+        title: "Group created automatically",
+        description: `${plural(chosen.length)} you picked ${chosen.length === 1 ? "is" : "are"} in it. What you add now joins it too.`,
+      });
+      showView({ name: "search", groupId: id });
+    } else {
+      showView({ name: "search", newGroup: name.trim() });
+    }
+  };
+
   const empty = library.length === 0;
+
+  // What a disabled button is waiting for. Hovering (or tapping) one says so,
+  // and lights up the part of the dialog that needs it.
+  const needsName = !name.trim();
+  const needsTitle = chosen.length === 0;
+  const [flag, setFlag] = useState({ name: false, titles: false });
+  // A tap has no "pointer leaves", so what it lit goes out by itself.
+  const [tapped, setTapped] = useState(false);
+  useEffect(() => {
+    if (!tapped) return;
+    const timer = window.setTimeout(() => {
+      setFlag({ name: false, titles: false });
+      setTapped(false);
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [tapped]);
+  // The wrapper catches the pointer a disabled button would swallow.
+  const reasonProps = (next: { name: boolean; titles: boolean }) => ({
+    onPointerEnter: () => setFlag(next),
+    onPointerLeave: () => setFlag({ name: false, titles: false }),
+    onClick: () => {
+      setFlag(next);
+      setTapped(true);
+    },
+  });
+  const createReason =
+    needsName && needsTitle
+      ? "Name the group and pick a title (or add a new one) first"
+      : needsName
+        ? "Name the group first"
+        : "Pick a title, or add a new one, first";
 
   return (
     <Modal
@@ -76,12 +138,50 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
       description="Keep related titles together."
       size="xl"
       onClose={onClose}
+      footerStartAbove
       footerStart={
-        <span aria-live="polite" className="text-[13px] text-secondary">
-          {chosen.length === 0
-            ? "Pick at least one title"
-            : `${chosen.length} selected`}
-        </span>
+        <div className="flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:justify-between">
+          <Tip
+            label={
+              needsName
+                ? "Name the group first"
+                : chosen.length
+                  ? `The group is created automatically, with the ${plural(chosen.length)} you picked`
+                  : "Add a title that isn’t in your library yet. The group is created automatically with it"
+            }
+          >
+            <span
+              className="inline-flex"
+              {...(needsName ? reasonProps({ name: true, titles: false }) : {})}
+            >
+              <Button
+                variant="soft"
+                onClick={addNew}
+                disabled={needsName}
+                className="min-h-10 bg-transparent px-2.5 font-semibold text-accent-hover hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4"
+              >
+                <PlusIcon />
+                Add a new title
+              </Button>
+            </span>
+          </Tip>
+          <span
+            aria-live="polite"
+            className={cn(
+              "inline-flex items-center gap-1.5 text-[13px] text-secondary transition-colors duration-(--dur-fast)",
+              flag.titles && "text-danger",
+            )}
+          >
+            {chosen.length === 0
+              ? "Pick a title, or add a new one"
+              : `${chosen.length} selected, added to the group automatically`}
+            {flag.titles && (
+              <span aria-hidden="true" className="shrink-0 [&_svg]:size-4">
+                <AlertIcon />
+              </span>
+            )}
+          </span>
+        </div>
       }
       footer={
         <>
@@ -92,13 +192,28 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
           >
             Cancel
           </Button>
-          <Button
-            className={`${MODAL_BUTTON} ${FOOTER_BUTTON} disabled:pointer-events-none`}
-            disabled={!ready}
-            onClick={create}
-          >
-            Create group
-          </Button>
+          {ready ? (
+            <Button
+              className={`${MODAL_BUTTON} ${FOOTER_BUTTON}`}
+              onClick={create}
+            >
+              Create group
+            </Button>
+          ) : (
+            <Tip label={createReason}>
+              <span
+                className="inline-flex max-sm:w-full"
+                {...reasonProps({ name: needsName, titles: needsTitle })}
+              >
+                <Button
+                  className={`${MODAL_BUTTON} ${FOOTER_BUTTON} pointer-events-none max-sm:min-h-[46px] max-sm:w-full`}
+                  disabled
+                >
+                  Create group
+                </Button>
+              </span>
+            </Tip>
+          )}
         </>
       }
     >
@@ -111,7 +226,11 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={120}
-            className="h-12 w-full rounded-[12px] bg-hover pr-11 pl-3.5 text-[14.5px] font-normal text-primary outline-none placeholder:text-muted focus-visible:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] max-lg:text-base"
+            className={cn(
+              "h-12 w-full rounded-[12px] bg-hover pr-11 pl-3.5 text-[14.5px] font-normal text-primary transition-shadow duration-(--dur-fast) outline-none placeholder:text-muted focus-visible:shadow-[0_0_0_3px_var(--ring),inset_0_0_0_1px_var(--accent)] max-lg:text-base",
+              flag.name &&
+                "shadow-[0_0_0_4px_color-mix(in_srgb,var(--danger)_14%,transparent),0_4px_16px_color-mix(in_srgb,var(--danger)_22%,transparent)]",
+            )}
           />
           {name ? (
             <button
@@ -128,7 +247,7 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
           ) : (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-3.5 left-3.5 flex items-center text-[14.5px] font-normal text-muted max-lg:text-base"
+              className="pointer-events-none absolute inset-y-0 right-3.5 left-3.5 flex items-center text-[14.5px] font-normal text-muted max-[561px]:text-[13px] min-[562px]:max-lg:text-base"
             >
               <Marquee className="w-full">{EXAMPLE}</Marquee>
             </span>
@@ -148,11 +267,12 @@ function NewGroupDialog({ onClose }: { onClose: () => void }) {
         empty={
           <p>
             {empty
-              ? "Add a title first, then you can group it."
+              ? "Nothing in your library yet. Use Add a new title to start the group."
               : "No title matches that."}
           </p>
         }
-        listClassName="max-h-[min(420px,50dvh)] max-[640px]:max-h-[max(10rem,calc(100dvh-30rem))] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] min-[641px]:max-[1024px]:grid-cols-3"
+        heightClassName="h-[min(420px,50dvh)] max-[640px]:h-[max(10rem,calc(100dvh-30rem))]"
+        listClassName="grid-cols-[repeat(auto-fill,minmax(200px,1fr))] min-[641px]:max-[1024px]:grid-cols-3"
       />
     </Modal>
   );
@@ -189,6 +309,57 @@ export function NewGroupButton({
 }
 
 /**
+ * A dashed tile that opens the New group dialog: the first cell of the Groups
+ * grid, or its first row in the list. All colours follow the accent.
+ */
+export function NewGroupTile({
+  row = false,
+  onOpen,
+}: {
+  row?: boolean;
+  /**
+   * Asked for the dialog. The page holds it, not the tile: the tile is
+   * rebuilt when the list / grid choice changes, and the dialog must not go
+   * with it.
+   */
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label="New group"
+      onClick={onOpen}
+      className={cn(
+        "group/new flex w-full cursor-pointer rounded-lg border-2 border-dashed border-[color-mix(in_srgb,var(--accent)_55%,var(--surface))] bg-(--soft) text-center outline-none",
+        "transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none",
+        "hover:border-solid hover:border-(--bord) hover:bg-(--soft2) focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+        row
+          ? "h-[72px] items-center gap-3.5 rounded-md px-3.5 text-left"
+          : "aspect-2/3 flex-col items-center justify-center gap-3 p-3",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex shrink-0 items-center justify-center rounded-full bg-accent text-on-accent shadow-[0_8px_18px_var(--glow)]",
+          row ? "size-10 [&_svg]:size-5" : "size-12 [&_svg]:size-[22px]",
+        )}
+      >
+        <PlusIcon />
+      </span>
+      <span aria-hidden="true" className="min-w-0">
+        <span className="block text-[14.5px] leading-snug font-bold text-(--accent-strong)">
+          New group
+        </span>
+        <span className="mt-0.5 block text-[12.5px] leading-[1.4] text-muted">
+          Pick titles from your library or add new ones
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/**
  * The call to action on the Add page's Group tab: a tinted card with the
  * button. Only the button is interactive. All colours follow the accent.
  */
@@ -209,7 +380,7 @@ export function NewGroupCard() {
           Make your own group
         </h2>
         <p className="mt-[3px] text-[13.5px] leading-[1.45] text-secondary">
-          Pick titles from your library and name the group.
+          Name it, then pick titles from your library or add new ones.
         </p>
       </div>
       <span

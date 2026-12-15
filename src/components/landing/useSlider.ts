@@ -2,10 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 const INTERVAL_MS = 4000;
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
-// A finger can't hover to hold a slide, so nothing moves by itself there.
-const TOUCH_QUERY = "(hover: none)";
-// Either one keeps the slider still.
-const STILL_QUERIES = [REDUCED_QUERY, TOUCH_QUERY];
+// Only a request for reduced motion keeps the slider still.
+const STILL_QUERIES = [REDUCED_QUERY];
 
 function subscribe(onChange: () => void) {
   const queries = STILL_QUERIES.map((query) => window.matchMedia(query));
@@ -16,7 +14,7 @@ function subscribe(onChange: () => void) {
 
 /**
  * A deck of cards, one in front. It advances on its own unless paused, in use,
- * on a touch screen, or the device asks for reduced motion.
+ * or the device asks for reduced motion.
  */
 export function useSlider(count: number) {
   const [index, setIndex] = useState(0);

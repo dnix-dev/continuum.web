@@ -20,5 +20,5 @@ export const isPreset = (id: string) =>
   AVATARS.some((avatar) => avatar.id === id);
 
 export const AVATAR_SIZE = 256;
-/** Uploads are shrunk in the browser first, so this is generous. */
-export const MAX_AVATAR_BYTES = 100_000;
+/** Uploads are shrunk in the browser first (typically 10 to 25 kB), so this is generous. */
+export const MAX_AVATAR_BYTES = 60_000;

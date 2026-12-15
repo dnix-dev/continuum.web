@@ -6,6 +6,7 @@ import {
   saveShowSharedGroups,
 } from "@/app/app/profileActions";
 import { Switch } from "@/components/ui/Switch";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { PanelText, SettingsPanel } from "./SettingsPanel";
@@ -15,6 +16,7 @@ export function SharedGroupsCard() {
   // `null` until the saved choice has loaded.
   const [on, setOn] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
+  const { show } = useToast();
 
   useEffect(() => {
     void loadShowSharedGroups().then((value) => setOn(value ?? true));
@@ -29,7 +31,14 @@ export function SharedGroupsCard() {
     if (!saved) {
       setOn(!next);
       setFailed(true);
-    }
+    } else
+      show({
+        variant: "success",
+        title: "Saved",
+        description: next
+          ? "Shared groups show when you add titles."
+          : "Shared groups are hidden when you add titles.",
+      });
   };
 
   return (

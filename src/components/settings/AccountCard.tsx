@@ -109,8 +109,8 @@ export function AccountCard() {
         </div>
         {demo && (
           <p className="border-t border-border py-3.5 text-caption text-secondary">
-            This is a demo, removed after a day. To keep a library, log out and
-            sign up.
+            This is a demo, removed after about 12 hours. To keep a library, log
+            out and sign up.
           </p>
         )}
         {/* Row B: the password. */}

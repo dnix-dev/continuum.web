@@ -29,6 +29,8 @@ import {
   UnlinkIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { CountUp } from "@/components/ui/CountUp";
+import { Tip } from "@/components/ui/tip";
 
 const ring = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 const primary = cn(
@@ -337,7 +339,12 @@ export function ShareBody({
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}
       </span>
-      <StatTiles imports={imports} followers={followers} hearts={hearts} />
+      <StatTiles
+        id={token}
+        imports={imports}
+        followers={followers}
+        hearts={hearts}
+      />
       <KindSwitch value={kind ?? "recommendations"} onChange={onKind} />
       {kind === "series" ? (
         <OrderChoice value={order ?? "custom"} onChange={onOrder} />
@@ -627,18 +634,14 @@ function OrderChoice({
   );
 }
 
-function short(n: number) {
-  return n > 999
-    ? `${(Math.floor(n / 100) / 10).toString().replace(/\.0$/, "")}k`
-    : String(n);
-}
-
-/** Three stat tiles under the link row: imported, still following, hearts. */
+/** Three stat tiles under the link row: imported, still following, likes. */
 function StatTiles({
+  id,
   imports,
   followers,
   hearts,
 }: {
+  id: string;
   imports: number;
   followers: number;
   hearts: number;
@@ -659,9 +662,9 @@ function StatTiles({
       chip: "bg-(--follow-bg) text-(--follow-text)",
     },
     {
-      label: "Hearts",
+      label: "Likes",
       n: hearts,
-      tip: "People who hearted this group",
+      tip: "People who liked this group",
       icon: <HeartIcon />,
       chip: "bg-(--heart-bg) text-(--heart-text)",
     },
@@ -669,38 +672,48 @@ function StatTiles({
   const none = imports === 0 && followers === 0 && hearts === 0;
   return (
     <>
-      <ul role="list" className="mt-3.5 grid grid-cols-3 gap-2">
+      <ul
+        role="list"
+        // Equal thirds, but a column grows once its number needs the room.
+        className="mt-3.5 grid grid-cols-[repeat(3,minmax(auto,1fr))] gap-2"
+      >
         {tiles.map((t) => (
-          <li
+          <Tip
             key={t.label}
-            role="listitem"
-            title={t.tip}
-            aria-label={`${t.n} ${t.label}. ${t.tip}`}
-            className="min-w-0 rounded-[14px] bg-tint px-2.5 pt-2.5 pb-[9px] shadow-[inset_0_0_0_1px_var(--border)]"
+            tap
+            label={`${t.n.toLocaleString()} ${t.label.toLowerCase()}`}
+            detail={t.tip}
           >
-            <div className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "grid size-6 shrink-0 place-items-center rounded-lg [&_svg]:size-3.5",
-                  t.n === 0 ? "bg-hover text-muted" : t.chip,
-                )}
-              >
-                {t.icon}
-              </span>
-              <span
-                className={cn(
-                  "text-[22px] leading-none font-bold tracking-[-0.02em] tabular-nums",
-                  t.n === 0 ? "text-muted" : "text-primary",
-                )}
-              >
-                {short(t.n)}
-              </span>
-            </div>
-            <p className="mt-[5px] text-[12px] leading-[1.25] font-medium text-secondary">
-              {t.label}
-            </p>
-          </li>
+            <li
+              role="listitem"
+              tabIndex={0}
+              aria-label={`${t.n.toLocaleString()} ${t.label}. ${t.tip}`}
+              className="cursor-default rounded-[14px] bg-tint px-2.5 pt-2.5 pb-[9px] shadow-[inset_0_0_0_1px_var(--border)] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "grid size-6 shrink-0 place-items-center rounded-lg [&_svg]:size-3.5",
+                    t.n === 0 ? "bg-hover text-muted" : t.chip,
+                  )}
+                >
+                  {t.icon}
+                </span>
+                <span
+                  className={cn(
+                    "text-[22px] leading-none font-bold tracking-[-0.02em] whitespace-nowrap tabular-nums",
+                    t.n === 0 ? "text-muted" : "text-primary",
+                  )}
+                >
+                  <CountUp value={t.n} id={`${id}:${t.label}`} />
+                </span>
+              </div>
+              <p className="mt-[5px] text-[12px] leading-[1.25] font-medium text-secondary">
+                {t.label}
+              </p>
+            </li>
+          </Tip>
         ))}
       </ul>
       {none && (

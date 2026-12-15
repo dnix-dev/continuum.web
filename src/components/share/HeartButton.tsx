@@ -4,7 +4,7 @@ import { useState } from "react";
 import { heartShared } from "@/app/share/[token]/actions";
 import { Tip } from "@/components/ui/tip";
 import { useToast } from "@/components/ui/toast/ToastProvider";
-import { heartsShown } from "@/lib/hearts";
+import { compactCount, heartsShown } from "@/lib/hearts";
 import { cn } from "@/lib/cn";
 
 function Heart({
@@ -65,25 +65,26 @@ export function HeartButton({
   const [state, setState] = useState({ hearts, hearted });
   const [busy, setBusy] = useState(false);
   const [pop, setPop] = useState(false);
-  // The one who shared it is always told the number; others, from a few up.
-  const shown = own
-    ? state.hearts > 0
-      ? state.hearts
-      : undefined
-    : heartsShown(state.hearts);
+  // Others are told the number from a few up.
+  const shown = heartsShown(state.hearts);
 
   if (own) {
-    return shown === undefined ? null : (
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 text-[14px] text-muted",
-          className,
-        )}
-      >
-        <Heart filled />
-        <span className="sr-only">Likes:</span>
-        {shown}
-      </span>
+    // The sharer is always told the number, short, with the exact one on hover.
+    const exact = `${state.hearts.toLocaleString()} ${state.hearts === 1 ? "like" : "likes"}`;
+    return (
+      <Tip label={exact} tap>
+        <span
+          tabIndex={0}
+          className={cn(
+            "inline-flex h-9 cursor-default items-center gap-1.5 rounded-full bg-hover px-3 text-[13.5px] font-semibold text-secondary tabular-nums outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] max-[499.98px]:h-8 max-[499.98px]:px-2.5 max-[499.98px]:text-[12.5px]",
+            className,
+          )}
+        >
+          <Heart filled />
+          <span className="sr-only">Likes:</span>
+          {compactCount(state.hearts)}
+        </span>
+      </Tip>
     );
   }
 
@@ -117,7 +118,13 @@ export function HeartButton({
   return (
     <Tip
       label={state.hearted ? "You liked this group" : label}
-      detail={state.hearted ? "Click to remove your like" : undefined}
+      detail={
+        shown === undefined
+          ? state.hearted
+            ? "Click to remove your like"
+            : undefined
+          : `${state.hearts.toLocaleString()} ${state.hearts === 1 ? "like" : "likes"}${state.hearted ? " · Click to remove yours" : ""}`
+      }
     >
       <button
         type="button"
@@ -161,7 +168,7 @@ export function HeartButton({
           size={large ? 18 : 16}
           pop={pop && state.hearted}
         />
-        {shown !== undefined && <span aria-hidden="true">{shown}</span>}
+        {shown !== undefined && <span aria-hidden="true">{compactCount(shown)}</span>}
       </button>
     </Tip>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useRef, useState, type FormEvent } from "react";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { PencilIcon } from "@/components/ui/icons";
@@ -19,6 +20,7 @@ const PILL =
  */
 export function TagMenu({ item }: { item: MediaItem }) {
   const { setTag } = useLibrary();
+  const { show } = useToast();
   const current = item.tag;
   const [writing, setWriting] = useState(false);
   const [draft, setDraft] = useState("");
@@ -29,7 +31,13 @@ export function TagMenu({ item }: { item: MediaItem }) {
 
   const finish = () => {
     const next = draft.trim();
-    if (next !== (current ?? "")) setTag(item.id, next || undefined);
+    if (next !== (current ?? "")) {
+      setTag(item.id, next || undefined);
+      show({
+        variant: "success",
+        title: next ? "Tag saved" : "Tag removed",
+      });
+    }
     setWriting(false);
   };
 
@@ -57,7 +65,7 @@ export function TagMenu({ item }: { item: MediaItem }) {
               setWriting(false);
             }
           }}
-          className="h-7 w-36 rounded-full bg-surface px-3 text-[13px] font-semibold text-primary shadow-[inset_0_0_0_1.5px_var(--accent)] max-lg:text-base outline-none placeholder:text-muted focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]"
+          className="h-7 w-36 rounded-full bg-surface px-3 text-[13px] font-semibold text-primary shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none placeholder:text-muted focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] max-lg:text-base"
         />
       </form>
     );
