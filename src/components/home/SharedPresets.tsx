@@ -94,13 +94,24 @@ export function SharedPresets({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {filter && <KindFilterSelect filter={filter} />}
-          <GroupSortSelect sort={sort} />
+          {filter && (
+            <KindFilterSelect
+              filter={filter}
+              className="w-auto!"
+              valueClassName="sr-only"
+            />
+          )}
+          {/* On the Add page (with a filter) the dropdowns show only their names. */}
+          <GroupSortSelect
+            sort={sort}
+            className={filter ? "w-auto!" : undefined}
+            valueClassName={filter ? "sr-only" : undefined}
+          />
           <SharedViewToggle value={view} onChange={setView} />
         </div>
       </div>
       {filter && (
-        <div className="mt-4 mb-[18px]">
+        <div className="mt-9 mb-[18px]">
           <AddedFilterTabs groups={ofType} filter={filter} />
         </div>
       )}

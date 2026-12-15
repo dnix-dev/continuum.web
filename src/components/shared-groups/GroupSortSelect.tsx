@@ -43,9 +43,12 @@ const OPTIONS = GROUP_SORTS.map((value) => ({
 export function GroupSortSelect({
   sort,
   className,
+  valueClassName,
 }: {
   sort: GroupSortState;
   className?: string;
+  /** Classes for the chosen value's box. */
+  valueClassName?: string;
 }) {
   return (
     <div
@@ -60,6 +63,7 @@ export function GroupSortSelect({
       <Select
         prefix="Sort"
         size="lg"
+        valueClassName={valueClassName}
         leadingIcon={<SortIcon />}
         aria-label="Sort shared groups by"
         value={sort.value}
