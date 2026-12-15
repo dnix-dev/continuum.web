@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Poster } from "@/components/media/Poster";
 import { AddButton } from "@/components/layout/AddButton";
 import { Button } from "@/components/ui/Button";
@@ -172,13 +172,44 @@ export function ResultRow({
   children?: ReactNode;
 }) {
   const [info, setInfo] = useState(false);
+  // A question to answer sits in the row's action space from 720px up, and
+  // below that floats over the row: either way the row keeps its height and
+  // nothing around it moves.
+  const asking = Boolean(children);
+  // Asking how many chapters closes the details that its button was pressed in.
+  const [askedBefore, setAskedBefore] = useState(false);
+  if (asking !== askedBefore) {
+    setAskedBefore(asking);
+    if (asking) setInfo(false);
+  }
+  const actionBox = useRef<HTMLSpanElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const wasAsking = useRef(false);
+  useEffect(() => {
+    if (asking) {
+      // Brought into view once, only as far as it takes, gently.
+      const calm = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      sheet.current?.scrollIntoView({
+        block: "nearest",
+        behavior: calm ? "auto" : "smooth",
+      });
+    } else if (wasAsking.current) {
+      // Back on the button it came from.
+      actionBox.current?.querySelector("button")?.focus();
+    }
+    wasAsking.current = asking;
+  }, [asking]);
   return (
     <article
       // A click anywhere on the row opens its details, as on a card.
-      onClick={() => setInfo(true)}
+      onClick={() => !asking && setInfo(true)}
       className={cn(
-        "flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        "relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
         "cursor-pointer",
+        asking &&
+          "cursor-auto border-transparent shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)] focus-within:border-transparent focus-within:shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)] hover:border-transparent hover:shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)]",
       )}
     >
       <div className="flex items-center gap-3">
@@ -206,40 +237,50 @@ export function ResultRow({
             </p>
           )}
         </div>
-        {!children && (
-          <span onClick={(event) => event.stopPropagation()}>
-            <ResultAction
-              result={result}
-              added={added}
-              adding={adding}
-              busy={busy}
-              onAdd={onAdd}
-              onOpen={onOpen}
-              addLabel={addLabel}
-              // On a phone the words are short and the button a little bigger.
-              shortAddLabel={addLabel ? undefined : "Add"}
-              shortOpenLabel="Open"
-              addTip={addTip}
-              addedLabel={addedLabel}
-              restore={restore}
-              // One exact width for every state, so the chevron stands in the same place on each row.
-              className={cn(
-                "shrink-0 justify-center px-3 whitespace-nowrap max-[1024px]:min-h-10 max-[1024px]:w-auto max-[1024px]:min-w-24 max-[1024px]:px-4 max-[1024px]:text-[0.875rem]",
-                // Room for "Library and group".
-                addLabel ? "w-48" : "w-44",
-              )}
-            />
-          </span>
+        <span
+          ref={actionBox}
+          // Asking: gone from 720px up, where the form takes its place; kept
+          // but unseen and unreachable below that, where the form floats.
+          inert={asking}
+          onClick={(event) => event.stopPropagation()}
+          className={cn(
+            asking && "max-[719.98px]:invisible min-[720px]:hidden",
+          )}
+        >
+          <ResultAction
+            result={result}
+            added={added}
+            adding={adding}
+            busy={busy}
+            onAdd={onAdd}
+            onOpen={onOpen}
+            addLabel={addLabel}
+            // On a phone the words are short and the button a little bigger.
+            shortAddLabel={addLabel ? undefined : "Add"}
+            shortOpenLabel="Open"
+            addTip={addTip}
+            addedLabel={addedLabel}
+            restore={restore}
+            // One exact width for every state, so the chevron stands in the same place on each row.
+            className={cn(
+              "shrink-0 justify-center px-3 whitespace-nowrap max-[1024px]:min-h-10 max-[1024px]:w-auto max-[1024px]:min-w-24 max-[1024px]:px-4 max-[1024px]:text-[0.875rem]",
+              // Room for "Library and group".
+              addLabel ? "w-48" : "w-44",
+            )}
+          />
+        </span>
+        {children && (
+          // From 720px up it is a line at the right of the row, in the action's
+          // place. Below, a sheet from the row's top, over the rows under it.
+          <div
+            ref={sheet}
+            onClick={(event) => event.stopPropagation()}
+            className="absolute top-2 right-2 left-2 z-[5] cursor-auto rounded-[16px] bg-surface p-3 shadow-[0_0_0_1px_var(--border),0_18px_40px_-10px_rgb(28_24_48/0.45)] motion-safe:animate-[sheet-up_150ms_ease-out] min-[720px]:static min-[720px]:order-last min-[720px]:shrink-0 min-[720px]:rounded-none min-[720px]:bg-transparent min-[720px]:p-0 min-[720px]:shadow-none"
+          >
+            {children}
+          </div>
         )}
       </div>
-      {children && (
-        <div
-          onClick={(event) => event.stopPropagation()}
-          className="border-t border-border pt-3"
-        >
-          {children}
-        </div>
-      )}
       {info && (
         <ResultInfo
           result={result}
@@ -308,6 +349,34 @@ export function ResultCard({
   // line of facts below, and the Add button under them. A click anywhere else
   // opens its details, with the Add button there too.
   const [info, setInfo] = useState(false);
+  // A question to answer is a sheet over the card's lower part: the card keeps
+  // all it had, so opening it moves nothing else on the page.
+  const asking = Boolean(children);
+  // Asking how many chapters closes the details that its button was pressed in.
+  const [askedBefore, setAskedBefore] = useState(false);
+  if (asking !== askedBefore) {
+    setAskedBefore(asking);
+    if (asking) setInfo(false);
+  }
+  const card = useRef<HTMLElement>(null);
+  const actionBox = useRef<HTMLDivElement>(null);
+  const wasAsking = useRef(false);
+  useEffect(() => {
+    if (asking) {
+      // Brought into view once, only as far as it takes, gently.
+      const calm = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      card.current?.scrollIntoView({
+        block: "nearest",
+        behavior: calm ? "auto" : "smooth",
+      });
+    } else if (wasAsking.current) {
+      // Back on the button it came from.
+      actionBox.current?.querySelector("button")?.focus();
+    }
+    wasAsking.current = asking;
+  }, [asking]);
   const action = {
     result,
     added,
@@ -329,10 +398,15 @@ export function ResultCard({
     .join(" · ");
   return (
     <article
+      ref={card}
       // The whole tile opens the details, for a mouse. The title does the same
-      // for keyboards and screen readers.
-      onClick={() => setInfo(true)}
-      className="group relative flex min-w-0 cursor-pointer flex-col rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:bg-surface focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:bg-surface hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none"
+      // for keyboards and screen readers. While the sheet is open it does not.
+      onClick={() => !asking && setInfo(true)}
+      className={cn(
+        "group relative flex min-w-0 cursor-pointer flex-col rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:bg-surface focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:bg-surface hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        asking &&
+          "cursor-auto border-transparent bg-surface shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)] focus-within:shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)] hover:shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)]",
+      )}
     >
       <span
         aria-hidden="true"
@@ -344,8 +418,19 @@ export function ResultCard({
           src={result.posterUrl}
           className="absolute inset-0 size-full rounded-none text-large-title"
         />
+        {asking && (
+          // The cover dims, its top still showing, under the sheet.
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgb(28_24_48/0.1),rgb(28_24_48/0.6))]"
+          />
+        )}
       </span>
-      <div className="mt-2.5 flex min-w-0 flex-col">
+      <div
+        // Kept in the card, so it stays as tall; not seen or reached meanwhile.
+        inert={asking}
+        className={cn("mt-2.5 flex min-w-0 flex-col", asking && "invisible")}
+      >
         <h2 className="text-[0.84375rem] leading-[1.3] font-semibold">
           <button
             type="button"
@@ -363,22 +448,24 @@ export function ResultCard({
           </p>
         )}
       </div>
-      {children ? (
+      <div
+        ref={actionBox}
+        inert={asking}
+        onClick={(event) => event.stopPropagation()}
+        className={cn("relative z-10 flex", asking && "invisible")}
+      >
+        <ResultAction
+          {...action}
+          className="mt-2.5 h-auto min-h-10 w-full justify-center gap-2 px-3 py-2 text-[13px] leading-tight whitespace-nowrap max-[1024px]:min-h-8 max-[1024px]:py-1.5 max-[1024px]:text-[13px] [&_svg]:shrink-0 max-[1024px]:[&_svg]:size-3.5"
+        />
+      </div>
+      {children && (
+        // Anchored to the card's foot: it grows upward, never down.
         <div
           onClick={(event) => event.stopPropagation()}
-          className="relative z-10 mt-2.5 cursor-auto border-t border-border pt-3"
+          className="absolute right-2 bottom-2 left-2 z-20 cursor-auto rounded-[16px] bg-surface p-2.5 shadow-[0_0_0_1px_var(--border),0_-10px_28px_-8px_rgb(28_24_48/0.45)] motion-safe:animate-[sheet-up_150ms_ease-out]"
         >
           {children}
-        </div>
-      ) : (
-        <div
-          onClick={(event) => event.stopPropagation()}
-          className="relative z-10 flex"
-        >
-          <ResultAction
-            {...action}
-            className="mt-2.5 h-auto min-h-10 w-full justify-center gap-2 px-3 py-2 text-[13px] leading-tight whitespace-nowrap max-[1024px]:min-h-8 max-[1024px]:py-1.5 max-[1024px]:text-[13px] [&_svg]:shrink-0 max-[1024px]:[&_svg]:size-3.5"
-          />
         </div>
       )}
       {info && (
