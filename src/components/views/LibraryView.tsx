@@ -198,6 +198,9 @@ export function LibraryView({
     compact || groupsPage
       ? "lg:w-auto min-[1400px]:w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only"
       : "lg:w-44 min-[1400px]:w-56";
+  // On All Library, from 1024px down the filters and Sort show only their names.
+  const nameOnlyBelow =
+    "max-[1024.98px]:w-auto! max-[1024.98px]:[&_[role=combobox]>span:first-child>span:last-child]:sr-only";
   useLayoutEffect(() => {
     const bar = toolbar.current;
     if (!bar) return;
@@ -350,8 +353,12 @@ export function LibraryView({
           >
             <div
               data-tour="lib-status"
-              // On the Groups page the tabs have a line of their own on a phone.
-              className={cn("max-w-full", groupsPage && "max-lg:basis-full")}
+              // The tabs have a line of their own below 1024px, on the Groups page
+              // and All Library; the filters, Sort and the switch follow below.
+              className={cn(
+                "max-w-full",
+                (groupsPage || !fixedPage) && "max-lg:basis-full",
+              )}
             >
               <StatusSwitch
                 value={filter.status}
@@ -368,6 +375,7 @@ export function LibraryView({
                 "max-lg:order-1 lg:order-3 lg:shrink-0",
                 !groupsPage && "max-lg:ml-auto lg:ml-auto",
                 fieldWidth,
+                !fixedPage && nameOnlyBelow,
                 SMALL_SELECT,
               )}
             >
@@ -390,7 +398,7 @@ export function LibraryView({
                 // On the Groups page nothing else sits at the right end.
                 groupsPage && "max-lg:ml-auto",
                 // The same 40px as the filters, and as Sort.
-                "min-[1025px]:[&_button]:size-8",
+                "lg:[&_button]:size-8",
                 SMALL_TOGGLE,
               )}
             >
@@ -411,7 +419,11 @@ export function LibraryView({
               <div
                 data-filter
                 data-tour="lib-filters"
-                className={cn("max-w-full lg:order-2", fieldWidth)}
+                className={cn(
+                  "max-w-full lg:order-2",
+                  fieldWidth,
+                  !fixedPage && nameOnlyBelow,
+                )}
               >
                 <Select
                   prefix="Type"
@@ -439,7 +451,11 @@ export function LibraryView({
             {!fixedPage && (
               <div
                 data-filter
-                className={cn("max-w-full lg:order-2", fieldWidth)}
+                className={cn(
+                  "max-w-full lg:order-2",
+                  fieldWidth,
+                  !fixedPage && nameOnlyBelow,
+                )}
               >
                 <Select
                   prefix="Year"
@@ -465,7 +481,11 @@ export function LibraryView({
             {groupList.length > 0 && !fixedPage && (
               <div
                 data-filter
-                className={cn("max-w-full lg:order-2", fieldWidth)}
+                className={cn(
+                  "max-w-full lg:order-2",
+                  fieldWidth,
+                  !fixedPage && nameOnlyBelow,
+                )}
               >
                 <Select
                   prefix="Group"
@@ -495,7 +515,11 @@ export function LibraryView({
             {tagList.length > 0 && !fixedPage && (
               <div
                 data-filter
-                className={cn("max-w-full lg:order-2", fieldWidth)}
+                className={cn(
+                  "max-w-full lg:order-2",
+                  fieldWidth,
+                  !fixedPage && nameOnlyBelow,
+                )}
               >
                 <Select
                   prefix="Tag"
