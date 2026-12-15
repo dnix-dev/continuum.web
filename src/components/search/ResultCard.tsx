@@ -6,6 +6,7 @@ import { AddButton } from "@/components/layout/AddButton";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
+import { Tip } from "@/components/ui/tip";
 import { ResultInfo } from "@/components/search/ResultInfo";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -27,6 +28,7 @@ function ResultAction({
   className,
   revealOnHover = false,
   addLabel = "Add to library",
+  addTip,
   addedLabel = "Added",
   openLabel = "Open in library",
   shortAddLabel,
@@ -43,6 +45,8 @@ function ResultAction({
   revealOnHover?: boolean;
   /** The words on the Add button, when it adds to something else. */
   addLabel?: string;
+  /** A hover hint for the Add button. */
+  addTip?: string;
   /** The words once it is there already, shown disabled with a tick. */
   addedLabel?: string;
   /** The words on the button that goes to the title once it is in the library. */
@@ -108,7 +112,7 @@ function ResultAction({
     );
   }
   // The same button as the top bar's Add.
-  return (
+  const button = (
     <AddButton
       label={<Words long={addLabel} short={shortAddLabel} />}
       className={cn(
@@ -121,6 +125,7 @@ function ResultAction({
       onClick={onAdd}
     />
   );
+  return addTip ? <Tip label={addTip}>{button}</Tip> : button;
 }
 
 /** The long words from 1025px up, the short ones below, where there is no room. */
@@ -144,6 +149,7 @@ export function ResultRow({
   onAdd,
   onOpen,
   addLabel,
+  addTip,
   addedLabel,
   restore,
   label,
@@ -151,6 +157,7 @@ export function ResultRow({
 }: {
   result: SearchResult;
   addLabel?: string;
+  addTip?: string;
   addedLabel?: string;
   restore?: boolean;
   /** Replaces the type, e.g. "Short film" for a movie of that length. */
@@ -208,13 +215,19 @@ export function ResultRow({
               busy={busy}
               onAdd={onAdd}
               onOpen={onOpen}
+              addLabel={addLabel}
               // On a phone the words are short and the button a little bigger.
               shortAddLabel={addLabel ? undefined : "Add"}
               shortOpenLabel="Open"
+              addTip={addTip}
               addedLabel={addedLabel}
               restore={restore}
               // One exact width for every state, so the chevron stands in the same place on each row.
-              className="w-44 shrink-0 justify-center px-3 whitespace-nowrap max-[1024px]:min-h-10 max-[1024px]:w-auto max-[1024px]:min-w-24 max-[1024px]:px-4 max-[1024px]:text-[0.875rem]"
+              className={cn(
+                "shrink-0 justify-center px-3 whitespace-nowrap max-[1024px]:min-h-10 max-[1024px]:w-auto max-[1024px]:min-w-24 max-[1024px]:px-4 max-[1024px]:text-[0.875rem]",
+                // Room for "Library and group".
+                addLabel ? "w-48" : "w-44",
+              )}
             />
           </span>
         )}
@@ -243,6 +256,7 @@ export function ResultRow({
                 onAdd={onAdd}
                 onOpen={onOpen}
                 addLabel={addLabel}
+                addTip={addTip}
                 addedLabel={addedLabel}
                 restore={restore}
                 className="min-h-11 px-5"
@@ -265,6 +279,7 @@ export function ResultCard({
   onOpen,
   label,
   addLabel,
+  addTip,
   addedLabel,
   children,
 }: {
@@ -273,6 +288,8 @@ export function ResultCard({
   label?: string;
   /** The words on the Add button, when it adds to something else. */
   addLabel?: string;
+  /** A hover hint for the Add button. */
+  addTip?: string;
   /** The words once it is there already, shown disabled with a tick. */
   addedLabel?: string;
   /** Movies only, in minutes, once known. */
@@ -299,6 +316,7 @@ export function ResultCard({
     onAdd,
     onOpen,
     addLabel,
+    addTip,
     addedLabel,
   };
   const meta = [

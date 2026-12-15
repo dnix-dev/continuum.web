@@ -55,15 +55,18 @@ const SCOPE_ICONS = {
 
 export function SearchView({
   groupId,
+  newGroup,
   collectionId,
   initialQuery = "",
 }: {
   groupId?: string;
+  /** A group of this name is made when the first title is added. */
+  newGroup?: string;
   /** Films added here join this collection, which holds watching only. */
   collectionId?: string;
   initialQuery?: string;
 }) {
-  const { groups, library } = useLibrary();
+  const { groups, library, createGroup, addToGroup } = useLibrary();
   const collectionName = collectionId
     ? library.find((item) => item.id === collectionId)?.title
     : undefined;
@@ -77,7 +80,7 @@ export function SearchView({
   // is being added to, so shared groups (which would make a new one) are not offered.
   const tab = collectionId
     ? "watch"
-    : groupId && chosenTab === "group"
+    : (groupId || newGroup) && chosenTab === "group"
       ? "all"
       : chosenTab;
   const scope = titleScopeOf(tab);
@@ -101,6 +104,7 @@ export function SearchView({
     replaceView({
       name: "search",
       groupId,
+      newGroup,
       collectionId,
       query: words || undefined,
     });
@@ -108,6 +112,24 @@ export function SearchView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
   const searchBox = useRef<HTMLInputElement>(null);
+
+  // Titles added here join a group. For a new one it is made with the first
+  // title (a group needs one), and the page then carries on as that group's.
+  const made = useRef<string | undefined>(undefined);
+  const joinGroup =
+    groupId || newGroup
+      ? (id: string) => {
+          const target = groupId ?? made.current;
+          if (target) return addToGroup(target, [id]);
+          made.current = createGroup(newGroup ?? "", [id]);
+          replaceView({
+            name: "search",
+            groupId: made.current,
+            collectionId,
+            query: query.trim() || undefined,
+          });
+        }
+      : undefined;
 
   // Ready to type on arrival, and again each time ＋ is chosen. Not on a phone
   // or tablet, where that would open the keyboard before it is wanted. And not
@@ -142,7 +164,7 @@ export function SearchView({
         <AddOwnHeader />
         <CustomMediaForm
           initialTitle={query.trim()}
-          groupId={groupId}
+          joinGroup={joinGroup}
           onCancel={() => setAdding(false)}
         />
       </div>
@@ -155,7 +177,7 @@ export function SearchView({
       <div
         className={cn(
           "flex items-center justify-between gap-3",
-          !groupId && "max-lg:sr-only",
+          !groupId && !newGroup && "max-lg:sr-only",
         )}
       >
         <h1 className="text-[22px] leading-tight font-semibold max-lg:sr-only min-[720px]:text-[26px]">
@@ -176,6 +198,13 @@ export function SearchView({
           </button>
         )}
       </div>
+      {newGroup && !groupId && (
+        <p className="text-secondary">
+          The “
+          <span className="font-semibold text-accent-hover">{newGroup}</span>”
+          group is created automatically with the first title you add.
+        </p>
+      )}
       {groupId && (
         <p className="text-secondary">
           What you add joins the “
@@ -221,10 +250,12 @@ export function SearchView({
           >
             <SegmentedTabs
               aria-label="Search in"
-              items={(groupId ? SEARCH_SCOPES : SEARCH_TABS).map((one) => ({
-                ...one,
-                icon: SCOPE_ICONS[one.value],
-              }))}
+              items={(groupId || newGroup ? SEARCH_SCOPES : SEARCH_TABS).map(
+                (one) => ({
+                  ...one,
+                  icon: SCOPE_ICONS[one.value],
+                }),
+              )}
               value={tab}
               onValueChange={setTab}
               // Only the chosen tab shows its word; the others are their icon.
@@ -264,6 +295,7 @@ export function SearchView({
             state={collectionId ? filmsOnly(state) : state}
             scope={scope}
             groupId={groupId}
+            joinGroup={joinGroup}
             collectionId={collectionId}
             onRetry={() => setAttempt((value) => value + 1)}
           />

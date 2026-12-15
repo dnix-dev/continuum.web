@@ -37,6 +37,7 @@ function renderView(view: View) {
       return (
         <SearchView
           groupId={view.groupId}
+          newGroup={view.newGroup}
           collectionId={view.collectionId}
           initialQuery={view.query}
         />

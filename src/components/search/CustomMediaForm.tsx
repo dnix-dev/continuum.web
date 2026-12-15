@@ -33,14 +33,15 @@ const builtIn = (action: "watch" | "read") =>
 
 export function CustomMediaForm({
   initialTitle,
-  groupId,
+  joinGroup,
   onCancel,
 }: {
   initialTitle: string;
-  groupId?: string;
+  /** Puts the new title in the group being built. */
+  joinGroup?: (id: string) => void;
   onCancel: () => void;
 }) {
-  const { library, addCustom, addToGroup } = useLibrary();
+  const { library, addCustom } = useLibrary();
   const { showView } = useView();
   const [tag, setTag] = useState<string | null>("");
   const [errors, setErrors] = useState<CustomErrors>({});
@@ -120,7 +121,7 @@ export function CustomMediaForm({
       notes: fields.notes.trim() || undefined,
       tag: tag?.trim() || undefined,
     });
-    if (groupId) addToGroup(groupId, [id]);
+    joinGroup?.(id);
     showView({ name: "media", id });
   };
 

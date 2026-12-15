@@ -27,6 +27,7 @@ export function viewToHash(view: View): string {
     case "search": {
       const params = new URLSearchParams();
       if (view.groupId) params.set("group", view.groupId);
+      if (view.newGroup) params.set("newgroup", view.newGroup);
       if (view.collectionId) params.set("collection", view.collectionId);
       if (view.query) params.set("q", view.query);
       const text = params.toString();
@@ -76,6 +77,7 @@ export function hashToView(hash: string): View {
       return {
         name: "search",
         groupId: params.get("group") ?? undefined,
+        newGroup: params.get("newgroup") ?? undefined,
         collectionId: params.get("collection") ?? undefined,
         query: params.get("q") ?? undefined,
       };

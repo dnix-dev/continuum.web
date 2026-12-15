@@ -48,6 +48,7 @@ export function AddToGroup({
       meta: titleMeta(item),
       posterUrl: item.posterUrl,
       inGroup: inGroup(item, groupId),
+      type: item.type,
     }))
     .sort((a, b) => Number(a.inGroup) - Number(b.inGroup));
   // The whole library, not just the rows shown, so a choice survives a search.
@@ -112,6 +113,7 @@ export function AddToGroup({
       chosen={chosen}
       onChoose={toggle}
       multiple
+      steady
       layout={layout}
       onLayout={setLayout}
       empty={
