@@ -300,8 +300,8 @@ export function GroupHeader({
             onSave={rename}
             className={
               copied
-                ? "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[514px]:text-[20px] max-[720px]:@min-[514px]:text-[19px] max-[591.98px]:@min-[514px]:text-[16px] max-[561.98px]:@min-[514px]:text-[20px]"
-                : "text-[24px] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] max-[591.98px]:line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[481px]:text-[20px] max-[720px]:@min-[481px]:text-[19px] max-[591.98px]:@min-[481px]:text-[16px] max-[561.98px]:@min-[481px]:text-[20px]"
+                ? "text-[24px] leading-[1.15] pb-[0.2em] -mb-[0.2em] font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[514px]:text-[20px] max-[720px]:@min-[514px]:text-[19px] max-[591.98px]:@min-[514px]:text-[16px] max-[561.98px]:@min-[514px]:text-[20px]"
+                : "text-[24px] leading-[1.15] pb-[0.2em] -mb-[0.2em] font-bold tracking-tight [overflow-wrap:anywhere] max-[1024.98px]:text-[17px] max-[720px]:text-[16px] line-clamp-2 max-[591.98px]:text-[14px] max-[561.98px]:text-[18px] max-[1024.98px]:@min-[481px]:text-[20px] max-[720px]:@min-[481px]:text-[19px] max-[591.98px]:@min-[481px]:text-[16px] max-[561.98px]:@min-[481px]:text-[20px]"
             }
             pencilOnDoubleTap
             pencilClassName={

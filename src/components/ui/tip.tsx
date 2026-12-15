@@ -1,7 +1,7 @@
 "use client";
 
 import { Tooltip } from "@base-ui/react/tooltip";
-import type { ReactElement } from "react";
+import { cloneElement, useEffect, useState, type ReactElement } from "react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -16,6 +16,7 @@ export function Tip({
   side = "top",
   oneLine = false,
   detail,
+  tap = false,
   children,
 }: {
   label: string;
@@ -24,12 +25,25 @@ export function Tip({
   side?: "top" | "bottom";
   /** Keeps a long label on one line, cut short with an ellipsis. */
   oneLine?: boolean;
+  /** Also opens on a tap or click, and closes itself after a moment: for touch. */
+  tap?: boolean;
   /** The one element the hint belongs to. */
   children: ReactElement;
 }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!tap || !open) return;
+    const timer = setTimeout(() => setOpen(false), 2500);
+    return () => clearTimeout(timer);
+  }, [tap, open]);
+  const trigger = tap
+    ? cloneElement(children as ReactElement<{ onClick?: () => void }>, {
+        onClick: () => setOpen(true),
+      })
+    : children;
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger delay={150} closeDelay={0} render={children} />
+    <Tooltip.Root {...(tap ? { open, onOpenChange: setOpen } : {})}>
+      <Tooltip.Trigger delay={150} closeDelay={0} render={trigger} />
       <Tooltip.Portal>
         <Tooltip.Positioner
           side={side}

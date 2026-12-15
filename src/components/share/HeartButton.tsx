@@ -4,7 +4,7 @@ import { useState } from "react";
 import { heartShared } from "@/app/share/[token]/actions";
 import { Tip } from "@/components/ui/tip";
 import { useToast } from "@/components/ui/toast/ToastProvider";
-import { heartsShown } from "@/lib/hearts";
+import { compactCount, heartsShown } from "@/lib/hearts";
 import { cn } from "@/lib/cn";
 
 function Heart({
@@ -82,7 +82,7 @@ export function HeartButton({
       >
         <Heart filled />
         <span className="sr-only">Likes:</span>
-        {shown}
+        {shown.toLocaleString()}
       </span>
     );
   }
@@ -117,7 +117,13 @@ export function HeartButton({
   return (
     <Tip
       label={state.hearted ? "You liked this group" : label}
-      detail={state.hearted ? "Click to remove your like" : undefined}
+      detail={
+        shown === undefined
+          ? state.hearted
+            ? "Click to remove your like"
+            : undefined
+          : `${state.hearts.toLocaleString()} ${state.hearts === 1 ? "like" : "likes"}${state.hearted ? " · Click to remove yours" : ""}`
+      }
     >
       <button
         type="button"
@@ -161,7 +167,7 @@ export function HeartButton({
           size={large ? 18 : 16}
           pop={pop && state.hearted}
         />
-        {shown !== undefined && <span aria-hidden="true">{shown}</span>}
+        {shown !== undefined && <span aria-hidden="true">{compactCount(shown)}</span>}
       </button>
     </Tip>
   );

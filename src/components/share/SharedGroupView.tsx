@@ -17,6 +17,7 @@ import { CoverNote } from "@/components/shared-groups/CoverNote";
 import { HeroCover } from "@/components/shared-groups/HeroCover";
 import { DownloadIcon, LayersIcon, InfoIcon } from "@/components/ui/icons";
 import { kindParts } from "@/lib/kindsLine";
+import { compactCount } from "@/lib/hearts";
 import { viewToHash } from "@/lib/viewUrl";
 import type { SharedGroup } from "@/server/sharing/shared";
 
@@ -99,7 +100,7 @@ export function SharedGroupView({
             />
             <span className="inline-flex items-center gap-1 [&_svg]:size-3.5">
               <DownloadIcon />
-              Imported {count(imports, "time")}
+              Imported {compactCount(imports)} {imports === 1 ? "time" : "times"}
             </span>
             {typeChips("max-sm:mt-1.5")}
           </div>
