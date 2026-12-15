@@ -9,3 +9,11 @@ export const HEADER_TOGGLE =
 /** For a text button beside it. */
 export const HEADER_BUTTON =
   "h-8 min-h-8 min-[720px]:h-9 min-[720px]:min-h-9 min-[1025px]:h-10 min-[1025px]:min-h-10";
+
+/**
+ * For the check + "Watched" icon-row button: from 720px it is the same height,
+ * corners, padding and type as the Sort button beside it; on a phone it is as
+ * tall as the icon buttons in its row.
+ */
+export const HEADER_MARK =
+  "min-[720px]:h-9 min-[720px]:rounded-[12px] min-[720px]:px-3.5 min-[720px]:text-sm min-[720px]:[&_svg]:size-4 min-[1025px]:h-10";
