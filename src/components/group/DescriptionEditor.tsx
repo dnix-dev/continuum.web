@@ -126,7 +126,7 @@ export function DescriptionEditor({
           event.preventDefault();
           onSave();
         }}
-        className="flex flex-col gap-3.5 rounded-[20px] border border-border bg-surface p-5 shadow-(--shadow-info) @max-[520px]:gap-3 @max-[520px]:p-4"
+        className="flex flex-col gap-3.5 rounded-[20px] border border-border bg-surface p-4 shadow-(--shadow-info) @max-[520px]:gap-3 @max-[520px]:p-3.5"
       >
         {/* Who, what and for whom. */}
         <div className="flex flex-wrap items-center gap-3">
@@ -148,10 +148,12 @@ export function DescriptionEditor({
               Tell people what this group is about.
             </p>
           </div>
-          <VisibilityPill
-            id={pillId}
-            className="h-7 @max-[520px]:order-last @max-[520px]:w-full @max-[520px]:basis-full @max-[520px]:justify-start"
-          />
+          <span className="flex @max-[520px]:order-last @max-[520px]:basis-full">
+            <VisibilityPill
+              id={pillId}
+              className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!"
+            />
+          </span>
         </div>
 
         <textarea

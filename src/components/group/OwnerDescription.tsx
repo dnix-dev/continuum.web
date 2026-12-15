@@ -68,17 +68,29 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
     <div className="@container">
       <section
         aria-labelledby={titleId}
-        className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-5 shadow-(--shadow-info) @max-[520px]:p-4"
+        className="relative flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-4 shadow-(--shadow-info) @max-[520px]:p-3.5"
       >
-        <div className="-mb-1.5 flex flex-wrap items-center gap-3">
+        <div
+          className={cn(
+            "-mb-1.5 flex flex-wrap items-center gap-3",
+            // Room for the pencil, which is fixed in the card's top right.
+            !theirs && "pr-11 min-[720px]:pr-12 min-[1025px]:pr-[52px]",
+          )}
+        >
           {/* The icon is as it was, in a column 40px wide, so the title and the
               words line up 52px in. */}
-          <span className="flex w-10 shrink-0 justify-center">
-            <CardTile />
+          <span
+            className={cn(
+              "flex w-10 shrink-0 items-center justify-center max-[570.98px]:-mr-1 max-[570.98px]:w-5",
+              // As tall as the pencil, so the title lines up with its middle.
+              !theirs && "min-h-8 min-[720px]:min-h-9 min-[1025px]:min-h-10",
+            )}
+          >
+            <CardTile className="max-[570.98px]:size-5 max-[570.98px]:[&_svg]:size-5!" />
           </span>
           <h2
             id={titleId}
-            className="min-w-0 flex-1 text-[16px] font-bold text-primary"
+            className="w-max max-w-full min-w-0 text-[16px] font-bold text-primary max-[570.98px]:text-[13px]"
           >
             About this group
           </h2>
@@ -86,7 +98,7 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
             creator && (
               // Named in the group's meta line on a wide screen, so only here
               // where that line has no room for it.
-              <span className="flex min-w-0 max-[561.98px]:hidden @max-[520px]:order-3 @max-[520px]:basis-full @min-[514px]:hidden">
+              <span className="ml-auto flex min-w-0 max-[561.98px]:hidden @max-[520px]:order-3 @max-[520px]:basis-full @min-[514px]:hidden">
                 <CopiedFrom
                   label={creator.label}
                   name={creator.name}
@@ -96,14 +108,16 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
             )
           ) : (
             <>
-              <VisibilityPill className="h-7 @max-[520px]:order-3 @max-[520px]:w-full @max-[520px]:basis-full @max-[520px]:justify-start" />
+              <span className="ml-auto flex max-[1023.98px]:hidden @max-[520px]:order-3 @max-[520px]:ml-0 @max-[520px]:basis-full">
+                <VisibilityPill className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!" />
+              </span>
               <button
                 ref={editButton}
                 type="button"
                 onClick={onEdit}
                 aria-label="Edit description"
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
+                  "absolute top-4 right-4 flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected hover:text-primary motion-reduce:transition-none min-[720px]:size-9 min-[1025px]:size-10 @max-[520px]:top-3.5 @max-[520px]:right-3.5 [&_svg]:size-4 min-[720px]:[&_svg]:size-[18px] min-[1025px]:[&_svg]:size-5",
                   FOCUS,
                 )}
               >
@@ -117,7 +131,7 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
           ref={body}
           id={bodyId}
           className={cn(
-            "pl-[52px] text-[15px] leading-[1.65] [overflow-wrap:anywhere] text-secondary @max-[520px]:pl-0",
+            "pl-[52px] text-[15px] leading-[1.65] [overflow-wrap:anywhere] text-secondary max-[1023.98px]:pl-0 max-[570.98px]:text-[13px]",
             !expanded && "line-clamp-3",
           )}
         >
@@ -130,26 +144,42 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
           ))}
         </div>
 
-        {(truncated || expanded) && (
-          <button
-            type="button"
-            onClick={() => setExpanded((open) => !open)}
-            aria-expanded={expanded}
-            aria-controls={bodyId}
+        {/* Below 1024px the badge shares this line with the toggle; above that
+            the badge is in the header and this line is only the toggle. */}
+        {(truncated || expanded || !theirs) && (
+          <div
             className={cn(
-              "-mt-1 ml-[52px] inline-flex h-8 w-fit items-center gap-1 rounded-[8px] text-[13.5px] font-semibold text-accent-hover @max-[520px]:ml-0",
-              FOCUS,
+              "-mt-1 items-center justify-between gap-2 max-[570.98px]:-mt-2.5",
+              truncated || expanded ? "flex" : "hidden max-[1023.98px]:flex",
             )}
           >
-            {expanded ? "Show less" : "Show more"}
-            <span aria-hidden="true" className="flex [&_svg]:size-4">
-              {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
-            </span>
-          </button>
+            {!theirs && (
+              <span className="hidden max-[1023.98px]:flex">
+                <VisibilityPill className="max-[570.98px]:h-[18px] max-[570.98px]:gap-1 max-[570.98px]:px-1.5 max-[570.98px]:text-[10px] max-[570.98px]:[&_svg]:size-2.5!" />
+              </span>
+            )}
+            {(truncated || expanded) && (
+              <button
+                type="button"
+                onClick={() => setExpanded((open) => !open)}
+                aria-expanded={expanded}
+                aria-controls={bodyId}
+                className={cn(
+                  "ml-[52px] inline-flex h-8 w-fit items-center gap-1 rounded-[8px] text-[13.5px] font-semibold text-accent-hover max-[1023.98px]:ml-0",
+                  FOCUS,
+                )}
+              >
+                {expanded ? "Show less" : "Show more"}
+                <span aria-hidden="true" className="flex [&_svg]:size-4">
+                  {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+                </span>
+              </button>
+            )}
+          </div>
         )}
 
         {creator && !theirs && (
-          <div className="pl-[52px] @max-[520px]:pl-0">
+          <div className="pl-[52px] max-[1023.98px]:pl-0">
             <CopiedFrom
               label={creator.label}
               name={creator.name}

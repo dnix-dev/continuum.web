@@ -11,11 +11,14 @@ export const CARD_SHELL =
   "rounded-[20px] border border-border bg-surface px-[18px] pt-4 pb-3.5 max-sm:px-3.5 max-sm:pt-3.5 max-sm:pb-3";
 
 /** The animated slanted "i", standing alone with nothing behind it. */
-export function CardTile() {
+export function CardTile({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent max-[1024.98px]:-translate-y-0.5 [&_svg]:size-7 max-[1024.98px]:[&_svg]:size-6"
+      className={cn(
+        "flex size-8 shrink-0 items-center justify-center rounded-[10px] text-accent max-[1024.98px]:-translate-y-0.5 [&_svg]:size-7 max-[1024.98px]:[&_svg]:size-6",
+        className,
+      )}
     >
       <ItalicIIcon />
     </span>
@@ -36,7 +39,7 @@ export function VisibilityPill({
     <span
       id={id}
       className={cn(
-        "inline-flex h-[26px] items-center gap-1.5 rounded-full bg-(--soft) px-2.5 text-[12px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-3.5",
+        "inline-flex h-[22px] items-center gap-1.5 rounded-full bg-(--soft) px-2 text-[12px] font-semibold text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-3.5",
         className,
       )}
     >
