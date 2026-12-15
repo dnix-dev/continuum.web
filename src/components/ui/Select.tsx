@@ -104,6 +104,8 @@ interface Props {
   labelClassName?: string;
   fullWidth?: boolean;
   invalid?: boolean;
+  /** A value too long for its space slides to its end and back; `false` cuts it with "…". */
+  marquee?: boolean;
   /** Not at its default: tinted with the accent, so you can see what is filtering. */
   active?: boolean;
   /** On a phone, open the options as a bottom sheet in place of a menu. */
@@ -140,6 +142,7 @@ export function Select({
   placeholder,
   label,
   prefix,
+  marquee = true,
   leadingIcon,
   size = "md",
   optional,
@@ -165,6 +168,13 @@ export function Select({
   const [sheetOpen, setSheetOpen] = useState(false);
   const phone = Boolean(sheet) && !wide && !searchable;
 
+  const currentValue = (
+    <Value
+      placeholder={placeholder}
+      searchable={searchable || phone}
+      text={text}
+    />
+  );
   const trigger = (
     <span
       className={cn(
@@ -186,14 +196,12 @@ export function Select({
         </span>
       )}
       <span className={cn("min-w-0 flex-1", prefix && "font-semibold")}>
-        <Marquee>
-          {/* Filled in by the control; the placeholder is muted. */}
-          <Value
-            placeholder={placeholder}
-            searchable={searchable || phone}
-            text={text}
-          />
-        </Marquee>
+        {/* Filled in by the control; the placeholder is muted. */}
+        {marquee ? (
+          <Marquee>{currentValue}</Marquee>
+        ) : (
+          <span className="block truncate">{currentValue}</span>
+        )}
       </span>
     </span>
   );
@@ -241,7 +249,11 @@ export function Select({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-1.5",
+        "flex min-w-0 flex-col",
+        // The gap is only between a label and its field. Without a label a
+        // searchable list still holds an empty label element, and the gap
+        // would push the field down.
+        label && "gap-1.5",
         fullWidth && "w-full",
         className,
       )}
