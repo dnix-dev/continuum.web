@@ -200,7 +200,7 @@ export function LibraryView({
       : "lg:w-44 min-[1400px]:w-56";
   // On All Library, from 1024px down the filters and Sort show only their names.
   const nameOnlyBelow =
-    "max-[1024.98px]:w-auto! max-[1024.98px]:[&_[role=combobox]>span:first-child>span:last-child]:sr-only";
+    "max-[1024.98px]:w-auto! max-[1024.98px]:self-start max-[1024.98px]:[&_[role=combobox]>span:first-child>span:last-child]:sr-only";
   useLayoutEffect(() => {
     const bar = toolbar.current;
     if (!bar) return;
@@ -367,7 +367,15 @@ export function LibraryView({
               />
             </div>
           </div>
-          <div className="contents">
+          <div
+            className={cn(
+              "contents",
+              // Sort and the switch stay together: if they don't fit beside the
+              // filters, they move down as one, at the right end.
+              !fixedPage &&
+                "max-lg:order-1 max-lg:ml-auto max-lg:flex max-lg:items-start max-lg:gap-1",
+            )}
+          >
             <div
               data-tour="lib-sort"
               className={cn(
@@ -381,6 +389,7 @@ export function LibraryView({
             >
               <Select
                 prefix="Sort"
+                marquee={false}
                 leadingIcon={<SortIcon />}
                 aria-label="Sort by"
                 value={filter.sort}
