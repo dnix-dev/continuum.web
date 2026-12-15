@@ -353,11 +353,15 @@ export function LibraryView({
           >
             <div
               data-tour="lib-status"
-              // The tabs have a line of their own below 1024px, on the Groups page
-              // and All Library; the filters, Sort and the switch follow below.
+              // The tabs have a line of their own below 1024px on All Library,
+              // where the filters follow. On a category or the Groups page they
+              // share the line with Sort and the switch.
               className={cn(
                 "max-w-full",
-                (groupsPage || !fixedPage) && "max-lg:basis-full",
+                !fixedPage && "max-lg:basis-full",
+                // A category or the Groups page on a small phone: Sort and the
+                // switch drop below the tabs, at the right.
+                fixedPage && "max-[475px]:basis-full",
               )}
             >
               <StatusSwitch
@@ -381,7 +385,10 @@ export function LibraryView({
               className={cn(
                 // Always at the right end of its line, whatever the filters take.
                 "max-lg:order-1 lg:order-3 lg:shrink-0",
-                !groupsPage && "max-lg:ml-auto lg:ml-auto",
+                // Below 1024px on the Groups page, Sort and the switch sit
+                // together at the right end of their line.
+                "max-lg:ml-auto",
+                !groupsPage && "lg:ml-auto",
                 fieldWidth,
                 !fixedPage && nameOnlyBelow,
                 SMALL_SELECT,
@@ -404,8 +411,6 @@ export function LibraryView({
               data-tour="lib-layout"
               className={cn(
                 "max-lg:order-1 lg:order-3 lg:shrink-0",
-                // On the Groups page nothing else sits at the right end.
-                groupsPage && "max-lg:ml-auto",
                 // The same 40px as the filters, and as Sort.
                 "lg:[&_button]:size-8",
                 SMALL_TOGGLE,
