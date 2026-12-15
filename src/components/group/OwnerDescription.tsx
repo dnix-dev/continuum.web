@@ -25,6 +25,8 @@ const FOCUS = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
  * The owner's view of a group's description: a header with the icon, the
  * title, who sees it and the edit button; the words under the title; and
  * "Show more" directly under them when they are longer than three lines.
+ * Without an edit handler it is the creator's text: their name stands where
+ * the visibility pill would, and there is no pencil.
  */
 export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
   {
@@ -33,8 +35,9 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
     creator,
   }: {
     text: string;
-    onEdit: () => void;
-    /** A copy that no longer follows: whose group it was. */
+    /** Left out when the words are the creator's, not yours to change. */
+    onEdit?: () => void;
+    /** A copy that no longer follows, or a group you follow: whose it is. */
     creator?: { label: string; name: string; picture?: { src: string } };
   },
   editButton: Ref<HTMLButtonElement>,
@@ -45,6 +48,7 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
   const [expanded, setExpanded] = useState(false);
   const [truncated, setTruncated] = useState(false);
   const tidy = tidyDescription(text);
+  const theirs = !onEdit;
 
   // Measured after drawing and whenever the width changes. Only while
   // clamped: once open, the toggle stays so it can close again.
@@ -66,7 +70,7 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
         aria-labelledby={titleId}
         className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-5 shadow-(--shadow-info) @max-[520px]:p-4"
       >
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="-mb-1.5 flex flex-wrap items-center gap-3">
           {/* The icon is as it was, in a column 40px wide, so the title and the
               words line up 52px in. */}
           <span className="flex w-10 shrink-0 justify-center">
@@ -78,19 +82,35 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
           >
             About this group
           </h2>
-          <VisibilityPill className="h-7 @max-[520px]:order-3 @max-[520px]:w-full @max-[520px]:basis-full @max-[520px]:justify-start" />
-          <button
-            ref={editButton}
-            type="button"
-            onClick={onEdit}
-            aria-label="Edit description"
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
-              FOCUS,
-            )}
-          >
-            <PencilIcon />
-          </button>
+          {theirs ? (
+            creator && (
+              // Named in the group's meta line on a wide screen, so only here
+              // where that line has no room for it.
+              <span className="flex min-w-0 max-[561.98px]:hidden @max-[520px]:order-3 @max-[520px]:basis-full @min-[514px]:hidden">
+                <CopiedFrom
+                  label={creator.label}
+                  name={creator.name}
+                  picture={creator.picture}
+                />
+              </span>
+            )
+          ) : (
+            <>
+              <VisibilityPill className="h-7 @max-[520px]:order-3 @max-[520px]:w-full @max-[520px]:basis-full @max-[520px]:justify-start" />
+              <button
+                ref={editButton}
+                type="button"
+                onClick={onEdit}
+                aria-label="Edit description"
+                className={cn(
+                  "flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary transition-colors duration-(--dur-fast) ease-(--ease) hover:bg-selected hover:text-primary motion-reduce:transition-none [&_svg]:size-[18px]",
+                  FOCUS,
+                )}
+              >
+                <PencilIcon />
+              </button>
+            </>
+          )}
         </div>
 
         <div
@@ -128,7 +148,7 @@ export const OwnerDescriptionCard = forwardRef(function OwnerDescriptionCard(
           </button>
         )}
 
-        {creator && (
+        {creator && !theirs && (
           <div className="pl-[52px] @max-[520px]:pl-0">
             <CopiedFrom
               label={creator.label}

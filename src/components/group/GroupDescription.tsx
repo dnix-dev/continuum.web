@@ -2,7 +2,6 @@
 
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useEffect, useRef, useState } from "react";
-import { DescriptionCard } from "@/components/group/DescriptionCard";
 import { CopiedFrom } from "@/components/group/CopiedFrom";
 import { DescriptionEditor } from "@/components/group/DescriptionEditor";
 import {
@@ -42,7 +41,7 @@ export function GroupDescription({ id }: { id: string }) {
   if (updatable.has(id)) {
     // With no words from them, their name is shown with the group's facts.
     return text.trim() ? (
-      <DescriptionCard text={text} creator={creator} copied creatorBelow />
+      <OwnerDescriptionCard text={text} creator={creator} />
     ) : null;
   }
 
