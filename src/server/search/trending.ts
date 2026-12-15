@@ -2,6 +2,7 @@
 import { languagesOf } from "@/lib/countryLanguages";
 import { entryLabel } from "@/lib/entries";
 import type {
+  SampleCollection,
   SampleFilm,
   SampleSeries,
   TrendingTitle,
@@ -234,4 +235,59 @@ export async function sampleFilms(country?: string): Promise<SampleFilm[]> {
       poster: film.posterUrl,
     }));
   return films.length === 3 ? films : [];
+}
+
+/**
+ * A film series for the "Organise and share" section: the first of this week's
+ * films (a country's own first) that belongs to one with at least three films
+ * already out, in release order.
+ */
+export async function sampleCollection(
+  country?: string,
+): Promise<SampleCollection | null> {
+  const today = new Date().toISOString().slice(0, 10);
+  const pages = await Promise.all([
+    list("movie", 1, country),
+    list("movie", 2, country),
+  ]);
+  for (const film of pages.flat().slice(0, 14)) {
+    try {
+      const detail = await tmdbGet<{
+        belongs_to_collection?: { id: number } | null;
+      }>(`/movie/${film.id}`);
+      const id = detail.belongs_to_collection?.id;
+      if (!id) continue;
+      const set = await tmdbGet<{
+        name?: string;
+        parts?: (Found & { release_date?: string })[];
+      }>(`/collection/${id}`);
+      const parts = (set.parts ?? [])
+        .filter(
+          (part) =>
+            part.poster_path &&
+            !part.adult &&
+            part.release_date &&
+            part.release_date <= today,
+        )
+        .sort((a, b) => (a.release_date! < b.release_date! ? -1 : 1))
+        .flatMap((part) => {
+          const result = toResult(part, "movie");
+          return result.posterUrl
+            ? [
+                {
+                  title: result.title,
+                  year: result.year,
+                  poster: result.posterUrl,
+                },
+              ]
+            : [];
+        });
+      if (parts.length >= 3 && set.name) {
+        return { name: set.name, parts: parts.slice(0, 4) };
+      }
+    } catch {
+      // Try the next film.
+    }
+  }
+  return null;
 }

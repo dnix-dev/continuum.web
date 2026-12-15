@@ -120,7 +120,7 @@ function CoverHearts({
         <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.2 5c2 0 3.6 1.1 4.4 2.6h2.8C14.2 6.1 15.8 5 17.8 5c3.3 0 5.3 3.4 3.8 6.8C19.5 16.4 12 21 12 21z" />
       </svg>
       {compactCount(shown)}
-      <span className="sr-only"> hearts</span>
+      <span className="sr-only"> likes</span>
     </span>
   );
 }
@@ -176,7 +176,7 @@ function Title({
         href={`/share/${group.token}`}
         onClick={rememberForReturn}
         title={group.name}
-        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} hearts` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
+        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} likes` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
         // Stretched over the whole entry, and above its other positioned parts
         // (the chips), so a click anywhere on it opens the group.
         className="block min-w-0 outline-none after:absolute after:inset-0 after:z-[1]"

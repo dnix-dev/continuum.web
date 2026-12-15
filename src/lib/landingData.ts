@@ -54,7 +54,16 @@ export interface SampleReader {
   done: number;
 }
 
+/** A film series from this week's list, for the "Organise and share" section. */
+export interface SampleCollection {
+  name: string;
+  /** In release order. */
+  parts: { title: string; year?: number; poster: string }[];
+}
+
 export interface LandingData {
+  /** A film series, for the "Organise and share" section. */
+  collection?: SampleCollection;
   /** A comic for the "Which chapter did I stop at?" card. */
   reader?: SampleReader;
   /** A series for the "Removed from your streaming service?" card. */

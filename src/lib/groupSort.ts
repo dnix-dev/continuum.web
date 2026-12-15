@@ -4,7 +4,7 @@ export type GroupSort = (typeof GROUP_SORTS)[number];
 
 export const GROUP_SORT_LABELS: Record<GroupSort, string> = {
   imports: "Most imported",
-  hearts: "Most hearted",
+  hearts: "Most liked",
   newest: "Newest",
   name: "Name A–Z",
 };

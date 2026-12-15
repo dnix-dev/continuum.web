@@ -634,7 +634,7 @@ function OrderChoice({
   );
 }
 
-/** Three stat tiles under the link row: imported, still following, hearts. */
+/** Three stat tiles under the link row: imported, still following, likes. */
 function StatTiles({
   id,
   imports,
@@ -662,9 +662,9 @@ function StatTiles({
       chip: "bg-(--follow-bg) text-(--follow-text)",
     },
     {
-      label: "Hearts",
+      label: "Likes",
       n: hearts,
-      tip: "People who hearted this group",
+      tip: "People who liked this group",
       icon: <HeartIcon />,
       chip: "bg-(--heart-bg) text-(--heart-text)",
     },

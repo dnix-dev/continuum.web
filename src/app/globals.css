@@ -98,6 +98,8 @@
   --soft: color-mix(in srgb, var(--accent) 10%, transparent);
   --soft2: color-mix(in srgb, var(--accent) 14%, transparent);
   --bord: color-mix(in srgb, var(--accent) 26%, transparent);
+  /* The shadow under a primary button on those cards. */
+  --glow: color-mix(in srgb, var(--accent) 30%, transparent);
   /* Accent words on a soft tint: deeper than the accent in light, paler in dark. */
   --accent-strong: var(--accent-hover);
   --shadow-demo:
@@ -767,6 +769,44 @@ li[data-settling] {
 }
 .driver-popover.continuum-tour .driver-popover-arrow-side-bottom {
   border-bottom-color: var(--surface-raised);
+}
+
+/* The icons on the landing "Collections and groups" cards: the top layer
+   floats off its stack, and the share arrow lifts out and settles back. */
+@keyframes layer-lift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes share-lift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40%,
+  60% {
+    transform: translateY(-3px);
+  }
+}
+
+.icon-layers path:first-child {
+  animation: layer-lift 2.6s ease-in-out infinite;
+}
+
+.icon-share svg {
+  animation: share-lift 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-layers path:first-child,
+  .icon-share svg {
+    animation: none;
+  }
 }
 
 @keyframes heart-pop {

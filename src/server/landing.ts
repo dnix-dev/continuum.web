@@ -10,6 +10,7 @@ import {
   filmCovers,
   removedCover,
   removedSeries,
+  sampleCollection,
   sampleFilms,
   sampleSeries,
   seriesCover,
@@ -68,6 +69,7 @@ const series = source("sample-series", seriesCover);
 const reader = source("sample-reader", readerCover);
 const sample = source("sample-card-series-5", sampleSeries);
 const filmCard = source("sample-card-films-2", sampleFilms);
+const collectionCard = source("sample-collection", sampleCollection);
 const readerCard = source("sample-card-reader", sampleReader);
 const removedCard = source("sample-card-removed-2", removedSeries);
 const removed = source("sample-removed", removedCover);
@@ -89,6 +91,7 @@ export async function landingData(country?: string): Promise<LandingData> {
     filmsCard,
     readerPick,
     removedPick,
+    collectionPick,
   ] = await Promise.all([
     tmdb ? watching([], country) : [],
     reading([], country),
@@ -100,6 +103,7 @@ export async function landingData(country?: string): Promise<LandingData> {
     tmdb ? filmCard([], country) : [],
     readerCard(null, country),
     tmdb ? removedCard(null, country) : null,
+    tmdb ? collectionCard(null, country) : null,
   ]);
 
   return {
@@ -107,6 +111,7 @@ export async function landingData(country?: string): Promise<LandingData> {
     films: filmsCard.length ? filmsCard : undefined,
     reader: readerPick ?? undefined,
     removed: removedPick ?? undefined,
+    collection: collectionPick ?? undefined,
     // Never short: well-known titles fill in what couldn't be fetched, after
     // the real ones, so a failing source leaves the slider whole.
     trending: mixSlides(

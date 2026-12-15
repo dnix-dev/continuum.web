@@ -14,6 +14,7 @@ import { HowItWorks } from "./HowItWorks";
 import { KeepYourPlace } from "./KeepYourPlace";
 import { LandingFooter } from "./LandingFooter";
 import { LandingTopBar } from "./LandingTopBar";
+import { OrganiseShare } from "./OrganiseShare";
 import { PainPoints } from "./PainPoints";
 import { WaveBackground } from "./WaveBackground";
 
@@ -70,6 +71,7 @@ export function LandingPage({
         {/* Everything after it. */}
         <div className="flex flex-col gap-20 px-4 pt-20 pb-8 lg:gap-24 lg:px-8 lg:pt-24 lg:pb-16 xl:px-16 2xl:px-24">
           <AppPicture titles={showcaseOrder(data.trending)} />
+          <OrganiseShare collection={data.collection} titles={data.trending} />
           <KeepYourPlace
             covers={data.covers}
             removed={data.removed}
