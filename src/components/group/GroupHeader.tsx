@@ -311,6 +311,7 @@ export function GroupHeader({
           </p>
           <EditableTitle
             name={name}
+            subject={{ kind: "group", items: members }}
             label={`Rename ${name} group`}
             onSave={rename}
             className={

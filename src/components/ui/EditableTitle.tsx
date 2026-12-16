@@ -3,25 +3,25 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { PencilIcon } from "./icons";
-import { Marquee } from "./Marquee";
+import { RenameDialog, type RenameSubject } from "./RenameDialog";
 
 /**
- * A heading you rename where it stands. A pencil appears beside it on hover
- * (and stays visible on a touch screen, which has no hover). Enter or leaving
- * the field saves; Escape cancels.
+ * A heading with a pencil to rename it, in a dialog. The pencil appears on
+ * hover (and stays visible on a touch screen, which has no hover).
  */
 export function EditableTitle({
   name,
+  subject,
   label,
   onSave,
   className,
   pencilClassName,
-  marquee = false,
-  marqueeClassName,
   pencilOnDoubleTap = false,
   markWrapped = false,
 }: {
   name: string;
+  /** What is being renamed, for the dialog's words and cover. */
+  subject: RenameSubject;
   /** What the pencil does, for screen readers. */
   label: string;
   /** Saves the new name. Returns a message when the name can't be used. */
@@ -30,10 +30,6 @@ export function EditableTitle({
   className?: string;
   /** The pencil button's own classes. */
   pencilClassName?: string;
-  /** A name too long for its space slides instead of ending in "…". */
-  marquee?: boolean;
-  /** The sliding line's own classes, such as where it may wrap instead. */
-  marqueeClassName?: string;
   /** Below 720px the pencil stays hidden until the heading is tapped. */
   pencilOnDoubleTap?: boolean;
   /** Sets `data-wrapped` on a heading that needs a second line, to style it. */
@@ -41,10 +37,6 @@ export function EditableTitle({
 }) {
   const [editing, setEditing] = useState(false);
   const [pencilShown, setPencilShown] = useState(false);
-  const [draft, setDraft] = useState(name);
-  const [error, setError] = useState<string>();
-  // Escape sets this, so the blur that follows doesn't save.
-  const cancelled = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useLayoutEffect(() => {
@@ -65,70 +57,7 @@ export function EditableTitle({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [markWrapped, name, editing]);
-
-  const start = () => {
-    cancelled.current = false;
-    setDraft(name);
-    setError(undefined);
-    setEditing(true);
-  };
-
-  const finish = () => {
-    const next = draft.trim();
-    if (next && next !== name) {
-      const message = onSave(next);
-      if (message) {
-        setError(message);
-        return;
-      }
-    }
-    setEditing(false);
-  };
-
-  if (editing) {
-    return (
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          finish();
-        }}
-        className="flex min-w-0 flex-1 flex-col"
-      >
-        <input
-          autoFocus
-          aria-label={label}
-          aria-invalid={Boolean(error)}
-          maxLength={120}
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            setError(undefined);
-          }}
-          onBlur={() => {
-            if (!cancelled.current) finish();
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              cancelled.current = true;
-              setError(undefined);
-              setEditing(false);
-            }
-          }}
-          className={cn(
-            "line-clamp-none w-full min-w-0 rounded-[10px] bg-surface px-2 py-0.5 shadow-[inset_0_0_0_1.5px_var(--accent)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)]",
-            className,
-          )}
-        />
-        {error && (
-          <p role="alert" className="mt-1 text-caption text-danger">
-            {error}
-          </p>
-        )}
-      </form>
-    );
-  }
+  }, [markWrapped, name]);
 
   return (
     <div className="group/title flex min-w-0 flex-1 items-center gap-2">
@@ -140,16 +69,12 @@ export function EditableTitle({
         }
         className={cn("min-w-0", className)}
       >
-        {marquee ? (
-          <Marquee className={marqueeClassName}>{name}</Marquee>
-        ) : (
-          name
-        )}
+        {name}
       </h1>
       <button
         type="button"
         aria-label={label}
-        onClick={start}
+        onClick={() => setEditing(true)}
         className={cn(
           "inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted opacity-0 transition-[opacity,background-color] duration-(--dur-fast) ease-(--ease) outline-none hover:bg-hover hover:text-primary focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none [&_svg]:size-4 [@media(hover:hover)]:group-hover/title:opacity-100 [@media(hover:none)]:opacity-100",
           // Its room is kept even while it is hidden: if the title took that room
@@ -161,6 +86,14 @@ export function EditableTitle({
       >
         <PencilIcon />
       </button>
+      {editing && (
+        <RenameDialog
+          subject={subject}
+          currentName={name}
+          onSubmit={onSave}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </div>
   );
 }

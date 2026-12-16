@@ -197,6 +197,11 @@ export function MediaHeader({
             <EditableTitle
               name={item.title}
               label={`Rename ${item.title}`}
+              subject={{
+                kind: item.type,
+                id: item.id,
+                coverSrc: item.posterUrl,
+              }}
               onSave={rename}
               pencilOnDoubleTap
               markWrapped
