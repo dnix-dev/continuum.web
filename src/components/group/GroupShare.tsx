@@ -263,6 +263,9 @@ export function GroupShare({
               onClose={() => show(false)}
               // Changes waiting: the sheet stays and says so.
               dismissible={!dirty}
+              // With a link, `dirty` says what is unsaved: a choice already
+              // saved is nothing to discard.
+              guardEdits={!token}
               onBlocked={(reason) => {
                 // The X is a way out: it drops the changes.
                 if (reason === "close-press") {
