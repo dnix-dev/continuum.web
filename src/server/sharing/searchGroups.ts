@@ -6,6 +6,7 @@ import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
 import { plain } from "@/lib/titleMatch";
 import { db } from "@/server/db";
+import { LIST_ORDER } from "@/server/library/listOps";
 import type { GroupSort } from "@/lib/groupSort";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
@@ -121,7 +122,7 @@ export async function searchSharedGroups(
       user: { select: { name: true, image: true } },
       _count: { select: { hearts: true } },
       hearts: { where: { userId: viewerId }, select: { userId: true } },
-      memberships: { select: MEMBERSHIP_SELECT },
+      memberships: { orderBy: LIST_ORDER, select: MEMBERSHIP_SELECT },
     },
   });
 
@@ -293,7 +294,7 @@ export async function topSharedGroups(
       user: { select: { name: true, image: true } },
       _count: { select: { hearts: true } },
       hearts: { where: { userId: viewerId }, select: { userId: true } },
-      memberships: { select: MEMBERSHIP_SELECT },
+      memberships: { orderBy: LIST_ORDER, select: MEMBERSHIP_SELECT },
     },
   });
   const credit = creditFor(all, viewerId);

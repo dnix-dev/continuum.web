@@ -88,10 +88,7 @@ export function SharedGroupView({
         {titles.length > 0 && (
           <span className="relative col-start-1 row-start-1 block min-h-[140px] w-(--cover-w) self-stretch max-[499.98px]:min-h-[124px] sm:row-span-3 sm:min-h-[176px] sm:w-[208px] sm:max-[796.98px]:min-h-[140px] sm:max-[796.98px]:w-[152px]">
             <HeroCover covers={titles} className="size-full" />
-            <CoverNote
-              group={group}
-              className="max-[796.98px]:w-max max-[796.98px]:max-w-none max-[639.98px]:top-1.5 max-[639.98px]:left-1.5 max-[639.98px]:h-[22px] max-[639.98px]:gap-1 max-[639.98px]:px-1.5 max-[639.98px]:text-[10.5px] max-[459.98px]:h-[22px] max-[459.98px]:px-1.5 max-[459.98px]:text-[10.5px] max-[639.98px]:[&_svg]:size-3"
-            />
+            <CoverNote group={group} />
           </span>
         )}
         {/* Beside the cover: what it is called. */}
