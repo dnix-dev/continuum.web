@@ -55,6 +55,7 @@ function toEntry(
     addedAt: user?.addedAt?.toISOString(),
     fromSource: catalog ? true : undefined,
     watched: user?.watched ?? false,
+    skipped: user?.skipped || undefined,
     watchedAt: user?.watchedAt?.toISOString(),
   };
 }

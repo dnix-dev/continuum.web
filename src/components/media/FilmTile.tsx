@@ -1,8 +1,17 @@
 import { useState, type ReactNode } from "react";
-import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
+import {
+  BookmarkIcon,
+  ClockIcon,
+  DoneIcon,
+  SkipIcon,
+} from "@/components/ui/icons";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, type Status } from "@/lib/status";
+import {
+  ENTRY_STATUS_LABEL,
+  STATUS_LABEL,
+  type EntryStatus,
+} from "@/lib/status";
 import { Dot } from "./FilmCard";
 import { FilmNote } from "./FilmNote";
 import type { LongPress } from "./useLongPress";
@@ -53,7 +62,7 @@ export function FilmTile({
   stoppedAt?: string;
   note?: string;
   watchedOn?: string;
-  status: Status;
+  status: EntryStatus;
   /** Not done yet: hovering the tile shows the Done a tap would make. */
   preview?: boolean;
   toggleLabel: string;
@@ -153,10 +162,12 @@ export function FilmTile({
                   <DoneIcon />
                 ) : status === "progress" ? (
                   <BookmarkIcon />
+                ) : status === "skipped" ? (
+                  <SkipIcon />
                 ) : (
                   <ClockIcon />
                 )}
-                {STATUS_LABEL[status]}
+                {ENTRY_STATUS_LABEL[status]}
               </span>
               {preview && (
                 <span

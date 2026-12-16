@@ -11,7 +11,9 @@ import { statusOf } from "@/lib/status";
 /** Long lists are split into ranges; the one you're up to starts open. */
 export function GroupedEntries(props: EntriesProps) {
   const { type, entries, nextId, groupName } = props;
-  const newestFirst = useEntryEditing()?.newestFirst ?? false;
+  const editing = useEntryEditing();
+  const newestFirst = editing?.newestFirst ?? false;
+  const titleSkipped = editing?.titleSkipped ?? false;
 
   if (entries.length <= RANGE_SIZE) {
     return (
@@ -62,8 +64,8 @@ export function GroupedEntries(props: EntriesProps) {
               }
               headingLevel="h3"
               stacked
-              summary={watchedCount(range)}
-              status={statusOf(range)}
+              summary={watchedCount(range, titleSkipped)}
+              status={titleSkipped ? "done" : statusOf(range)}
               defaultOpen={index === openIndex}
               action={
                 canMarkAll(range) && (

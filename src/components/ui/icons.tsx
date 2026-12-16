@@ -162,6 +162,12 @@ export const SortIcon = () => (
     <path d="M8 5v14M4.5 15.5L8 19l3.5-3.5M16 19V5M12.5 8.5L16 5l3.5 3.5" />
   </Icon>
 );
+export const SkipIcon = () => (
+  <Icon>
+    <path d="M5 6l8 6-8 6V6zM18 6v12" />
+  </Icon>
+);
+
 export const DoneIcon = () => (
   <Icon>
     <path d="M2 12.5l4.5 4.5L16 7.5M11.5 16l1 1L22 7.5" />

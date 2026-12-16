@@ -25,6 +25,7 @@ export function SeasonGroup({
   const name = `Season ${season}`;
   const editing = useEntryEditing();
   const newestFirst = editing?.newestFirst ?? false;
+  const titleSkipped = editing?.titleSkipped ?? false;
   // Picking entries to delete: adding waits.
   const picking = Boolean(editing?.selection);
   const [adding, setAdding] = useState(false);
@@ -81,8 +82,8 @@ export function SeasonGroup({
         </>
       }
       headingLevel="h2"
-      summary={watchedCount(props.entries)}
-      status={statusOf(props.entries)}
+      summary={watchedCount(props.entries, titleSkipped)}
+      status={titleSkipped ? "done" : statusOf(props.entries)}
       defaultOpen={defaultOpen}
       season
       // Older seasons keep their Add button in the header, beside Mark all.

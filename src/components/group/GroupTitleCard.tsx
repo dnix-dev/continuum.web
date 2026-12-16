@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { SkipMenu } from "@/components/group/SkipMenu";
+import { useLongPress } from "@/components/media/useLongPress";
 import { MarkButton } from "@/components/media/MarkButton";
 import { PickMark } from "@/components/group/PickMarks";
 import {
@@ -28,6 +31,7 @@ export function GroupTitleCard({
   upNext,
   onOpen,
   onMarkNext,
+  onSkip,
   selection,
   rank,
   relation,
@@ -37,6 +41,7 @@ export function GroupTitleCard({
   upNext: boolean;
   onOpen: () => void;
   onMarkNext: (entry: Entry) => void;
+  onSkip: (skipped: boolean) => void;
   /** While titles are picked to leave the group: the card toggles instead. */
   selection?: { checked: boolean; onToggle: () => void };
   /** Its place in a numbered list. */
@@ -47,6 +52,13 @@ export function GroupTitleCard({
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
   const { status, line, next } = facts;
+  const openMenu = useRef<() => void>(null);
+  const skipped = item.skipped || status === "skipped";
+  // A watched one has nothing to skip, unless it was skipped part-way.
+  const skippable = !selection && (skipped || status !== "done");
+  const longPress = useLongPress(
+    skippable ? () => openMenu.current?.() : undefined,
+  );
   const filmDate = facts.date;
   const hasDate = filmDate !== undefined && line !== undefined;
   // A film not started yet has its "Added" date beside the type; a watched
@@ -56,58 +68,75 @@ export function GroupTitleCard({
 
   return (
     <article
+      {...longPress}
       aria-label={item.title}
       className={cn(
-        "group relative isolate flex w-full min-w-0 flex-1 flex-col has-[[data-relation-open]]:z-30",
+        "group relative isolate flex w-full min-w-0 flex-1 flex-col has-[[data-relation-open]]:z-30 max-[1024.98px]:select-none [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]",
       )}
     >
-      <button
-        type="button"
-        onClick={open}
-        aria-label={`Open ${item.title}`}
-        aria-pressed={selection ? selection.checked : undefined}
-        className={cn(
-          "relative block aspect-2/3 w-full overflow-hidden rounded-md border-2 bg-hover transition-[translate,box-shadow,border-color] duration-150 ease-out group-hover:-translate-y-[3px] motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
-          selection?.checked
-            ? "-translate-y-[3px] border-pick shadow-(--shadow-media-danger)"
-            : selection
-              ? "border-transparent shadow-(--shadow-media) group-hover:border-pick group-hover:shadow-(--shadow-media-danger)"
-              : "border-transparent shadow-(--shadow-media) group-hover:border-accent group-hover:shadow-(--shadow-media-hover)",
-          FOCUS,
-        )}
-      >
-        <Poster
-          id={item.id}
-          title={item.title}
-          src={item.posterUrl}
-          className="absolute inset-0 size-full"
-        />
-        {upNext && !selection && (
-          <NextTag
-            // The rank number has the corner; the tag moves across.
-            className={
-              rank === undefined
-                ? "absolute top-2.5 left-2.5"
-                : "absolute top-2.5 right-2.5"
-            }
-            neutral={!!selection}
+      <div className="relative">
+        <button
+          type="button"
+          data-hold
+          onClick={open}
+          aria-label={`Open ${item.title}`}
+          aria-pressed={selection ? selection.checked : undefined}
+          className={cn(
+            "relative block aspect-2/3 w-full overflow-hidden rounded-md border-2 bg-hover transition-[translate,box-shadow,border-color] duration-150 ease-out group-hover:-translate-y-[3px] motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
+            selection?.checked
+              ? "-translate-y-[3px] border-pick shadow-(--shadow-media-danger)"
+              : selection
+                ? "border-transparent shadow-(--shadow-media) group-hover:border-pick group-hover:shadow-(--shadow-media-danger)"
+                : "border-transparent shadow-(--shadow-media) group-hover:border-accent group-hover:shadow-(--shadow-media-hover)",
+            FOCUS,
+          )}
+        >
+          <Poster
+            id={item.id}
+            title={item.title}
+            src={item.posterUrl}
+            className="absolute inset-0 size-full"
           />
-        )}
-        {rank !== undefined && (
-          <span className="absolute top-2.5 left-2.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-on-accent tabular-nums shadow-(--shadow-media)">
-            <span className="sr-only">Number </span>
-            {rank}
+          {upNext && !selection && (
+            <NextTag
+              // The rank number has the corner; the tag moves across.
+              className={
+                rank === undefined
+                  ? "absolute top-2.5 left-2.5"
+                  : "absolute top-2.5 right-2.5"
+              }
+              neutral={!!selection}
+            />
+          )}
+          {rank !== undefined && (
+            <span className="absolute top-2.5 left-2.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-on-accent tabular-nums shadow-(--shadow-media)">
+              <span className="sr-only">Number </span>
+              {rank}
+            </span>
+          )}
+          <span className="absolute bottom-2.5 left-2.5">
+            <GroupStatusPill status={status} onPoster neutral={!!selection} />
           </span>
+        </button>
+        {/* On the cover, beside its button and never inside it. */}
+        {skippable && (
+          <div className="absolute right-2.5 bottom-2.5 z-10">
+            <SkipMenu
+              title={item.title}
+              skipped={skipped}
+              onSkip={onSkip}
+              openRef={openMenu}
+              className="size-8 rounded-[11px] bg-(--pill-bg-solid) text-(--pill-ink) shadow-(--shadow-deck-pill) hover:bg-accent hover:text-on-accent"
+            />
+          </div>
         )}
-        <span className="absolute bottom-2.5 left-2.5">
-          <GroupStatusPill status={status} onPoster neutral={!!selection} />
-        </span>
-      </button>
+      </div>
 
       <div className="min-w-0 pt-2.5">
         <h2 className="text-sm leading-5 font-bold min-[1024px]:text-[15px]">
           <button
             type="button"
+            data-hold
             onClick={open}
             aria-pressed={selection ? selection.checked : undefined}
             title={item.title}

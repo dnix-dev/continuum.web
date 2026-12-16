@@ -21,7 +21,7 @@ import {
   progressWords,
 } from "@/lib/entries";
 import { typeLabel } from "@/lib/mediaTypes";
-import { statusOf } from "@/lib/status";
+import { titleCounts, titleStatus } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 import { EditableTitle } from "@/components/ui/EditableTitle";
@@ -75,7 +75,7 @@ export function MediaHeader({
   sourceControl?: ReactNode;
 }) {
   const total = item.entries.length;
-  const watched = item.entries.filter((entry) => entry.watched).length;
+  const { finished, skipped } = titleCounts(item);
   const words = progressWords(item.type);
   const note = lastChangedInfo(item, true);
   const fullNote = lastChangedInfo(item);
@@ -238,7 +238,7 @@ export function MediaHeader({
             className="mt-1.5 flex min-w-0 flex-nowrap items-center gap-x-3 *:shrink-0"
           >
             <StatusPill
-              status={statusOf(item.entries)}
+              status={titleStatus(item)}
               size="md"
               className="max-[720px]:h-[18px] max-[720px]:px-1.5 max-[720px]:text-[10px] max-[720px]:[&_svg]:size-2"
             />
@@ -247,20 +247,24 @@ export function MediaHeader({
               <div className="flex min-w-0 shrink! items-center gap-2.5">
                 <div
                   role="progressbar"
-                  aria-label={`${watched} of ${total} ${words.done}`}
+                  aria-label={`${finished} of ${total} ${skipped ? `done, ${skipped} skipped` : words.done}`}
                   aria-valuemin={0}
                   aria-valuemax={total}
-                  aria-valuenow={watched}
+                  aria-valuenow={finished}
                   className="h-1.5 w-[60px] min-w-4 shrink overflow-hidden rounded-[3px] bg-border min-[720px]:w-[140px]"
                 >
                   <div
                     className="h-full rounded-[3px] bg-accent"
-                    style={{ width: `${(watched / total) * 100}%` }}
+                    style={{ width: `${(finished / total) * 100}%` }}
                   />
                 </div>
                 <span className="text-[11px] font-semibold whitespace-nowrap text-secondary min-[720px]:text-[13px]">
-                  {watched} of {total}
-                  <span className="max-[720px]:hidden"> {words.done}</span>
+                  {finished} of {total}
+                  <span className="max-[720px]:hidden">
+                    {" "}
+                    {skipped ? "done" : words.done}
+                  </span>
+                  {skipped > 0 && ` · ${skipped} skipped`}
                 </span>
               </div>
             )}

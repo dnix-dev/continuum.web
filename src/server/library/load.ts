@@ -93,6 +93,7 @@ export function toMediaItem(record: ItemRecord): MediaItem {
         : undefined,
     notes: record.notes ?? undefined,
     rating: record.rating ?? undefined,
+    skipped: record.skipped || undefined,
     addedAt: record.createdAt.getTime(),
     updatedAt: record.updatedAt.getTime(),
     progressAt: record.progressAt?.getTime(),

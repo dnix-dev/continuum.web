@@ -4,7 +4,7 @@ import { useView } from "@/context/ViewProvider";
 import { libraryRows, newlyAddedRows, recentRows } from "@/lib/group";
 import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
-import { statusOf } from "@/lib/status";
+import { groupStatus, titleStatus } from "@/lib/status";
 import { NoMatch } from "./NoMatch";
 import { SidebarRow } from "./SidebarRow";
 
@@ -128,11 +128,11 @@ export function LibraryList({
               }
               title={title}
               detail={detail}
-              status={statusOf(
+              status={
                 row.kind === "item"
-                  ? row.item.entries
-                  : row.members.flatMap((member) => member.entries),
-              )}
+                  ? titleStatus(row.item)
+                  : groupStatus(row.members)
+              }
               active={active}
               collapsed={collapsed}
               share={

@@ -9,7 +9,7 @@ import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { groupsOf } from "@/lib/membership";
 import { typeLabel } from "@/lib/mediaTypes";
-import { STATUS_LABEL, statusOf } from "@/lib/status";
+import { ENTRY_STATUS_LABEL, titleStatus } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 
@@ -61,7 +61,7 @@ export function LibraryList({
       </div>
       <ul aria-label="Library titles" className="flex flex-col gap-2">
         {items.map((item) => {
-          const status = statusOf(item.entries);
+          const status = titleStatus(item);
           const names = groupsOf(item)
             .map((id) => groups[id])
             .filter(Boolean);
@@ -86,7 +86,7 @@ export function LibraryList({
                   type,
                   item.year,
                   names.length > 0 && `in ${names.join(", ")}`,
-                  STATUS_LABEL[status],
+                  ENTRY_STATUS_LABEL[status],
                 ]
                   .filter(Boolean)
                   .join(", ")}

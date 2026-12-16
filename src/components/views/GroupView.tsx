@@ -12,6 +12,7 @@ import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupTitleCard } from "@/components/group/GroupTitleCard";
 import { GroupTitleRow } from "@/components/group/GroupTitleRow";
 import { LayoutToggle } from "@/components/views/LayoutToggle";
+import { useSkipConfirm } from "@/components/media/useSkipConfirm";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { Button } from "@/components/ui/Button";
@@ -24,13 +25,14 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { relations } from "@/lib/collectionCheck";
 import { groupMembers, inGroupOrder } from "@/lib/group";
-import { statusOf } from "@/lib/status";
+import { isTitleFinished, titleStatus } from "@/lib/status";
 import { cn } from "@/lib/cn";
+import { STICKY_BAR } from "@/components/ui/stickyBar";
 import { CountBadge } from "@/components/ui/CountBadge";
 import { GripIcon, SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { sortTitles, type SortOrder } from "@/lib/libraryFilter";
-import type { Entry } from "@/types/media";
+import type { Entry, MediaItem } from "@/types/media";
 
 /** How the group's titles are listed: its own order, or by name or year. */
 type GroupSort =
@@ -59,7 +61,7 @@ export function GroupView({ id }: { id: string }) {
   const { showView } = useView();
   const { show } = useToast();
   const quick = useQuickMark();
-  // Selecting titles to take out of the group, from the header's menu.
+  // Selecting titles to skip, take out or delete, from the header's menu.
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
@@ -77,6 +79,14 @@ export function GroupView({ id }: { id: string }) {
     return () => window.clearTimeout(timer);
   }, [savedAt]);
   const rangePick = useRangePick(selecting);
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
+  const skipping = useSkipConfirm((items, skipped) => {
+    quick.skipMany(items, skipped);
+    stopSelecting();
+  });
   const members = groupMembers(library, id);
   if (!members.length) return null;
   const name = groups[id];
@@ -92,18 +102,11 @@ export function GroupView({ id }: { id: string }) {
   const ties = relations(members);
   const shown = sort === "order" ? ordered : sortTitles(ordered, sort);
   // The first title not yet done is the one up next.
-  const upNextId = ordered.find(
-    (item) => statusOf(item.entries) !== "done",
-  )?.id;
+  const upNextId = ordered.find((item) => !isTitleFinished(item))?.id;
 
   const toggle = (itemId: string) => {
     const order = shown.map((item) => item.id);
     setPicked(new Set(rangePick(order, [...picked], itemId)));
-  };
-
-  const stopSelecting = () => {
-    setSelecting(false);
-    setPicked(new Set());
   };
 
   // On a linked, ranked copy: the creator's list is not touched.
@@ -161,6 +164,14 @@ export function GroupView({ id }: { id: string }) {
   };
 
   const count = picked.size;
+  // Of the picked titles: which can be skipped, and which are already.
+  const chosen = members.filter((item) => picked.has(item.id));
+  const isSkipped = (item: MediaItem) =>
+    Boolean(item.skipped) || titleStatus(item) === "skipped";
+  const toUnskip = chosen.filter(isSkipped);
+  const toSkip = chosen.filter(
+    (item) => !isSkipped(item) && titleStatus(item) !== "done",
+  );
   const everyone = count === members.length;
   // The other groups the picked titles are in: deleting them leaves those too.
   const elsewhere = [
@@ -193,7 +204,10 @@ export function GroupView({ id }: { id: string }) {
         <div
           role="region"
           aria-label="Selected titles"
-          className="flex flex-wrap items-center justify-between gap-3 py-1"
+          className={cn(
+            STICKY_BAR,
+            "flex flex-wrap items-center justify-between gap-3",
+          )}
         >
           <p className="pl-1 text-sm font-semibold text-primary">
             {count} selected
@@ -223,6 +237,25 @@ export function GroupView({ id }: { id: string }) {
             >
               Cancel
             </Button>
+            <Button
+              variant="soft"
+              className="min-h-10 px-3.5 text-sm"
+              disabled={!toSkip.length}
+              onClick={() => skipping.request(toSkip, true)}
+            >
+              Skip
+              {toSkip.length > 0 && <CountBadge count={toSkip.length} />}
+            </Button>
+            {toUnskip.length > 0 && (
+              <Button
+                variant="soft"
+                className="min-h-10 px-3.5 text-sm"
+                onClick={() => skipping.request(toUnskip, false)}
+              >
+                Unskip
+                <CountBadge count={toUnskip.length} />
+              </Button>
+            )}
             <Button
               className="min-h-10 px-3.5 text-sm"
               disabled={!count}
@@ -333,6 +366,7 @@ export function GroupView({ id }: { id: string }) {
                 onOpen: () =>
                   showView({ name: "media", id: item.id, from: id }),
                 onMarkNext: (entry: Entry) => quick.mark(item, entry),
+                onSkip: (skipped: boolean) => skipping.request([item], skipped),
                 selection,
                 relation: ties.get(item.id),
                 // Ranks belong to the group's own order.
@@ -392,6 +426,7 @@ export function GroupView({ id }: { id: string }) {
           onCancel={() => setDeleting(false)}
         />
       )}
+      {skipping.dialog}
       <NoticeToast notice={quick.toast} onDismiss={quick.dismiss} />
     </div>
   );

@@ -11,6 +11,7 @@ import {
   PlayIcon,
   SelectBoxIcon,
   TrashIcon,
+  SkipIcon,
 } from "@/components/ui/icons";
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
@@ -24,6 +25,9 @@ import { PosterDialog } from "./PosterDialog";
 import { SourceChip } from "./SourceChip";
 import { SourceDialog } from "./SourceDialog";
 import { TitleMenu } from "./TitleMenu";
+import { useSkipConfirm } from "./useSkipConfirm";
+import { entryNoun } from "@/lib/customMedia";
+import { titleStatus } from "@/lib/status";
 import { useTrailer } from "./TrailerLink";
 import { TagMenu } from "./TagMenu";
 import { Marquee } from "@/components/ui/Marquee";
@@ -36,6 +40,7 @@ export function ItemActions({
   checkButton,
   canSelect,
   onToggleSelecting,
+  onSkip,
 }: {
   item: MediaItem;
   /** The icon button that checks the source for new episodes, if it can. */
@@ -43,6 +48,8 @@ export function ItemActions({
   /** Whether its entries can be picked to delete: more than one, and not a movie. */
   canSelect: boolean;
   onToggleSelecting: () => void;
+  /** Skips the whole title, or takes that back. */
+  onSkip: (skipped: boolean) => void;
 }) {
   const { library, groups, removeItems, removeFromGroup } = useLibrary();
   const { view, showView } = useView();
@@ -100,12 +107,32 @@ export function ItemActions({
   // Where it is watched or read, for the types that are one or the other.
   const kind = sourceKind(item.type);
   const trailer = useTrailer(item);
+  const status = titleStatus(item);
+  const skipping = useSkipConfirm((_, next) => onSkip(next));
+  const skipped = item.skipped || status === "skipped";
   const actions: MenuAction[] = [
+    // A watched one has nothing to skip, unless it was skipped part-way.
+    // Anything with entries is skipped through Select; this stays to unskip it.
+    ...(!skipped && (status === "done" || item.type !== "movie")
+      ? []
+      : [
+          {
+            label: `${skipped ? "Unskip" : "Skip"}${item.type === "collection" ? " collection" : ""}`,
+            icon: <SkipIcon />,
+            onSelect: () => {
+              // The dialog takes focus, so the menu must not pull it back.
+              if (skipping.request([item], !skipped)) opening.current = true;
+            },
+          },
+        ]),
     // Picking entries to delete; the bar over the entries has its own Cancel.
     ...(canSelect
       ? [
           {
-            label: "Select to delete",
+            label: "Select",
+            tip: item.skipped
+              ? "Pick entries to delete"
+              : `Pick ${item.type === "collection" ? "films" : `${entryNoun(item.type)}s`} to skip or delete`,
             icon: <SelectBoxIcon />,
             onSelect: onToggleSelecting,
           },
@@ -174,6 +201,7 @@ export function ItemActions({
           />
         }
       />
+      {skipping.dialog}
       {open === "poster" && <PosterDialog item={item} onClose={close} />}
       {open === "source" && kind && (
         <SourceDialog

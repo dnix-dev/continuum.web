@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { MarkButton } from "@/components/media/MarkButton";
-import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
+import {
+  BookmarkIcon,
+  ClockIcon,
+  DoneIcon,
+  SkipIcon,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { progressWords, watchedWhen } from "@/lib/entries";
 import { duration } from "@/lib/titleInfo";
@@ -21,6 +26,7 @@ export function MovieEntryCard({
   details,
   position,
   onToggle,
+  onUnskip,
   menu,
 }: {
   entry: Entry;
@@ -30,6 +36,7 @@ export function MovieEntryCard({
   /** Where you stopped, in minutes, while it is not finished. */
   position?: number;
   onToggle: () => void;
+  onUnskip: () => void;
   menu?: ReactNode;
 }) {
   const { done, Done } = progressWords("movie");
@@ -58,6 +65,8 @@ export function MovieEntryCard({
       >
         {entry.watched ? (
           <DoneIcon />
+        ) : entry.skipped ? (
+          <SkipIcon />
         ) : position ? (
           <BookmarkIcon />
         ) : (
@@ -88,6 +97,8 @@ export function MovieEntryCard({
               `${Done}, date not recorded`
             )}
           </p>
+        ) : entry.skipped ? (
+          <p>Skipped. Unskip it to mark it watched.</p>
         ) : position ? (
           <>
             <p className="flex justify-between gap-2 text-[12.5px]">
@@ -129,6 +140,18 @@ export function MovieEntryCard({
           )}
         >
           Unmark {done}
+        </button>
+      ) : entry.skipped ? (
+        <button
+          type="button"
+          aria-label={`Unskip: ${title}`}
+          onClick={onUnskip}
+          className={cn(
+            BUTTON,
+            "bg-surface text-primary ring-1 ring-border ring-inset hover:bg-raised",
+          )}
+        >
+          Unskip
         </button>
       ) : (
         <MarkButton

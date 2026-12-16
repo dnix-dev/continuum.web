@@ -121,8 +121,8 @@ function groupSteps(imported: boolean): DriveStep[] {
     target("group-menu", {
       title: "More",
       description: imported
-        ? "Select titles to remove, unlink the group from its creator so it stops following them, or delete it."
-        : "Show or hide rank numbers, select titles to remove, or delete the group on its own or with its titles.",
+        ? "Select titles to skip or remove, unlink the group from its creator so it stops following them, or delete it."
+        : "Show or hide rank numbers, select titles to skip or remove, or delete the group on its own or with its titles.",
       side: "bottom",
       align: "end",
     }),

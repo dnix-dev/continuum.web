@@ -129,6 +129,7 @@ function watchedState(value: unknown): WatchedState {
   return {
     id: id(data.id),
     watched: flag(data.watched),
+    skipped: optional(data.skipped, flag),
     watchedAt: optional(data.watchedAt, isoDate),
     position: optional(data.position, minutes),
     positionAt: optional(data.positionAt, isoDate),
@@ -311,6 +312,7 @@ export function parseOp(value: unknown): LibraryOp {
         year: clearable(data.year, year),
         newestFirst: optional(data.newestFirst, flag),
         suggestionDismissed: optional(data.suggestionDismissed, flag),
+        skipped: optional(data.skipped, flag),
       };
     case "removeItems":
       return { type: data.type, itemIds: itemIds() };

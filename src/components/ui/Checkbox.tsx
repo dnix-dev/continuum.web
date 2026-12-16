@@ -8,6 +8,7 @@ import { StatusMark } from "./StatusMark";
  */
 export function Checkbox({
   next,
+  skipped,
   className,
   markClassName,
   checked,
@@ -16,10 +17,18 @@ export function Checkbox({
   checked: boolean;
   /** Where you're up to: shows a bookmark until it is ticked. */
   next?: boolean;
+  /** Passed over: a skip mark, until it is unskipped. */
+  skipped?: boolean;
   /** Extra classes for the drawn icon, for a page that styles it its own way. */
   markClassName?: string;
 }) {
-  const status = checked ? "done" : next ? "progress" : "new";
+  const status = checked
+    ? "done"
+    : skipped
+      ? "skipped"
+      : next
+        ? "progress"
+        : "new";
 
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>

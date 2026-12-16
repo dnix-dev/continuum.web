@@ -20,7 +20,7 @@ import { GroupDescription } from "@/components/group/GroupDescription";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { typeLabel } from "@/lib/mediaTypes";
-import { statusOf } from "@/lib/status";
+import { isTitleFinished, titleStatus } from "@/lib/status";
 import { CoverStack } from "@/components/library/cover-stack";
 import { TitleMenu } from "@/components/media/TitleMenu";
 import {
@@ -181,8 +181,9 @@ export function GroupHeader({
     showView({ name: "library", group: "any" });
   };
 
-  const doneCount = members.filter(
-    (item) => statusOf(item.entries) === "done",
+  const doneCount = members.filter(isTitleFinished).length;
+  const skippedCount = members.filter(
+    (item) => titleStatus(item) === "skipped",
   ).length;
   // One badge for each kind of title in the group.
   const createdAndRanked = sharedKind === "recommendations" && rankedNow;
@@ -217,7 +218,7 @@ export function GroupHeader({
     `${members.length} ${members.length === 1 ? "title" : "titles"}`,
     // Below its own row on a narrow header, so the facts stay on one line.
     <span key="kinds">{kindBadges()}</span>,
-    `${doneCount} of ${members.length} done`,
+    `${doneCount} of ${members.length} done${skippedCount ? ` · ${skippedCount} skipped` : ""}`,
   ];
   const meta = (
     <>
@@ -428,9 +429,10 @@ export function GroupHeader({
               actions={[
                 {
                   icon: <SelectBoxIcon />,
-                  label: selecting
-                    ? "Stop selecting"
-                    : "Select titles to remove",
+                  label: selecting ? "Stop selecting" : "Select",
+                  tip: selecting
+                    ? undefined
+                    : "Pick titles to skip, remove or delete",
                   onSelect: onToggleSelecting,
                 },
                 {

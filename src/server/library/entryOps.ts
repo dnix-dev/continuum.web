@@ -55,6 +55,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
         const row = findRow(rows, state.id);
         const data = {
           watched: state.watched,
+          skipped: !state.watched && Boolean(state.skipped),
           watchedAt: state.watchedAt ? new Date(state.watchedAt) : null,
           // Finishing clears the stopping point; Undo sends it back.
           positionMinutes: state.watched ? null : state.position,
@@ -283,6 +284,7 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           note: entry.note,
           tag: entry.tag,
           watched: entry.watched,
+          skipped: !entry.watched && Boolean(entry.skipped),
           watchedAt: entry.watchedAt ? new Date(entry.watchedAt) : null,
           sortKey: await keyAt(tx, item.id, rows, Math.min(index, rows.length)),
         },

@@ -3,14 +3,17 @@
 import { Menu } from "@base-ui/react/menu";
 import {
   Fragment,
+  useImperativeHandle,
   useState,
   type ComponentProps,
+  type ReactElement,
   type ReactNode,
   type Ref,
 } from "react";
 import { cn } from "@/lib/cn";
 import { MoreIcon } from "./icons";
 import { IconButton } from "./IconButton";
+import { Tip } from "./tip";
 
 export interface MenuAction {
   label: string;
@@ -18,7 +21,7 @@ export interface MenuAction {
   icon?: ReactNode;
   /** Words shown beside the icon in an icon row, in place of the label alone. */
   short?: string;
-  /** A hover hint for its icon-row button, in place of the label. */
+  /** A hover hint for its menu item or icon-row button. */
   tip?: string;
   /** Replaces the default hover colour of the item. */
   className?: string;
@@ -30,12 +33,22 @@ export interface MenuAction {
   onSelect: () => void;
 }
 
+/** The item with its hover hint, when it has one. */
+const MaybeTip = ({
+  label,
+  children,
+}: {
+  label?: string;
+  children: ReactElement;
+}) => (label ? <Tip label={label}>{children}</Tip> : children);
+
 /** A ⋮ button with a menu. Keyboard and dismissal come from Base UI. */
 export function ActionMenu({
   label,
   info,
   actions,
   triggerRef,
+  openRef,
   keepFocus,
   hold,
   autoFocus,
@@ -58,6 +71,8 @@ export function ActionMenu({
   /** What opens the menu, in place of the ⋮ button. Its className is the button's. */
   trigger?: ReactNode;
   triggerRef?: Ref<HTMLButtonElement>;
+  /** Opens the menu from outside: a row held down. */
+  openRef?: Ref<() => void>;
   /** Return true when the chosen action moves focus somewhere itself. */
   keepFocus?: () => boolean;
   /** For a trigger that can also be held and dragged. */
@@ -70,6 +85,7 @@ export function ActionMenu({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  useImperativeHandle(openRef, () => () => setOpen(true), []);
 
   return (
     <Menu.Root
@@ -107,6 +123,8 @@ export function ActionMenu({
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={6} className="z-20">
           <Menu.Popup
+            // Opened by a hold, its words are not for selecting by touch.
+            data-hold-menu
             finalFocus={() => !keepFocus?.()}
             className={cn(
               "min-w-56 rounded-[16px] border border-border bg-raised p-1.5 shadow-lg transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:-translate-y-1 data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none",
@@ -154,19 +172,21 @@ export function ActionMenu({
                     {action.separatorBefore && (
                       <Menu.Separator className="mx-1 my-px h-px bg-border" />
                     )}
-                    <Menu.Item
-                      onClick={action.onSelect}
-                      className={cn(
-                        "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
-                        itemClassName,
-                        action.danger && "text-danger",
-                        // Last, so an item can take another red.
-                        action.className ?? "data-highlighted:bg-hover",
-                      )}
-                    >
-                      {action.icon}
-                      {action.label}
-                    </Menu.Item>
+                    <MaybeTip label={action.tip}>
+                      <Menu.Item
+                        onClick={action.onSelect}
+                        className={cn(
+                          "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-[12px] px-3.5 text-[14.5px] [&_svg]:size-4",
+                          itemClassName,
+                          action.danger && "text-danger",
+                          // Last, so an item can take another red.
+                          action.className ?? "data-highlighted:bg-hover",
+                        )}
+                      >
+                        {action.icon}
+                        {action.label}
+                      </Menu.Item>
+                    </MaybeTip>
                   </Fragment>
                 ),
               )}

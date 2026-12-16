@@ -5,9 +5,9 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { entryLabel, progressWords } from "@/lib/entries";
 import type { Entry, MediaItem } from "@/types/media";
 
-/** Marks one entry from the group screen, with Undo. */
+/** Marks one entry, or skips a title, from the group screen, with Undo. */
 export function useQuickMark() {
-  const { toggleWatched, restoreEntries } = useLibrary();
+  const { toggleWatched, restoreEntries, setTitleSkipped } = useLibrary();
   const [notice, setNotice] = useState<{
     title: string;
     description: ReactNode;
@@ -25,6 +25,20 @@ export function useQuickMark() {
       ),
       // Also puts back when progress was last made, so the card returns.
       revert: () => restoreEntries(item.id, [entry], item.progressAt),
+    });
+  };
+
+  const skipMany = (items: MediaItem[], skipped: boolean) => {
+    const reverts = items.map((item) => setTitleSkipped(item.id, skipped));
+    setNotice({
+      title: skipped ? "Skipped" : "Unskipped",
+      description:
+        items.length === 1 ? (
+          <BoldNames names={[items[0].title]} />
+        ) : (
+          `${items.length} titles`
+        ),
+      revert: () => reverts.toReversed().forEach((revert) => revert()),
     });
   };
 
@@ -51,5 +65,12 @@ export function useQuickMark() {
     [notice],
   );
 
-  return { notice, toast, mark, undo, dismiss: () => setNotice(undefined) };
+  return {
+    notice,
+    toast,
+    mark,
+    skipMany,
+    undo,
+    dismiss: () => setNotice(undefined),
+  };
 }

@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { progressWords } from "@/lib/entries";
+import { isFinished } from "@/lib/status";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 
@@ -26,7 +27,8 @@ export function MarkAllButton({
   className?: string;
   onMark: (entries: Entry[], watched: boolean) => void;
 }) {
-  const selection = useEntryEditing()?.selection;
+  const editing = useEntryEditing();
+  const selection = editing?.selection;
   if (!canMarkAll(entries)) return null;
   // While entries are picked to delete there is nothing to mark: a season's or
   // a range's button picks all of its entries, or lets them all go.
@@ -47,7 +49,11 @@ export function MarkAllButton({
     );
   }
 
-  const complete = entries.every((entry) => entry.watched);
+  // A skipped title is unskipped first.
+  if (editing?.titleSkipped) return null;
+  const complete = entries.every(isFinished);
+  // All skipped: there is nothing to mark or unmark.
+  if (complete && !entries.some((entry) => entry.watched)) return null;
   const { done } = progressWords(type);
   const label = `Mark all ${complete ? `un${done}` : done}`;
 

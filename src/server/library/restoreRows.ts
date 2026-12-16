@@ -13,6 +13,7 @@ function columns(row: BackupEntry) {
   return {
     watched: row.watched ?? false,
     watchedAt: dateOf(row.watchedAt),
+    skipped: row.skipped ?? false,
     hidden: row.hidden ?? false,
     keepSeparate: row.keepSeparate ?? false,
     title: row.title,
@@ -37,7 +38,13 @@ export type NewRow = ReturnType<typeof columns> & { catalogEntryId?: string };
 export type RowChange = Partial<
   Pick<
     UserEntry,
-    "watched" | "watchedAt" | "positionMinutes" | "positionAt" | "note" | "tag"
+    | "watched"
+    | "skipped"
+    | "watchedAt"
+    | "positionMinutes"
+    | "positionAt"
+    | "note"
+    | "tag"
   >
 >;
 
@@ -46,12 +53,16 @@ function fill(row: UserEntry, from: BackupEntry): RowChange {
   const change: RowChange = {};
   if (from.watched && !row.watched) {
     change.watched = true;
+    if (row.skipped) change.skipped = false;
     change.watchedAt = dateOf(from.watchedAt) ?? null;
     change.positionMinutes = null;
     change.positionAt = null;
   } else if (!row.watched && !row.positionMinutes && from.positionMinutes) {
     change.positionMinutes = from.positionMinutes;
     change.positionAt = dateOf(from.positionAt) ?? null;
+  }
+  if (from.skipped && !from.watched && !row.watched && !row.skipped) {
+    change.skipped = true;
   }
   if (!row.note && from.note) change.note = from.note;
   if (!row.tag && from.tag) change.tag = from.tag;
@@ -140,7 +151,7 @@ export function planRows(
       // The source no longer lists it: what was done is kept as their own.
       const row = takeOwn((r) => samePlace(r, from));
       if (row) change(row, from);
-      else if (from.watched || from.note) {
+      else if (from.watched || from.skipped || from.note) {
         create.push({ ...columns(from), hidden: false });
       }
       continue;

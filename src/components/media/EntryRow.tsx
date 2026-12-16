@@ -10,6 +10,7 @@ import {
   DoneIcon,
   FilmIcon,
   FlagIcon,
+  SkipIcon,
   TrashIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -23,7 +24,7 @@ import {
   isMovieType,
   canStop,
 } from "@/lib/entries";
-import { entryStatusOf } from "@/lib/status";
+import { entryStatusOf, isFinished, type EntryStatus } from "@/lib/status";
 import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
@@ -48,11 +49,7 @@ import { useLongPress } from "./useLongPress";
 
 /** A list row's status while picking: the icon in a hover-coloured disc, like an empty select circle. */
 /** The status as an icon alone, for a row while it is being picked. */
-export function ListStatus({
-  status,
-}: {
-  status: "done" | "progress" | "new";
-}) {
+export function ListStatus({ status }: { status: EntryStatus }) {
   return (
     <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-hover text-secondary">
       <StatusMark
@@ -110,10 +107,13 @@ export function EntryRow({
   const movie = type === "movie";
   // A movie's page is one film, so it isn't shown as the place you are up to.
   const showNext = isNext && type !== "movie";
-  const next = showNext && !entry.watched;
+  const next = showNext && !isFinished(entry);
+  // Skipped, on its own or with its title: nothing to mark until unskipped.
+  const locked =
+    !entry.watched && Boolean(entry.skipped || editing?.titleSkipped);
   // A collection's films are cards; a movie's page keeps its plain row.
   const card = type === "collection";
-  const stoppable = canStop(type) && !entry.watched;
+  const stoppable = canStop(type) && !isFinished(entry) && !locked;
   const position = stoppable ? entry.position : undefined;
   const open = (panel: "rename" | "position" | "note" | "tag") => {
     renaming.current = true;
@@ -149,6 +149,15 @@ export function EntryRow({
   // The movie page's own short menu; every other entry has the grouped one.
   const actions: MenuAction[] = editing
     ? [
+        ...(entry.skipped
+          ? [
+              {
+                label: "Unskip",
+                icon: <SkipIcon />,
+                onSelect: () => editing.skip(entry, false),
+              },
+            ]
+          : []),
         ...(stoppable
           ? [
               {
@@ -234,6 +243,8 @@ export function EntryRow({
     );
   }
 
+  const status = locked ? "skipped" : entryStatusOf(entry);
+
   // While entries are picked to delete, the check is the pick instead.
   const selection = editing?.selection;
   const picked = selection?.picked.includes(entry.id) ?? false;
@@ -241,6 +252,7 @@ export function EntryRow({
     <Checkbox
       checked={selection ? picked : entry.watched}
       next={showNext}
+      skipped={locked}
       // Round status icons: filled when done, outlined otherwise.
       markClassName={
         entry.watched
@@ -319,7 +331,9 @@ export function EntryRow({
       label={`Options: ${title}`}
       infoIcon={<ClockIcon />}
       // The movie's card already says it isn't started.
-      info={!entry.watched && !position ? undefined : finishedInfo(type, entry)}
+      info={
+        !isFinished(entry) && !position ? undefined : finishedInfo(type, entry)
+      }
       actions={actions}
       triggerRef={menuButton}
       autoFocus={editor === "closed"}
@@ -341,11 +355,17 @@ export function EntryRow({
       watched={entry.watched}
       watchedOn={entry.watched ? watchedOn : undefined}
       state={
-        entry.watched || entry.position
+        isFinished(entry) || entry.position
           ? finishedInfo(type, entry)
           : `Not ${progressWords(type).done} yet`
       }
       onStop={stoppable ? () => open("position") : undefined}
+      skipped={entry.skipped}
+      onSkip={
+        !entry.watched && !editing.titleSkipped
+          ? () => editing.skip(entry, !entry.skipped)
+          : undefined
+      }
       noteLabel={entry.note ? "Edit note" : "Add note"}
       onNote={card ? () => open("note") : undefined}
       tagLabel={entry.tag ? "Edit tag" : "Set tag"}
@@ -431,9 +451,8 @@ export function EntryRow({
     />
   );
 
-  const status = entryStatusOf(entry);
   // Hovering the toggle shows what a tap would make it, but not from the menu.
-  const preview = !entry.watched && status !== "done";
+  const preview = !entry.watched && !locked;
 
   // In a collection the poster is the toggle, in place of the checkbox.
   const toggleLabel = `${progressWords(type).Done}: ${title}`;
@@ -455,6 +474,7 @@ export function EntryRow({
             .join(" · ")}
           position={position}
           onToggle={onToggle}
+          onUnskip={() => editing?.skip(entry, false)}
           menu={movieMenu}
         />
         {dialog}
@@ -517,7 +537,13 @@ export function EntryRow({
               selection ? (
                 <span className="flex items-center gap-1 self-center">
                   <ListStatus
-                    status={entry.watched ? "done" : next ? "progress" : "new"}
+                    status={
+                      entry.watched || locked
+                        ? status
+                        : next
+                          ? "progress"
+                          : "new"
+                    }
                   />
                   {trash}
                 </span>
@@ -590,7 +616,7 @@ export function EntryRow({
         >
           {selection ? (
             <SelectMark checked={picked} />
-          ) : entry.watched ? (
+          ) : entry.watched || locked ? (
             checkbox
           ) : (
             // Over the row, the Done a tap would make fades in on the mark.
@@ -611,7 +637,9 @@ export function EntryRow({
         {/* While picking, the status, then the trash at the far right. */}
         {selection && (
           <ListStatus
-            status={entry.watched ? "done" : next ? "progress" : "new"}
+            status={
+              entry.watched || locked ? status : next ? "progress" : "new"
+            }
           />
         )}
         {trash}

@@ -2,6 +2,7 @@ import {
   BookmarkIcon,
   ClockIcon,
   DoneIcon,
+  SkipIcon,
 } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
@@ -14,15 +15,21 @@ import {
 } from "@/lib/entries";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { typeLabel } from "@/lib/mediaTypes";
-import { STATUS_LABEL, statusOf, type Status } from "@/lib/status";
+import {
+  titleCounts,
+  ENTRY_STATUS_LABEL,
+  titleStatus,
+  type EntryStatus,
+} from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 
 /** What the list row and the grid card both say about a title, worked out once. */
 export function titleFacts(item: MediaItem) {
-  const status = statusOf(item.entries);
+  const status = titleStatus(item);
   const film = item.type === "movie";
   const total = item.entries.length;
-  const watched = item.entries.filter((entry) => entry.watched).length;
+  // Skipped films count towards the total done.
+  const watched = titleCounts(item).finished;
   const words = progressWords(item.type);
   const next = getContinueFrom(item);
   const last = getLastWatched(item);
@@ -37,8 +44,7 @@ export function titleFacts(item: MediaItem) {
         : item.addedAt
           ? formatWhen(item.addedAt)
           : undefined;
-    if (when)
-      line = { label: status === "done" ? "Watched" : "Added", value: when };
+    if (when) line = { label: seen ? "Watched" : "Added", value: when };
   } else {
     // A collection says what was last watched, or with what to begin; the
     // rest, what comes next.
@@ -96,13 +102,14 @@ export function dateOnly(time: number | string) {
 
 export type TitleFacts = ReturnType<typeof titleFacts>;
 
-const PILL: Record<Status, { icon: React.ReactNode; style: string }> = {
+const PILL: Record<EntryStatus, { icon: React.ReactNode; style: string }> = {
   done: { icon: <DoneIcon />, style: "bg-accent text-on-accent" },
   progress: {
     icon: <BookmarkIcon />,
     style: "bg-surface text-accent-hover ring-1 ring-accent/25 ring-inset",
   },
   new: { icon: <ClockIcon />, style: "bg-hover text-secondary" },
+  skipped: { icon: <SkipIcon />, style: "bg-hover text-muted" },
 };
 
 /** Where a title stands, in words and an icon. The same in the list and the grid. */
@@ -111,14 +118,14 @@ export function GroupStatusPill({
   onPoster = false,
   neutral = false,
 }: {
-  status: Status;
+  status: EntryStatus;
   /** Grey in place of the accent, while titles are picked to be deleted. */
   neutral?: boolean;
   /** On a grid poster: a solid white pill with a soft shadow. */
   onPoster?: boolean;
 }) {
   const { icon, style } = PILL[status];
-  const grey = neutral && status !== "new";
+  const grey = neutral && status !== "new" && status !== "skipped";
   return (
     <span
       className={cn(
@@ -137,7 +144,7 @@ export function GroupStatusPill({
       )}
     >
       <span aria-hidden="true">{icon}</span>
-      {STATUS_LABEL[status]}
+      {ENTRY_STATUS_LABEL[status]}
     </span>
   );
 }

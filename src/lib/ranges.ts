@@ -1,3 +1,4 @@
+import { finishedCount } from "@/lib/status";
 import type { Entry } from "@/types/media";
 
 export const RANGE_SIZE = 100;
@@ -9,5 +10,5 @@ export function toRanges(entries: Entry[]) {
   );
 }
 
-export const watchedCount = (entries: Entry[]) =>
-  `${entries.filter((entry) => entry.watched).length}/${entries.length}`;
+export const watchedCount = (entries: Entry[], titleSkipped = false) =>
+  `${titleSkipped ? entries.length : finishedCount(entries)}/${entries.length}`;

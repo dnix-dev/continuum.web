@@ -1,13 +1,19 @@
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, type Status } from "@/lib/status";
-import { BookmarkIcon, ClockIcon, DoneIcon } from "./icons";
+import { ENTRY_STATUS_LABEL, type EntryStatus } from "@/lib/status";
+import { BookmarkIcon, ClockIcon, DoneIcon, SkipIcon } from "./icons";
 
-const ICONS = { done: DoneIcon, progress: BookmarkIcon, new: ClockIcon };
+const ICONS = {
+  done: DoneIcon,
+  progress: BookmarkIcon,
+  new: ClockIcon,
+  skipped: SkipIcon,
+};
 
-const COLORS: Record<Status, string> = {
+const COLORS: Record<EntryStatus, string> = {
   done: "bg-accent text-on-accent",
   progress: "bg-accent-soft text-primary",
   new: "bg-hover text-secondary",
+  skipped: "bg-hover text-muted",
 };
 
 /**
@@ -24,7 +30,7 @@ export function StatusMark({
   expand = false,
   className,
 }: {
-  status: Status;
+  status: EntryStatus;
   size?: "sm" | "md";
   expand?: boolean;
   className?: string;
@@ -50,7 +56,7 @@ export function StatusMark({
       {expand && (
         // Zero wide until hovered; the pill then grows to fit the word.
         <span className="max-w-0 overflow-hidden text-caption font-medium whitespace-nowrap opacity-0 transition-[max-width,opacity,padding] duration-(--dur-base) ease-(--ease) [@media(hover:hover)]:group-hover/mark:max-w-28 [@media(hover:hover)]:group-hover/mark:pr-3 [@media(hover:hover)]:group-hover/mark:opacity-100">
-          {STATUS_LABEL[status]}
+          {ENTRY_STATUS_LABEL[status]}
         </span>
       )}
     </span>

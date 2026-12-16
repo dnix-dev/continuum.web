@@ -32,6 +32,8 @@ import { listHeading, rowTitle } from "@/lib/entries";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { entryNoun } from "@/lib/customMedia";
+import { skipSummary } from "@/lib/skipSummary";
+import { isFinished } from "@/lib/status";
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { TitleTour } from "@/components/tour/TitleTour";
 import type { TitleKind } from "@/components/tour/startTour";
@@ -199,6 +201,16 @@ function MediaDetails({ item }: { item: MediaItem }) {
       picked: rangePick(order, selecting.picked, entryId),
     });
   };
+  // Of the picked entries: which can be skipped, and which are already.
+  const picks = item.entries.filter((entry) =>
+    selecting?.picked.includes(entry.id),
+  );
+  const toUnskip = picks.filter((entry) => entry.skipped);
+  const toSkip = picks.filter((entry) => !isFinished(entry));
+  const skipPicked = (skipped: boolean) => {
+    marking.skip(skipped ? toSkip : toUnskip, skipped);
+    setPicking(null);
+  };
   const deletePicked = () => {
     if (!selecting) return;
     const ids = selecting.picked;
@@ -211,8 +223,10 @@ function MediaDetails({ item }: { item: MediaItem }) {
     });
   };
   // The season you're up to, or the latest when everything is done.
+  // A skipped title still opens where you had got to.
   const openSeason =
-    next?.season ?? Math.max(1, ...item.entries.map((e) => e.season ?? 1));
+    getContinueFrom({ ...item, skipped: undefined })?.season ??
+    Math.max(1, ...item.entries.map((e) => e.season ?? 1));
   const editing = {
     itemId: item.id,
     sourced: Boolean(item.sourceId),
@@ -222,6 +236,9 @@ function MediaDetails({ item }: { item: MediaItem }) {
       show({ variant: "success", title: "Renamed" });
     },
     remove: setRemoving,
+    skip: (entry: Entry, skipped: boolean) => marking.skip([entry], skipped),
+    titleSkipped: Boolean(item.skipped),
+    unskipTitle: () => marking.skipTitle(false),
     move: (entryId: string, targetId: string) => {
       moveEntry(item.id, entryId, targetId);
       show({ variant: "success", title: "Moved" });
@@ -285,6 +302,16 @@ function MediaDetails({ item }: { item: MediaItem }) {
             }),
           cancel: () => setPicking(null),
           remove: deletePicked,
+          // A skipped title is unskipped as a whole first.
+          skip:
+            item.type !== "movie" && !item.skipped
+              ? {
+                  toSkip: toSkip.length,
+                  toUnskip: toUnskip.length,
+                  summary: skipSummary(item.type, item.entries, toSkip),
+                  run: skipPicked,
+                }
+              : undefined,
         }
       : undefined,
   };
@@ -297,6 +324,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
         <ItemActions
           item={item}
           canSelect={canSelect}
+          onSkip={marking.skipTitle}
           onToggleSelecting={() =>
             setPicking(selecting ? null : { itemId: item.id, picked: [] })
           }

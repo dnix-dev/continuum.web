@@ -9,6 +9,7 @@ export interface BackupEntry {
   from?: { externalId?: string; season?: number; number?: number };
   watched?: boolean;
   watchedAt?: string;
+  skipped?: boolean;
   hidden?: boolean;
   keepSeparate?: boolean;
   title?: string;
@@ -45,6 +46,7 @@ export interface BackupTitle {
   rating?: number;
   newestFirst?: boolean;
   suggestionDismissed?: boolean;
+  skipped?: boolean;
   sourceKey?: string;
   sourceName?: string;
   sourceUrl?: string;

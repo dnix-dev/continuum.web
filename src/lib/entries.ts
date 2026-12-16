@@ -1,4 +1,5 @@
 import { typeInfo } from "@/lib/mediaTypes";
+import { isFinished } from "@/lib/status";
 import { duration } from "@/lib/titleInfo";
 import type { Entry, MediaItem, MediaType } from "@/types/media";
 
@@ -144,7 +145,7 @@ const newest = (times: number[]) => Math.max(0, ...times);
 /** The unwatched entry whose stopping time was set last, if any has one. */
 const lastStopped = ({ entries }: MediaItem) =>
   entries
-    .filter((entry) => !entry.watched && entry.position)
+    .filter((entry) => !isFinished(entry) && entry.position)
     .sort((a, b) => timeOf(b.positionAt) - timeOf(a.positionAt))[0];
 
 /** In a list the entry is named; a single one is already named above. */
@@ -266,6 +267,7 @@ export function titleLastInfo(item: MediaItem) {
 /** When an entry was finished, in the reader's own time zone. */
 export function finishedInfo(type: MediaType, entry: Entry) {
   const { done, Done } = progressWords(type);
+  if (entry.skipped) return "Skipped";
   if (!entry.watched) {
     if (!entry.position) return `Not ${done} yet`;
     // Times saved before this was kept have no date.
