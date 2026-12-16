@@ -50,12 +50,15 @@ export function Tip({
           sideOffset={8}
           collisionPadding={8}
           className="z-60"
+          // A click on the hint is not a click on what it belongs to, though
+          // React would pass it up from the portal as one.
+          onClick={(event) => event.stopPropagation()}
         >
           <Tooltip.Popup
             className={cn(
               "pointer-events-none rounded-[9px] bg-primary px-[11px] py-[7px] text-[0.75rem] font-semibold text-bg shadow-md transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
-              oneLine &&
-                "max-w-[min(18rem,calc(100vw-2rem))] truncate whitespace-nowrap",
+              "max-w-[min(18rem,calc(100vw-2rem))] [overflow-wrap:anywhere]",
+              oneLine && "truncate whitespace-nowrap",
             )}
           >
             {detail ? (

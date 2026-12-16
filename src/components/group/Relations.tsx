@@ -8,7 +8,7 @@ import {
   LayersIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import type { Relation } from "@/lib/collectionCheck";
+import { withYear, type Relation } from "@/lib/collectionCheck";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
 
@@ -231,10 +231,16 @@ export function RowRelation({
 export function CardRelation({
   relation,
   onOpen,
+  quiet = false,
 }: {
   relation: Relation;
   /** A click on the "Also in" pill opens the title, as the rest of the card does. */
   onOpen: () => void;
+  /**
+   * The card says it in its own hint: the "Also in" pill then has none, and sits
+   * under the card's click layer, so hovering it is hovering the card.
+   */
+  quiet?: boolean;
 }) {
   const popover = usePopover();
 
@@ -242,10 +248,11 @@ export function CardRelation({
     return (
       // Above the card's click layer, so the full name shows on hover.
       <p
-        title={relation.names}
+        title={quiet ? undefined : relation.names}
         onClick={onOpen}
         className={cn(
-          "relative z-10 mt-2 flex cursor-pointer items-start gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] leading-[1.3] font-semibold text-primary",
+          !quiet && "relative z-10 cursor-pointer",
+          "mt-2 flex items-start gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] leading-[1.3] font-semibold text-primary",
           NEUTRAL,
         )}
       >
@@ -281,5 +288,54 @@ export function CardRelation({
         />
       )}
     </div>
+  );
+}
+
+/** What a title's hint says about its tie to another. */
+export const relationHint = (relation?: Relation) =>
+  relation &&
+  (relation.kind === "also"
+    ? `This title already exists in ${relation.names}`
+    : `This collection already has ${relation.titles.map(withYear).join(", ")}`);
+
+/**
+ * The same pill inside a picker's choice, which is one button itself: nothing
+ * of its own to press, and only spans.
+ */
+export function PickRelation({
+  relation,
+  grid,
+}: {
+  relation: Relation;
+  grid: boolean;
+}) {
+  const also = relation.kind === "also";
+  return (
+    <span
+      className={cn(
+        "mt-1 flex min-w-0 gap-1.5 self-start text-[12px] text-secondary",
+        grid
+          ? "items-start rounded-[10px] px-2.5 py-1.5 leading-[1.3]"
+          : "h-[22px] w-fit max-w-full items-center rounded-full px-2.5",
+        NEUTRAL,
+      )}
+    >
+      <span aria-hidden="true" className={cn(ICON, grid && "mt-px")}>
+        {also ? <CornerArrowIcon /> : <LayersIcon />}
+      </span>
+      <span
+        className={cn(
+          "min-w-0 [overflow-wrap:anywhere]",
+          grid ? "line-clamp-2" : "truncate",
+        )}
+      >
+        <span className="font-medium text-muted">
+          {also ? "Also in" : "Includes"}{" "}
+        </span>
+        <span className="font-semibold text-primary">
+          {also ? relation.names : relation.titles.map(withYear).join(", ")}
+        </span>
+      </span>
+    </span>
   );
 }

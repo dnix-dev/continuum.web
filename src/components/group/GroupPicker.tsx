@@ -5,6 +5,9 @@ import { CoverStack } from "@/components/library/cover-stack";
 import { Poster } from "@/components/media/Poster";
 import { CheckIcon, FilterIcon, SearchIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
+import { Tip } from "@/components/ui/tip";
+import { PickRelation, relationHint } from "@/components/group/Relations";
+import type { Relation } from "@/lib/collectionCheck";
 import { ViewToggle } from "@/components/ui/view-toggle";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -24,8 +27,8 @@ export interface PickerRow {
   inGroup: boolean;
   /** The kind of title; given, the picker can filter by it. */
   type?: MediaType;
-  /** Something to know before picking it, such as a film already listed. */
-  warning?: string;
+  /** A film it shares with another title, to know before picking it. */
+  relation?: Relation;
 }
 
 /** The small line under a title's name: its type, year or count. */
@@ -55,6 +58,7 @@ export function GroupPicker({
   steady = false,
   toggle = true,
   focusSearch = true,
+  hints = false,
 }: {
   rows: PickerRow[];
   query?: string;
@@ -80,6 +84,8 @@ export function GroupPicker({
   toggle?: boolean;
   /** Puts the cursor in the search field; off where another field comes first. */
   focusSearch?: boolean;
+  /** Hovering a choice says its full name, and what it shares. */
+  hints?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
   // Filter by kind (movie, anime…) when the rows are of more than one.
@@ -203,7 +209,7 @@ export function GroupPicker({
           )}
         >
           {rows.map((row) => {
-            const { id, title, meta, posterUrl, covers, inGroup, warning } =
+            const { id, title, meta, posterUrl, covers, inGroup, relation } =
               row;
             const selected = isChosen(id);
             const mark = (
@@ -254,7 +260,7 @@ export function GroupPicker({
                 }
               />
             );
-            return (
+            const choice = (
               <button
                 key={id}
                 type="button"
@@ -294,7 +300,7 @@ export function GroupPicker({
                 )}
                 <span className="min-w-0 flex-1">
                   <span
-                    title={title}
+                    title={hints ? undefined : title}
                     className={cn(
                       "block font-semibold text-primary",
                       grid
@@ -312,19 +318,17 @@ export function GroupPicker({
                   >
                     <Marquee>{meta}</Marquee>
                   </span>
-                  {warning && (
-                    <span
-                      className={cn(
-                        "block min-w-0 font-semibold text-(--warn-text)",
-                        grid ? "text-xs" : "text-[12px]",
-                      )}
-                    >
-                      <Marquee>{warning}</Marquee>
-                    </span>
-                  )}
+                  {relation && <PickRelation relation={relation} grid={grid} />}
                 </span>
                 {inGroup ? tag : mark}
               </button>
+            );
+            return hints ? (
+              <Tip key={id} label={title} detail={relationHint(relation)}>
+                {choice}
+              </Tip>
+            ) : (
+              choice
             );
           })}
         </div>

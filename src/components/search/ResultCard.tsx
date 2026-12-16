@@ -140,6 +140,10 @@ function Words({ long, short }: { long: string; short?: string }) {
   );
 }
 
+/** Under a result's name in its hint, when a collection already has it. */
+const existsIn = (alsoIn?: string) =>
+  alsoIn && `This title already exists in ${alsoIn}`;
+
 /** A result as one compact row, for the list layout. */
 export function ResultRow({
   result,
@@ -217,38 +221,42 @@ export function ResultRow({
       )}
     >
       <div className="flex items-center gap-3">
-        <Poster
-          id={result.id}
-          title={result.title}
-          src={result.posterUrl}
-          className="aspect-2/3 w-12 shrink-0 rounded-md sm:w-14"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="min-w-0 text-[0.875rem] leading-snug font-semibold">
-            <Marquee>{result.title}</Marquee>
-          </h2>
-          <p className="min-w-0 text-caption text-secondary">
-            <Marquee>
-              {label ?? typeLabel(result.type)}
-              {result.year && ` · ${result.year}`}
-              {runtime && ` · ${duration(runtime)}`}
-              {result.rating && ` · ★ ${result.rating.toFixed(1)}`}
-            </Marquee>
-          </p>
-          {result.genres && result.genres.length > 0 && (
-            <p className="min-w-0 text-caption text-muted">
-              <Marquee>{result.genres.join(", ")}</Marquee>
-            </p>
-          )}
-          {alsoIn && (
-            <div className="-mt-1.5">
-              <RowRelation
-                relation={{ kind: "also", names: alsoIn }}
-                tinted={false}
-              />
+        <Tip label={result.title} detail={existsIn(alsoIn)}>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Poster
+              id={result.id}
+              title={result.title}
+              src={result.posterUrl}
+              className="aspect-2/3 w-12 shrink-0 rounded-md sm:w-14"
+            />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <h2 className="line-clamp-2 min-w-0 text-[0.875rem] leading-snug font-semibold [overflow-wrap:anywhere]">
+                {result.title}
+              </h2>
+              <p className="min-w-0 text-caption text-secondary">
+                <Marquee>
+                  {label ?? typeLabel(result.type)}
+                  {result.year && ` · ${result.year}`}
+                  {runtime && ` · ${duration(runtime)}`}
+                  {result.rating && ` · ★ ${result.rating.toFixed(1)}`}
+                </Marquee>
+              </p>
+              {result.genres && result.genres.length > 0 && (
+                <p className="min-w-0 text-caption text-muted">
+                  <Marquee>{result.genres.join(", ")}</Marquee>
+                </p>
+              )}
+              {alsoIn && (
+                <div className="-mt-1.5">
+                  <RowRelation
+                    relation={{ kind: "also", names: alsoIn }}
+                    tinted={false}
+                  />
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </div>
+        </Tip>
         <span
           ref={actionBox}
           // Asking: gone from 720px up, where the form takes its place; kept
@@ -447,15 +455,19 @@ export function ResultCard({
         className={cn("mt-2.5 flex min-w-0 flex-col", asking && "invisible")}
       >
         <h2 className="text-[0.84375rem] leading-[1.3] font-semibold">
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={`Details: ${result.title}`}
-            // Its `after` layer covers the tile; the Add button sits above it.
-            className="block w-full cursor-pointer rounded-sm text-left outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-          >
-            <Marquee>{result.title}</Marquee>
-          </button>
+          <Tip label={result.title} detail={existsIn(alsoIn)}>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`Details: ${result.title}`}
+              // Its `after` layer covers the tile; the Add button sits above it.
+              className="block w-full cursor-pointer rounded-sm text-left outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+            >
+              <span className="line-clamp-2 [overflow-wrap:anywhere]">
+                {result.title}
+              </span>
+            </button>
+          </Tip>
         </h2>
         {meta && (
           <p className="mt-[3px] min-w-0 text-[0.75rem] text-secondary">
@@ -466,6 +478,7 @@ export function ResultCard({
           <CardRelation
             relation={{ kind: "also", names: alsoIn }}
             onOpen={() => setInfo(true)}
+            quiet
           />
         )}
       </div>
