@@ -21,6 +21,7 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { typeLabel } from "@/lib/mediaTypes";
 import { isTitleFinished, titleStatus } from "@/lib/status";
+import { inGroupOrder } from "@/lib/group";
 import { CoverStack } from "@/components/library/cover-stack";
 import { TitleMenu } from "@/components/media/TitleMenu";
 import {
@@ -263,7 +264,8 @@ export function GroupHeader({
         )}
       >
         <CoverStack
-          items={members}
+          // In the group's own order, so its first title is the front cover.
+          items={inGroupOrder(members, orders[id]?.order)}
           edgeClassName={
             copied
               ? "@max-[513.98px]:pl-0 @min-[514px]:pl-1"
@@ -312,7 +314,10 @@ export function GroupHeader({
           </p>
           <EditableTitle
             name={name}
-            subject={{ kind: "group", items: members }}
+            subject={{
+              kind: "group",
+              items: inGroupOrder(members, orders[id]?.order),
+            }}
             label={`Rename ${name} group`}
             onSave={rename}
             className={

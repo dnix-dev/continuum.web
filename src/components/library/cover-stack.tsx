@@ -6,8 +6,8 @@ import type { MediaItem } from "@/types/media";
 type Cover = Pick<MediaItem, "id" | "title" | "posterUrl">;
 
 /**
- * Up to five covers of a group's titles, each one after the first tilted and
- * overlapping the one before. `className` sets the size of each cover and how
+ * Up to five covers of a group's titles, each tilted one overlapping the one to
+ * its left, so the first title is in front at the right. `className` sets the size of each cover and how
  * far the next one overlaps.
  */
 export function CoverStack({
@@ -22,18 +22,22 @@ export function CoverStack({
 }) {
   return (
     <div aria-hidden="true" className={cn("flex shrink-0", edgeClassName)}>
-      {items.slice(0, 5).map((item) => (
-        <Poster
-          key={item.id}
-          id={item.id}
-          title={item.title}
-          src={item.posterUrl}
-          className={cn(
-            "border-2 border-bg text-xs shadow-md [&:not(:first-child)]:rotate-4",
-            className,
-          )}
-        />
-      ))}
+      {/* Drawn last to first: the last drawn is on top, at the right. */}
+      {items
+        .slice(0, 5)
+        .toReversed()
+        .map((item) => (
+          <Poster
+            key={item.id}
+            id={item.id}
+            title={item.title}
+            src={item.posterUrl}
+            className={cn(
+              "border-2 border-bg text-xs shadow-md [&:not(:first-child)]:rotate-4",
+              className,
+            )}
+          />
+        ))}
     </div>
   );
 }

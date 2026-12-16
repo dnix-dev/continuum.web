@@ -1,5 +1,6 @@
 "use client";
 
+import { inGroupOrder } from "@/lib/group";
 import { inGroup } from "@/lib/membership";
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { CloseIcon } from "@/components/ui/icons";
@@ -38,7 +39,7 @@ export function GroupPicker({
   /** Where focus goes once the dialog closes. */
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
-  const { library, groups, addToGroup, createGroup } = useLibrary();
+  const { library, groups, orders, addToGroup, createGroup } = useLibrary();
   const [layout, setLayout] = useLayoutChoice("picker");
   const [chosen, setChosen] = useState<string[]>([]);
   // Naming a new group: left empty for the person to name, with examples shown.
@@ -55,7 +56,10 @@ export function GroupPicker({
     .map(([id, name]) => ({
       id,
       name,
-      members: library.filter((other) => inGroup(other, id)),
+      members: inGroupOrder(
+        library.filter((other) => inGroup(other, id)),
+        orders[id]?.order,
+      ),
     }))
     .filter((group) => group.members.length > 0)
     .sort((a, b) => a.name.localeCompare(b.name))

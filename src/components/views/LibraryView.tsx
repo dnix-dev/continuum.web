@@ -43,6 +43,7 @@ import {
 import { Select } from "@/components/ui/Select";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { inGroupOrder } from "@/lib/group";
 import {
   filterLibrary,
   groupsIn,
@@ -79,7 +80,7 @@ export function LibraryView({
   /** Starts sorted by when titles were added or last updated. */
   sort?: "added" | "updated";
 }) {
-  const { library, groups } = useLibrary();
+  const { library, groups, orders } = useLibrary();
   const { showView } = useView();
   const [layout] = useLayoutChoice("library");
   const [filter, setFilter] = useState<LibraryFilter>({
@@ -132,7 +133,11 @@ export function LibraryView({
               {
                 id,
                 name: groups[id],
-                items: library.filter((item) => inGroup(item, id)),
+                // In the group's own order, so its first title is the front cover.
+                items: inGroupOrder(
+                  library.filter((item) => inGroup(item, id)),
+                  orders[id]?.order,
+                ),
               },
             ]
           : [],
@@ -582,7 +587,10 @@ export function LibraryView({
       {groups[filter.group] && (
         <GroupBanner
           name={groups[filter.group]}
-          items={library.filter((item) => inGroup(item, filter.group))}
+          items={inGroupOrder(
+            library.filter((item) => inGroup(item, filter.group)),
+            orders[filter.group]?.order,
+          )}
           onOpen={() => showView({ name: "group", id: filter.group })}
         />
       )}

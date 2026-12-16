@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
+import { inGroupOrder } from "@/lib/group";
 import { cn } from "@/lib/cn";
 import { groupsOf, inGroup } from "@/lib/membership";
 import {
@@ -80,7 +81,7 @@ export function MediaHeader({
   const note = lastChangedInfo(item, true);
   const fullNote = lastChangedInfo(item);
   const lead = lastChangedLabel(item);
-  const { groups, library, renameTitle, updateDetails } = useLibrary();
+  const { groups, library, orders, renameTitle, updateDetails } = useLibrary();
   const { show } = useToast();
   const [enlarged, setEnlarged] = useState(false);
   // Renamed where the title stands. A name another title of its type has is
@@ -127,7 +128,10 @@ export function MediaHeader({
       title={item.title}
       groups={memberGroups.map((group) => ({
         ...group,
-        items: library.filter((other) => inGroup(other, group.id)),
+        items: inGroupOrder(
+          library.filter((other) => inGroup(other, group.id)),
+          orders[group.id]?.order,
+        ),
       }))}
       onOpen={(id) => showView({ name: "group", id })}
       onLeave={onRemoveFromGroup}
