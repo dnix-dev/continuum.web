@@ -125,10 +125,10 @@ export function DescriptionEditor({
   const [said, setSaid] = useState("");
   // The request for the person's own AI: copied, or shown to copy by hand.
   const [request, setRequest] = useState<"copied" | "failed" | "opened">();
-  // The "Copied" note leaves on its own after a minute.
+  // The "Copied" note leaves on its own after five seconds.
   useEffect(() => {
     if (request !== "copied") return;
-    const timer = window.setTimeout(() => setRequest(undefined), 60_000);
+    const timer = window.setTimeout(() => setRequest(undefined), 5_000);
     return () => window.clearTimeout(timer);
   }, [request]);
   const copyRequest = async () => {
@@ -277,7 +277,7 @@ export function DescriptionEditor({
             const { value } = event.currentTarget;
             event.currentTarget.setSelectionRange(value.length, value.length);
           }}
-          className="block min-h-[112px] w-full resize-none rounded-[14px] bg-surface px-4 py-3.5 text-[15px] leading-[1.6] text-primary shadow-[inset_0_0_0_1px_var(--field-border)] outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)] @max-[520px]:min-h-[132px] @max-[520px]:text-[16px]"
+          className="block min-h-[112px] w-full resize-none rounded-[14px] bg-surface px-4 py-3.5 text-[15px] leading-[1.6] text-primary shadow-[inset_0_0_0_1px_var(--field-border)] outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)] max-[570.98px]:placeholder:text-[13px] @max-[520px]:min-h-[132px] @max-[520px]:text-[16px]"
         />
 
         {suggested && suggested.text === draft && (
