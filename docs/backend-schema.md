@@ -24,6 +24,8 @@ User ──< Group, CustomType
 - **Catalog** is what a source says exists. Users never edit it.
 - **LibraryItem** is "this user tracks this title", with their notes, tag, group and any renamed details.
 - **UserEntry** exists only where the user did something: ticked, renamed, moved, deleted or added an entry. No row means unwatched and unchanged.
+- An entry (film, episode or chapter) can be **skipped** (`UserEntry.skipped`): it counts as finished in progress and status, but never as watched, so it has no date and stays out of history. A row is never both watched and skipped.
+- A whole title can be skipped too (`LibraryItem.skipped`), keeping its progress. Nothing in it can be marked until it is unskipped. It shows as done if any of it was watched, and as skipped if none was. A movie uses the flag on its entry instead, so copies follow.
 - A title added with **Add your own** has no catalog record. All its entries are UserEntry rows.
 
 ## Schema sketch
@@ -103,6 +105,7 @@ model LibraryItem {
   rating              Int?
   newestFirst         Boolean   @default(false)
   suggestionDismissed Boolean   @default(false)
+  skipped             Boolean   @default(false) // the whole title is passed over
   chapterLimit        Int?      // a chapter total set below the source's
   chapterLimitOf      Int?      // the source's total at that time
   progressAt          DateTime?
@@ -127,6 +130,7 @@ model UserEntry {
   watched        Boolean   @default(false)
   watchedAt      DateTime? // empty for bulk marking
   hidden         Boolean   @default(false) // the user deleted a catalog entry
+  skipped        Boolean   @default(false) // passed over: finished, not watched
   keepSeparate   Boolean   @default(false) // chose not to merge with a source entry
 
   // Empty means "use the catalog value".

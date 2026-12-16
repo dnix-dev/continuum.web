@@ -14,7 +14,12 @@ import { createPortal } from "react-dom";
 import { useWide } from "@/hooks/useWide";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { DoneIcon, GlobeIcon, TrashIcon } from "@/components/ui/icons";
+import {
+  DoneIcon,
+  GlobeIcon,
+  SkipIcon,
+  TrashIcon,
+} from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal/Modal";
 import { cn } from "@/lib/cn";
 import { defaultEntryTitle } from "@/lib/customMedia";
@@ -57,6 +62,9 @@ export function EntryGrid({
   const editing = useEntryEditing();
   // While entries are picked to delete, a tile toggles its pick instead.
   const selection = editing?.selection;
+  // Skipped, alone or with the title: not marked until unskipped.
+  const passed = (entry: Entry) =>
+    !entry.watched && Boolean(entry.skipped || editing?.titleSkipped);
   const wide = useWide();
   const { done, Done } = progressWords(type);
   const [open, setOpen] = useState<Open | null>(null);
@@ -166,13 +174,24 @@ export function EntryGrid({
         autoFocus={open?.via === "key" || open?.via === "menu"}
         onClick={() => {
           close(true);
-          onToggle(entry.id);
+          if (!passed(entry)) onToggle(entry.id);
+          else if (editing?.titleSkipped) editing.unskipTitle();
+          else editing?.skip(entry, false);
         }}
       >
-        <DoneIcon />
-        Mark as {entry.watched ? `un${done}` : done}
+        {passed(entry) ? (
+          <>
+            <SkipIcon />
+            Unskip
+          </>
+        ) : (
+          <>
+            <DoneIcon />
+            Mark as {entry.watched ? `un${done}` : done}
+          </>
+        )}
       </ActionButton>
-      {scope[0]?.id !== entry.id && (
+      {!passed(entry) && scope[0]?.id !== entry.id && (
         <ActionButton
           sheet={sheet}
           onClick={() => {
@@ -181,6 +200,18 @@ export function EntryGrid({
           }}
         >
           Mark all up to here as {done}
+        </ActionButton>
+      )}
+      {editing && !editing.titleSkipped && !entry.watched && !entry.skipped && (
+        <ActionButton
+          sheet={sheet}
+          onClick={() => {
+            close(true);
+            editing.skip(entry, true);
+          }}
+        >
+          <SkipIcon />
+          Skip
         </ActionButton>
       )}
       {editing && (
@@ -203,7 +234,7 @@ export function EntryGrid({
   };
   const status = (entry: Entry) =>
     [
-      entry.watched ? Done : `Not ${done}`,
+      entry.watched ? Done : passed(entry) ? "Skipped" : `Not ${done}`,
       entry.releaseDate && formatDate(entry.releaseDate),
     ]
       .filter(Boolean)
@@ -237,7 +268,7 @@ export function EntryGrid({
                 type="button"
                 tabIndex={index === current ? 0 : -1}
                 aria-pressed={selection ? picked : entry.watched}
-                aria-label={`${code}, ${entry.watched ? done : `not ${done}`}${isNext ? ", next up" : ""}${fromSource ? ", from the online source" : ""}`}
+                aria-label={`${code}, ${entry.watched ? done : passed(entry) ? "skipped" : `not ${done}`}${isNext ? ", next up" : ""}${fromSource ? ", from the online source" : ""}`}
                 title={name ? `${code} · ${name}` : code}
                 onClick={() => {
                   if (selection) {
@@ -322,7 +353,11 @@ export function EntryGrid({
                       ? "bg-accent text-on-accent hover:bg-accent-hover"
                       : isNext
                         ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-accent hover:text-on-accent"
-                        : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-accent hover:text-on-accent hover:shadow-none",
+                        : cn(
+                            "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)]",
+                            !passed(entry) &&
+                              "hover:bg-accent hover:text-on-accent hover:shadow-none",
+                          ),
                   "[-webkit-touch-callout:none] max-[1024.98px]:select-none [@media(hover:none)]:select-none",
                   picked && "outline-2 outline-offset-2 outline-pick",
                 )}
@@ -346,12 +381,12 @@ export function EntryGrid({
                     <GlobeIcon />
                   </span>
                 )}
-                {entry.watched ? (
+                {entry.watched || passed(entry) ? (
                   <span
                     aria-hidden="true"
                     className="absolute top-1 right-1 opacity-85 [&_svg]:size-[11px]"
                   >
-                    <DoneIcon />
+                    {entry.watched ? <DoneIcon /> : <SkipIcon />}
                   </span>
                 ) : (
                   !selection && (

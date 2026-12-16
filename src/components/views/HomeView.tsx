@@ -29,7 +29,7 @@ import {
 } from "@/lib/home";
 import { progressLabel } from "@/lib/progressLabel";
 import { timeAgo } from "@/lib/relativeTime";
-import { statusOf } from "@/lib/status";
+import { finishedCount, titleStatus } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { Entry, MediaItem } from "@/types/media";
@@ -82,7 +82,7 @@ export function HomeView() {
   // whose page links back to the group.
   const card = (item: MediaItem, size: "md" | "lg", fresh = false) => {
     const progress = progressLabel(item);
-    const watched = item.entries.filter((entry) => entry.watched).length;
+    const finished = finishedCount(item.entries);
     const started = isStarted(item);
     const next = getContinueFrom(item);
     const last = getLastWatched(item);
@@ -103,11 +103,11 @@ export function HomeView() {
         metaParts={[typeLabel(item.type), ...(at ? [timeAgo(at)] : [])]}
         coverUrl={item.posterUrl}
         type={item.type}
-        status={toCardStatus(statusOf(item.entries))}
+        status={toCardStatus(titleStatus(item))}
         progressLabel={started && !progress.done ? progress.text : undefined}
         progressPct={
           started && item.entries.length
-            ? (watched / item.entries.length) * 100
+            ? (finished / item.entries.length) * 100
             : undefined
         }
         // Nothing under a finished title: there is nothing left to mark.

@@ -81,7 +81,7 @@ export function useLongPress(action?: () => void) {
       if (
         event.pointerType === "mouse" ||
         !window.matchMedia("(max-width: 1024.98px)").matches ||
-        target.closest("button:not([aria-pressed]), a")
+        target.closest("button:not([aria-pressed]):not([data-hold]), a")
       ) {
         return;
       }

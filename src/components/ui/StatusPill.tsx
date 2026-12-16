@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, type Status } from "@/lib/status";
-import { BookmarkIcon, ClockIcon, DoneIcon } from "./icons";
+import { ENTRY_STATUS_LABEL, type EntryStatus } from "@/lib/status";
+import { BookmarkIcon, ClockIcon, DoneIcon, SkipIcon } from "./icons";
 
 const PILL = {
   done: { icon: <DoneIcon />, style: "border-accent bg-accent text-on-accent" },
@@ -12,7 +12,11 @@ const PILL = {
     icon: <ClockIcon />,
     style: "border-border bg-surface text-secondary",
   },
-} satisfies Record<Status, { icon: React.ReactNode; style: string }>;
+  skipped: {
+    icon: <SkipIcon />,
+    style: "border-border bg-surface text-muted",
+  },
+} satisfies Record<EntryStatus, { icon: React.ReactNode; style: string }>;
 
 /** Where a title stands, in words and an icon, never by colour alone. */
 export function StatusPill({
@@ -20,7 +24,7 @@ export function StatusPill({
   size = "sm",
   className,
 }: {
-  status: Status;
+  status: EntryStatus;
   /** "sm" is 24px high, "md" 28px. */
   size?: "sm" | "md";
   /** Extra classes, such as a smaller size at one breakpoint. */
@@ -39,7 +43,7 @@ export function StatusPill({
       )}
     >
       <span aria-hidden="true">{icon}</span>
-      {STATUS_LABEL[status]}
+      {ENTRY_STATUS_LABEL[status]}
     </span>
   );
 }

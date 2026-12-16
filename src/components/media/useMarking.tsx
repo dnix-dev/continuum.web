@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useLibrary } from "@/context/LibraryProvider";
 import { entryLabel, progressWords, rowTitle, unitName } from "@/lib/entries";
+import { isFinished } from "@/lib/status";
 import type { Entry, MediaItem } from "@/types/media";
 
 export type Notice =
@@ -25,7 +26,9 @@ export type Notice =
 /** Unwatched entries that come earlier in release order. */
 function unwatchedBefore({ entries }: MediaItem, entryId: string) {
   const index = entries.findIndex((entry) => entry.id === entryId);
-  return entries.slice(0, Math.max(index, 0)).filter((entry) => !entry.watched);
+  return entries
+    .slice(0, Math.max(index, 0))
+    .filter((entry) => !isFinished(entry));
 }
 
 /** Watched entries that come later in release order. */
@@ -41,6 +44,8 @@ export function useMarking(item: MediaItem) {
   const {
     toggleWatched,
     setWatched,
+    setSkipped,
+    setTitleSkipped,
     restoreEntries,
     removeEntry,
     insertEntry,
@@ -75,7 +80,10 @@ export function useMarking(item: MediaItem) {
   };
 
   const mark = (entries: Entry[], watched: boolean) => {
-    const previous = entries.filter((entry) => entry.watched !== watched);
+    // Marking all leaves the skipped ones skipped.
+    const previous = entries.filter((entry) =>
+      watched ? !isFinished(entry) : entry.watched,
+    );
     if (!previous.length) return;
     setWatched(
       item.id,
@@ -103,6 +111,38 @@ export function useMarking(item: MediaItem) {
         </>
       ),
       revert: () => restoreEntries(item.id, [entry], item.progressAt),
+    });
+  };
+
+  const skip = (entries: Entry[], skipped: boolean) => {
+    if (!entries.length) return;
+    setSkipped(
+      item.id,
+      entries.map((entry) => entry.id),
+      skipped,
+    );
+    setNotice({
+      kind: "undo",
+      title: skipped ? "Skipped" : "Unskipped",
+      description: (
+        <>
+          <BoldNames names={[item.title]} /> ·{" "}
+          {entries.length === 1
+            ? entryLabel(item.type, entries[0])
+            : `${entries.length} ${unitName(item.type, entries.length)}`}
+        </>
+      ),
+      revert: () => restoreEntries(item.id, entries, item.progressAt),
+    });
+  };
+
+  const skipTitle = (skipped: boolean) => {
+    const revert = setTitleSkipped(item.id, skipped);
+    setNotice({
+      kind: "undo",
+      title: skipped ? "Skipped" : "Unskipped",
+      description: <BoldNames names={[item.title]} />,
+      revert,
     });
   };
 
@@ -138,6 +178,8 @@ export function useMarking(item: MediaItem) {
     toggle,
     mark,
     markNext,
+    skip,
+    skipTitle,
     remove,
     undo,
     dismiss: () => setNotice(null),

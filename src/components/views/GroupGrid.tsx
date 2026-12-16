@@ -7,7 +7,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, statusOf } from "@/lib/status";
+import { STATUS_LABEL, groupStatus, isTitleFinished } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 import { CopiedMark, SharedMark } from "./SharedMark";
@@ -39,10 +39,8 @@ export function GroupGrid({
       {leading && <li className="min-w-0">{leading}</li>}
       {groups.map(({ id, name, items }) => {
         const view = { name: "group", id } as const;
-        const done = items.filter(
-          (item) => statusOf(item.entries) === "done",
-        ).length;
-        const status = statusOf(items.flatMap((item) => item.entries));
+        const done = items.filter(isTitleFinished).length;
+        const status = groupStatus(items);
         const titles = `${items.length} ${items.length === 1 ? "title" : "titles"}`;
         const solo = items.length === 1;
         const shared = Boolean(shares[id]);

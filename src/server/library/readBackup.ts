@@ -97,6 +97,7 @@ function entry(value: unknown): BackupEntry {
       };
     }),
     watched: optional(data.watched, flag),
+    skipped: optional(data.skipped, flag),
     watchedAt: optional(data.watchedAt, date),
     hidden: optional(data.hidden, flag),
     keepSeparate: optional(data.keepSeparate, flag),
@@ -150,6 +151,7 @@ function title(value: unknown): BackupTitle {
     rating: optional(data.rating, between(0, 100)),
     newestFirst: optional(data.newestFirst, flag),
     suggestionDismissed: optional(data.suggestionDismissed, flag),
+    skipped: optional(data.skipped, flag),
     sourceKey: optional(data.sourceKey, oneOf(["other", ...SERVICE_KEYS])),
     sourceName: optional(data.sourceName, text(60)),
     // A link or picture that isn't a safe address is left behind.

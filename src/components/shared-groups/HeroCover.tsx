@@ -8,7 +8,7 @@ type Cover = { id: string; title: string; posterUrl?: string };
 /**
  * One poster's place on the tile: how far from the middle (in tile heights, so
  * the stack scales with the tile), and its tilt. The first poster of the list
- * goes on top, in front.
+ * goes on top, in front; of three, it is the middle one.
  */
 type Slot = { x: number; tilt: number };
 
@@ -19,8 +19,8 @@ const LAYOUTS: Slot[][] = [
     { x: 7, tilt: 7 },
   ],
   [
-    { x: -12, tilt: -7 },
     { x: 0, tilt: 2 },
+    { x: -12, tilt: -7 },
     { x: 12, tilt: 9 },
   ],
 ];

@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { splitMatch } from "@/lib/highlight";
 import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
-import { STATUS_LABEL, statusOf } from "@/lib/status";
+import { ENTRY_STATUS_LABEL, titleStatus } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 import { SearchTour } from "@/components/tour/SearchTour";
 import { Marquee } from "@/components/ui/Marquee";
@@ -183,7 +183,7 @@ export function TopSearch() {
             className="max-h-[19rem] overflow-y-auto overscroll-contain"
           >
             {matches.map((item, index) => {
-              const status = statusOf(item.entries);
+              const status = titleStatus(item);
               const detail = [
                 matchingRelease(item, term),
                 typeLabel(item.type),
@@ -229,7 +229,7 @@ export function TopSearch() {
                   </span>
                   {status !== "new" && (
                     <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[0.6875rem] font-bold text-accent">
-                      {STATUS_LABEL[status]}
+                      {ENTRY_STATUS_LABEL[status]}
                     </span>
                   )}
                 </li>

@@ -2,7 +2,7 @@
 
 import { MediaCard, toCardStatus } from "@/components/ui/media-card";
 import { useView } from "@/context/ViewProvider";
-import { statusOf } from "@/lib/status";
+import { titleStatus } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 
@@ -40,7 +40,7 @@ export function TitleGrid({
               meta={meta}
               coverUrl={item.posterUrl}
               type={item.type}
-              status={toCardStatus(statusOf(item.entries))}
+              status={toCardStatus(titleStatus(item))}
               progressLabel={progress?.label}
               progressPct={progress?.pct}
               group={group}

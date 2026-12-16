@@ -3,7 +3,12 @@
 import { useState, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { progressWords, unitName } from "@/lib/entries";
+import { isFinished } from "@/lib/status";
 import type { Entry, MediaItem } from "@/types/media";
+
+/** Marking all leaves the skipped ones skipped. */
+const changes = (entry: Entry, watched: boolean) =>
+  watched ? !isFinished(entry) : entry.watched;
 
 /**
  * Marking or unmarking several entries at once asks first, at every width.
@@ -21,13 +26,12 @@ export function useConfirmedMark(
 
   const request = (entries: Entry[], watched: boolean) => {
     // Nothing would change, so there is nothing to ask about.
-    if (!entries.some((entry) => entry.watched !== watched)) return;
+    if (!entries.some((entry) => changes(entry, watched))) return;
     setPending({ entries, watched });
   };
 
   const count = pending
-    ? pending.entries.filter((entry) => entry.watched !== pending.watched)
-        .length
+    ? pending.entries.filter((entry) => changes(entry, pending.watched)).length
     : 0;
   const unit = unitName(item.type, count);
   const verb = pending?.watched ? done : `un${done}`;

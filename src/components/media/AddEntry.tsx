@@ -118,15 +118,19 @@ export function AddEntry({
         aria-label={`Add ${noun}: ${groupName}`}
         onClick={start}
         className={cn(
-          "flex items-center justify-center gap-2.5 border-[1.5px] border-dashed border-accent/30 bg-transparent font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
+          "flex items-center justify-center gap-2.5 font-semibold text-accent-hover transition-colors duration-(--dur-fast) ease-(--ease) outline-none hover:bg-accent-soft focus-visible:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none",
           compact
-            ? "h-8 shrink-0 justify-center gap-1 rounded-[12px] px-1 text-[12px] min-[640px]:gap-1.5 min-[640px]:px-6 min-[640px]:text-[13px] min-[720px]:h-12 min-[720px]:px-8 min-[720px]:text-[13.5px] [&_span]:size-6 [&_span_svg]:size-3.5"
-            : "h-11 w-full rounded-[16px] text-[12px] min-[720px]:h-14 min-[720px]:text-[14.5px]",
+            ? // In a season's header: a small solid button.
+              "h-9 shrink-0 gap-1 rounded-[12px] bg-surface px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--accent-line)] min-[720px]:gap-1.5 min-[720px]:px-3.5 [&_svg]:size-3.5"
+            : "h-11 w-full rounded-[16px] border-[1.5px] border-dashed border-accent/30 bg-transparent text-[12px] min-[720px]:h-14 min-[720px]:text-[14.5px]",
         )}
       >
         <span
           aria-hidden="true"
-          className="flex size-7 items-center justify-center rounded-[9px] bg-accent-soft [&_svg]:size-4"
+          className={cn(
+            "flex items-center justify-center",
+            !compact && "size-7 rounded-[9px] bg-accent-soft [&_svg]:size-4",
+          )}
         >
           <PlusIcon />
         </span>

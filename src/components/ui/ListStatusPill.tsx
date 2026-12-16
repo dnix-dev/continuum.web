@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, type Status } from "@/lib/status";
-import { BookmarkIcon, ClockIcon, DoneIcon } from "./icons";
+import {
+  ENTRY_STATUS_LABEL,
+  STATUS_LABEL,
+  type EntryStatus,
+} from "@/lib/status";
+import { BookmarkIcon, ClockIcon, DoneIcon, SkipIcon } from "./icons";
 
-const STATUS: Record<Status, { icon: ReactNode; style: string }> = {
+const STATUS: Record<EntryStatus, { icon: ReactNode; style: string }> = {
   done: {
     icon: <DoneIcon />,
     style:
@@ -17,6 +21,10 @@ const STATUS: Record<Status, { icon: ReactNode; style: string }> = {
     icon: <ClockIcon />,
     style: "bg-hover text-secondary",
   },
+  skipped: {
+    icon: <SkipIcon />,
+    style: "bg-hover text-muted",
+  },
 };
 
 /** The larger pill of the All Library rows and collection films. */
@@ -25,7 +33,7 @@ export function ListStatusPill({
   compact,
   row,
 }: {
-  status: Status;
+  status: EntryStatus;
   /** The smaller pill of a grid card. */
   compact?: boolean;
   /** The fixed-width pill of a film's row, its words always shown. */
@@ -51,7 +59,7 @@ export function ListStatusPill({
       <span aria-hidden="true">{icon}</span>
       {/* Words go on very narrow screens; the link's name still says them. */}
       <span className={cn(!row && "max-[480px]:sr-only")}>
-        {STATUS_LABEL[status]}
+        {ENTRY_STATUS_LABEL[status]}
       </span>
     </span>
   );
@@ -93,7 +101,7 @@ export function StatusWithPreview({
   compact,
   row,
 }: {
-  status: Status;
+  status: EntryStatus;
   preview: boolean;
   compact?: boolean;
   row?: boolean;

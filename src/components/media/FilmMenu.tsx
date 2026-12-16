@@ -20,6 +20,7 @@ import {
   FlagIcon,
   InfoIcon,
   MoreIcon,
+  SkipIcon,
   TagIcon,
   TextIcon,
   TrashIcon,
@@ -51,6 +52,8 @@ export function FilmMenu({
   watchedOn,
   state,
   onStop,
+  skipped = false,
+  onSkip,
   onNote,
   noteLabel,
   onTag,
@@ -80,6 +83,9 @@ export function FilmMenu({
   /** Where it stands, when it isn't finished on a known date. */
   state: string;
   onStop?: () => void;
+  skipped?: boolean;
+  /** Skips the film, or unskips it; left out once it is watched. */
+  onSkip?: () => void;
   onNote?: () => void;
   noteLabel?: string;
   onTag?: () => void;
@@ -196,12 +202,14 @@ export function FilmMenu({
               </div>
             </div>
             <p className="mx-2 mb-[5px] hidden items-center gap-2 border-b border-border px-1 pt-2 pb-2.5 text-[12.5px] text-muted min-[720px]:flex [&_svg]:size-[18px]">
-              {watched ? <DoneIcon /> : <ClockIcon />}
+              {watched ? <DoneIcon /> : skipped ? <SkipIcon /> : <ClockIcon />}
               <span>{standing}</span>
             </p>
-            {onStop && (
+            {(onStop || onSkip) && (
               <>
-                {item("Set where I stopped", <FlagIcon />, onStop)}
+                {onStop && item("Set where I stopped", <FlagIcon />, onStop)}
+                {onSkip &&
+                  item(skipped ? "Unskip" : "Skip", <SkipIcon />, onSkip)}
                 <Line />
               </>
             )}

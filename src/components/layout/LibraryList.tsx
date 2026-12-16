@@ -1,10 +1,15 @@
 import { cn } from "@/lib/cn";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { libraryRows, newlyAddedRows, recentRows } from "@/lib/group";
+import {
+  libraryRows,
+  newlyAddedRows,
+  recentRows,
+  inGroupOrder,
+} from "@/lib/group";
 import { matchingRelease, searchLibrary } from "@/lib/librarySearch";
 import { typeLabel } from "@/lib/mediaTypes";
-import { statusOf } from "@/lib/status";
+import { groupStatus, titleStatus } from "@/lib/status";
 import { NoMatch } from "./NoMatch";
 import { SidebarRow } from "./SidebarRow";
 
@@ -39,7 +44,7 @@ export function LibraryList({
    */
   bare?: boolean;
 }) {
-  const { library, groups, shares, follows } = useLibrary();
+  const { library, groups, shares, follows, orders } = useLibrary();
   const { view, showView } = useView();
   // Matches are listed one by one, so a title inside a group can be found.
   const rows = term
@@ -107,6 +112,12 @@ export function LibraryList({
                   ? view.from === id
                   : id === firstGroupWith(view.id)));
 
+        // A group's covers, in its own order.
+        const members =
+          row.kind === "group"
+            ? inGroupOrder(row.members, orders[row.id]?.order)
+            : [];
+
         return (
           <li key={id}>
             <SidebarRow
@@ -114,12 +125,12 @@ export function LibraryList({
               posterUrl={
                 row.kind === "item"
                   ? row.item.posterUrl
-                  : row.members.find((m) => m.posterUrl)?.posterUrl
+                  : members.find((m) => m.posterUrl)?.posterUrl
               }
               covers={
                 row.kind === "item"
                   ? undefined
-                  : row.members.slice(0, 3).map((member) => ({
+                  : members.slice(0, 3).map((member) => ({
                       // Three at most in the sidebar; the group's own page shows more.
                       id: member.id,
                       title: member.title,
@@ -128,11 +139,11 @@ export function LibraryList({
               }
               title={title}
               detail={detail}
-              status={statusOf(
+              status={
                 row.kind === "item"
-                  ? row.item.entries
-                  : row.members.flatMap((member) => member.entries),
-              )}
+                  ? titleStatus(row.item)
+                  : groupStatus(row.members)
+              }
               active={active}
               collapsed={collapsed}
               share={

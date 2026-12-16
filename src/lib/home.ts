@@ -1,5 +1,6 @@
 import { getContinueFrom } from "@/lib/getContinueFrom";
 import { NEWLY_ADDED_DAYS } from "@/lib/group";
+import { titleStatus } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 
 const lastTouched = (item: MediaItem) =>
@@ -70,5 +71,10 @@ export function newlyAddedTitles(library: MediaItem[], now: number) {
 /** Titles with everything marked: finished, or caught up on what's out. */
 export const finishedTitles = (library: MediaItem[]) =>
   library
-    .filter((item) => item.entries.length > 0 && !getContinueFrom(item))
+    .filter(
+      (item) =>
+        item.entries.length > 0 &&
+        !getContinueFrom(item) &&
+        titleStatus(item) !== "skipped",
+    )
     .sort(newestFirst);

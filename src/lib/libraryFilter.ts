@@ -1,6 +1,6 @@
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
-import { statusOf } from "@/lib/status";
+import { titleStatus, type Status } from "@/lib/status";
 import type { MediaItem, MediaType } from "@/types/media";
 
 /** "ongoing" is a title with some, but not all, of its entries done. */
@@ -31,14 +31,21 @@ export const NO_FILTER: LibraryFilter = {
   sort: "updated",
 };
 
-const STATUS_OF: Record<
-  Exclude<StatusFilter, "all">,
-  ReturnType<typeof statusOf>
-> = { ongoing: "progress", done: "done", new: "new" };
+/** A skipped title is filed with the done ones. */
+const countedAs = (item: MediaItem) => {
+  const status = titleStatus(item);
+  return status === "skipped" ? "done" : status;
+};
+
+const STATUS_OF: Record<Exclude<StatusFilter, "all">, Status> = {
+  ongoing: "progress",
+  done: "done",
+  new: "new",
+};
 
 /** Whether a title is at the chosen stage; "all" lets everything through. */
 export const matchesStatus = (item: MediaItem, status: StatusFilter) =>
-  status === "all" || statusOf(item.entries) === STATUS_OF[status];
+  status === "all" || countedAs(item) === STATUS_OF[status];
 
 const byTitle = (a: MediaItem, b: MediaItem) =>
   a.title.localeCompare(b.title, undefined, {
@@ -145,7 +152,7 @@ export function categoriesIn(library: MediaItem[]): Category[] {
       ongoing: 0,
       notStarted: 0,
     };
-    const status = statusOf(item.entries);
+    const status = countedAs(item);
     category.total += 1;
     if (status === "done") category.done += 1;
     else if (status === "progress") category.ongoing += 1;
@@ -178,7 +185,7 @@ export function groupedSummary(library: MediaItem[]) {
   if (!grouped.length) return undefined;
   const summary = { total: grouped.length, done: 0, ongoing: 0, notStarted: 0 };
   for (const item of grouped) {
-    const status = statusOf(item.entries);
+    const status = countedAs(item);
     if (status === "done") summary.done += 1;
     else if (status === "progress") summary.ongoing += 1;
     else summary.notStarted += 1;

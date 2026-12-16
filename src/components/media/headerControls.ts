@@ -17,3 +17,7 @@ export const HEADER_BUTTON =
  */
 export const HEADER_MARK =
   "min-[720px]:h-9 min-[720px]:rounded-[12px] min-[720px]:px-3.5 min-[720px]:text-sm min-[720px]:[&_svg]:size-4 min-[1025px]:h-10";
+
+/** For a button in a season's or a range's open header. */
+export const HEADER_ACTION =
+  "h-9 min-h-9 rounded-[12px] px-2.5 text-[13px] font-semibold min-[720px]:px-3.5";

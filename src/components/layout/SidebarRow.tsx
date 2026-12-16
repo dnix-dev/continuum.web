@@ -8,15 +8,17 @@ import {
   DoneIcon,
   LinkIcon,
   ShareIcon,
+  SkipIcon,
 } from "@/components/ui/icons";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, type Status } from "@/lib/status";
+import { ENTRY_STATUS_LABEL, type EntryStatus } from "@/lib/status";
 
 const ICONS = {
   done: <DoneIcon />,
   progress: <BookmarkIcon />,
   new: <ClockIcon />,
+  skipped: <SkipIcon />,
 };
 
 // Each stage as a small rounded square: a double check on a soft tint, a bookmark in a
@@ -25,6 +27,7 @@ const CHIP = {
   done: "bg-accent-soft text-accent-hover",
   progress: "border border-accent/30 bg-surface text-accent-hover",
   new: "bg-hover text-muted",
+  skipped: "bg-hover text-muted",
 };
 
 // The rail's dot for the stage.
@@ -32,15 +35,16 @@ const DOT = {
   done: "bg-accent",
   progress: "border-2 border-accent-hover bg-surface",
   new: "bg-muted/50",
+  skipped: "bg-muted",
 };
 
 /** The stage as a small chip: a double check for Done, a bookmark, or a clock. */
-function StatusChip({ status }: { status: Status }) {
+function StatusChip({ status }: { status: EntryStatus }) {
   return (
-    <Tip label={STATUS_LABEL[status]}>
+    <Tip label={ENTRY_STATUS_LABEL[status]}>
       <span
         role="img"
-        aria-label={STATUS_LABEL[status]}
+        aria-label={ENTRY_STATUS_LABEL[status]}
         className={cn(
           "flex size-6 shrink-0 items-center justify-center rounded-sm [&_svg]:size-3.5",
           status === "done" && "[&_svg]:stroke-[2.6]",
@@ -132,14 +136,14 @@ export function SidebarRow({
   covers?: { id: string; title: string; posterUrl?: string }[];
   title: string;
   detail: string;
-  status: Status;
+  status: EntryStatus;
   active: boolean;
   collapsed: boolean;
   /** A group that is shared, or copied from a shared one. */
   share?: ShareKind;
   onSelect: () => void;
 }) {
-  const said = `${title}, ${detail}${share ? `, ${SHARE_NOTE[share]}` : ""}, ${STATUS_LABEL[status]}`;
+  const said = `${title}, ${detail}${share ? `, ${SHARE_NOTE[share]}` : ""}, ${ENTRY_STATUS_LABEL[status]}`;
   if (collapsed) {
     return (
       // A 56px slot with the 40px cover in its middle: the row it will be when

@@ -85,7 +85,7 @@ export interface LibraryData {
 
 export type WatchedState = Pick<
   Entry,
-  "id" | "watched" | "watchedAt" | "position" | "positionAt"
+  "id" | "watched" | "skipped" | "watchedAt" | "position" | "positionAt"
 >;
 
 /** One change to a library. The browser sends it; the server checks it. */
@@ -157,6 +157,8 @@ export type LibraryOp =
       year?: number | null;
       newestFirst?: boolean;
       suggestionDismissed?: boolean;
+      /** Passes over the whole title, or takes that back. */
+      skipped?: boolean;
     }
   | { type: "removeItems"; itemIds: string[] }
   | {

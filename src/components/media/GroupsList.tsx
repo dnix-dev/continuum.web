@@ -3,7 +3,7 @@
 import { useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { ChevronIcon, PlusIcon, UnlinkIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { statusOf } from "@/lib/status";
+import { isTitleFinished } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 import { GroupsMiniCover } from "./GroupsMiniCover";
@@ -87,9 +87,7 @@ export function GroupsList({
           {groups.map((group) => {
             const { id, name, items } = group;
             const titles = `${items.length} ${items.length === 1 ? "title" : "titles"}`;
-            const done = items.filter(
-              (item) => statusOf(item.entries) === "done",
-            ).length;
+            const done = items.filter(isTitleFinished).length;
             if (leaving === id) {
               return (
                 <li key={id}>

@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { SkipMenu } from "@/components/group/SkipMenu";
+import { useLongPress } from "@/components/media/useLongPress";
 import { MarkButton } from "@/components/media/MarkButton";
 import { PickMark, PickTrash } from "@/components/group/PickMarks";
 import {
@@ -31,6 +34,7 @@ export function GroupTitleRow({
   upNext,
   onOpen,
   onMarkNext,
+  onSkip,
   selection,
   rank,
   relation,
@@ -40,6 +44,7 @@ export function GroupTitleRow({
   upNext: boolean;
   onOpen: () => void;
   onMarkNext: (entry: Entry) => void;
+  onSkip: (skipped: boolean) => void;
   /** While titles are picked to leave the group: the row toggles instead. */
   selection?: { checked: boolean; onToggle: () => void };
   /** Its place in a numbered list. */
@@ -50,6 +55,13 @@ export function GroupTitleRow({
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
   const { status, line, next } = facts;
+  const openMenu = useRef<() => void>(null);
+  const skipped = item.skipped || status === "skipped";
+  // A watched one has nothing to skip, unless it was skipped part-way.
+  const skippable = !selection && (skipped || status !== "done");
+  const longPress = useLongPress(
+    skippable ? () => openMenu.current?.() : undefined,
+  );
   // A collection, an anime, a TV series, or something read, with a line to show: its
   // progress goes beside the type instead of under it.
   const beside =
@@ -62,9 +74,10 @@ export function GroupTitleRow({
 
   return (
     <article
+      {...longPress}
       aria-label={item.title}
       className={cn(
-        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:shadow-(--shadow-entry-hover) hover:shadow-(--shadow-entry-hover) has-[[data-relation-open]]:z-30 motion-reduce:transition-none",
+        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:shadow-(--shadow-entry-hover) hover:shadow-(--shadow-entry-hover) has-[[data-relation-open]]:z-30 motion-reduce:transition-none max-[1024.98px]:select-none [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]",
         // Pointing at it rings it softly: in the accent, or in red while
         // titles are picked to be deleted.
         selection
@@ -77,7 +90,7 @@ export function GroupTitleRow({
         // Tablet and desktop: cover | text | status | button.
         selection
           ? "min-[720px]:grid-cols-[auto_52px_minmax(0,1fr)_116px_176px] min-[1024px]:grid-cols-[auto_52px_minmax(0,1fr)_124px_188px]"
-          : "min-[720px]:grid-cols-[52px_minmax(0,1fr)_116px_176px] min-[1024px]:grid-cols-[52px_minmax(0,1fr)_124px_188px]",
+          : "min-[720px]:grid-cols-[52px_minmax(0,1fr)_116px_176px_40px] min-[1024px]:grid-cols-[52px_minmax(0,1fr)_124px_188px_40px]",
         "min-[720px]:min-h-[100px] min-[720px]:gap-x-3.5 min-[720px]:gap-y-0 min-[720px]:py-3 min-[720px]:pr-4 min-[720px]:pl-3 min-[1024px]:gap-x-4",
         upNext && !selection
           ? "border-accent/25 bg-accent-soft"
@@ -94,6 +107,7 @@ export function GroupTitleRow({
       )}
       <button
         type="button"
+        data-hold
         onClick={open}
         aria-label={`Open ${item.title}`}
         aria-pressed={selection ? selection.checked : undefined}
@@ -121,6 +135,7 @@ export function GroupTitleRow({
           )}
           <button
             type="button"
+            data-hold
             onClick={open}
             aria-pressed={selection ? selection.checked : undefined}
             title={item.title}
@@ -218,6 +233,18 @@ export function GroupTitleRow({
               onMark={() => onMarkNext(next)}
               label={`Mark ${progressWords(item.type).done}: ${item.title}`}
               primary={upNext}
+            />
+          </div>
+        )}
+        {skippable && (
+          // Always in the last column, with or without a Mark button.
+          <div className="relative z-10 ml-auto shrink-0 min-[720px]:col-start-[-2] min-[720px]:ml-0">
+            <SkipMenu
+              title={item.title}
+              skipped={skipped}
+              onSkip={onSkip}
+              openRef={openMenu}
+              className="size-10 rounded-[12px] text-secondary hover:bg-selected"
             />
           </div>
         )}

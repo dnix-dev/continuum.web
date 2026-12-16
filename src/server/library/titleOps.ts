@@ -191,6 +191,7 @@ export async function applyTitleOp(
           year: op.year,
           newestFirst: op.newestFirst,
           suggestionDismissed: op.suggestionDismissed,
+          skipped: op.skipped,
         },
       });
       // A single movie's entry carries the movie's name.
@@ -201,7 +202,7 @@ export async function applyTitleOp(
         }
       }
       // Sort order and dismissals are view choices, not edits.
-      const edited = [op.notes, op.tag, op.title, op.year].some(
+      const edited = [op.notes, op.tag, op.title, op.year, op.skipped].some(
         (value) => value !== undefined,
       );
       if (edited) await touch(tx, { id: item.id });

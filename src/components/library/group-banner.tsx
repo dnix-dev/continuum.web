@@ -1,7 +1,7 @@
 import { CoverStack } from "./cover-stack";
 import { ChevronIcon } from "@/components/ui/icons";
 import { typeLabel } from "@/lib/mediaTypes";
-import { statusOf } from "@/lib/status";
+import { isTitleFinished } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 import { Marquee } from "@/components/ui/Marquee";
 
@@ -19,7 +19,7 @@ export function GroupBanner({
   items: MediaItem[];
   onOpen: () => void;
 }) {
-  const done = items.filter((item) => statusOf(item.entries) === "done").length;
+  const done = items.filter(isTitleFinished).length;
   const types = [...new Set(items.map((item) => typeLabel(item.type)))];
 
   return (

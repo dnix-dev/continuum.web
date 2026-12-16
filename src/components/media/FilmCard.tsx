@@ -3,7 +3,7 @@ import { StatusWithPreview } from "@/components/ui/ListStatusPill";
 import { MoreIcon } from "@/components/ui/icons";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { cn } from "@/lib/cn";
-import type { Status } from "@/lib/status";
+import type { EntryStatus } from "@/lib/status";
 import { FilmNote } from "./FilmNote";
 import type { LongPress } from "./useLongPress";
 import { Poster } from "./Poster";
@@ -58,7 +58,7 @@ export function FilmCard({
   stoppedAt?: string;
   note?: string;
   watchedOn?: string;
-  status: Status;
+  status: EntryStatus;
   preview: boolean;
   toggleLabel: string;
   pressed: boolean;

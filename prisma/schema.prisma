@@ -194,6 +194,8 @@ model LibraryItem {
   rating              Int?
   newestFirst         Boolean   @default(false)
   suggestionDismissed Boolean   @default(false)
+  /// The whole title is passed over. A movie keeps this on its entry instead.
+  skipped             Boolean   @default(false)
   /// Where the user watches or reads it: a known service, a name and a link.
   sourceKey           String?   @db.VarChar(30)
   sourceName          String?   @db.VarChar(60)
@@ -234,6 +236,8 @@ model UserEntry {
   catalogEntryId String?
 
   watched      Boolean   @default(false)
+  /// Passed over on purpose: counts as finished, never as watched.
+  skipped      Boolean   @default(false)
   /// Empty for bulk marking.
   watchedAt    DateTime?
   /// The user deleted a catalog entry.

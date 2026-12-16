@@ -1,6 +1,6 @@
 import { getLastWatched } from "@/lib/entries";
 import { typeInfo } from "@/lib/mediaTypes";
-import { STATUS_LABEL, statusOf } from "@/lib/status";
+import { finishedCount, ENTRY_STATUS_LABEL, titleStatus } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
 
 const number = (value: number) => String(Number(value.toFixed(2)));
@@ -14,14 +14,15 @@ export function progressLabel(item: MediaItem): {
   text: string;
   done: boolean;
 } {
-  if (statusOf(item.entries) === "done")
-    return { text: STATUS_LABEL.done, done: true };
+  const status = titleStatus(item);
+  if (status === "done" || status === "skipped")
+    return { text: ENTRY_STATUS_LABEL[status], done: true };
   const last = getLastWatched(item);
   const unit = typeInfo(item.type).unit;
   if (last?.number !== undefined && unit === "chapter")
     return { text: `Ch. ${number(last.number)}`, done: false };
   if (last?.number !== undefined && unit === "episode")
     return { text: `Ep. ${number(last.number)}`, done: false };
-  const watched = item.entries.filter((entry) => entry.watched).length;
-  return { text: `${watched} of ${item.entries.length}`, done: false };
+  const finished = finishedCount(item.entries);
+  return { text: `${finished} of ${item.entries.length}`, done: false };
 }

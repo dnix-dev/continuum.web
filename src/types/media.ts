@@ -32,6 +32,8 @@ export interface Entry {
   /** Listed by the online source (an episode or chapter the source has). */
   fromSource?: boolean;
   watched: boolean; // means "read" for comics and novels
+  /** Passed over: counts as finished, never as watched. Never both. */
+  skipped?: boolean;
   watchedAt?: string;
 }
 
@@ -64,6 +66,8 @@ export interface MediaItem {
   rating?: number;
   notes?: string;
   entries: Entry[]; // already in release order
+  /** The whole title is passed over; its progress is kept. */
+  skipped?: boolean;
   /** TMDB ids of films you removed from a collection, so a check can offer them back. */
   removedFilms?: number[];
 }

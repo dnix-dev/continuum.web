@@ -1,7 +1,8 @@
 "use client";
 
 import { isInLibrary } from "@/lib/libraryMatch";
-import { filmCopies } from "@/lib/collectionCheck";
+import { isFinished } from "@/lib/status";
+import { copyChange, filmCopies } from "@/lib/collectionCheck";
 import { CopyNames, type Copy } from "@/components/ui/CopyNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { isMovieType } from "@/lib/entries";
@@ -157,6 +158,10 @@ interface LibraryContextValue {
   toggleSort: (itemId: string) => void;
   toggleWatched: (itemId: string, entryId: string) => void;
   setWatched: (itemId: string, entryIds: string[], watched: boolean) => void;
+  /** Passes over an entry that isn't watched, or takes that back. */
+  setSkipped: (itemId: string, entryIds: string[], skipped: boolean) => void;
+  /** Skips or unskips a whole title; returns what undoes it. */
+  setTitleSkipped: (itemId: string, skipped: boolean) => () => void;
   /** Puts entries back exactly as they were, for Undo. */
   restoreEntries: (
     itemId: string,
@@ -469,8 +474,9 @@ export function LibraryProvider({
     const entry = find(itemId)?.entries.find((other) => other.id === entryId);
     if (!entry) return;
     for (const copy of filmCopies(library, itemId, entry)) {
-      const { watched, runtime } = copy.entry;
-      if (watched || (position && runtime && position > runtime)) continue;
+      const { watched, skipped, runtime } = copy.entry;
+      if (watched || skipped || (position && runtime && position > runtime))
+        continue;
       stopAt(copy.item.id, copy.entry.id, position);
     }
   };
@@ -532,6 +538,7 @@ export function LibraryProvider({
       entries: changed.map((entry) => ({
         id: entry.id,
         watched: entry.watched,
+        skipped: entry.skipped,
         watchedAt: entry.watchedAt,
         position: entry.position,
         positionAt: entry.positionAt,
@@ -566,15 +573,20 @@ export function LibraryProvider({
   const fillFromCopies = (item: MediaItem, added: Entry[]) => {
     const all = [item, ...library.filter((other) => other.id !== item.id)];
     const watched: Entry[] = [];
+    const skipped: Entry[] = [];
     let progressAt = item.progressAt;
     for (const entry of added) {
-      if (entry.watched) continue;
+      if (entry.watched || entry.skipped) continue;
       const copies = filmCopies(all, item.id, entry);
       const seen = copies.find((copy) => copy.entry.watched);
       if (seen) {
         const { watchedAt } = seen.entry;
         watched.push({ ...entry, watched: true, watchedAt });
         progressAt = Math.max(progressAt ?? 0, seen.item.progressAt ?? 0);
+        continue;
+      }
+      if (copies.some((copy) => copy.entry.skipped)) {
+        skipped.push({ ...entry, skipped: true });
         continue;
       }
       const stopped = copies.find(
@@ -590,6 +602,18 @@ export function LibraryProvider({
         watched.map((entry) => ({ item, entry })),
       );
     }
+    if (skipped.length) {
+      writeWatched(item.id, skipped, item.progressAt);
+      tellCopies(
+        "Marked skipped, as your other copy is",
+        skipped.map((entry) => ({ item, entry })),
+      );
+    }
+  };
+
+  const writeTitleSkipped = (itemId: string, skipped: boolean) => {
+    updateItem(itemId, (item) => ({ ...item, skipped: skipped || undefined }));
+    send({ type: "updateItem", itemId, skipped });
   };
 
   /** A mark, carried to the same film listed elsewhere. */
@@ -598,13 +622,17 @@ export function LibraryProvider({
     changed: Entry[],
     progressAt: number | undefined,
   ) => {
+    const before = find(itemId)?.entries ?? [];
     writeWatched(itemId, changed, progressAt);
     const byItem = new Map<string, { item: MediaItem; entries: Entry[] }>();
+    // Which message names each copy, by what happened to it.
+    const told = new Map<string, Copy[]>();
     for (const state of changed) {
-      // Only a copy that differs: one already watched keeps its own date.
-      const copies = filmCopies(library, itemId, state).filter(
-        (copy) => copy.entry.watched !== state.watched,
-      );
+      const was = before.find((entry) => entry.id === state.id) ?? state;
+      const copies = filmCopies(library, itemId, state).flatMap((copy) => {
+        const next = copyChange(was, state, copy.entry);
+        return next ? [{ ...copy, next }] : [];
+      });
       copiesBefore.current.set(
         state.id,
         copies.map(({ item, entry }) => ({
@@ -613,28 +641,21 @@ export function LibraryProvider({
           progressAt: item.progressAt,
         })),
       );
-      for (const { item, entry } of copies) {
+      for (const { item, next } of copies) {
         const found = byItem.get(item.id) ?? { item, entries: [] };
-        found.entries.push({
-          ...entry,
-          watched: state.watched,
-          watchedAt: state.watchedAt,
-          position: state.watched ? undefined : entry.position,
-          positionAt: state.watched ? undefined : entry.positionAt,
-        });
+        found.entries.push(next);
         byItem.set(item.id, found);
+        const title = next.watched
+          ? "Also marked watched"
+          : next.skipped
+            ? "Also skipped"
+            : was.skipped
+              ? "Also unskipped"
+              : "Also marked unwatched";
+        told.set(title, [...(told.get(title) ?? []), { item, entry: next }]);
       }
     }
-    for (const watched of [true, false]) {
-      tellCopies(
-        watched ? "Also marked watched" : "Also marked unwatched",
-        [...byItem.values()].flatMap(({ item, entries }) =>
-          entries
-            .filter((entry) => entry.watched === watched)
-            .map((entry) => ({ item, entry })),
-        ),
-      );
-    }
+    for (const [title, copies] of told) tellCopies(title, copies);
     for (const { item, entries } of byItem.values()) {
       const marked = entries.some((entry) => entry.watched);
       writeWatched(item.id, entries, marked ? progressAt : item.progressAt);
@@ -656,6 +677,26 @@ export function LibraryProvider({
     }
   };
 
+  const setTitleSkipped = (itemId: string, skipped: boolean) => {
+    const item = find(itemId);
+    if (!item) return () => {};
+    if (item.type !== "movie" && (skipped || item.skipped)) {
+      writeTitleSkipped(itemId, skipped);
+      return () => writeTitleSkipped(itemId, !skipped);
+    }
+    // A movie, or films skipped one by one: the entries carry it, so it
+    // reaches the other copies.
+    const changed = item.entries.filter((entry) =>
+      skipped ? !isFinished(entry) : entry.skipped,
+    );
+    applyWatched(
+      itemId,
+      changed.map((entry) => ({ ...entry, skipped: skipped || undefined })),
+      item.progressAt,
+    );
+    return () => restoreEntries(itemId, changed, item.progressAt);
+  };
+
   const toggleWatched = (itemId: string, entryId: string) => {
     const item = find(itemId);
     const entry = item?.entries.find((other) => other.id === entryId);
@@ -668,6 +709,7 @@ export function LibraryProvider({
         {
           ...entry,
           watched: marking,
+          skipped: undefined,
           watchedAt: marking ? now.toISOString() : undefined,
           position: marking ? undefined : entry.position,
           positionAt: marking ? undefined : entry.positionAt,
@@ -693,11 +735,26 @@ export function LibraryProvider({
         .map((entry) => ({
           ...entry,
           watched,
+          skipped: watched ? undefined : entry.skipped,
           watchedAt: watched && films ? now.toISOString() : undefined,
           position: watched ? undefined : entry.position,
           positionAt: watched ? undefined : entry.positionAt,
         })),
       watched ? now.getTime() : item.progressAt,
+    );
+  };
+
+  // Skipping is not progress: no date, and the stopping point is kept for later.
+  const setSkipped = (itemId: string, entryIds: string[], skipped: boolean) => {
+    const item = find(itemId);
+    if (!item) return;
+    const ids = new Set(entryIds);
+    applyWatched(
+      itemId,
+      item.entries
+        .filter((entry) => ids.has(entry.id) && !entry.watched)
+        .map((entry) => ({ ...entry, skipped: skipped || undefined })),
+      item.progressAt,
     );
   };
 
@@ -1032,6 +1089,8 @@ export function LibraryProvider({
         toggleSort,
         toggleWatched,
         setWatched,
+        setSkipped,
+        setTitleSkipped,
         restoreEntries,
       }}
     >

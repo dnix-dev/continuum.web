@@ -30,6 +30,7 @@ function entryOf(row: UserEntry, source?: CatalogEntry): BackupEntry {
         })
       : undefined,
     watched: row.watched,
+    skipped: row.skipped,
     watchedAt: row.watchedAt?.toISOString(),
     hidden: row.hidden,
     keepSeparate: row.keepSeparate,
@@ -91,6 +92,7 @@ export async function buildBackup(
       rating: item.rating ?? undefined,
       newestFirst: item.newestFirst,
       suggestionDismissed: item.suggestionDismissed,
+      skipped: item.skipped || undefined,
       sourceKey: item.sourceKey ?? undefined,
       sourceName: item.sourceName ?? undefined,
       sourceUrl: item.sourceUrl ?? undefined,

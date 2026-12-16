@@ -6,7 +6,7 @@ import { ListStatusPill } from "@/components/ui/ListStatusPill";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { statusOf } from "@/lib/status";
+import { groupStatus, isTitleFinished } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { GroupEntry } from "./GroupGrid";
 import { CopiedMark, SharedMark } from "./SharedMark";
@@ -49,9 +49,7 @@ export function GroupList({
         {leading && <li>{leading}</li>}
         {groups.map(({ id, name, items }) => {
           const view = { name: "group", id } as const;
-          const done = items.filter(
-            (item) => statusOf(item.entries) === "done",
-          ).length;
+          const done = items.filter(isTitleFinished).length;
           const count = `${items.length} ${items.length === 1 ? "title" : "titles"}`;
           return (
             <li key={id}>
@@ -139,9 +137,7 @@ export function GroupList({
                   aria-hidden="true"
                   className="justify-self-start max-[900px]:justify-self-end"
                 >
-                  <ListStatusPill
-                    status={statusOf(items.flatMap((item) => item.entries))}
-                  />
+                  <ListStatusPill status={groupStatus(items)} />
                 </span>
               </a>
             </li>

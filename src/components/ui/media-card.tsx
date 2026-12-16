@@ -8,30 +8,34 @@ import {
   ClockIcon,
   DoneIcon,
   FolderIcon,
+  SkipIcon,
 } from "@/components/ui/icons";
 import { SourceMark } from "@/components/media/SourceChip";
 import { Marquee } from "@/components/ui/Marquee";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
-import { STATUS_LABEL, type Status } from "@/lib/status";
+import { STATUS_LABEL, type EntryStatus } from "@/lib/status";
 import type { ItemSource } from "@/lib/sources";
 import type { MediaType } from "@/types/media";
 
-export type CardStatus = "done" | "ongoing" | "not_started";
+export type CardStatus = "done" | "ongoing" | "not_started" | "skipped";
 
 /** The app's own status names, as the card names them. */
-export const toCardStatus = (status: Status): CardStatus =>
-  status === "done"
-    ? "done"
-    : status === "progress"
-      ? "ongoing"
-      : "not_started";
+export const toCardStatus = (status: EntryStatus): CardStatus =>
+  status === "skipped"
+    ? "skipped"
+    : status === "done"
+      ? "done"
+      : status === "progress"
+        ? "ongoing"
+        : "not_started";
 
 const WORDS: Record<CardStatus, string> = {
   done: STATUS_LABEL.done,
   ongoing: STATUS_LABEL.progress,
   not_started: STATUS_LABEL.new,
+  skipped: "Skipped",
 };
 
 type Size = "sm" | "md" | "lg";
@@ -244,6 +248,8 @@ export function MediaCard({
                 <DoneIcon />
               ) : status === "ongoing" ? (
                 <BookmarkIcon />
+              ) : status === "skipped" ? (
+                <SkipIcon />
               ) : (
                 <ClockIcon />
               )}

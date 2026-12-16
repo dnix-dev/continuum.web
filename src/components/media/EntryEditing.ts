@@ -10,6 +10,11 @@ export interface EntryEditing {
   all: Entry[];
   rename: (entry: Entry, title: string) => void;
   remove: (entry: Entry) => void;
+  /** The whole title is skipped: nothing is marked until it is unskipped. */
+  titleSkipped: boolean;
+  unskipTitle: () => void;
+  /** Passes over an entry, or takes that back. */
+  skip: (entry: Entry, skipped: boolean) => void;
   /** Moves an entry to where `targetId` is now. */
   move: (entryId: string, targetId: string) => void;
   add: (season: number | undefined, number: number, title: string) => void;
@@ -30,6 +35,14 @@ export interface EntryEditing {
     setMany: (entryIds: string[], picked: boolean) => void;
     cancel: () => void;
     remove: () => void;
+    /** Picked entries can be skipped or unskipped too. */
+    skip?: {
+      toSkip: number;
+      toUnskip: number;
+      /** Which ones a skip would pass over, in words. */
+      summary: string;
+      run: (skipped: boolean) => void;
+    };
   };
   /** How grouped lists are shown. The stored order doesn't change. */
   newestFirst: boolean;

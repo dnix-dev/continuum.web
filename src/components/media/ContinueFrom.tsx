@@ -121,7 +121,9 @@ export function ContinueFrom({
             next
               ? entryLabel(item.type, next) +
                 (next.position ? ` at ${duration(next.position)}` : "")
-              : "All caught up"
+              : item.skipped
+                ? "Skipped"
+                : "All caught up"
           }
           muted={!next}
         />

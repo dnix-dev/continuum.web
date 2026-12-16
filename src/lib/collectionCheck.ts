@@ -131,3 +131,25 @@ export function relations(items: MediaItem[]) {
   }
   return found;
 }
+
+/**
+ * What a change to a film does to another listing of it, or nothing when that
+ * copy stays as it is. A copy you watched is never turned into a skip, and
+ * unmarking a watched film leaves a skipped copy skipped.
+ */
+export function copyChange(was: Entry, state: Entry, copy: Entry) {
+  const marked = state.watched || state.skipped;
+  if (marked) {
+    if (copy.watched || (state.skipped && copy.skipped)) return undefined;
+  } else if (was.skipped ? !copy.skipped : !copy.watched) {
+    return undefined;
+  }
+  return {
+    ...copy,
+    watched: state.watched,
+    skipped: state.skipped,
+    watchedAt: state.watchedAt,
+    position: state.watched ? undefined : copy.position,
+    positionAt: state.watched ? undefined : copy.positionAt,
+  };
+}

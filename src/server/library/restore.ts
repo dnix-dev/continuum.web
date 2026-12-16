@@ -112,6 +112,7 @@ async function newItem(
       rating: title.rating,
       newestFirst: title.newestFirst,
       suggestionDismissed: title.suggestionDismissed,
+      skipped: title.skipped,
       sourceKey: title.sourceKey,
       sourceName: title.sourceName,
       sourceUrl: title.sourceUrl,
