@@ -9,7 +9,13 @@ import {
   TrashIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { DURATION, EXIT_MS, type ToastItem, type ToastVariant } from "./types";
+import {
+  DESKTOP_EXTRA,
+  DURATION,
+  EXIT_MS,
+  type ToastItem,
+  type ToastVariant,
+} from "./types";
 import { useCountdown } from "./useCountdown";
 import { Marquee } from "@/components/ui/Marquee";
 
@@ -65,7 +71,12 @@ export function Toast({
   onRemove: (id: string) => void;
 }) {
   const { variant, title, description, action, id } = toast;
-  const duration = toast.duration ?? DURATION[variant];
+  // Asked once: a toast only ever draws in the browser.
+  const [desktop] = useState(
+    () => window.matchMedia("(min-width: 1025px)").matches,
+  );
+  const duration =
+    (toast.duration ?? DURATION[variant]) + (desktop ? DESKTOP_EXTRA : 0);
   const [pointed, setPointed] = useState(false);
   const [focused, setFocused] = useState(false);
   const [swiping, setSwiping] = useState(false);
@@ -150,7 +161,7 @@ export function Toast({
         if (toast.leaving && event.target === event.currentTarget) onRemove(id);
       }}
       className={cn(
-        "pointer-events-auto relative flex w-max max-w-[27.5rem] min-w-80 touch-none items-center gap-3 overflow-hidden rounded-[16px] border border-border bg-raised p-3 shadow-(--shadow-toast) max-sm:w-full max-sm:max-w-none max-sm:min-w-0",
+        "pointer-events-auto relative flex w-max max-w-[27.5rem] min-w-80 touch-none items-center gap-3 overflow-hidden rounded-[16px] border border-border bg-raised p-3 shadow-(--shadow-toast) max-sm:w-full max-sm:max-w-none max-sm:min-w-0 min-[1025px]:gap-3.5 min-[1025px]:px-5 min-[1025px]:py-4",
         toast.leaving
           ? "animate-[toast-out_140ms_ease-in_forwards]"
           : "animate-[toast-in_180ms_ease-out]",

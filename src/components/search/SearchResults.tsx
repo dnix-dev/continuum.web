@@ -414,7 +414,7 @@ export function SearchResults({
               busy={Boolean(adding)}
               addLabel={
                 collectionId
-                  ? "Add"
+                  ? "Add to collection"
                   : joinGroup
                     ? findInLibrary(result)
                       ? "Add to group"

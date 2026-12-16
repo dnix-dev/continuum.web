@@ -2,7 +2,14 @@
 
 import { BoldNames } from "@/components/ui/BoldNames";
 import { inGroup } from "@/lib/membership";
-import { useId, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Button } from "@/components/ui/Button";
 import { CloseIcon, PlusIcon } from "@/components/ui/icons";
 import { Modal, MODAL_BUTTON } from "@/components/ui/modal/Modal";
@@ -13,9 +20,24 @@ import { GroupPicker, titleMeta, type PickerRow } from "./GroupPicker";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useWide } from "@/hooks/useWide";
 import { looseIncludes } from "@/lib/titleMatch";
-import { moviesInCollections, withYear } from "@/lib/collectionCheck";
+import { moviesInCollections, type Relation } from "@/lib/collectionCheck";
 import type { MediaItem } from "@/types/media";
 import { Marquee } from "@/components/ui/Marquee";
+
+/** What scrolls to move an element: a scrolling parent, or else the window. */
+function scrollerOf(element: HTMLElement): HTMLElement | Window {
+  for (let at = element.parentElement; at; at = at.parentElement) {
+    if (
+      /auto|scroll/.test(getComputedStyle(at).overflowY) &&
+      at.scrollHeight > at.clientHeight &&
+      at !== document.body &&
+      at !== document.documentElement
+    ) {
+      return at;
+    }
+  }
+  return window;
+}
 
 /**
  * Adds a title you already have, or goes to search for a new one. On a wide
@@ -38,6 +60,37 @@ export function AddToGroup({
   const [query, setQuery] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
   const trigger = useRef<HTMLButtonElement>(null);
+  // The panel opens at the foot of the page, so it is brought into view.
+  const panel = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!open || !wide) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.current?.scrollIntoView({
+      block: "nearest",
+      behavior: calm ? "auto" : "smooth",
+    });
+  }, [open, wide]);
+  // List or grid is one choice for the app, so switching it here also redraws
+  // the titles above, which would carry the panel away. It is held where it was.
+  const heldAt = useRef<number>(undefined);
+  const switchLayout = (next: typeof layout) => {
+    heldAt.current = panel.current?.getBoundingClientRect().top;
+    setLayout(next);
+  };
+  useLayoutEffect(() => {
+    const top = heldAt.current;
+    heldAt.current = undefined;
+    const box = panel.current;
+    if (top === undefined || !box) return;
+    const hold = () =>
+      scrollerOf(box).scrollBy({
+        top: box.getBoundingClientRect().top - top,
+        behavior: "instant",
+      });
+    hold();
+    // Once more after the browser's own adjusting.
+    requestAnimationFrame(hold);
+  }, [layout]);
 
   // Titles with no group, and this group's own (shown, but not to be picked).
   const term = query.trim().toLowerCase();
@@ -46,19 +99,17 @@ export function AddToGroup({
   const together = library.filter(
     (item) => inGroup(item, groupId) || chosen.includes(item.id),
   );
-  const warning = (item: MediaItem) => {
+  const relationOf = (item: MediaItem): Relation | undefined => {
     if (item.type === "movie") {
       const collections = together.filter((one) => one.type === "collection");
       const names = moviesInCollections([...collections, item]).get(item.id);
-      return names && `Also in ${names.join(", ")}`;
+      return names && { kind: "also", names: names.join(", ") };
     }
     if (item.type !== "collection") return undefined;
     const movies = together.filter((one) => one.type === "movie");
     const held = moviesInCollections([...movies, item]);
     const titles = movies.filter((one) => held.has(one.id));
-    return titles.length
-      ? `Includes ${titles.map(withYear).join(", ")}`
-      : undefined;
+    return titles.length ? { kind: "includes", titles } : undefined;
   };
   const rows: PickerRow[] = library
     .filter((item) => !inGroup(item, groupId))
@@ -70,7 +121,7 @@ export function AddToGroup({
       posterUrl: item.posterUrl,
       inGroup: inGroup(item, groupId),
       type: item.type,
-      warning: inGroup(item, groupId) ? undefined : warning(item),
+      relation: inGroup(item, groupId) ? undefined : relationOf(item),
     }))
     .sort((a, b) => Number(a.inGroup) - Number(b.inGroup));
   // The whole library, not just the rows shown, so a choice survives a search.
@@ -136,8 +187,17 @@ export function AddToGroup({
       onChoose={toggle}
       multiple
       steady
+      hints
       layout={layout}
-      onLayout={setLayout}
+      onLayout={switchLayout}
+      // One height for both, so switching doesn't move the page, and larger
+      // covers than the picker's own.
+      heightClassName="h-[min(520px,55dvh)]"
+      listClassName={
+        layout === "grid"
+          ? "grid-cols-[repeat(auto-fill,minmax(150px,1fr))] max-[640px]:grid-cols-2"
+          : undefined
+      }
       empty={
         <>
           {query.trim() ? (
@@ -195,12 +255,13 @@ export function AddToGroup({
     return (
       <li className="col-span-full min-w-0">
         <form
+          ref={panel}
           id={formId}
           role="group"
           aria-labelledby={`${formId}-title`}
           onSubmit={submit}
           onKeyDown={(event) => event.key === "Escape" && close()}
-          className="animate-[panel-in_160ms_ease-out] overflow-hidden rounded-[20px] border border-border bg-surface shadow-(--shadow-panel)"
+          className="animate-[panel-in_160ms_ease-out] scroll-my-4 overflow-hidden rounded-[20px] border border-border bg-surface shadow-(--shadow-panel)"
         >
           <header className="flex items-start gap-3 pt-[18px] pr-[18px] pb-3 pl-[22px]">
             <div className="min-w-0 flex-1">

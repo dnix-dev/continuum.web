@@ -39,4 +39,7 @@ export const DURATION: Record<ToastVariant, number> = {
   loading: Infinity,
 };
 
+/** Added to each timed toast on a desktop. */
+export const DESKTOP_EXTRA = 3000;
+
 export const EXIT_MS = 140;
