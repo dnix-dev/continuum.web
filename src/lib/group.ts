@@ -1,6 +1,6 @@
 import { inGroup } from "@/lib/membership";
 import { lastProgress, titleLastInfo } from "@/lib/entries";
-import { typeLabel } from "@/lib/mediaTypes";
+import { ACTIONS, typeInfo, typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem, MediaType } from "@/types/media";
 
 /** Group names by id. A group exists while a title points at it. */
@@ -183,4 +183,22 @@ export function groupLastInfo(members: MediaItem[], groupName: string) {
       ? [typeLabel(item.type), item.tag].filter(Boolean).join(" · ")
       : item.title;
   return `${name} · ${info}`;
+}
+
+/**
+ * The members as the group lists them: those you watch, then those you read,
+ * unless it has an order of its own, whose titles come first, as placed.
+ */
+export function inGroupOrder<T extends { id: string; type: MediaType }>(
+  members: T[],
+  order: string[] = [],
+): T[] {
+  const usual = Object.keys(ACTIONS).flatMap((action) =>
+    members.filter((item) => typeInfo(item.type).action === action),
+  );
+  if (!order.length) return usual;
+  return [
+    ...order.flatMap((itemId) => members.filter((item) => item.id === itemId)),
+    ...usual.filter((item) => !order.includes(item.id)),
+  ];
 }

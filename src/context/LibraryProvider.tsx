@@ -1,6 +1,9 @@
 "use client";
 
 import { isInLibrary } from "@/lib/libraryMatch";
+import { filmCopies } from "@/lib/collectionCheck";
+import { CopyNames, type Copy } from "@/components/ui/CopyNames";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { isMovieType } from "@/lib/entries";
 import { isEmptySource, type ItemSource } from "@/lib/sources";
 import {
@@ -187,6 +190,7 @@ export function LibraryProvider({
   readOnly?: boolean;
   children: ReactNode;
 }) {
+  const { show } = useToast();
   const [library, setLibrary] = useState(initial.items);
   const [groups, setGroups] = useState(initial.groups);
   const [shares, setShares] = useState(initial.shares);
@@ -322,6 +326,7 @@ export function LibraryProvider({
     if (!outcome.ok || !outcome.item) return undefined;
     const item = outcome.item;
     setLibrary((items) => [item, ...items]);
+    fillFromCopies(item, item.entries);
     return item.id;
   };
 
@@ -359,6 +364,7 @@ export function LibraryProvider({
     film?: FilmDetails,
   ) => {
     const entryId = newId();
+    const into = find(itemId);
     updateItem(itemId, (item) => ({
       ...item,
       type: "collection",
@@ -389,6 +395,13 @@ export function LibraryProvider({
       runtime: film?.runtime,
       fromSource: film?.fromSource,
     });
+    if (into) {
+      const added = { id: entryId, title, ...film, watched: false };
+      fillFromCopies(
+        { ...into, type: "collection", entries: [...into.entries, added] },
+        [added],
+      );
+    }
   };
 
   const moveEntry = (itemId: string, entryId: string, targetId: string) => {
@@ -438,7 +451,7 @@ export function LibraryProvider({
       ),
     }));
 
-  const setPosition = (itemId: string, entryId: string, position?: number) => {
+  const stopAt = (itemId: string, entryId: string, position?: number) => {
     const positionAt = position ? new Date().toISOString() : undefined;
     patchEntry(itemId, entryId, { position, positionAt });
     send({
@@ -447,6 +460,19 @@ export function LibraryProvider({
       entryId,
       position: position ?? null,
     });
+  };
+
+  // A film listed twice keeps one stopping point. A copy already watched, or
+  // too short for it, is left alone.
+  const setPosition = (itemId: string, entryId: string, position?: number) => {
+    stopAt(itemId, entryId, position);
+    const entry = find(itemId)?.entries.find((other) => other.id === entryId);
+    if (!entry) return;
+    for (const copy of filmCopies(library, itemId, entry)) {
+      const { watched, runtime } = copy.entry;
+      if (watched || (position && runtime && position > runtime)) continue;
+      stopAt(copy.item.id, copy.entry.id, position);
+    }
   };
 
   const setEntryNote = (itemId: string, entryId: string, note: string) => {
@@ -489,7 +515,7 @@ export function LibraryProvider({
   };
 
   /** Sets exact watched values; used for ticks, bulk marking and Undo. */
-  const applyWatched = (
+  const writeWatched = (
     itemId: string,
     changed: Entry[],
     progressAt: number | undefined,
@@ -512,6 +538,122 @@ export function LibraryProvider({
       })),
       progressAt: progressAt ?? null,
     });
+  };
+
+  // How the other copies of a film stood before a mark changed them, by the
+  // entry that was marked, for Undo.
+  const copiesBefore = useRef(
+    new Map<string, { itemId: string; entry: Entry; progressAt?: number }[]>(),
+  );
+
+  // Says which other titles a mark reached, as they may not be on screen.
+  const tellCopies = (title: string, copies: Copy[]) => {
+    if (!copies.length) return;
+    show({
+      variant: "info",
+      title,
+      description:
+        copies.length > 3 ? (
+          `${copies.length} copies in your library`
+        ) : (
+          <CopyNames copies={copies} />
+        ),
+    });
+  };
+
+  // A film added when it is already listed elsewhere starts where that copy is:
+  // watched on the same date, or stopped at the same point.
+  const fillFromCopies = (item: MediaItem, added: Entry[]) => {
+    const all = [item, ...library.filter((other) => other.id !== item.id)];
+    const watched: Entry[] = [];
+    let progressAt = item.progressAt;
+    for (const entry of added) {
+      if (entry.watched) continue;
+      const copies = filmCopies(all, item.id, entry);
+      const seen = copies.find((copy) => copy.entry.watched);
+      if (seen) {
+        const { watchedAt } = seen.entry;
+        watched.push({ ...entry, watched: true, watchedAt });
+        progressAt = Math.max(progressAt ?? 0, seen.item.progressAt ?? 0);
+        continue;
+      }
+      const stopped = copies.find(
+        ({ entry: { position } }) =>
+          position && (!entry.runtime || position <= entry.runtime),
+      );
+      if (stopped) stopAt(item.id, entry.id, stopped.entry.position);
+    }
+    if (watched.length) {
+      writeWatched(item.id, watched, progressAt || undefined);
+      tellCopies(
+        "Marked watched, as your other copy is",
+        watched.map((entry) => ({ item, entry })),
+      );
+    }
+  };
+
+  /** A mark, carried to the same film listed elsewhere. */
+  const applyWatched = (
+    itemId: string,
+    changed: Entry[],
+    progressAt: number | undefined,
+  ) => {
+    writeWatched(itemId, changed, progressAt);
+    const byItem = new Map<string, { item: MediaItem; entries: Entry[] }>();
+    for (const state of changed) {
+      // Only a copy that differs: one already watched keeps its own date.
+      const copies = filmCopies(library, itemId, state).filter(
+        (copy) => copy.entry.watched !== state.watched,
+      );
+      copiesBefore.current.set(
+        state.id,
+        copies.map(({ item, entry }) => ({
+          itemId: item.id,
+          entry,
+          progressAt: item.progressAt,
+        })),
+      );
+      for (const { item, entry } of copies) {
+        const found = byItem.get(item.id) ?? { item, entries: [] };
+        found.entries.push({
+          ...entry,
+          watched: state.watched,
+          watchedAt: state.watchedAt,
+          position: state.watched ? undefined : entry.position,
+          positionAt: state.watched ? undefined : entry.positionAt,
+        });
+        byItem.set(item.id, found);
+      }
+    }
+    for (const watched of [true, false]) {
+      tellCopies(
+        watched ? "Also marked watched" : "Also marked unwatched",
+        [...byItem.values()].flatMap(({ item, entries }) =>
+          entries
+            .filter((entry) => entry.watched === watched)
+            .map((entry) => ({ item, entry })),
+        ),
+      );
+    }
+    for (const { item, entries } of byItem.values()) {
+      const marked = entries.some((entry) => entry.watched);
+      writeWatched(item.id, entries, marked ? progressAt : item.progressAt);
+    }
+  };
+
+  /** Undo: the marked entries, and the copies the mark changed, as they were. */
+  const restoreEntries = (
+    itemId: string,
+    previous: Entry[],
+    progressAt: number | undefined,
+  ) => {
+    writeWatched(itemId, previous, progressAt);
+    for (const { id } of previous) {
+      for (const copy of copiesBefore.current.get(id) ?? []) {
+        writeWatched(copy.itemId, [copy.entry], copy.progressAt);
+      }
+      copiesBefore.current.delete(id);
+    }
   };
 
   const toggleWatched = (itemId: string, entryId: string) => {
@@ -890,7 +1032,7 @@ export function LibraryProvider({
         toggleSort,
         toggleWatched,
         setWatched,
-        restoreEntries: applyWatched,
+        restoreEntries,
       }}
     >
       {children}

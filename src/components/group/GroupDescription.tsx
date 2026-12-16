@@ -9,6 +9,8 @@ import {
   OwnerDescriptionCard,
 } from "@/components/group/OwnerDescription";
 import { useLibrary } from "@/context/LibraryProvider";
+import { inGroupOrder } from "@/lib/group";
+import type { BlurbOrder } from "@/lib/groupBlurb";
 import type { MediaItem } from "@/types/media";
 
 /**
@@ -25,8 +27,16 @@ export function GroupDescription({
   name?: string;
   members?: MediaItem[];
 }) {
-  const { descriptions, describeGroup, updatable, follows, shares } =
-    useLibrary();
+  const {
+    descriptions,
+    describeGroup,
+    updatable,
+    follows,
+    shares,
+    orders,
+    kinds,
+    seriesOrders,
+  } = useLibrary();
   const shared = Boolean(shares[id]);
   const { show } = useToast();
   const from = follows[id];
@@ -75,6 +85,16 @@ export function GroupDescription({
     });
     close();
   };
+  // What the group's order means, so a suggestion can follow it.
+  const own = orders[id];
+  const order: BlurbOrder | undefined =
+    kinds[id] === "series"
+      ? (seriesOrders[id] ?? "custom")
+      : own?.ranked
+        ? "ranked"
+        : own?.order.length
+          ? "arranged"
+          : undefined;
   if (editing) {
     return (
       <DescriptionEditor
@@ -87,11 +107,14 @@ export function GroupDescription({
         suggest={
           members && {
             name: name ?? "",
-            titles: members.map(({ title, type, year }) => ({
-              title,
-              type,
-              year,
-            })),
+            order,
+            titles: inGroupOrder(members, own?.order).map(
+              ({ title, type, year }) => ({
+                title,
+                type,
+                year,
+              }),
+            ),
           }
         }
       />

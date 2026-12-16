@@ -1,4 +1,4 @@
-import type { Entry } from "@/types/media";
+import type { Entry, MediaItem } from "@/types/media";
 
 /** One film of a collection as TMDB lists it. */
 export interface ApiFilm {
@@ -43,4 +43,85 @@ export function compareCollection(entries: Entry[], films: ApiFilm[]) {
       : [];
   });
   return { missing, outdated };
+}
+
+/** A movie title's TMDB id: from where it was found, or from its film. */
+function movieTmdbId(movie: MediaItem) {
+  const fromSource = /^tmdb:movie:(\d+)$/.exec(movie.sourceId ?? "")?.[1];
+  return fromSource ? Number(fromSource) : movie.entries[0]?.tmdbId;
+}
+
+/**
+ * The same film listed elsewhere, as a movie or inside a collection, whose
+ * progress is kept with this one's. By TMDB's id only: a shared name is not
+ * enough to change what someone has watched.
+ */
+export function filmCopies(items: MediaItem[], itemId: string, entry: Entry) {
+  const filmId = (item: MediaItem, film: Entry) =>
+    item.type === "movie"
+      ? movieTmdbId(item)
+      : item.type === "collection"
+        ? film.tmdbId
+        : undefined;
+  const source = items.find((item) => item.id === itemId);
+  const tmdbId = source && filmId(source, entry);
+  if (!tmdbId) return [];
+  return items.flatMap((item) =>
+    item.entries
+      .filter((film) => film.id !== entry.id && filmId(item, film) === tmdbId)
+      .map((film) => ({ item, entry: film })),
+  );
+}
+
+/**
+ * The movies that are also a film of a collection listed beside them, by movie
+ * id, with the collections' names. TMDB's id decides where both have one;
+ * otherwise (a film typed in) the same name, and the same year when both say.
+ */
+export function moviesInCollections(items: MediaItem[]) {
+  const collections = items.filter((item) => item.type === "collection");
+  const found = new Map<string, string[]>();
+  for (const movie of items) {
+    if (movie.type !== "movie") continue;
+    const tmdbId = movieTmdbId(movie);
+    const names = collections
+      .filter((collection) =>
+        collection.entries.some((film) => {
+          if (tmdbId && film.tmdbId) return tmdbId === film.tmdbId;
+          const year = Number(film.releaseDate?.slice(0, 4));
+          return (
+            norm(film.title) === norm(movie.title) &&
+            (!year || !movie.year || year === movie.year)
+          );
+        }),
+      )
+      .map((collection) => collection.title);
+    if (names.length) found.set(movie.id, names);
+  }
+  return found;
+}
+
+/** "Alien (1979)", or the title alone when the year isn't known. */
+export const withYear = ({ title, year }: MediaItem) =>
+  year ? `${title} (${year})` : title;
+
+/**
+ * What to say on each title of a list that doubles a film, by id: the movie
+ * names the collections holding it, and each collection names those movies.
+ */
+export function duplicateNotes(items: MediaItem[]) {
+  const held = moviesInCollections(items);
+  const notes = new Map(
+    [...held].map(([id, names]) => [id, `Also in ${names.join(", ")}`]),
+  );
+  const movies = items.filter((item) => held.has(item.id));
+  for (const collection of items) {
+    if (collection.type !== "collection") continue;
+    const titles = movies
+      .filter((movie) => moviesInCollections([collection, movie]).size)
+      .map(withYear);
+    if (titles.length)
+      notes.set(collection.id, `Includes ${titles.join(", ")}`);
+  }
+  return notes;
 }

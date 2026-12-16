@@ -24,6 +24,8 @@ export interface PickerRow {
   inGroup: boolean;
   /** The kind of title; given, the picker can filter by it. */
   type?: MediaType;
+  /** Something to know before picking it, such as a film already listed. */
+  warning?: string;
 }
 
 /** The small line under a title's name: its type, year or count. */
@@ -200,7 +202,9 @@ export function GroupPicker({
             listClassName,
           )}
         >
-          {rows.map(({ id, title, meta, posterUrl, covers, inGroup }) => {
+          {rows.map((row) => {
+            const { id, title, meta, posterUrl, covers, inGroup, warning } =
+              row;
             const selected = isChosen(id);
             const mark = (
               <span
@@ -308,6 +312,16 @@ export function GroupPicker({
                   >
                     <Marquee>{meta}</Marquee>
                   </span>
+                  {warning && (
+                    <span
+                      className={cn(
+                        "block min-w-0 font-semibold text-(--warn-text)",
+                        grid ? "text-xs" : "text-[12px]",
+                      )}
+                    >
+                      <Marquee>{warning}</Marquee>
+                    </span>
+                  )}
                 </span>
                 {inGroup ? tag : mark}
               </button>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { SearchIcon, SortIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/Select";
 import { MediaCardSkeleton } from "@/components/ui/media-card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ResultRowSkeleton } from "@/components/search/ResultRowSkeleton";
 import { fetchRuntime } from "@/app/app/actions";
@@ -23,6 +24,7 @@ import { SMALL_SELECT } from "@/components/views/smallControls";
 const COMPACT_SORT =
   "w-auto [&_[role=combobox]>span:first-child>span:last-child]:sr-only [&_[role=combobox]>span:first-child]:gap-1";
 import { typeInfo } from "@/lib/mediaTypes";
+import { moviesInCollections } from "@/lib/collectionCheck";
 import { sortResults, type SearchSort } from "@/lib/searchSort";
 import { SCOPE_HINTS, type SearchScope } from "@/lib/searchScope";
 import { ChapterPrompt } from "./ChapterPrompt";
@@ -66,6 +68,9 @@ export function SearchResults({
   const { showView } = useView();
   const { show } = useToast();
   const [adding, setAdding] = useState<string>();
+
+  // A movie already in a collection, waiting on "add it anyway?".
+  const [doubling, setDoubling] = useState<SearchResult>();
 
   // The comic or novel whose chapter total is being asked for.
   const [asking, setAsking] = useState<string>();
@@ -138,6 +143,22 @@ export function SearchResults({
     showView({ name: "media", id: collectionId });
   };
 
+  // A movie a collection already holds is said before it is added, or added
+  // again: the group's collections when adding to a group, else any of yours.
+  // Inside a collection the button itself says what is already there.
+  const holders = collectionId
+    ? []
+    : library.filter(
+        (item) =>
+          item.type === "collection" && (!groupId || inGroup(item, groupId)),
+      );
+  const alreadyHeld = (result: SearchResult) => {
+    if (result.type !== "movie" || !holders.length) return undefined;
+    const movie = { ...result, sourceId: result.id, entries: [] };
+    const names = moviesInCollections([...holders, movie]).get(result.id);
+    return names && `Also in ${names.join(", ")}`;
+  };
+
   // A title already in the library, put in the group being built.
   const isInGroup = (result: SearchResult) => {
     const item = findInLibrary(result);
@@ -178,6 +199,16 @@ export function SearchResults({
         onSelect: () => showView({ name: "media", id }),
       },
     });
+  };
+
+  const proceed = (result: SearchResult) => {
+    const have = joinGroup && findInLibrary(result);
+    if (have) return addExisting(have.id, result.title);
+    if (typeInfo(result.type).unit === "chapter") {
+      setAsking(result.id);
+    } else {
+      void add(result);
+    }
   };
 
   if (state.status === "idle") {
@@ -371,6 +402,7 @@ export function SearchResults({
             <Result
               result={result}
               runtime={runtimes[result.id]}
+              warning={alreadyHeld(result)}
               added={
                 collectionId
                   ? inCollection(result)
@@ -412,13 +444,9 @@ export function SearchResults({
                     }
               }
               onAdd={() => {
-                const have = joinGroup && findInLibrary(result);
-                if (have) return addExisting(have.id, result.title);
-                if (typeInfo(result.type).unit === "chapter") {
-                  setAsking(result.id);
-                } else {
-                  void add(result);
-                }
+                // A film a collection already holds is asked about first.
+                if (alreadyHeld(result)) return setDoubling(result);
+                proceed(result);
               }}
             >
               {asking === result.id && !findInLibrary(result) ? (
@@ -438,6 +466,29 @@ export function SearchResults({
           </li>
         ))}
       </ul>
+      {doubling && (
+        <ConfirmDialog
+          title="Already in a collection"
+          message={
+            <>
+              <BoldNames names={[doubling.title]} />
+              {doubling.year ? ` (${doubling.year})` : ""} is{" "}
+              {alreadyHeld(doubling)?.replace(/^Also/, "already")}. Add it{" "}
+              {joinGroup && findInLibrary(doubling)
+                ? "to this group"
+                : "as a separate title"}{" "}
+              anyway?
+            </>
+          }
+          confirmLabel="Add anyway"
+          destructive={false}
+          onConfirm={() => {
+            setDoubling(undefined);
+            proceed(doubling);
+          }}
+          onCancel={() => setDoubling(undefined)}
+        />
+      )}
     </div>
   );
 }

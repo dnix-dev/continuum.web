@@ -2,6 +2,7 @@ import { MarkButton } from "@/components/media/MarkButton";
 import { PickMark } from "@/components/group/PickMarks";
 import {
   DetailLine,
+  DuplicateNote,
   dateOnly,
   FOCUS,
   GroupStatusPill,
@@ -30,6 +31,7 @@ export function GroupTitleCard({
   onMarkNext,
   selection,
   rank,
+  duplicate,
 }: {
   item: MediaItem;
   /** The first title in the group that is not done. */
@@ -40,6 +42,8 @@ export function GroupTitleCard({
   selection?: { checked: boolean; onToggle: () => void };
   /** Its place in a numbered list. */
   rank?: number;
+  /** Which title in the group lists the same film, when one does. */
+  duplicate?: string;
 }) {
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
@@ -151,6 +155,9 @@ export function GroupTitleCard({
         )}
         {line && !hasDate && (
           <DetailLine line={line} marquee className="mt-2 text-[12.5px]" />
+        )}
+        {duplicate && (
+          <DuplicateNote text={duplicate} className="mt-2 text-[12.5px]" />
         )}
       </div>
 

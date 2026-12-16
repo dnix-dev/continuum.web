@@ -20,6 +20,7 @@ import { cn } from "@/lib/cn";
 import {
   aiRequest,
   suggestDescription,
+  type BlurbOrder,
   type BlurbTitle,
 } from "@/lib/groupBlurb";
 import { onDeviceReady, writeOnDevice } from "@/lib/onDeviceAi";
@@ -34,6 +35,12 @@ const RING = 18;
 const STROKE = 2.4;
 const RADIUS = (RING - STROKE) / 2;
 const CIRCLE = 2 * Math.PI * RADIUS;
+
+/** Chats that open with the request already typed in (`?q=`). */
+const AI_CHATS = [
+  { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
+  { name: "Claude", url: "https://claude.ai/new?q=" },
+];
 
 /** "223 / 500" with a ring that fills as the text grows. */
 function Counter({ length, id }: { length: number; id: string }) {
@@ -107,7 +114,7 @@ export function DescriptionEditor({
   onSave: () => void;
   onCancel: () => void;
   /** The group, so a description can be suggested from what is in it. */
-  suggest?: { name: string; titles: BlurbTitle[] };
+  suggest?: { name: string; titles: BlurbTitle[]; order?: BlurbOrder };
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   // Suggesting: how many tries so far, what was there before the last one (to
@@ -117,12 +124,12 @@ export function DescriptionEditor({
   const [writing, setWriting] = useState(false);
   const [said, setSaid] = useState("");
   // The request for the person's own AI: copied, or shown to copy by hand.
-  const [request, setRequest] = useState<"copied" | "failed">();
+  const [request, setRequest] = useState<"copied" | "failed" | "opened">();
   const copyRequest = async () => {
     if (!suggest) return;
     try {
       await navigator.clipboard.writeText(
-        aiRequest(suggest.name, suggest.titles),
+        aiRequest(suggest.name, suggest.titles, suggest.order),
       );
       setRequest("copied");
     } catch {
@@ -163,12 +170,17 @@ export function DescriptionEditor({
     // The browser's own model, only when it is already on the device.
     if (await onDeviceReady()) {
       setWriting(true);
-      text = await writeOnDevice(suggest.name, suggest.titles);
+      text = await writeOnDevice(suggest.name, suggest.titles, suggest.order);
       setWriting(false);
       ai = Boolean(text);
     }
     // Otherwise, or if it had nothing, words from what is in the group.
-    text ||= suggestDescription(suggest.name, suggest.titles, attempt);
+    text ||= suggestDescription(
+      suggest.name,
+      suggest.titles,
+      attempt,
+      suggest.order,
+    );
     if (!text) return;
     setSuggested({ text, ai });
     onChange(text);
@@ -295,6 +307,16 @@ export function DescriptionEditor({
             will see this group’s name and titles.
           </p>
         )}
+        {request === "opened" && (
+          <p
+            role="status"
+            className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-secondary [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent"
+          >
+            <InfoIcon />
+            Opened in a new tab. Send the request there, then paste the answer
+            here.
+          </p>
+        )}
         {request === "failed" && suggest && (
           <div className="-mt-1 flex flex-col gap-1.5">
             <label
@@ -308,7 +330,7 @@ export function DescriptionEditor({
               id={requestId}
               readOnly
               rows={4}
-              value={aiRequest(suggest.name, suggest.titles)}
+              value={aiRequest(suggest.name, suggest.titles, suggest.order)}
               onFocus={(event) => event.currentTarget.select()}
               className="block w-full resize-none rounded-[12px] bg-surface px-3 py-2.5 text-[12.5px] leading-[1.5] text-primary shadow-[inset_0_0_0_1px_var(--field-border)] outline-none focus:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)]"
             />
@@ -343,6 +365,20 @@ export function DescriptionEditor({
                 Copy request for your AI
               </button>
             )}
+            {suggest &&
+              suggest.titles.length > 0 &&
+              AI_CHATS.map((chat) => (
+                <a
+                  key={chat.name}
+                  href={`${chat.url}${encodeURIComponent(aiRequest(suggest.name, suggest.titles, suggest.order))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setRequest("opened")}
+                  className="flex h-7 items-center rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+                >
+                  Open in {chat.name}
+                </a>
+              ))}
             {before !== undefined && before !== draft && (
               <button
                 type="button"
