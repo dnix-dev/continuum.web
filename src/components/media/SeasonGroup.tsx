@@ -7,9 +7,8 @@ import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
-import { cn } from "@/lib/cn";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
-import { HEADER_BUTTON } from "./headerControls";
+import { HEADER_ACTION } from "./headerControls";
 
 export function SeasonGroup({
   season,
@@ -60,12 +59,7 @@ export function SeasonGroup({
     <MarkAllButton
       {...props}
       responsive
-      // The same height as the header's check + "Watched" button and Sort.
-      className={cn(
-        HEADER_BUTTON,
-        // The same 12px type as the header's Watched button on a phone.
-        "px-3 max-[719.98px]:text-xs min-[720px]:px-3.5",
-      )}
+      className={HEADER_ACTION}
       groupName={name}
     />
   );
@@ -85,7 +79,6 @@ export function SeasonGroup({
       summary={watchedCount(props.entries, titleSkipped)}
       status={titleSkipped ? "done" : statusOf(props.entries)}
       defaultOpen={defaultOpen}
-      season
       // Older seasons keep their Add button in the header, beside Mark all.
       action={
         latest ? (
@@ -108,8 +101,7 @@ export function SeasonGroup({
           </div>
         )
       }
-      reserve={latest ? undefined : "pr-56 min-[720px]:pr-[26rem]"}
-      className="mt-1.5 rounded-[14px] border border-border bg-surface"
+      className="mt-2"
     >
       {newestFirst && addRow}
       <GroupedEntries {...props} groupName={name} />

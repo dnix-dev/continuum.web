@@ -1,23 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import {
-  BookmarkIcon,
-  ChevronIcon,
-  ClockIcon,
-  DoneIcon,
-} from "@/components/ui/icons";
-import { StatusMark } from "@/components/ui/StatusMark";
+import { useId, useState, type ReactNode } from "react";
+import { ChevronIcon, DoneIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type Status } from "@/lib/status";
 
-const PILL_ICON = {
-  done: <DoneIcon />,
-  progress: <BookmarkIcon />,
-  new: <ClockIcon />,
-} satisfies Record<Status, React.ReactNode>;
-
-/** A collapsible group. Closed groups don't render their contents. */
+/**
+ * A collapsible season or range of chapters, as a card. The header is one
+ * button, apart from the action, which sits beside it while open. Closed
+ * groups don't render their contents.
+ */
 export function DisclosureGroup({
   title,
   headingLevel: Heading,
@@ -25,115 +17,115 @@ export function DisclosureGroup({
   status,
   defaultOpen,
   action,
-  reserve,
-  stacked,
-  season,
   className,
   children,
 }: {
   title: ReactNode;
   headingLevel: "h2" | "h3";
+  /** How many are finished, as "3/8". */
   summary: string;
   status: Status;
   defaultOpen: boolean;
-  /** A button on the header line, shown while open. */
+  /** Buttons on the header line, shown while open. */
   action?: ReactNode;
-  /** Room the summary keeps clear for the action, when it's more than one control. */
-  reserve?: string;
-  /** The header is narrow, so the action keeps a smaller room clear. */
-  stacked?: boolean;
-  /** A season of a show: a taller header with its progress as a pill. */
-  season?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  const titleId = `${id}-title`;
+  const panelId = `${id}-panel`;
   const showAction = open && Boolean(action);
-  // A season's progress as a pill. Closed, it sits at the right; open, it sits
-  // beside the action's buttons.
-  const pill = season && (
-    <span
-      className={cn(
-        "inline-flex h-[26px] items-center gap-1.5 rounded-full bg-hover px-2.5 text-[12.5px] font-semibold [&_svg]:size-3.5",
-        status === "new" ? "text-secondary" : "text-accent-hover",
-      )}
-    >
-      {PILL_ICON[status]}
-      <span className="sr-only">{STATUS_LABEL[status]}</span>
-      {summary}
-    </span>
-  );
+  const [done, total] = summary.split("/").map(Number);
 
   return (
-    <details
-      open={open}
-      onToggle={(event) => {
-        // `toggle` bubbles in React, so ignore nested groups.
-        if (event.target === event.currentTarget) {
-          setOpen(event.currentTarget.open);
-        }
-      }}
+    <div
       className={cn(
-        "relative [&[open]>summary>[data-chevron]]:rotate-90",
-        // An open season keeps room under its episodes, however many are marked.
-        season && open && "pb-3",
+        "overflow-hidden rounded-[16px] bg-surface",
+        open
+          ? // An open one keeps room under its entries.
+            "pb-3 shadow-[0_0_0_1.5px_var(--accent-line)]"
+          : "shadow-[0_0_0_1px_var(--border)]",
         className,
       )}
     >
-      <summary
+      <div
         className={cn(
-          "flex cursor-pointer list-none items-center gap-2 rounded-md px-2 [&::-webkit-details-marker]:hidden",
-          season ? "min-h-13 px-3 min-[720px]:min-h-15" : "min-h-14",
-          // Leave room for the action, which can't sit inside a summary.
-          showAction &&
-            (reserve ??
-              (stacked
-                ? "pr-32"
-                : season
-                  ? "pr-48 min-[720px]:pr-64"
-                  : "pr-40")),
+          "group/head flex min-h-14 items-stretch transition-colors duration-(--dur-fast) ease-(--ease) min-[720px]:min-h-15",
+          open ? "bg-accent-soft" : "hover:bg-tint",
         )}
       >
-        <span
-          data-chevron
-          className="transition-transform duration-(--dur-fast) ease-(--ease)"
-        >
-          <ChevronIcon />
-        </span>
-        <span className={cn("min-w-0 flex-1", "flex items-center gap-2")}>
-          <Heading
+        <Heading className="flex min-w-0 flex-1">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen(!open)}
             className={cn(
-              "min-w-0 font-semibold",
-              season ? "text-[15.5px] font-bold" : "flex-1",
+              "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[16px] pl-3 text-left outline-none focus-visible:shadow-[inset_0_0_0_3px_var(--ring)] min-[720px]:gap-3 min-[720px]:pl-3.5",
+              showAction ? "pr-2" : "pr-3 min-[720px]:pr-3.5",
             )}
           >
-            {title}
-          </Heading>
-          {season ? (
-            !showAction && <span className="ml-auto">{pill}</span>
-          ) : (
-            <span className="flex items-center gap-1.5 text-caption text-secondary">
-              <StatusMark status={status} size="sm" />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-[9px] transition-colors duration-(--dur-fast) ease-(--ease) min-[720px]:size-7 [&_svg]:size-4 [&_svg]:stroke-[2.3]",
+                open
+                  ? "bg-surface text-(--accent-strong) shadow-[inset_0_0_0_1px_var(--accent-line)]"
+                  : "bg-hover text-secondary group-hover/head:bg-selected",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex transition-transform duration-[160ms] ease-(--ease) motion-reduce:transition-none",
+                  open && "rotate-90",
+                )}
+              >
+                <ChevronIcon />
+              </span>
+            </span>
+            <span
+              id={titleId}
+              className="min-w-0 flex-1 text-[15.5px] font-bold"
+            >
+              {title}
+            </span>
+            {status === "progress" && (
+              // The count beside it already says this.
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-[5px] w-14 shrink-0 overflow-hidden rounded-[9px] bg-selected",
+                  showAction && "max-[719.98px]:hidden",
+                )}
+              >
+                <span
+                  className="block h-full rounded-[9px] bg-accent"
+                  style={{ width: `${(done / total) * 100}%` }}
+                />
+              </span>
+            )}
+            <span
+              className={cn(
+                "inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-bold text-(--accent-strong) tabular-nums [&_svg]:size-3.5",
+                open ? "bg-surface" : "bg-hover",
+              )}
+            >
+              {status === "done" && <DoneIcon />}
               <span className="sr-only">{STATUS_LABEL[status]}</span>
               {summary}
             </span>
-          )}
-        </span>
-      </summary>
-      {showAction && (
-        <div
-          className={cn(
-            "absolute top-0 flex items-center gap-2",
-            season
-              ? "right-3 h-13 min-[720px]:top-1 min-[720px]:right-4 min-[720px]:h-15"
-              : "right-2 h-14",
-          )}
-        >
-          {pill}
-          {action}
-        </div>
-      )}
-      {open && children}
-    </details>
+          </button>
+        </Heading>
+        {showAction && (
+          <div className="flex shrink-0 items-center gap-2 pr-3 min-[720px]:pr-3.5">
+            {action}
+          </div>
+        )}
+      </div>
+      <div id={panelId} role="region" aria-labelledby={titleId} hidden={!open}>
+        {open && children}
+      </div>
+    </div>
   );
 }

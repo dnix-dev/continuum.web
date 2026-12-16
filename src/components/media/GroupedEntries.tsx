@@ -3,6 +3,7 @@ import { listHeading } from "@/lib/entries";
 import { RANGE_SIZE, toRanges, watchedCount } from "@/lib/ranges";
 import { DisclosureGroup } from "./DisclosureGroup";
 import { useEntryEditing } from "./EntryEditing";
+import { HEADER_ACTION } from "./headerControls";
 import { EntryBody } from "./EntryBody";
 import type { EntriesProps } from "./EntryRows";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
@@ -37,7 +38,8 @@ export function GroupedEntries(props: EntriesProps) {
   if (newestFirst) order.reverse();
 
   return (
-    <ul>
+    // Inside a season's card the ranges are inset from its edges.
+    <ul className="flex flex-col gap-2 py-2 [[role=region]_&]:px-3">
       {order.map((index) => {
         const range = ranges[index];
         const shown = newestFirst ? range.toReversed() : range;
@@ -63,7 +65,6 @@ export function GroupedEntries(props: EntriesProps) {
                 </Marquee>
               }
               headingLevel="h3"
-              stacked
               summary={watchedCount(range, titleSkipped)}
               status={titleSkipped ? "done" : statusOf(range)}
               defaultOpen={index === openIndex}
@@ -72,6 +73,7 @@ export function GroupedEntries(props: EntriesProps) {
                   <MarkAllButton
                     {...props}
                     short
+                    className={HEADER_ACTION}
                     entries={range}
                     groupName={`${groupName}, ${title}`}
                   />
