@@ -1,21 +1,16 @@
 "use client";
 
 import {
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
 } from "react";
+import { AiDraftPanel } from "@/components/group/AiDraftPanel";
 import { VisibilityPill } from "@/components/group/DescriptionCard";
 import { Button } from "@/components/ui/Button";
-import {
-  CheckIcon,
-  CopyIcon,
-  InfoIcon,
-  SparkleIcon,
-} from "@/components/ui/icons";
+import { CheckIcon, InfoIcon, SparkleIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import {
   aiRequest,
@@ -35,12 +30,6 @@ const RING = 18;
 const STROKE = 2.4;
 const RADIUS = (RING - STROKE) / 2;
 const CIRCLE = 2 * Math.PI * RADIUS;
-
-/** Chats that open with the request already typed in (`?q=`). */
-const AI_CHATS = [
-  // udm=50 is Google Search's AI Mode.
-  { name: "AI Mode", url: "https://www.google.com/search?udm=50&q=" },
-];
 
 /** "223 / 500" with a ring that fills as the text grows. */
 function Counter({ length, id }: { length: number; id: string }) {
@@ -123,65 +112,6 @@ export function DescriptionEditor({
   const [before, setBefore] = useState<string>();
   const [writing, setWriting] = useState(false);
   const [said, setSaid] = useState("");
-  // The request for the person's own AI: copied, or shown to copy by hand.
-  const [request, setRequest] = useState<
-    "copied" | "failed" | "opened" | "nopaste"
-  >();
-  // The "Copied" note leaves on its own after five seconds.
-  useEffect(() => {
-    if (request !== "copied") return;
-    const timer = window.setTimeout(() => setRequest(undefined), 5_000);
-    return () => window.clearTimeout(timer);
-  }, [request]);
-  // Pasting an answer waits until an AI has been asked for one.
-  const [asked, setAsked] = useState(false);
-  const copyRequest = async () => {
-    if (!suggest) return;
-    setAsked(true);
-    try {
-      await navigator.clipboard.writeText(
-        aiRequest(suggest.name, suggest.titles, suggest.order),
-      );
-      setRequest("copied");
-    } catch {
-      setRequest("failed");
-    }
-  };
-  // An answer copied from an AI takes the place of what is in the box; Undo
-  // brings the old words back.
-  const paste = async () => {
-    let text = "";
-    try {
-      text = (await navigator.clipboard.readText())
-        .trim()
-        .replace(/^["“]|["”]$/g, "")
-        .slice(0, DESCRIPTION_MAX);
-      // Still holding the request itself: there is no answer to paste yet.
-      const sent =
-        suggest && aiRequest(suggest.name, suggest.titles, suggest.order);
-      if (sent?.startsWith(text)) text = "";
-    } catch {
-      // Not allowed here, or refused: said below.
-    }
-    if (text) {
-      setBefore(draft);
-      onChange(text);
-      setRequest(undefined);
-      setSaid("Pasted. Check it, then save.");
-    } else {
-      setRequest("nopaste");
-    }
-    field.current?.focus();
-  };
-  // Whether the browser's own AI is on this device, ready to write.
-  const [aiReady, setAiReady] = useState(false);
-  useEffect(() => {
-    let current = true;
-    void onDeviceReady().then((ready) => current && setAiReady(ready));
-    return () => {
-      current = false;
-    };
-  }, []);
   // The last suggestion and where it came from; the note under the box shows
   // while the words are still exactly those.
   const [suggested, setSuggested] = useState<{
@@ -193,7 +123,6 @@ export function DescriptionEditor({
   const helpId = useId();
   const countId = useId();
   const noteId = useId();
-  const requestId = useId();
   const pillId = useId();
 
   const suggestOne = async () => {
@@ -241,6 +170,15 @@ export function DescriptionEditor({
       event.preventDefault();
       onSave();
     }
+  };
+
+  // An answer from an AI takes the place of what is in the box; Undo brings
+  // the old words back.
+  const pasteAnswer = (text: string) => {
+    setBefore(draft);
+    onChange(text.slice(0, DESCRIPTION_MAX));
+    setSaid("Description added. Edit it before saving.");
+    field.current?.focus();
   };
 
   // Said once when the limit comes near and once when it is reached, not on
@@ -324,129 +262,9 @@ export function DescriptionEditor({
           </p>
         )}
 
-        {suggest && suggest.titles.length > 0 && tries === 0 && !draft && (
-          // Before the first suggestion: where it will come from.
-          <p className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-muted [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0">
-            <InfoIcon />
-            {aiReady
-              ? "Your browser’s AI is on, so suggestions are written by it, on your device."
-              : "If your browser has built-in AI, it can write the description for you, on your device."}
-          </p>
-        )}
-
-        {request === "copied" && (
-          <p
-            role="status"
-            className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-secondary [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent"
-          >
-            <InfoIcon />
-            Copied. Paste it into the AI you use, then paste its answer here. It
-            will see this group’s name and titles.
-          </p>
-        )}
-        {request === "opened" && (
-          <p
-            role="status"
-            className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-secondary [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent"
-          >
-            <InfoIcon />
-            Opened in a new tab. Send the request there, then paste the answer
-            here.
-          </p>
-        )}
-        {request === "nopaste" && (
-          <p
-            role="status"
-            className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-secondary [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent"
-          >
-            <InfoIcon />
-            Nothing could be pasted. Copy the answer first and allow pasting, or
-            paste it into the box yourself.
-          </p>
-        )}
-        {request === "failed" && suggest && (
-          <div className="-mt-1 flex flex-col gap-1.5">
-            <label
-              htmlFor={requestId}
-              className="text-[12px] leading-[1.4] text-secondary"
-            >
-              Copying isn’t allowed here. Select this text and copy it, then
-              paste it into your AI.
-            </label>
-            <textarea
-              id={requestId}
-              readOnly
-              rows={4}
-              value={aiRequest(suggest.name, suggest.titles, suggest.order)}
-              onFocus={(event) => event.currentTarget.select()}
-              className="block w-full resize-none rounded-[12px] bg-surface px-3 py-2.5 text-[12.5px] leading-[1.5] text-primary shadow-[inset_0_0_0_1px_var(--field-border)] outline-none focus:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)]"
-            />
-          </div>
-        )}
-
-        {/* Under the field: suggest, clear it, and how much is left. */}
+        {/* Under the field: take back or clear, and how much is left. */}
         <div className="-mt-1 flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-1">
-            {suggest && suggest.titles.length > 0 && (
-              <button
-                type="button"
-                disabled={writing}
-                onClick={() => void suggestOne()}
-                className="-ml-2 flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12.5px] font-semibold text-accent-hover outline-none hover:bg-(--soft) focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-60 [&_svg]:size-3.5"
-              >
-                <SparkleIcon />
-                {writing
-                  ? "Writing…"
-                  : tries > 0
-                    ? "Suggest another"
-                    : "Suggest a description"}
-              </button>
-            )}
-            {suggest &&
-              suggest.titles.length > 0 &&
-              AI_CHATS.map((chat) => (
-                <a
-                  key={chat.name}
-                  href={`${chat.url}${encodeURIComponent(aiRequest(suggest.name, suggest.titles, suggest.order))}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    setAsked(true);
-                    setRequest("opened");
-                  }}
-                  className="flex h-7 items-center rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-                >
-                  Suggest from {chat.name}
-                  <span className="ml-1 font-medium text-muted">
-                    (opens in your browser)
-                  </span>
-                </a>
-              ))}
-            {suggest && suggest.titles.length > 0 && (
-              <button
-                type="button"
-                disabled={!asked}
-                title={
-                  asked
-                    ? undefined
-                    : "Use Suggest from AI Mode or Copy request first"
-                }
-                onClick={() => void paste()}
-                className="flex h-7 items-center rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-40 disabled:hover:bg-transparent"
-              >
-                Paste answer
-              </button>
-            )}
-            {suggest && suggest.titles.length > 0 && (
-              <button
-                type="button"
-                onClick={() => void copyRequest()}
-                className="flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5"
-              >
-                <CopyIcon />
-                Copy request for your AI
-              </button>
-            )}
             {before !== undefined && before !== draft && (
               <button
                 type="button"
@@ -478,6 +296,15 @@ export function DescriptionEditor({
             {said || notice}
           </span>
         </div>
+
+        {suggest && suggest.titles.length > 0 && (
+          <AiDraftPanel
+            request={aiRequest(suggest.name, suggest.titles, suggest.order)}
+            onPaste={pasteAnswer}
+            onTemplate={() => void suggestOne()}
+            writing={writing}
+          />
+        )}
 
         {/* Where it stands, and what to do about it. */}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 border-t border-border pt-3.5">
