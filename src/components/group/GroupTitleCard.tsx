@@ -20,9 +20,8 @@ import type { Entry, MediaItem } from "@/types/media";
 
 /**
  * A title in a group as a card of the grid: the cover with its status on it,
- * then the name, type and progress, and the Mark button along the bottom, so
- * the buttons share a line across a row of cards. The cover and the name open
- * the title.
+ * then the name, type and progress, and the Mark button under the last of
+ * them. The cover and the name open the title.
  */
 export function GroupTitleCard({
   item,
@@ -159,8 +158,8 @@ export function GroupTitleCard({
       </div>
 
       {next && !selection && (
-        // Pushed to the bottom, so the buttons line up across a row of cards.
-        <div className="relative z-10 mt-auto pt-2.5">
+        // Straight under the card's last line, however tall its neighbours are.
+        <div className="relative z-10 pt-2.5">
           <MarkButton
             type={item.type}
             onMark={() => onMarkNext(next)}
