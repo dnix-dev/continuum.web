@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type Status } from "@/lib/status";
 import { Dot } from "./FilmCard";
 import { FilmNote } from "./FilmNote";
+import type { LongPress } from "./useLongPress";
 import { Poster } from "./Poster";
 import { Marquee } from "@/components/ui/Marquee";
 
@@ -37,6 +38,7 @@ export function FilmTile({
   onOpenNote,
   picked,
   end,
+  longPress,
   editingNow = false,
 }: {
   entryId: string;
@@ -63,6 +65,8 @@ export function FilmTile({
   picked?: boolean;
   /** The menu button, or what stands in for it while picking. */
   end: ReactNode;
+  /** Holding the row or tile down opens its menu. */
+  longPress?: LongPress;
   /** Its popover is open: white, with the accent edge and ring. */
   editingNow?: boolean;
 }) {
@@ -73,9 +77,10 @@ export function FilmTile({
 
   return (
     <div
+      {...longPress}
       data-over-menu={overMenu || undefined}
       className={cn(
-        "group/toggle group/film relative w-full min-w-0 rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        "group/toggle group/film relative w-full min-w-0 rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow,scale] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none max-[1024.98px]:select-none max-[1024.98px]:has-[>button:active]:scale-[0.98] [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]",
         editingNow
           ? "border-accent! bg-surface shadow-(--shadow-field-focus) hover:border-accent"
           : picking
@@ -139,7 +144,7 @@ export function FilmTile({
                           : "text-(--pill-ink-muted)",
                       ),
                   preview &&
-                    "transition-opacity delay-150 duration-150 group-[:hover:not([data-over-menu])]/toggle:opacity-0 group-[:hover:not([data-over-menu])]/toggle:delay-0 motion-reduce:transition-none motion-reduce:delay-0",
+                    "transition-opacity delay-150 duration-150 motion-reduce:transition-none motion-reduce:delay-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:opacity-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:delay-0",
                 )}
               >
                 {status === "done" ? (
@@ -156,7 +161,7 @@ export function FilmTile({
                   aria-hidden="true"
                   className={cn(
                     PILL,
-                    "bg-accent text-on-accent opacity-0 transition-opacity duration-150 [grid-area:1/1] group-[:hover:not([data-over-menu])]/toggle:opacity-100 group-[:hover:not([data-over-menu])]/toggle:delay-150 motion-reduce:transition-none motion-reduce:delay-0",
+                    "bg-accent text-on-accent opacity-0 transition-opacity duration-150 [grid-area:1/1] motion-reduce:transition-none motion-reduce:delay-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:opacity-100 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:delay-150",
                   )}
                 >
                   <DoneIcon />

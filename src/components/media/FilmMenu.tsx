@@ -2,6 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import {
+  useImperativeHandle,
   useRef,
   useState,
   type ComponentProps,
@@ -62,6 +63,7 @@ export function FilmMenu({
   onInfo,
   onDelete,
   triggerRef,
+  openRef,
   keepFocus,
   hold,
   autoFocus,
@@ -92,6 +94,8 @@ export function FilmMenu({
   onInfo?: () => void;
   onDelete?: () => void;
   triggerRef?: Ref<HTMLButtonElement>;
+  /** Opens the menu from outside: the row held down. */
+  openRef?: Ref<() => void>;
   /** Return true when the chosen action moves focus somewhere itself. */
   keepFocus: () => boolean;
   /** The button can also be held and dragged to move the row. */
@@ -104,6 +108,7 @@ export function FilmMenu({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  useImperativeHandle(openRef, () => () => setOpen(true), []);
   const popup = useRef<HTMLDivElement>(null);
   const drag = useSheetDrag(popup, () => setOpen(false));
 

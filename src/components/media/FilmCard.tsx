@@ -5,6 +5,7 @@ import { SelectMark } from "@/components/ui/SelectMark";
 import { cn } from "@/lib/cn";
 import type { Status } from "@/lib/status";
 import { FilmNote } from "./FilmNote";
+import type { LongPress } from "./useLongPress";
 import { Poster } from "./Poster";
 import { Marquee } from "@/components/ui/Marquee";
 
@@ -41,6 +42,7 @@ export function FilmCard({
   onOpenNote,
   picked,
   end,
+  longPress,
   renaming = false,
 }: {
   entryId: string;
@@ -68,6 +70,8 @@ export function FilmCard({
   picked?: boolean;
   /** The menu, or what stands in for it while picking. */
   end: ReactNode;
+  /** Holding the row or tile down opens its menu. */
+  longPress?: LongPress;
   /** Above the rename form: to look at, with its controls dimmed and off. */
   renaming?: boolean;
 }) {
@@ -95,10 +99,11 @@ export function FilmCard({
 
   return (
     <div
+      {...longPress}
       data-next={tinted || undefined}
       data-over-menu={overMenu || undefined}
       className={cn(
-        "group/toggle group/film relative flex min-h-[76px] flex-wrap items-start gap-3 rounded-[18px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none min-[720px]:flex-nowrap min-[720px]:items-center min-[720px]:gap-3.5 min-[720px]:py-2.5 min-[720px]:pr-3 min-[720px]:pl-2.5",
+        "group/toggle group/film relative flex min-h-[76px] flex-wrap items-start gap-3 rounded-[18px] border p-3 transition-[border-color,box-shadow,scale] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none max-[1024.98px]:select-none max-[1024.98px]:has-[>button:active]:scale-[0.98] min-[720px]:flex-nowrap min-[720px]:items-center min-[720px]:gap-3.5 min-[720px]:py-2.5 min-[720px]:pr-3 min-[720px]:pl-2.5 [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]",
         renaming
           ? "rounded-none border-0"
           : picking
