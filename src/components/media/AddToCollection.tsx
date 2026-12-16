@@ -4,7 +4,6 @@ import { PlusIcon } from "@/components/ui/icons";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { useEntryEditing } from "./EntryEditing";
-import { Marquee } from "@/components/ui/Marquee";
 
 /**
  * "Add missing or unlisted" at the foot of a collection: the strip goes
@@ -42,8 +41,8 @@ export function AddToCollection() {
           <span className="block text-[12px] font-semibold text-accent-hover min-[720px]:text-[15px]">
             Add missing or unlisted
           </span>
-          <span className="block min-w-0 text-[12.5px] text-secondary max-[720px]:hidden">
-            <Marquee>Link a film that isn&apos;t listed to {name}</Marquee>
+          <span className="block min-w-0 text-[12.5px] [overflow-wrap:anywhere] text-secondary max-[720px]:hidden">
+            Link a film that isn&apos;t listed to {name}
           </span>
         </span>
       </button>

@@ -95,6 +95,8 @@ export function FilmTile({
         type="button"
         aria-pressed={pressed}
         aria-label={toggleLabel}
+        // It covers the whole box, so hovering anywhere gives the full name.
+        title={title}
         onClick={onToggle}
         className="absolute inset-0 z-[1] cursor-pointer rounded-[20px] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
       />
@@ -178,7 +180,9 @@ export function FilmTile({
             title={title}
             className="min-w-0 text-[14.5px] leading-5 font-bold"
           >
-            <Marquee>{title}</Marquee>
+            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+              {title}
+            </span>
           </span>
           {mark && (
             <span className="relative z-[2] -ml-1.5 shrink-0">{mark}</span>

@@ -7,7 +7,6 @@ import type { Status } from "@/lib/status";
 import { FilmNote } from "./FilmNote";
 import type { LongPress } from "./useLongPress";
 import { Poster } from "./Poster";
-import { Marquee } from "@/components/ui/Marquee";
 
 export const Dot = () => (
   <span
@@ -124,6 +123,8 @@ export function FilmCard({
         hidden={renaming}
         aria-pressed={pressed}
         aria-label={toggleLabel}
+        // It covers the whole box, so hovering anywhere gives the full name.
+        title={title}
         onClick={onToggle}
         className="absolute inset-0 cursor-pointer rounded-[18px] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
       />
@@ -140,7 +141,9 @@ export function FilmCard({
             title={title}
             className="min-w-0 text-[15.5px] leading-[21px] font-bold"
           >
-            <Marquee>{title}</Marquee>
+            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+              {title}
+            </span>
           </span>
           {mark && <span className="relative -ml-1.5 shrink-0">{mark}</span>}
           {next && !picking && (
