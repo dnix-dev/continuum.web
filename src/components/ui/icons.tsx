@@ -426,6 +426,12 @@ export const SearchMinusIcon = () => (
     <path d="M20 20l-4.2-4.2M8.5 11h5" />
   </Icon>
 );
+export const CornerArrowIcon = () => (
+  <Icon>
+    <path d="M6 5v6a4 4 0 0 0 4 4h9" />
+    <path d="M15 11l4 4-4 4" />
+  </Icon>
+);
 export const LayersIcon = () => (
   <Icon>
     <path d="M12 4l8 4.2-8 4.2-8-4.2z" />

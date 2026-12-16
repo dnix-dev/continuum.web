@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
 import { Tip } from "@/components/ui/tip";
+import { CardRelation, RowRelation } from "@/components/group/Relations";
 import { ResultInfo } from "@/components/search/ResultInfo";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -139,19 +140,11 @@ function Words({ long, short }: { long: string; short?: string }) {
   );
 }
 
-function Warning({ text }: { text: string }) {
-  return (
-    <p className="mt-[3px] min-w-0 text-[0.75rem] font-semibold text-(--warn-text)">
-      <Marquee>{text}</Marquee>
-    </p>
-  );
-}
-
 /** A result as one compact row, for the list layout. */
 export function ResultRow({
   result,
   runtime,
-  warning,
+  alsoIn,
   added,
   adding,
   busy,
@@ -172,8 +165,8 @@ export function ResultRow({
   /** Replaces the type, e.g. "Short film" for a movie of that length. */
   label?: string;
   runtime?: number;
-  /** Something to know before adding it, such as a film already listed. */
-  warning?: string;
+  /** Collections that already list this film, known before adding it. */
+  alsoIn?: string;
   added: boolean;
   adding: boolean;
   busy: boolean;
@@ -247,7 +240,14 @@ export function ResultRow({
               <Marquee>{result.genres.join(", ")}</Marquee>
             </p>
           )}
-          {warning && <Warning text={warning} />}
+          {alsoIn && (
+            <div className="-mt-1.5">
+              <RowRelation
+                relation={{ kind: "also", names: alsoIn }}
+                tinted={false}
+              />
+            </div>
+          )}
         </div>
         <span
           ref={actionBox}
@@ -325,7 +325,7 @@ export function ResultRow({
 export function ResultCard({
   result,
   runtime,
-  warning,
+  alsoIn,
   added,
   adding,
   busy,
@@ -348,8 +348,8 @@ export function ResultCard({
   addedLabel?: string;
   /** Movies only, in minutes, once known. */
   runtime?: number;
-  /** Something to know before adding it, such as a film already listed. */
-  warning?: string;
+  /** Collections that already list this film, known before adding it. */
+  alsoIn?: string;
   added: boolean;
   adding: boolean;
   /** Another title is being added. */
@@ -462,7 +462,12 @@ export function ResultCard({
             <Marquee>{meta}</Marquee>
           </p>
         )}
-        {warning && <Warning text={warning} />}
+        {alsoIn && (
+          <CardRelation
+            relation={{ kind: "also", names: alsoIn }}
+            onOpen={() => setInfo(true)}
+          />
+        )}
       </div>
       <div
         ref={actionBox}

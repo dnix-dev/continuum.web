@@ -105,23 +105,29 @@ export function moviesInCollections(items: MediaItem[]) {
 export const withYear = ({ title, year }: MediaItem) =>
   year ? `${title} (${year})` : title;
 
+/** What ties a title of a list to another that doubles a film. */
+export type Relation =
+  { kind: "also"; names: string } | { kind: "includes"; titles: MediaItem[] };
+
 /**
- * What to say on each title of a list that doubles a film, by id: the movie
- * names the collections holding it, and each collection names those movies.
+ * The ties among a list's titles, by id: a movie names the collections holding
+ * it, and each collection has those movies.
  */
-export function duplicateNotes(items: MediaItem[]) {
+export function relations(items: MediaItem[]) {
   const held = moviesInCollections(items);
-  const notes = new Map(
-    [...held].map(([id, names]) => [id, `Also in ${names.join(", ")}`]),
+  const found = new Map<string, Relation>(
+    [...held].map(([id, names]) => [
+      id,
+      { kind: "also", names: names.join(", ") },
+    ]),
   );
   const movies = items.filter((item) => held.has(item.id));
   for (const collection of items) {
     if (collection.type !== "collection") continue;
-    const titles = movies
-      .filter((movie) => moviesInCollections([collection, movie]).size)
-      .map(withYear);
-    if (titles.length)
-      notes.set(collection.id, `Includes ${titles.join(", ")}`);
+    const titles = movies.filter(
+      (movie) => moviesInCollections([collection, movie]).size,
+    );
+    if (titles.length) found.set(collection.id, { kind: "includes", titles });
   }
-  return notes;
+  return found;
 }

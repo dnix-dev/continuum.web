@@ -2,7 +2,6 @@ import {
   BookmarkIcon,
   ClockIcon,
   DoneIcon,
-  InfoIcon,
 } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
@@ -239,31 +238,11 @@ export function DetailLine({
     </>
   );
   return (
-    <p className={cn("text-muted", className)}>
-      {marquee ? <Marquee>{text}</Marquee> : text}
-    </p>
-  );
-}
-
-/** Said on a movie, and on the collection, that list the same film. */
-export function DuplicateNote({
-  text,
-  className,
-}: {
-  text: string;
-  className?: string;
-}) {
-  return (
     <p
-      className={cn(
-        "flex min-w-0 items-center gap-1.5 font-semibold text-(--warn-text) [&_svg]:size-3.5 [&_svg]:shrink-0",
-        className,
-      )}
+      title={`${line.label}: ${line.value}`}
+      className={cn("text-muted", className)}
     >
-      <InfoIcon />
-      <span className="min-w-0 flex-1">
-        <Marquee>{text}</Marquee>
-      </span>
+      {marquee ? <Marquee>{text}</Marquee> : text}
     </p>
   );
 }

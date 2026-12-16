@@ -2,7 +2,6 @@ import { MarkButton } from "@/components/media/MarkButton";
 import { PickMark } from "@/components/group/PickMarks";
 import {
   DetailLine,
-  DuplicateNote,
   dateOnly,
   FOCUS,
   GroupStatusPill,
@@ -12,10 +11,11 @@ import {
   type TitleFacts,
   TypeChip,
 } from "@/components/group/titleParts";
+import { CardRelation } from "@/components/group/Relations";
 import { Poster } from "@/components/media/Poster";
-import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import { progressWords } from "@/lib/entries";
+import type { Relation } from "@/lib/collectionCheck";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
@@ -31,7 +31,7 @@ export function GroupTitleCard({
   onMarkNext,
   selection,
   rank,
-  duplicate,
+  relation,
 }: {
   item: MediaItem;
   /** The first title in the group that is not done. */
@@ -42,8 +42,8 @@ export function GroupTitleCard({
   selection?: { checked: boolean; onToggle: () => void };
   /** Its place in a numbered list. */
   rank?: number;
-  /** Which title in the group lists the same film, when one does. */
-  duplicate?: string;
+  /** Which titles of the group list the same film, when any do. */
+  relation?: Relation;
 }) {
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
@@ -58,7 +58,9 @@ export function GroupTitleCard({
   return (
     <article
       aria-label={item.title}
-      className={cn("group relative isolate flex w-full flex-1 flex-col")}
+      className={cn(
+        "group relative isolate flex w-full min-w-0 flex-1 flex-col has-[[data-relation-open]]:z-30",
+      )}
     >
       <button
         type="button"
@@ -103,12 +105,13 @@ export function GroupTitleCard({
         </span>
       </button>
 
-      <div className="pt-2.5">
+      <div className="min-w-0 pt-2.5">
         <h2 className="text-sm leading-5 font-bold min-[1024px]:text-[15px]">
           <button
             type="button"
             onClick={open}
             aria-pressed={selection ? selection.checked : undefined}
+            title={item.title}
             // Its `after` layer covers the card, so a click anywhere opens it;
             // only the Mark button sits above.
             className={cn(
@@ -116,12 +119,14 @@ export function GroupTitleCard({
               FOCUS,
             )}
           >
-            <Marquee>{item.title}</Marquee>
+            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+              {item.title}
+            </span>
           </button>
         </h2>
         {/* The type on the left and the progress on the right, on one line,
             finished or not. */}
-        <div className="mt-1.5 flex items-center justify-between gap-2.5">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
           <span className="flex shrink-0 items-center gap-1.5">
             <TypeChip>{facts.type}</TypeChip>
             {item.year !== undefined && (
@@ -132,33 +137,25 @@ export function GroupTitleCard({
             <Progress facts={facts} neutral={!!selection} />
           )}
           {dateBeside && line && (
-            <span className="min-w-0 text-[12px] whitespace-nowrap text-muted">
-              <Marquee>
-                {line.label}{" "}
-                <b className="font-semibold text-secondary">
-                  {dateOnly(filmDate)}
-                </b>
-              </Marquee>
+            <span className="text-[12px] whitespace-nowrap text-muted">
+              {line.label}{" "}
+              <b className="font-semibold text-secondary">
+                {dateOnly(filmDate)}
+              </b>
             </span>
           )}
         </div>
         {dateBelow && line && (
           // A single date, under the type: date only, no time.
-          <p className="mt-2 min-w-0 text-[12.5px] whitespace-nowrap text-muted">
-            <Marquee>
-              {line.label}{" "}
-              <b className="font-semibold text-secondary">
-                {dateOnly(filmDate)}
-              </b>
-            </Marquee>
+          <p className="mt-2 text-[12.5px] text-muted">
+            {line.label}{" "}
+            <b className="font-semibold text-secondary">{dateOnly(filmDate)}</b>
           </p>
         )}
         {line && !hasDate && (
-          <DetailLine line={line} marquee className="mt-2 text-[12.5px]" />
+          <DetailLine line={line} className="mt-2 truncate text-[12.5px]" />
         )}
-        {duplicate && (
-          <DuplicateNote text={duplicate} className="mt-2 text-[12.5px]" />
-        )}
+        {relation && <CardRelation relation={relation} onOpen={open} />}
       </div>
 
       {next && !selection && (
@@ -193,7 +190,7 @@ function Progress({
   neutral?: boolean;
 }) {
   return (
-    <div className="min-w-0 flex-1">
+    <div className="min-w-[96px] flex-1">
       <p className="flex justify-between gap-1 text-[12px] whitespace-nowrap text-muted">
         <span>
           <b className="text-primary">{facts.watched}</b> of {facts.total}

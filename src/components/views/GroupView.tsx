@@ -22,7 +22,7 @@ import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useRangePick } from "@/hooks/useRangePick";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { duplicateNotes } from "@/lib/collectionCheck";
+import { relations } from "@/lib/collectionCheck";
 import { groupMembers, inGroupOrder } from "@/lib/group";
 import { statusOf } from "@/lib/status";
 import { cn } from "@/lib/cn";
@@ -89,7 +89,7 @@ export function GroupView({ id }: { id: string }) {
 
   const own = orders[id];
   const ordered = inGroupOrder(members, own?.order);
-  const duplicates = duplicateNotes(members);
+  const ties = relations(members);
   const shown = sort === "order" ? ordered : sortTitles(ordered, sort);
   // The first title not yet done is the one up next.
   const upNextId = ordered.find(
@@ -334,7 +334,7 @@ export function GroupView({ id }: { id: string }) {
                   showView({ name: "media", id: item.id, from: id }),
                 onMarkNext: (entry: Entry) => quick.mark(item, entry),
                 selection,
-                duplicate: duplicates.get(item.id),
+                relation: ties.get(item.id),
                 // Ranks belong to the group's own order.
                 rank: own?.ranked && sort === "order" ? index + 1 : undefined,
               };

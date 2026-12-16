@@ -156,7 +156,7 @@ export function SearchResults({
     if (result.type !== "movie" || !holders.length) return undefined;
     const movie = { ...result, sourceId: result.id, entries: [] };
     const names = moviesInCollections([...holders, movie]).get(result.id);
-    return names && `Also in ${names.join(", ")}`;
+    return names?.join(", ");
   };
 
   // A title already in the library, put in the group being built.
@@ -402,7 +402,7 @@ export function SearchResults({
             <Result
               result={result}
               runtime={runtimes[result.id]}
-              warning={alreadyHeld(result)}
+              alsoIn={alreadyHeld(result)}
               added={
                 collectionId
                   ? inCollection(result)
@@ -472,8 +472,11 @@ export function SearchResults({
           message={
             <>
               <BoldNames names={[doubling.title]} />
-              {doubling.year ? ` (${doubling.year})` : ""} is{" "}
-              {alreadyHeld(doubling)?.replace(/^Also/, "already")}. Add it{" "}
+              {doubling.year ? ` (${doubling.year})` : ""} is already in{" "}
+              <b className="font-semibold text-accent">
+                {alreadyHeld(doubling)}
+              </b>
+              . Add it{" "}
               {joinGroup && findInLibrary(doubling)
                 ? "to this group"
                 : "as a separate title"}{" "}
