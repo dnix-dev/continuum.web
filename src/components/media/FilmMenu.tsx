@@ -165,6 +165,7 @@ export function FilmMenu({
         >
           <Menu.Popup
             ref={popup}
+            data-hold-menu
             // Opened by a hold, so its words are not for selecting by touch.
             finalFocus={() => !keepFocus()}
             className="max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-raised px-3 pt-2.5 pb-[calc(1.375rem+env(safe-area-inset-bottom))] shadow-(--shadow-sheet) transition-[opacity,translate] duration-(--dur-fast) outline-none [-webkit-touch-callout:none] data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none max-[1024.98px]:select-none min-[720px]:max-h-(--available-height) min-[720px]:w-[272px] min-[720px]:rounded-[18px] min-[720px]:p-1.5 min-[720px]:shadow-(--shadow-popover) [@media(hover:none)]:select-none"
@@ -184,7 +185,7 @@ export function FilmMenu({
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="min-w-0 text-[15px] font-bold [overflow-wrap:anywhere]">
+                  <p className="min-w-0 text-[15px] leading-[1.25] font-bold [overflow-wrap:anywhere]">
                     {title}
                   </p>
                   <p className="text-[12.5px] text-muted">

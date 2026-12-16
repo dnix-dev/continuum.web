@@ -19,14 +19,20 @@ const NO_SELECT = ["select-none", "[-webkit-touch-callout:none]"];
  * No selecting anywhere until the finger lifts: the phone's own hold comes just
  * after ours, and would select words in the menu now under the finger.
  */
-function holdSelection() {
+export function holdSelection() {
   const root = document.documentElement;
   root.classList.add(...NO_SELECT);
   window.getSelection()?.removeAllRanges();
   const ends = ["touchend", "touchcancel", "pointerup"];
+  const refuse = (event: Event) => event.preventDefault();
+  document.addEventListener("selectstart", refuse, true);
   const release = () => {
     ends.forEach((end) => document.removeEventListener(end, release, true));
-    window.setTimeout(() => root.classList.remove(...NO_SELECT), 100);
+    window.setTimeout(() => {
+      document.removeEventListener("selectstart", refuse, true);
+      root.classList.remove(...NO_SELECT);
+      window.getSelection()?.removeAllRanges();
+    }, 100);
   };
   ends.forEach((end) => document.addEventListener(end, release, true));
 }

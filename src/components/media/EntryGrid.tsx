@@ -30,6 +30,7 @@ import { useEntryEditing } from "./EntryEditing";
 import { SelectMark } from "@/components/ui/SelectMark";
 import type { EntriesProps } from "./EntryRows";
 import { Marquee } from "@/components/ui/Marquee";
+import { holdSelection } from "./useLongPress";
 
 type Via = "hover" | "focus" | "key" | "menu";
 interface Open {
@@ -158,7 +159,7 @@ export function EntryGrid({
   };
 
   const actions = (entry: Entry, sheet: boolean) => (
-    <div className="mt-2.5 flex flex-col gap-1">
+    <div data-hold-menu className="mt-2.5 flex flex-col gap-1">
       <ActionButton
         primary
         sheet={sheet}
@@ -269,6 +270,7 @@ export function EntryGrid({
                   origin.current = { x: event.clientX, y: event.clientY };
                   later(() => {
                     pressed.current = true;
+                    holdSelection();
                     show(entry, el, "menu");
                   }, PRESS_MS);
                 }}
@@ -321,6 +323,7 @@ export function EntryGrid({
                       : isNext
                         ? "bg-accent-soft font-bold text-accent-hover shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-accent hover:text-on-accent"
                         : "bg-surface text-secondary shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--field-border)_45%,transparent)] hover:bg-accent hover:text-on-accent hover:shadow-none",
+                  "[-webkit-touch-callout:none] max-[1024.98px]:select-none [@media(hover:none)]:select-none",
                   picked && "outline-2 outline-offset-2 outline-pick",
                 )}
               >
@@ -440,7 +443,12 @@ export function EntryGrid({
       {open && openEntry && !wide && (
         <Modal
           size="sm"
-          title={heading(openEntry)}
+          title={
+            // A long name wraps, so its lines sit closer than a short title's.
+            <span className="block py-1.5 leading-[1.25]">
+              {heading(openEntry)}
+            </span>
+          }
           description={status(openEntry)}
           onClose={() => close(true)}
         >
