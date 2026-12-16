@@ -9,7 +9,7 @@ import { googleKeys } from "@/server/google";
 import { landingData } from "@/server/landing";
 
 export const metadata: Metadata = pageMeta({
-  title: "Continuum",
+  title: "Continuum: track where you left off in shows, movies, manga, novels, books and etc.",
   path: "/",
 });
 
