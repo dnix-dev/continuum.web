@@ -628,7 +628,7 @@ export async function unlinkSource(userId: string, groupId: string) {
     select: { sourceToken: true },
   });
   if (!group?.sourceToken) return;
-  // Their words stay as they are now, to keep or change.
+  // Their words stay as they are now, to keep or change; yours if they have none.
   const source = await db.group.findUnique({
     where: { shareToken: group.sourceToken },
     select: { description: true },
@@ -639,7 +639,7 @@ export async function unlinkSource(userId: string, groupId: string) {
       sourceToken: null,
       formerSourceToken: group.sourceToken,
       updatesToldHash: null,
-      ...(source ? { description: source.description } : {}),
+      ...(source?.description ? { description: source.description } : {}),
     },
   });
 }

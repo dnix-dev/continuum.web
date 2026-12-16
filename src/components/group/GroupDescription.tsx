@@ -11,6 +11,7 @@ import {
 import { useLibrary } from "@/context/LibraryProvider";
 import { inGroupOrder } from "@/lib/group";
 import type { BlurbOrder } from "@/lib/groupBlurb";
+import { sameTitles } from "@/lib/sameTitles";
 import type { MediaItem } from "@/types/media";
 
 /**
@@ -36,6 +37,7 @@ export function GroupDescription({
     orders,
     kinds,
     seriesOrders,
+    sharingBlocked,
   } = useLibrary();
   const shared = Boolean(shares[id]);
   const { show } = useToast();
@@ -59,13 +61,27 @@ export function GroupDescription({
     }
   }, [editing]);
 
+  // A followed group that now differs from the creator's can be shared on, and
+  // then needs words of its own when the creator wrote none.
+  const canShare =
+    shared ||
+    (!sharingBlocked &&
+      !!from &&
+      !sameTitles(
+        (members ?? []).map((item) => item.sourceId),
+        from.titles,
+      ));
   // Following the creator: their words, not to be changed here.
-  if (updatable.has(id)) {
+  if (updatable.has(id) && (from?.description?.trim() || !canShare)) {
     // With no words from them, their name is shown with the group's facts.
-    return text.trim() ? (
+    return from?.description?.trim() ? (
       <OwnerDescriptionCard text={text} creator={creator} />
     ) : null;
   }
+
+  // While following, the group's facts already say who created it, so the
+  // cards for your own words don't say it again.
+  const credit = updatable.has(id) ? undefined : creator;
 
   const open = () => {
     setDraft(text);
@@ -125,12 +141,12 @@ export function GroupDescription({
     return (
       <>
         <AddDescriptionCard ref={trigger} onOpen={open} />
-        {creator && (
+        {credit && (
           <div className="mt-2 px-1">
             <CopiedFrom
-              label={creator.label}
-              name={creator.name}
-              picture={creator.picture}
+              label={credit.label}
+              name={credit.name}
+              picture={credit.picture}
             />
           </div>
         )}
@@ -143,7 +159,7 @@ export function GroupDescription({
       ref={trigger}
       text={text}
       onEdit={open}
-      creator={creator}
+      creator={credit}
       shared={shared}
     />
   );

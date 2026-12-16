@@ -68,6 +68,8 @@ export interface LibraryData {
       token: string;
       creator: string;
       picture?: { src: string };
+      /** Their words on the group, when they wrote any. */
+      description?: string;
       titles: string[];
       /** Hearts on the creator's group, and whether the viewer gave one. */
       hearts: number;

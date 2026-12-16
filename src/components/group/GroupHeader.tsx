@@ -483,8 +483,17 @@ export function GroupHeader({
           </span>
         </div>
       </header>
-      {/* Room above, a little more below, and for the ring while writing. */}
-      <div className="mt-1.5 mb-5 empty:hidden @min-[481px]:mt-2.5 @min-[481px]:mb-7">
+      {/* Room above, a little more below, and for the ring while writing. On a
+          followed group with your own box, the creator's row already leaves
+          room above, so it sits closer. */}
+      <div
+        className={cn(
+          "empty:hidden",
+          updatable.has(id) && !source?.description?.trim()
+            ? "mb-2 @min-[481px]:mt-1 @min-[481px]:mb-3"
+            : "mt-1.5 mb-5 @min-[481px]:mt-2.5 @min-[481px]:mb-7",
+        )}
+      >
         <GroupDescription id={id} name={name} members={members} />
       </div>
       {open === "unlink" && (
