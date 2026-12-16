@@ -5,11 +5,12 @@ import {
   ClockIcon,
   DoneIcon,
   GridIcon,
+  SkipIcon,
 } from "@/components/ui/icons";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { StatusFilter } from "@/lib/libraryFilter";
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL } from "@/lib/status";
+import { ENTRY_STATUS_LABEL, STATUS_LABEL } from "@/lib/status";
 import { SMALL_TABS } from "./smallControls";
 
 // The same marks the app uses for progress everywhere.
@@ -19,9 +20,10 @@ const STATUSES = [
   { value: "ongoing", label: STATUS_LABEL.progress, icon: <BookmarkIcon /> },
   { value: "done", label: STATUS_LABEL.done, icon: <DoneIcon /> },
   { value: "new", label: STATUS_LABEL.new, icon: <ClockIcon /> },
+  { value: "skipped", label: ENTRY_STATUS_LABEL.skipped, icon: <SkipIcon /> },
 ] as const;
 
-/** All, Ongoing, Done or Not started, as tabs that fit their words, each with its count. */
+/** All, Ongoing, Done, Not started or Skipped, as tabs that fit their words, each with its count. */
 export function StatusSwitch({
   value,
   onChange,

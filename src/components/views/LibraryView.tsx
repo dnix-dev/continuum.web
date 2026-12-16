@@ -47,6 +47,7 @@ import { inGroupOrder } from "@/lib/group";
 import {
   filterLibrary,
   groupsIn,
+  groupMatchesStatus,
   matchesStatus,
   NO_FILTER,
   tagsIn,
@@ -57,7 +58,7 @@ import {
   type StatusFilter,
 } from "@/lib/libraryFilter";
 import { typeLabel } from "@/lib/mediaTypes";
-import type { MediaItem, MediaType } from "@/types/media";
+import type { MediaType } from "@/types/media";
 
 const SORTS: { value: SortOrder; label: string }[] = [
   { value: "updated", label: "Recently updated" },
@@ -144,14 +145,7 @@ export function LibraryView({
       )
     : [];
   const tilesAtStage = (status: StatusFilter) =>
-    groupTiles.filter(
-      (tile) =>
-        status === "all" ||
-        matchesStatus(
-          { entries: tile.items.flatMap((item) => item.entries) } as MediaItem,
-          status,
-        ),
-    );
+    groupTiles.filter((tile) => groupMatchesStatus(tile.items, status));
   // Named for where you came from (Categories, a group), as the sidebar is,
   // and fixed while you change the filters.
   const heading =
@@ -287,12 +281,14 @@ export function LibraryView({
         ongoing: tilesAtStage("ongoing").length,
         done: tilesAtStage("done").length,
         new: tilesAtStage("new").length,
+        skipped: tilesAtStage("skipped").length,
       }
     : {
         all: scope.length,
         ongoing: scope.filter((item) => matchesStatus(item, "ongoing")).length,
         done: scope.filter((item) => matchesStatus(item, "done")).length,
         new: scope.filter((item) => matchesStatus(item, "new")).length,
+        skipped: scope.filter((item) => matchesStatus(item, "skipped")).length,
       };
 
   return (
@@ -341,6 +337,9 @@ export function LibraryView({
         className={cn(
           "mb-2 flex flex-wrap items-center gap-x-3 gap-y-4 max-lg:gap-x-1 max-lg:gap-y-3",
           fixedPage && "max-lg:mb-0",
+          // A narrow desktop: closer together, so four filters, Sort and the
+          // switch still share one line.
+          !fixedPage && "lg:max-[1100px]:gap-x-1",
         )}
       >
         {/* The same arrangement as the Monthly page: tabs on the left, sort
@@ -353,7 +352,7 @@ export function LibraryView({
               // scroll, so the switch never drops to a line of its own.
               fixedPage
                 ? "lg:min-w-0 lg:flex-1 lg:overflow-x-auto"
-                : "lg:basis-full",
+                : "lg:min-w-0 lg:basis-full",
             )}
           >
             <div
@@ -362,11 +361,12 @@ export function LibraryView({
               // where the filters follow. On a category or the Groups page they
               // share the line with Sort and the switch.
               className={cn(
-                "max-w-full",
+                // Never wider than the page: the tabs narrow to fit instead.
+                "max-w-full min-w-0",
                 !fixedPage && "max-lg:basis-full",
                 // A category or the Groups page on a small phone: Sort and the
                 // switch drop below the tabs, at the right.
-                fixedPage && "max-[475px]:basis-full",
+                fixedPage && "max-lg:flex-1 max-[475px]:basis-full",
               )}
             >
               <StatusSwitch
@@ -382,7 +382,7 @@ export function LibraryView({
               // Sort and the switch stay together: if they don't fit beside the
               // filters, they move down as one, at the right end.
               !fixedPage &&
-                "max-lg:order-1 max-lg:ml-auto max-lg:flex max-lg:items-start max-lg:gap-1",
+                "max-lg:order-1 max-lg:ml-auto max-lg:flex max-lg:items-start max-lg:gap-1 lg:order-3 lg:ml-auto lg:flex lg:gap-3 lg:max-[1100px]:gap-1",
             )}
           >
             <div

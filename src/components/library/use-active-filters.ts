@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { typeLabel } from "@/lib/mediaTypes";
 import { NO_FILTER, type LibraryFilter } from "@/lib/libraryFilter";
-import { STATUS_LABEL } from "@/lib/status";
+import { ENTRY_STATUS_LABEL, STATUS_LABEL } from "@/lib/status";
 import type { MediaType } from "@/types/media";
 
 export type FilterKey = "status" | "type" | "year" | "group" | "tag";
@@ -19,6 +19,7 @@ const STATUS_WORDS = {
   ongoing: STATUS_LABEL.progress,
   done: STATUS_LABEL.done,
   new: STATUS_LABEL.new,
+  skipped: ENTRY_STATUS_LABEL.skipped,
 } as const;
 
 /**
