@@ -38,8 +38,8 @@ const CIRCLE = 2 * Math.PI * RADIUS;
 
 /** Chats that open with the request already typed in (`?q=`). */
 const AI_CHATS = [
-  { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
-  { name: "Claude", url: "https://claude.ai/new?q=" },
+  // udm=50 is Google Search's AI Mode.
+  { name: "AI Mode", url: "https://www.google.com/search?udm=50&q=" },
 ];
 
 /** "223 / 500" with a ring that fills as the text grows. */
@@ -124,15 +124,20 @@ export function DescriptionEditor({
   const [writing, setWriting] = useState(false);
   const [said, setSaid] = useState("");
   // The request for the person's own AI: copied, or shown to copy by hand.
-  const [request, setRequest] = useState<"copied" | "failed" | "opened">();
+  const [request, setRequest] = useState<
+    "copied" | "failed" | "opened" | "nopaste"
+  >();
   // The "Copied" note leaves on its own after five seconds.
   useEffect(() => {
     if (request !== "copied") return;
     const timer = window.setTimeout(() => setRequest(undefined), 5_000);
     return () => window.clearTimeout(timer);
   }, [request]);
+  // Pasting an answer waits until an AI has been asked for one.
+  const [asked, setAsked] = useState(false);
   const copyRequest = async () => {
     if (!suggest) return;
+    setAsked(true);
     try {
       await navigator.clipboard.writeText(
         aiRequest(suggest.name, suggest.titles, suggest.order),
@@ -141,6 +146,32 @@ export function DescriptionEditor({
     } catch {
       setRequest("failed");
     }
+  };
+  // An answer copied from an AI takes the place of what is in the box; Undo
+  // brings the old words back.
+  const paste = async () => {
+    let text = "";
+    try {
+      text = (await navigator.clipboard.readText())
+        .trim()
+        .replace(/^["“]|["”]$/g, "")
+        .slice(0, DESCRIPTION_MAX);
+      // Still holding the request itself: there is no answer to paste yet.
+      const sent =
+        suggest && aiRequest(suggest.name, suggest.titles, suggest.order);
+      if (sent?.startsWith(text)) text = "";
+    } catch {
+      // Not allowed here, or refused: said below.
+    }
+    if (text) {
+      setBefore(draft);
+      onChange(text);
+      setRequest(undefined);
+      setSaid("Pasted. Check it, then save.");
+    } else {
+      setRequest("nopaste");
+    }
+    field.current?.focus();
   };
   // Whether the browser's own AI is on this device, ready to write.
   const [aiReady, setAiReady] = useState(false);
@@ -323,6 +354,16 @@ export function DescriptionEditor({
             here.
           </p>
         )}
+        {request === "nopaste" && (
+          <p
+            role="status"
+            className="-mt-1 flex items-start gap-1.5 text-[12px] leading-[1.4] text-secondary [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent"
+          >
+            <InfoIcon />
+            Nothing could be pasted. Copy the answer first and allow pasting, or
+            paste it into the box yourself.
+          </p>
+        )}
         {request === "failed" && suggest && (
           <div className="-mt-1 flex flex-col gap-1.5">
             <label
@@ -361,6 +402,41 @@ export function DescriptionEditor({
                     : "Suggest a description"}
               </button>
             )}
+            {suggest &&
+              suggest.titles.length > 0 &&
+              AI_CHATS.map((chat) => (
+                <a
+                  key={chat.name}
+                  href={`${chat.url}${encodeURIComponent(aiRequest(suggest.name, suggest.titles, suggest.order))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    setAsked(true);
+                    setRequest("opened");
+                  }}
+                  className="flex h-7 items-center rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+                >
+                  Suggest from {chat.name}
+                  <span className="ml-1 font-medium text-muted">
+                    (opens in your browser)
+                  </span>
+                </a>
+              ))}
+            {suggest && suggest.titles.length > 0 && (
+              <button
+                type="button"
+                disabled={!asked}
+                title={
+                  asked
+                    ? undefined
+                    : "Use Suggest from AI Mode or Copy request first"
+                }
+                onClick={() => void paste()}
+                className="flex h-7 items-center rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:opacity-40 disabled:hover:bg-transparent"
+              >
+                Paste answer
+              </button>
+            )}
             {suggest && suggest.titles.length > 0 && (
               <button
                 type="button"
@@ -371,20 +447,6 @@ export function DescriptionEditor({
                 Copy request for your AI
               </button>
             )}
-            {suggest &&
-              suggest.titles.length > 0 &&
-              AI_CHATS.map((chat) => (
-                <a
-                  key={chat.name}
-                  href={`${chat.url}${encodeURIComponent(aiRequest(suggest.name, suggest.titles, suggest.order))}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setRequest("opened")}
-                  className="flex h-7 items-center rounded-[8px] px-2 text-[12.5px] font-semibold text-secondary outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-                >
-                  Open in {chat.name}
-                </a>
-              ))}
             {before !== undefined && before !== draft && (
               <button
                 type="button"
