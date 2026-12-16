@@ -184,7 +184,10 @@ export function MonthlyView() {
             ref={row}
             className="flex flex-wrap items-center justify-between gap-3 max-lg:gap-x-1.5 lg:flex-nowrap"
           >
-            <div data-tour="mon-kind" className="max-w-full lg:min-w-0">
+            <div
+              data-tour="mon-kind"
+              className="max-w-full min-w-0 max-lg:basis-full"
+            >
               <SegmentedTabs
                 fullWidth={false}
                 className={cn(

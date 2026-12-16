@@ -1,10 +1,14 @@
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
-import { titleStatus, type Status } from "@/lib/status";
+import {
+  groupStatus,
+  titleStatus,
+  type EntryStatus,
+} from "@/lib/status";
 import type { MediaItem, MediaType } from "@/types/media";
 
 /** "ongoing" is a title with some, but not all, of its entries done. */
-export type StatusFilter = "all" | "ongoing" | "done" | "new";
+export type StatusFilter = "all" | "ongoing" | "done" | "new" | "skipped";
 
 export type SortOrder =
   "updated" | "added" | "az" | "za" | "year-new" | "year-old";
@@ -31,21 +35,26 @@ export const NO_FILTER: LibraryFilter = {
   sort: "updated",
 };
 
-/** A skipped title is filed with the done ones. */
+/** For the summaries, which have no place for skipped: it counts as done. */
 const countedAs = (item: MediaItem) => {
   const status = titleStatus(item);
   return status === "skipped" ? "done" : status;
 };
 
-const STATUS_OF: Record<Exclude<StatusFilter, "all">, Status> = {
+const STATUS_OF: Record<Exclude<StatusFilter, "all">, EntryStatus> = {
   ongoing: "progress",
   done: "done",
   new: "new",
+  skipped: "skipped",
 };
 
 /** Whether a title is at the chosen stage; "all" lets everything through. */
 export const matchesStatus = (item: MediaItem, status: StatusFilter) =>
-  status === "all" || countedAs(item) === STATUS_OF[status];
+  status === "all" || titleStatus(item) === STATUS_OF[status];
+
+/** The same for a group, going by its titles together. */
+export const groupMatchesStatus = (items: MediaItem[], status: StatusFilter) =>
+  status === "all" || groupStatus(items) === STATUS_OF[status];
 
 const byTitle = (a: MediaItem, b: MediaItem) =>
   a.title.localeCompare(b.title, undefined, {

@@ -7,7 +7,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, groupStatus, isTitleFinished } from "@/lib/status";
+import { ENTRY_STATUS_LABEL, groupStatus, isTitleFinished } from "@/lib/status";
 import { viewToHash } from "@/lib/viewUrl";
 import type { MediaItem } from "@/types/media";
 import { CopiedMark, SharedMark } from "./SharedMark";
@@ -61,7 +61,7 @@ export function GroupGrid({
                 event.preventDefault();
                 showView(view);
               }}
-              aria-label={`${name}, ${titles}, ${done} done, ${STATUS_LABEL[status]}${shared ? `, shared${unlisted[id] ? "" : `, ${followers[id] ?? 0} following`}` : ""}${copied ? ", copied from a shared group" : ""}`}
+              aria-label={`${name}, ${titles}, ${done} done, ${ENTRY_STATUS_LABEL[status]}${shared ? `, shared${unlisted[id] ? "" : `, ${followers[id] ?? 0} following`}` : ""}${copied ? ", copied from a shared group" : ""}`}
               className="group block outline-none"
             >
               <span className="relative block">

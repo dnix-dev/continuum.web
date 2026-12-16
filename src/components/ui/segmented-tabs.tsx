@@ -26,6 +26,7 @@ export interface TabItem<T extends string> {
  * A row of tabs in one soft track, where the chosen one is a raised white pill
  * that slides to the next. Left and Right move and choose (Home and End jump),
  * and the pill, the icon, the label and the count all change together.
+ * A track that fits its tabs narrows them to stay inside the room it has.
  */
 export function SegmentedTabs<T extends string>({
   items,
@@ -182,6 +183,10 @@ export function SegmentedTabs<T extends string>({
                 : "h-10 text-[0.90625rem]",
               "focus-visible:shadow-(--shadow-add-focus)",
               "disabled:pointer-events-none disabled:opacity-45",
+              // Squeezed: less room around each tab, and if that is still not
+              // enough the chosen one gives way and its words slide.
+              compact && "!flex-auto !gap-1 !px-2",
+              compact && (selected ? "!min-w-0 !shrink" : "!shrink-0"),
               selected
                 ? "font-semibold text-primary"
                 : "hover:bg-surface/55 hover:text-primary",

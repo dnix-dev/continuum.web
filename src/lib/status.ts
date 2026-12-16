@@ -57,8 +57,11 @@ export const isTitleFinished = (item: Title) => {
 };
 
 /** A group's titles together. */
-export function groupStatus(items: Title[]): Status {
-  if (items.length && items.every(isTitleFinished)) return "done";
+export function groupStatus(items: Title[]): EntryStatus {
+  if (items.length && items.every(isTitleFinished)) {
+    const skipped = items.every((item) => titleStatus(item) === "skipped");
+    return skipped ? "skipped" : "done";
+  }
   return items.every((item) => titleStatus(item) === "new")
     ? "new"
     : "progress";
