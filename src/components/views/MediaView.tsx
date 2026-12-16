@@ -35,6 +35,8 @@ import { entryNoun } from "@/lib/customMedia";
 import { skipSummary } from "@/lib/skipSummary";
 import { isFinished } from "@/lib/status";
 import { getContinueFrom } from "@/lib/getContinueFrom";
+import { fillNote } from "@/lib/noteTemplate";
+import { typeInfo } from "@/lib/mediaTypes";
 import { TitleTour } from "@/components/tour/TitleTour";
 import type { TitleKind } from "@/components/tour/startTour";
 import { suggestGroup, type Suggestion } from "@/lib/group";
@@ -348,6 +350,8 @@ function MediaDetails({ item }: { item: MediaItem }) {
         {showNote ? (
           <NotesCard
             notes={item.notes ?? ""}
+            shownNotes={fillNote(item.notes ?? "", item)}
+            unit={typeInfo(item.type).unit ?? undefined}
             autoFocus={addingNote}
             onSave={(notes) => {
               setNotes(item.id, notes);

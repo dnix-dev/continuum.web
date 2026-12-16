@@ -46,17 +46,42 @@ function NoteText({ value }: { value: string }) {
   );
 }
 
+/** The words a note can hold that follow your progress. */
+function PlaceholderTip({ unit }: { unit: string }) {
+  return (
+    <>
+      <p>Tip: these fill in as you go, in links too.</p>
+      <ul className="mt-1 flex flex-col gap-0.5">
+        {["number", "name"].map((part) => (
+          <li key={part}>
+            <code className="font-semibold text-secondary select-all">
+              {`{{${unit}_${part}}}`}
+            </code>{" "}
+            next {unit} {part}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /**
  * The note on a title: shown with clickable links, or edited as plain text.
  * Nothing is kept until it is saved.
  */
 export function NotesCard({
   notes,
+  shownNotes,
+  unit,
   autoFocus,
   onSave,
   onClose,
 }: {
   notes: string;
+  /** The note with its placeholders filled in, for reading. */
+  shownNotes: string;
+  /** "chapter" or "episode", for the placeholder tip; none for films. */
+  unit?: string;
   autoFocus: boolean;
   /** An empty string removes the note. */
   onSave: (notes: string) => void;
@@ -115,7 +140,7 @@ export function NotesCard({
             </IconButton>
           </div>
           <div className="mt-1 text-[14.5px] leading-[1.55]">
-            <NoteText value={notes} />
+            <NoteText value={shownNotes} />
           </div>
         </div>
       </section>
@@ -127,6 +152,7 @@ export function NotesCard({
       notes={notes}
       autoFocus={autoFocus || Boolean(notes)}
       label="Note"
+      tip={unit && <PlaceholderTip unit={unit} />}
       onSave={save}
       onCancel={cancel}
     />

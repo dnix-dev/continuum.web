@@ -7,6 +7,7 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
@@ -27,6 +28,7 @@ export function NoteEditor({
   autoFocus,
   label,
   className,
+  tip,
   onSave,
   onCancel,
 }: {
@@ -36,6 +38,8 @@ export function NoteEditor({
   /** Names the box for screen readers. */
   label: string;
   className?: string;
+  /** A hint under the box, read out with it. */
+  tip?: ReactNode;
   /** The text, trimmed; it may be empty. */
   onSave: (text: string) => void;
   onCancel: () => void;
@@ -43,6 +47,7 @@ export function NoteEditor({
   const headingId = useId();
   const fieldId = useId();
   const counterId = useId();
+  const tipId = useId();
   const [draft, setDraft] = useState(notes);
   const field = useRef<HTMLTextAreaElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -100,7 +105,7 @@ export function NoteEditor({
         maxLength={NOTE_MAX}
         rows={3}
         placeholder="Write a note..."
-        aria-describedby={counterId}
+        aria-describedby={tip ? `${tipId} ${counterId}` : counterId}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
         // The caret goes to the end of the text, not the start.
@@ -110,6 +115,11 @@ export function NoteEditor({
         }}
         className="block min-h-24 w-full resize-none rounded-[12px] bg-surface px-3.5 py-2.5 text-[16px] leading-6 text-primary outline-none placeholder:text-muted shadow-[inset_0_0_0_1px_var(--border)] focus:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] min-[720px]:text-[14.5px] min-[720px]:leading-[1.55]"
       />
+      {tip && (
+        <div id={tipId} className="mt-2 text-[12.5px] text-muted">
+          {tip}
+        </div>
+      )}
       <div className="mt-2.5 flex flex-col gap-2 min-[720px]:flex-row min-[720px]:items-center">
         {/* On a phone the counter sits under the buttons, Save on top. */}
         <p
