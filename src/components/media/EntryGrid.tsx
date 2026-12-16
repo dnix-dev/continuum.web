@@ -583,7 +583,7 @@ function Popover({
         width: POPOVER_WIDTH,
         visibility: place ? undefined : "hidden",
       }}
-      className="fixed z-60 rounded-[16px] bg-raised p-3 shadow-[0_12px_32px_rgb(28_24_48/0.2),0_0_0_1px_var(--border)]"
+      className="fixed z-60 rounded-[16px] bg-raised p-3 shadow-[0_12px_32px_rgb(28_24_48/0.2),0_0_0_1px_var(--border)] [-webkit-touch-callout:none] max-[1024.98px]:select-none [@media(hover:none)]:select-none"
     >
       {children}
     </div>,

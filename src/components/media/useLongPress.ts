@@ -13,6 +13,24 @@ const PRESS_MS = 450;
 /** A finger that moves this far is scrolling, not holding. */
 const SLIP = 8;
 
+const NO_SELECT = ["select-none", "[-webkit-touch-callout:none]"];
+
+/**
+ * No selecting anywhere until the finger lifts: the phone's own hold comes just
+ * after ours, and would select words in the menu now under the finger.
+ */
+function holdSelection() {
+  const root = document.documentElement;
+  root.classList.add(...NO_SELECT);
+  window.getSelection()?.removeAllRanges();
+  const ends = ["touchend", "touchcancel", "pointerup"];
+  const release = () => {
+    ends.forEach((end) => document.removeEventListener(end, release, true));
+    window.setTimeout(() => root.classList.remove(...NO_SELECT), 100);
+  };
+  ends.forEach((end) => document.addEventListener(end, release, true));
+}
+
 /**
  * Press and hold on a row or tile, by finger or pen up to 1024px: does `action`
  * in place of the tap. Presses on its own smaller buttons (the menu, a note)
@@ -40,6 +58,7 @@ export function useLongPress(action?: () => void) {
       (event) => event.preventDefault(),
       { once: true, passive: false },
     );
+    holdSelection();
     action();
   };
   // The menu is a child in React's eyes but not in the page: not ours.
