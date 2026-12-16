@@ -40,6 +40,7 @@ import { MovieEntryCard } from "./MovieEntryCard";
 import { PositionEditor } from "./PositionEditor";
 import { SourceMark } from "./SourceMark";
 import { useDragSort } from "./useDragSort";
+import { useLongPress } from "./useLongPress";
 
 /**
  * An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move.
@@ -101,6 +102,11 @@ export function EntryRow({
   const [showInfo, setShowInfo] = useState(false);
   const [showNote, setShowNote] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const openMenu = useRef<() => void>(null);
+  // Held down, a row or tile opens its menu; not while picking to delete.
+  const longPress = useLongPress(
+    editing && !editing.selection ? () => openMenu.current?.() : undefined,
+  );
   const title = rowTitle(type, entry);
   const movie = type === "movie";
   // A movie's page is one film, so it isn't shown as the place you are up to.
@@ -371,6 +377,7 @@ export function EntryRow({
         editing.all.length > 1 ? () => editing.remove(entry) : undefined
       }
       triggerRef={menuButton}
+      openRef={openMenu}
       autoFocus={editor === "closed"}
       keepFocus={() => {
         const keep = renaming.current;
@@ -496,6 +503,7 @@ export function EntryRow({
           <FilmTile
             {...shared}
             preview={preview}
+            longPress={longPress}
             editingNow={editor === "rename" || editor === "note"}
             end={selection ? trash : groupedMenu}
           />
@@ -503,6 +511,7 @@ export function EntryRow({
           <FilmCard
             {...shared}
             preview={preview}
+            longPress={longPress}
             end={
               selection ? (
                 <span className="flex items-center gap-1 self-center">
@@ -571,9 +580,10 @@ export function EntryRow({
         )}
       >
         <label
+          {...longPress}
           onClick={selection ? () => selection.toggle(entry.id) : undefined}
           className={cn(
-            "group/row flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease)",
+            "group/row flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease) max-[1024.98px]:transition-[background-color,scale] max-[1024.98px]:select-none max-[1024.98px]:[-webkit-touch-callout:none] max-[1024.98px]:active:scale-[0.98] [@media(hover:none)]:select-none",
           )}
         >
           {selection ? (

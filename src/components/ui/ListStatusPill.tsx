@@ -83,8 +83,9 @@ export function DonePreview({
 }
 
 /**
- * The status, which on hover of its row's toggle (but not of the menu button) becomes Done for a film not
- * yet done: the result of a tap, shown before it is made.
+ * The status, which on hover of its row's toggle (but not of the menu button), becomes Done for a film not
+ * yet done: the result of a tap, shown before it is made. Only from 1025px with a mouse: tablets and
+ * phones have no hover.
  */
 export function StatusWithPreview({
   status,
@@ -107,7 +108,7 @@ export function StatusWithPreview({
         className={cn(
           "[grid-area:1/1]",
           preview &&
-            "transition-opacity delay-150 duration-150 group-[:hover:not([data-over-menu])]/toggle:opacity-0 group-[:hover:not([data-over-menu])]/toggle:delay-0 motion-reduce:transition-none motion-reduce:delay-0",
+            "transition-opacity delay-150 duration-150 motion-reduce:transition-none motion-reduce:delay-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:opacity-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:delay-0",
         )}
       >
         <ListStatusPill status={status} compact={compact} row={row} />
@@ -115,7 +116,7 @@ export function StatusWithPreview({
       {preview && (
         <span
           aria-hidden="true"
-          className="opacity-0 transition-opacity duration-150 [grid-area:1/1] group-[:hover:not([data-over-menu])]/toggle:opacity-100 group-[:hover:not([data-over-menu])]/toggle:delay-150 motion-reduce:transition-none motion-reduce:delay-0"
+          className="opacity-0 transition-opacity duration-150 [grid-area:1/1] motion-reduce:transition-none motion-reduce:delay-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:opacity-100 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:delay-150"
         >
           <DonePreview compact={compact} row={row} />
         </span>
