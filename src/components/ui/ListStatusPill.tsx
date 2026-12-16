@@ -98,7 +98,9 @@ export function StatusWithPreview({
   row?: boolean;
 }) {
   return (
-    <span className="grid justify-items-start">
+    // A tap on the badge belongs to the row's toggle under it: while faded, the
+    // pills would otherwise sit above that button and take the click.
+    <span className="pointer-events-none grid justify-items-start">
       {/* The two take turns: the old one leaves before the Done one arrives, so
           their words never overlap half-faded. Leaving reverses the order. */}
       <span

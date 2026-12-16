@@ -125,6 +125,12 @@ export function DescriptionEditor({
   const [said, setSaid] = useState("");
   // The request for the person's own AI: copied, or shown to copy by hand.
   const [request, setRequest] = useState<"copied" | "failed" | "opened">();
+  // The "Copied" note leaves on its own after a minute.
+  useEffect(() => {
+    if (request !== "copied") return;
+    const timer = window.setTimeout(() => setRequest(undefined), 60_000);
+    return () => window.clearTimeout(timer);
+  }, [request]);
   const copyRequest = async () => {
     if (!suggest) return;
     try {
