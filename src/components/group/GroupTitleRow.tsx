@@ -11,11 +11,13 @@ import {
   TypeChip,
   type TitleFacts,
 } from "@/components/group/titleParts";
+import { RowRelation } from "@/components/group/Relations";
 import { Poster } from "@/components/media/Poster";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import { progressWords } from "@/lib/entries";
 import { typeInfo } from "@/lib/mediaTypes";
+import type { Relation } from "@/lib/collectionCheck";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
@@ -31,6 +33,7 @@ export function GroupTitleRow({
   onMarkNext,
   selection,
   rank,
+  relation,
 }: {
   item: MediaItem;
   /** The first title in the group that is not done. */
@@ -41,6 +44,8 @@ export function GroupTitleRow({
   selection?: { checked: boolean; onToggle: () => void };
   /** Its place in a numbered list. */
   rank?: number;
+  /** Which titles of the group list the same film, when any do. */
+  relation?: Relation;
 }) {
   const open = selection ? selection.onToggle : onOpen;
   const facts = titleFacts(item);
@@ -59,7 +64,7 @@ export function GroupTitleRow({
     <article
       aria-label={item.title}
       className={cn(
-        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:shadow-(--shadow-entry-hover) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:shadow-(--shadow-entry-hover) hover:shadow-(--shadow-entry-hover) has-[[data-relation-open]]:z-30 motion-reduce:transition-none",
         // Pointing at it rings it softly: in the accent, or in red while
         // titles are picked to be deleted.
         selection
@@ -177,6 +182,9 @@ export function GroupTitleRow({
         )}
         {!facts.film && line && (
           <DetailLine line={line} className="mt-[5px] text-[13px]" marquee />
+        )}
+        {relation && (
+          <RowRelation relation={relation} tinted={upNext && !selection} />
         )}
       </div>
 

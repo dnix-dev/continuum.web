@@ -426,6 +426,12 @@ export const SearchMinusIcon = () => (
     <path d="M20 20l-4.2-4.2M8.5 11h5" />
   </Icon>
 );
+export const CornerArrowIcon = () => (
+  <Icon>
+    <path d="M6 5v6a4 4 0 0 0 4 4h9" />
+    <path d="M15 11l4 4-4 4" />
+  </Icon>
+);
 export const LayersIcon = () => (
   <Icon>
     <path d="M12 4l8 4.2-8 4.2-8-4.2z" />
@@ -523,6 +529,14 @@ export const CopyIcon = () => (
   <Icon>
     <rect x="9" y="9" width="11" height="11" rx="2" />
     <path d="M15 9V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2h3" />
+  </Icon>
+);
+/** A clipboard: paste what was copied. */
+export const PasteIcon = () => (
+  <Icon>
+    <path d="M9 5H7a2 2 0 00-2 2v11a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+    <rect x="9" y="3" width="6" height="4" rx="1" />
+    <path d="M9 12h6M9 15.5h4" />
   </Icon>
 );
 export const FlagIcon = () => (

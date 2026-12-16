@@ -96,7 +96,7 @@ export function Toast({
   const down = (event: PointerEvent<HTMLElement>) => {
     // Swiping is for fingers; a mouse has the close button.
     if (event.pointerType !== "touch") return;
-    if ((event.target as HTMLElement).closest("button")) return;
+    if ((event.target as HTMLElement).closest("button, a")) return;
     start.current = { x: event.clientX, y: event.clientY, at: event.timeStamp };
     setSwiping(true);
     event.currentTarget.setPointerCapture(event.pointerId);

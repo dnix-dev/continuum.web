@@ -49,6 +49,7 @@ export function Modal({
   alert = false,
   dismissible = true,
   onBlocked,
+  guardEdits = true,
   initialFocus,
   finalFocus,
   bare = false,
@@ -78,6 +79,8 @@ export function Modal({
   dismissible?: boolean;
   /** Called when closing was tried but `dismissible` is off. */
   onBlocked?: (reason?: string) => void;
+  /** False where the contents keep track of what is unsaved themselves. */
+  guardEdits?: boolean;
   /** With a picture: a panel as tall as its content (at least the usual height), up to the screen. */
   roomy?: boolean;
   /** A long title stays on one line and slides to its end, not wrapping. */
@@ -124,7 +127,7 @@ export function Modal({
       onBlocked?.("drag");
       return false;
     }
-    if (edited.current) {
+    if (guardEdits && edited.current) {
       setAsking(true);
       return false;
     }
@@ -150,7 +153,7 @@ export function Modal({
           )
             return;
           if (!next && dismissible) {
-            if (edited.current) setAsking(true);
+            if (guardEdits && edited.current) setAsking(true);
             else setOpen(false);
           } else if (!next) onBlocked?.(details.reason);
         }}

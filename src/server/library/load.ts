@@ -303,11 +303,12 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     ),
     descriptions: Object.fromEntries(
       groups.flatMap((group) => {
-        // Followed: the creator's words, as they stand now.
+        // Followed: the creator's words, as they stand now; yours where they
+        // wrote none.
         const source = group.sourceToken
           ? live.get(group.sourceToken)
           : undefined;
-        const text = source ? source.description : group.description;
+        const text = source?.description || group.description;
         return text ? [[group.id, text]] : [];
       }),
     ),

@@ -1,4 +1,8 @@
-import { BookmarkIcon, ClockIcon, DoneIcon } from "@/components/ui/icons";
+import {
+  BookmarkIcon,
+  ClockIcon,
+  DoneIcon,
+} from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
 import { cn } from "@/lib/cn";
 import {
@@ -234,7 +238,10 @@ export function DetailLine({
     </>
   );
   return (
-    <p className={cn("text-muted", className)}>
+    <p
+      title={`${line.label}: ${line.value}`}
+      className={cn("text-muted", className)}
+    >
       {marquee ? <Marquee>{text}</Marquee> : text}
     </p>
   );

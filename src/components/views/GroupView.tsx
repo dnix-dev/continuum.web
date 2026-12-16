@@ -22,8 +22,8 @@ import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useRangePick } from "@/hooks/useRangePick";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { ACTIONS, typeInfo } from "@/lib/mediaTypes";
-import { groupMembers } from "@/lib/group";
+import { relations } from "@/lib/collectionCheck";
+import { groupMembers, inGroupOrder } from "@/lib/group";
 import { statusOf } from "@/lib/status";
 import { cn } from "@/lib/cn";
 import { CountBadge } from "@/components/ui/CountBadge";
@@ -88,19 +88,8 @@ export function GroupView({ id }: { id: string }) {
   const isReordering = reordering && !rankLocked;
 
   const own = orders[id];
-  // The titles you watch first, then those you read, unless the group has an
-  // order of its own: then the titles it places come first, as placed.
-  const usual = Object.keys(ACTIONS).flatMap((action) =>
-    members.filter((item) => typeInfo(item.type).action === action),
-  );
-  const ordered = own?.order.length
-    ? [
-        ...own.order.flatMap((itemId) =>
-          members.filter((item) => item.id === itemId),
-        ),
-        ...usual.filter((item) => !own.order.includes(item.id)),
-      ]
-    : usual;
+  const ordered = inGroupOrder(members, own?.order);
+  const ties = relations(members);
   const shown = sort === "order" ? ordered : sortTitles(ordered, sort);
   // The first title not yet done is the one up next.
   const upNextId = ordered.find(
@@ -345,6 +334,7 @@ export function GroupView({ id }: { id: string }) {
                   showView({ name: "media", id: item.id, from: id }),
                 onMarkNext: (entry: Entry) => quick.mark(item, entry),
                 selection,
+                relation: ties.get(item.id),
                 // Ranks belong to the group's own order.
                 rank: own?.ranked && sort === "order" ? index + 1 : undefined,
               };

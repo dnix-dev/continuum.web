@@ -13,6 +13,8 @@ import { GroupPicker, titleMeta, type PickerRow } from "./GroupPicker";
 import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useWide } from "@/hooks/useWide";
 import { looseIncludes } from "@/lib/titleMatch";
+import { moviesInCollections, withYear } from "@/lib/collectionCheck";
+import type { MediaItem } from "@/types/media";
 import { Marquee } from "@/components/ui/Marquee";
 
 /**
@@ -39,6 +41,25 @@ export function AddToGroup({
 
   // Titles with no group, and this group's own (shown, but not to be picked).
   const term = query.trim().toLowerCase();
+  // A movie and a collection that holds it would list the film twice: said on
+  // the row, against what is in the group and what is picked so far.
+  const together = library.filter(
+    (item) => inGroup(item, groupId) || chosen.includes(item.id),
+  );
+  const warning = (item: MediaItem) => {
+    if (item.type === "movie") {
+      const collections = together.filter((one) => one.type === "collection");
+      const names = moviesInCollections([...collections, item]).get(item.id);
+      return names && `Also in ${names.join(", ")}`;
+    }
+    if (item.type !== "collection") return undefined;
+    const movies = together.filter((one) => one.type === "movie");
+    const held = moviesInCollections([...movies, item]);
+    const titles = movies.filter((one) => held.has(one.id));
+    return titles.length
+      ? `Includes ${titles.map(withYear).join(", ")}`
+      : undefined;
+  };
   const rows: PickerRow[] = library
     .filter((item) => !inGroup(item, groupId))
     .filter((item) => !term || looseIncludes(item.title, term))
@@ -49,6 +70,7 @@ export function AddToGroup({
       posterUrl: item.posterUrl,
       inGroup: inGroup(item, groupId),
       type: item.type,
+      warning: inGroup(item, groupId) ? undefined : warning(item),
     }))
     .sort((a, b) => Number(a.inGroup) - Number(b.inGroup));
   // The whole library, not just the rows shown, so a choice survives a search.

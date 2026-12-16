@@ -9,6 +9,9 @@ import {
   OwnerDescriptionCard,
 } from "@/components/group/OwnerDescription";
 import { useLibrary } from "@/context/LibraryProvider";
+import { inGroupOrder } from "@/lib/group";
+import type { BlurbOrder } from "@/lib/groupBlurb";
+import { sameTitles } from "@/lib/sameTitles";
 import type { MediaItem } from "@/types/media";
 
 /**
@@ -25,8 +28,17 @@ export function GroupDescription({
   name?: string;
   members?: MediaItem[];
 }) {
-  const { descriptions, describeGroup, updatable, follows, shares } =
-    useLibrary();
+  const {
+    descriptions,
+    describeGroup,
+    updatable,
+    follows,
+    shares,
+    orders,
+    kinds,
+    seriesOrders,
+    sharingBlocked,
+  } = useLibrary();
   const shared = Boolean(shares[id]);
   const { show } = useToast();
   const from = follows[id];
@@ -49,13 +61,27 @@ export function GroupDescription({
     }
   }, [editing]);
 
+  // A followed group that now differs from the creator's can be shared on, and
+  // then needs words of its own when the creator wrote none.
+  const canShare =
+    shared ||
+    (!sharingBlocked &&
+      !!from &&
+      !sameTitles(
+        (members ?? []).map((item) => item.sourceId),
+        from.titles,
+      ));
   // Following the creator: their words, not to be changed here.
-  if (updatable.has(id)) {
+  if (updatable.has(id) && (from?.description?.trim() || !canShare)) {
     // With no words from them, their name is shown with the group's facts.
-    return text.trim() ? (
+    return from?.description?.trim() ? (
       <OwnerDescriptionCard text={text} creator={creator} />
     ) : null;
   }
+
+  // While following, the group's facts already say who created it, so the
+  // cards for your own words don't say it again.
+  const credit = updatable.has(id) ? undefined : creator;
 
   const open = () => {
     setDraft(text);
@@ -75,6 +101,16 @@ export function GroupDescription({
     });
     close();
   };
+  // What the group's order means, so a suggestion can follow it.
+  const own = orders[id];
+  const order: BlurbOrder | undefined =
+    kinds[id] === "series"
+      ? (seriesOrders[id] ?? "custom")
+      : own?.ranked
+        ? "ranked"
+        : own?.order.length
+          ? "arranged"
+          : undefined;
   if (editing) {
     return (
       <DescriptionEditor
@@ -87,11 +123,14 @@ export function GroupDescription({
         suggest={
           members && {
             name: name ?? "",
-            titles: members.map(({ title, type, year }) => ({
-              title,
-              type,
-              year,
-            })),
+            order,
+            titles: inGroupOrder(members, own?.order).map(
+              ({ title, type, year }) => ({
+                title,
+                type,
+                year,
+              }),
+            ),
           }
         }
       />
@@ -102,12 +141,12 @@ export function GroupDescription({
     return (
       <>
         <AddDescriptionCard ref={trigger} onOpen={open} />
-        {creator && (
+        {credit && (
           <div className="mt-2 px-1">
             <CopiedFrom
-              label={creator.label}
-              name={creator.name}
-              picture={creator.picture}
+              label={credit.label}
+              name={credit.name}
+              picture={credit.picture}
             />
           </div>
         )}
@@ -120,7 +159,7 @@ export function GroupDescription({
       ref={trigger}
       text={text}
       onEdit={open}
-      creator={creator}
+      creator={credit}
       shared={shared}
     />
   );

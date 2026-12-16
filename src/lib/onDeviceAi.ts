@@ -2,7 +2,12 @@
 // device, costs nothing, and sends nothing anywhere. Not every browser or
 // computer has it, so everything here may say "not available" and the caller
 // carries on without it.
-import { aiRequest, BLURB_MAX, type BlurbTitle } from "@/lib/groupBlurb";
+import {
+  aiRequest,
+  BLURB_MAX,
+  type BlurbOrder,
+  type BlurbTitle,
+} from "@/lib/groupBlurb";
 
 type Session = {
   prompt: (text: string) => Promise<string>;
@@ -42,10 +47,11 @@ export async function onDeviceReady(): Promise<boolean> {
 export async function writeOnDevice(
   name: string,
   titles: BlurbTitle[],
+  order?: BlurbOrder,
 ): Promise<string | null> {
   const ai = model();
   if (!ai) return null;
-  const ask = aiRequest(name, titles);
+  const ask = aiRequest(name, titles, order);
   let session: Session | undefined;
   try {
     session = await ai.create(LANGUAGE).catch(() => ai.create());

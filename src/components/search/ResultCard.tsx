@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
 import { Tip } from "@/components/ui/tip";
+import { CardRelation, RowRelation } from "@/components/group/Relations";
 import { ResultInfo } from "@/components/search/ResultInfo";
 import { cn } from "@/lib/cn";
 import { typeLabel } from "@/lib/mediaTypes";
@@ -143,6 +144,7 @@ function Words({ long, short }: { long: string; short?: string }) {
 export function ResultRow({
   result,
   runtime,
+  alsoIn,
   added,
   adding,
   busy,
@@ -163,6 +165,8 @@ export function ResultRow({
   /** Replaces the type, e.g. "Short film" for a movie of that length. */
   label?: string;
   runtime?: number;
+  /** Collections that already list this film, known before adding it. */
+  alsoIn?: string;
   added: boolean;
   adding: boolean;
   busy: boolean;
@@ -235,6 +239,14 @@ export function ResultRow({
             <p className="min-w-0 text-caption text-muted">
               <Marquee>{result.genres.join(", ")}</Marquee>
             </p>
+          )}
+          {alsoIn && (
+            <div className="-mt-1.5">
+              <RowRelation
+                relation={{ kind: "also", names: alsoIn }}
+                tinted={false}
+              />
+            </div>
           )}
         </div>
         <span
@@ -313,6 +325,7 @@ export function ResultRow({
 export function ResultCard({
   result,
   runtime,
+  alsoIn,
   added,
   adding,
   busy,
@@ -335,6 +348,8 @@ export function ResultCard({
   addedLabel?: string;
   /** Movies only, in minutes, once known. */
   runtime?: number;
+  /** Collections that already list this film, known before adding it. */
+  alsoIn?: string;
   added: boolean;
   adding: boolean;
   /** Another title is being added. */
@@ -446,6 +461,12 @@ export function ResultCard({
           <p className="mt-[3px] min-w-0 text-[0.75rem] text-secondary">
             <Marquee>{meta}</Marquee>
           </p>
+        )}
+        {alsoIn && (
+          <CardRelation
+            relation={{ kind: "also", names: alsoIn }}
+            onOpen={() => setInfo(true)}
+          />
         )}
       </div>
       <div
