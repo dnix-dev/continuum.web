@@ -3,7 +3,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
-import { Marquee } from "@/components/ui/Marquee";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { StatusMark } from "@/components/ui/StatusMark";
 import {
@@ -278,10 +277,12 @@ export function EntryRow({
             !entry.addedAt && <SourceMark label="In the original TMDB list" />}
         </span>
       ) : (
-        // An episode's or chapter's name keeps to one line, sliding when long;
+        // An episode's or chapter's name takes up to two lines;
         // the mark for the online source stays in sight beside it.
         <span className="flex min-w-0 items-center text-[15px] leading-snug font-semibold">
-          <Marquee className="min-w-0">{title}</Marquee>
+          <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">
+            {title}
+          </span>
           {entry.fromSource && <SourceMark label="From the online source" />}
         </span>
       )}
@@ -581,6 +582,7 @@ export function EntryRow({
       >
         <label
           {...longPress}
+          title={isMovieType(type) ? undefined : title}
           onClick={selection ? () => selection.toggle(entry.id) : undefined}
           className={cn(
             "group/row flex min-h-[57px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-1.5 transition-colors duration-(--dur-fast) ease-(--ease) max-[1024.98px]:transition-[background-color,scale] max-[1024.98px]:select-none max-[1024.98px]:[-webkit-touch-callout:none] max-[1024.98px]:active:scale-[0.98] [@media(hover:none)]:select-none",

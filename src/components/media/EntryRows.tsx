@@ -58,6 +58,8 @@ export function EntryRows({
               : cn(
                   !isMovieType(type) && [
                     "mx-3 rounded-[12px] border border-transparent transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease)",
+                    // A form in place of the row has its own card: no frame round it.
+                    "has-[form]:border-transparent! has-[form]:bg-transparent! has-[form]:shadow-none!",
                     // A watched episode or chapter keeps the accent tint; others tint on hover.
                     // While picking, a row lights up in the plain hover colour.
                     // Picked to be deleted: the red border and glow of a group's

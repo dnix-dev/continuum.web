@@ -16,6 +16,8 @@ import { useSheetDrag } from "./useSheetDrag";
 
 const WIDTH = {
   sm: "sm:w-[min(25rem,calc(100vw-2rem))]",
+  // A short form with a header of its own.
+  form: "sm:w-[min(27.5rem,calc(100vw-2rem))]",
   md: "sm:w-[min(32.5rem,calc(100vw-2rem))]",
   lg: "sm:w-[min(47.5rem,calc(100vw-2rem))]",
   // For a dialog with two columns of its own.
@@ -61,6 +63,8 @@ export function Modal({
   footerLine = true,
   insetFooterLine = false,
   titleOneLine = false,
+  lift = 0,
+  bodyClassName,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -83,6 +87,10 @@ export function Modal({
   guardEdits?: boolean;
   /** With a picture: a panel as tall as its content (at least the usual height), up to the screen. */
   roomy?: boolean;
+  /** How far a phone's keyboard reaches up, for the sheet to sit above it. */
+  lift?: number;
+  /** The scrolling body's own spacing. */
+  bodyClassName?: string;
   /** A long title stays on one line and slides to its end, not wrapping. */
   titleOneLine?: boolean;
   /** From 640px the hairline above the footer stops short of both edges, so it never meets the picture beside it. */
@@ -165,6 +173,7 @@ export function Modal({
           <div className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:items-center">
             <Dialog.Popup
               ref={popup}
+              style={lift ? { marginBottom: lift } : undefined}
               onInput={noteEdit}
               onClick={noteEdit}
               role={alert ? "alertdialog" : "dialog"}
@@ -247,6 +256,7 @@ export function Modal({
                     bare
                       ? "px-2.5 pt-2 pb-[calc(1.375rem+env(safe-area-inset-bottom))]"
                       : "px-5 pt-1 pb-4 sm:px-6 sm:pb-5",
+                    bodyClassName,
                   )}
                 >
                   {children}

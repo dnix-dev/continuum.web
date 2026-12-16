@@ -678,6 +678,18 @@ li[data-settling] {
   }
 }
 
+/* While a menu that a hold opens is up, nothing on a touch screen can be
+   selected: the phone would otherwise select what appears under the finger.
+   Not in a layer, so it wins over the utilities. */
+@media (max-width: 1024.98px), (hover: none) {
+  :root:has([data-hold-menu]),
+  :root:has([data-hold-menu]) * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
 /* The first-visit tour (driver.js), in the app's own tokens. */
 .driver-popover.continuum-tour {
   min-width: 260px;

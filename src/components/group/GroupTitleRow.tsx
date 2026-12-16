@@ -130,7 +130,9 @@ export function GroupTitleRow({
               FOCUS,
             )}
           >
-            <Marquee>{item.title}</Marquee>
+            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+              {item.title}
+            </span>
           </button>
           {upNext && <NextTag neutral={!!selection} />}
         </div>

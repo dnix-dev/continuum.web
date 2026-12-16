@@ -10,6 +10,7 @@ import {
 import { AiDraftPanel } from "@/components/group/AiDraftPanel";
 import { CardTile, VisibilityPill } from "@/components/group/DescriptionCard";
 import { Button } from "@/components/ui/Button";
+import { CountRing } from "@/components/ui/CountRing";
 import { CheckIcon, SparkleIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import {
@@ -25,61 +26,6 @@ export const DESCRIPTION_MAX = 500;
 const NEAR = 450;
 /** About twelve lines of text and the field's padding, then the box scrolls. */
 const MAX_GROW = 316;
-
-const RING = 18;
-const STROKE = 2.4;
-const RADIUS = (RING - STROKE) / 2;
-const CIRCLE = 2 * Math.PI * RADIUS;
-
-/** "223 / 500" with a ring that fills as the text grows. */
-function Counter({ length, id }: { length: number; id: string }) {
-  const full = length >= DESCRIPTION_MAX;
-  const near = length >= NEAR && !full;
-  return (
-    <p
-      id={id}
-      className={cn(
-        "flex items-center gap-1.5 text-[12.5px] font-semibold text-muted tabular-nums",
-        near && "text-(--warn-text)",
-        full && "text-danger",
-      )}
-    >
-      <svg
-        aria-hidden="true"
-        width={RING}
-        height={RING}
-        viewBox={`0 0 ${RING} ${RING}`}
-        className="-rotate-90"
-      >
-        <circle
-          cx={RING / 2}
-          cy={RING / 2}
-          r={RADIUS}
-          fill="none"
-          strokeWidth={STROKE}
-          className="stroke-selected"
-        />
-        <circle
-          cx={RING / 2}
-          cy={RING / 2}
-          r={RADIUS}
-          fill="none"
-          strokeWidth={STROKE}
-          strokeLinecap="round"
-          strokeDasharray={`${(CIRCLE * Math.min(length, DESCRIPTION_MAX)) / DESCRIPTION_MAX} ${CIRCLE}`}
-          className={cn(
-            "stroke-accent",
-            near && "stroke-(--warn-dot)",
-            full && "stroke-danger",
-          )}
-        />
-      </svg>
-      {near
-        ? `${DESCRIPTION_MAX - length} left · ${length} / ${DESCRIPTION_MAX}`
-        : `${length} / ${DESCRIPTION_MAX}`}
-    </p>
-  );
-}
 
 /**
  * The form for writing a group's description. It holds no state of its own
@@ -289,7 +235,12 @@ export function DescriptionEditor({
               </button>
             )}
           </div>
-          <Counter length={draft.length} id={countId} />
+          <CountRing
+            id={countId}
+            length={draft.length}
+            max={DESCRIPTION_MAX}
+            near={NEAR}
+          />
           <span role="status" className="sr-only">
             {said || notice}
           </span>
