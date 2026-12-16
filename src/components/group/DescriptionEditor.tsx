@@ -8,9 +8,9 @@ import {
   type KeyboardEvent,
 } from "react";
 import { AiDraftPanel } from "@/components/group/AiDraftPanel";
-import { VisibilityPill } from "@/components/group/DescriptionCard";
+import { CardTile, VisibilityPill } from "@/components/group/DescriptionCard";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, InfoIcon, SparkleIcon } from "@/components/ui/icons";
+import { CheckIcon, SparkleIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import {
   aiRequest,
@@ -201,11 +201,9 @@ export function DescriptionEditor({
       >
         {/* Who, what and for whom. */}
         <div className="flex flex-wrap items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-(--soft) text-accent shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-5"
-          >
-            <InfoIcon />
+          {/* The same icon as the card this form was opened from. */}
+          <span className="flex w-10 shrink-0 justify-center max-[570.98px]:-mr-1 max-[570.98px]:w-5">
+            <CardTile className="max-[570.98px]:size-5 max-[570.98px]:[&_svg]:size-5!" />
           </span>
           <div className="min-w-0 flex-1">
             <label
