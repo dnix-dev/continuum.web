@@ -198,9 +198,11 @@ export function MediaHeader({
               name={item.title}
               label={`Rename ${item.title}`}
               onSave={rename}
-              marquee
               pencilOnDoubleTap
-              className="text-base leading-6 font-bold tracking-tight min-[720px]:text-xl min-[720px]:leading-7 min-[1128px]:text-[22px] min-[1128px]:leading-8"
+              markWrapped
+              // Up to two lines, smaller when it needs both; hovering gives
+              // the whole name.
+              className="line-clamp-2 text-base leading-[1.2] font-bold tracking-tight [overflow-wrap:anywhere] data-wrapped:text-sm min-[720px]:text-xl min-[720px]:leading-[1.2] min-[720px]:data-wrapped:text-[17px] min-[1128px]:text-[22px] min-[1128px]:leading-[1.2] min-[1128px]:data-wrapped:text-[19px]"
             />
             {/* Check updates and the menu: two buttons that never wrap. */}
             {(checkButton || menu) && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { PencilIcon } from "./icons";
 import { Marquee } from "./Marquee";
@@ -19,6 +19,7 @@ export function EditableTitle({
   marquee = false,
   marqueeClassName,
   pencilOnDoubleTap = false,
+  markWrapped = false,
 }: {
   name: string;
   /** What the pencil does, for screen readers. */
@@ -35,6 +36,8 @@ export function EditableTitle({
   marqueeClassName?: string;
   /** Below 720px the pencil stays hidden until the heading is tapped. */
   pencilOnDoubleTap?: boolean;
+  /** Sets `data-wrapped` on a heading that needs a second line, to style it. */
+  markWrapped?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [pencilShown, setPencilShown] = useState(false);
@@ -42,6 +45,27 @@ export function EditableTitle({
   const [error, setError] = useState<string>();
   // Escape sets this, so the blur that follows doesn't save.
   const cancelled = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    const el = heading.current;
+    if (!markWrapped || !el) return;
+    let width = -1;
+    const twoLines = () =>
+      el.scrollHeight > parseFloat(getComputedStyle(el).lineHeight) * 1.5;
+    // Measured at full size each time: the smaller size might fit one line,
+    // and asking it would send the two back and forth.
+    const measure = () => {
+      if (el.clientWidth === width) return;
+      el.removeAttribute("data-wrapped");
+      el.toggleAttribute("data-wrapped", twoLines());
+      width = el.clientWidth;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [markWrapped, name, editing]);
 
   const start = () => {
     cancelled.current = false;
@@ -109,6 +133,7 @@ export function EditableTitle({
   return (
     <div className="group/title flex min-w-0 flex-1 items-center gap-2">
       <h1
+        ref={heading}
         title={name}
         onClick={
           pencilOnDoubleTap ? () => setPencilShown((on) => !on) : undefined
