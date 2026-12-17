@@ -10,6 +10,8 @@ const LINKS = [
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  // Settings, where the card is. Someone not signed in is sent to sign in first.
+  { href: "/app#/settings", label: "Rate Continuum" },
 ];
 
 const ROW =
