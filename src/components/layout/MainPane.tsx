@@ -90,6 +90,7 @@ export function MainPane() {
         <PullToRefresh scrollRef={mainRef} contentRef={contentRef} />
         <div
           ref={contentRef}
+          data-page-container
           className={cn(
             "mx-auto w-full p-4 lg:p-8",
             // Only the dashboard fills the screen with columns of cards; the rest

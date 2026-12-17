@@ -14,8 +14,11 @@ export function SeasonGroup({
   season,
   defaultOpen,
   latest,
+  jumpId,
   ...props
 }: Omit<EntriesProps, "groupName"> & {
+  /** Lets the jump rail open this season. */
+  jumpId?: string;
   season: number;
   defaultOpen: boolean;
   /** The newest season: its Add button stays in the list, not the header. */
@@ -79,6 +82,7 @@ export function SeasonGroup({
       summary={watchedCount(props.entries, titleSkipped)}
       status={titleSkipped ? "done" : statusOf(props.entries)}
       defaultOpen={defaultOpen}
+      jumpId={jumpId}
       // Older seasons keep their Add button in the header, beside Mark all.
       action={
         latest ? (

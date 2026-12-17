@@ -1,12 +1,17 @@
+import { useRef } from "react";
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
 import { Locked } from "@/components/ui/Locked";
 import { CheckIcon, SortIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
 import { groupBySeason, listHeading, progressWords } from "@/lib/entries";
+import type { JumpItem } from "@/lib/jumpStops";
+import { finishedCount, statusOf } from "@/lib/status";
 import { RANGE_SIZE } from "@/lib/ranges";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { EntriesViewToggle } from "./EntriesViewToggle";
+import { JumpRail } from "./JumpRail";
 import { SeasonGroup } from "./SeasonGroup";
 import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
@@ -63,8 +68,33 @@ export function SeasonList({
 
   const sortActions = menu.filter((action) => !action.short);
 
+  // One dot for each season, in the order shown.
+  const titleSkipped = editing?.titleSkipped ?? false;
+  const stops: JumpItem[] = seasons.map(([season, entries]) => ({
+    id: `season-${season}`,
+    label: `Season ${season}`,
+    done: titleSkipped ? entries.length : finishedCount(entries),
+    total: entries.length,
+    status: titleSkipped ? "done" : statusOf(entries),
+    next: entries.some((entry) => entry.id === props.nextId),
+  }));
+  const section = useRef<HTMLElement>(null);
+
   return (
-    <section className="rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
+    <section
+      ref={section}
+      className={cn(
+        "relative rounded-[20px] border border-border bg-surface px-3 pt-3 pb-3 shadow-sm min-[720px]:px-4 min-[720px]:pb-4",
+        // Room for the dots down the edge.
+      )}
+    >
+      <JumpRail
+        items={stops}
+        scope={section}
+        noun="seasons"
+        verb={done}
+        order={newestFirst ? "newest" : "oldest"}
+      />
       {sortable && (
         <Locked
           locked={Boolean(editing?.selection)}
@@ -103,6 +133,7 @@ export function SeasonList({
         <SeasonGroup
           {...props}
           key={season}
+          jumpId={`season-${season}`}
           season={season}
           entries={entries}
           defaultOpen={season === openSeason}
