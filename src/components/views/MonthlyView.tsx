@@ -257,6 +257,7 @@ export function MonthlyView() {
                   value={sort}
                   onValueChange={(next) => setSort(next as MonthSort)}
                   options={SORTS}
+                  marquee={false}
                 />
               </div>
               <div
