@@ -265,6 +265,9 @@ model UserEntry {
   note            String?   @db.VarChar(1000)
   /// A film's tag in a collection, such as Original or OVA.
   tag             String?   @db.VarChar(40)
+  /// A film's own link in a collection: an optional name and a web address.
+  linkName        String?   @db.VarChar(60)
+  linkUrl         String?   @db.VarChar(500)
 
   // Always kept, so progress survives if catalog data is cleared.
   season      Int?

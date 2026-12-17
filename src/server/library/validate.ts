@@ -273,6 +273,13 @@ export function parseOp(value: unknown): LibraryOp {
         entryId: entryId(),
         note: entryNote(data.note),
       };
+    case "setEntryLink":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryId: entryId(),
+        link: data.link === null ? null : link(data.link),
+      };
     case "setEntryTag":
       return {
         type: data.type,

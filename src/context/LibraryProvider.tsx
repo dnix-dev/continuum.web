@@ -77,6 +77,7 @@ interface LibraryContextValue {
   setPosition: (itemId: string, entryId: string, position?: number) => void;
   /** An empty string removes the note. */
   setEntryNote: (itemId: string, entryId: string, note: string) => void;
+  setEntryLink: (itemId: string, entryId: string, link?: ItemLink) => void;
   /** An empty string removes the tag. */
   setEntryTag: (itemId: string, entryId: string, tag: string) => void;
   moveEntry: (itemId: string, entryId: string, targetId: string) => void;
@@ -497,6 +498,11 @@ export function LibraryProvider({
   const setEntryNote = (itemId: string, entryId: string, note: string) => {
     patchEntry(itemId, entryId, { note: note || undefined });
     send({ type: "setEntryNote", itemId, entryId, note });
+  };
+
+  const setEntryLink = (itemId: string, entryId: string, link?: ItemLink) => {
+    patchEntry(itemId, entryId, { link });
+    send({ type: "setEntryLink", itemId, entryId, link: link ?? null });
   };
 
   const setEntryTag = (itemId: string, entryId: string, tag: string) => {
@@ -1071,6 +1077,7 @@ export function LibraryProvider({
         setShort,
         setPosition,
         setEntryNote,
+        setEntryLink,
         setEntryTag,
         removeEntry,
         insertEntry,

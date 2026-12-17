@@ -19,7 +19,7 @@ const WIDTH = {
   // A short form with a header of its own.
   form: "sm:w-[min(27.5rem,calc(100vw-2rem))]",
   // A short form: 460px.
-  fields: "sm:w-[min(28.75rem,calc(100vw-2rem))]",
+  fields: "sm:w-[min(30rem,calc(100vw-2rem))]",
   md: "sm:w-[min(32.5rem,calc(100vw-2rem))]",
   lg: "sm:w-[min(47.5rem,calc(100vw-2rem))]",
   // For a dialog with two columns of its own.

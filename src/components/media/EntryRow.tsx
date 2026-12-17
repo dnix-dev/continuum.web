@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { useLibrary } from "@/context/LibraryProvider";
+import { linkLabel } from "@/lib/sources";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { SelectMark } from "@/components/ui/SelectMark";
@@ -29,7 +31,6 @@ import type { Entry, MediaType } from "@/types/media";
 import { useEntryEditing } from "./EntryEditing";
 import { EntryEditor } from "./EntryEditor";
 import { EntryInfoDialog } from "./EntryInfoDialog";
-import { EntryNoteEditor } from "./EntryNoteEditor";
 import { EntryTagEditor } from "./EntryTagEditor";
 import { FilmCard } from "./FilmCard";
 import { FilmEditPopover } from "./FilmEditPopover";
@@ -91,12 +92,19 @@ export function EntryRow({
   const editing = useEntryEditing();
   // "closed" means the editor was just used, so focus returns to the ⋮ button.
   const [editor, setEditor] = useState<
-    "idle" | "rename" | "position" | "note" | "tag" | "closed"
+    "idle" | "rename" | "position" | "tag" | "closed"
   >("idle");
   // The editor takes focus itself, so the menu must not pull it back.
   const renaming = useRef(false);
   const [showInfo, setShowInfo] = useState(false);
-  const [showNote, setShowNote] = useState(false);
+  // The film's note and link window, and the tab it opens on.
+  const [filmTab, setFilmTab] = useState<{
+    tab: "notes" | "link";
+    /** Opened from the ⋮ menu: focus goes back to it on closing. */
+    menu?: boolean;
+  } | null>(null);
+  const { library } = useLibrary();
+  const parent = library.find((other) => other.id === editing?.itemId);
   const menuButton = useRef<HTMLButtonElement>(null);
   const openMenu = useRef<() => void>(null);
   // Held down, a row or tile opens its menu; not while picking to delete.
@@ -115,11 +123,16 @@ export function EntryRow({
   const card = type === "collection";
   const stoppable = canStop(type) && !isFinished(entry) && !locked;
   const position = stoppable ? entry.position : undefined;
-  const open = (panel: "rename" | "position" | "note" | "tag") => {
+  const open = (panel: "rename" | "position" | "tag") => {
     renaming.current = true;
     setEditor(panel);
   };
   const close = () => setEditor("closed");
+  /** From the ⋮ menu: it lets focus stay where the window puts it. */
+  const fromMenu = (tab: "notes" | "link") => {
+    renaming.current = true;
+    setFilmTab({ tab, menu: true });
+  };
   // Its own line, so the time never breaks apart on a phone.
   const stoppedAt = [duration(position), duration(entry.runtime)]
     .filter(Boolean)
@@ -205,17 +218,6 @@ export function EntryRow({
         entry={entry}
         title={title}
         onSave={(next) => editing.setPosition(entry, next)}
-        onClose={close}
-      />,
-    );
-  }
-
-  if (editing && editor === "note" && !tile) {
-    return inGrid(
-      <EntryNoteEditor
-        note={entry.note ?? ""}
-        title={title}
-        onSave={(next) => editing.setNote(entry, next)}
         onClose={close}
       />,
     );
@@ -366,8 +368,10 @@ export function EntryRow({
           ? () => editing.skip(entry, !entry.skipped)
           : undefined
       }
-      noteLabel={entry.note ? "Edit note" : "Add note"}
-      onNote={card ? () => open("note") : undefined}
+      hasNote={Boolean(entry.note)}
+      onNote={card && parent ? () => fromMenu("notes") : undefined}
+      hasLink={Boolean(entry.link?.url)}
+      onLink={card && parent ? () => fromMenu("link") : undefined}
       tagLabel={entry.tag ? "Edit tag" : "Set tag"}
       onTag={card ? () => open("tag") : undefined}
       onRename={() => open("rename")}
@@ -505,7 +509,9 @@ export function EntryRow({
       pressed: selection ? picked : entry.watched,
       onToggle: selection ? () => selection.toggle(entry.id) : onToggle,
       picked: selection ? picked : undefined,
-      onOpenNote: () => setShowNote(true),
+      onOpenNote: () => setFilmTab({ tab: "notes" }),
+      link: entry.link ? linkLabel(entry.link) : undefined,
+      onOpenLink: () => setFilmTab({ tab: "link" }),
     };
     if (editing && editor === "rename" && !tile) {
       return inGrid(
@@ -525,7 +531,7 @@ export function EntryRow({
             {...shared}
             preview={preview}
             longPress={longPress}
-            editingNow={editor === "rename" || editor === "note"}
+            editingNow={editor === "rename"}
             end={selection ? trash : groupedMenu}
           />
         ) : (
@@ -554,7 +560,7 @@ export function EntryRow({
           />
         )}
         {dialog}
-        {tile && editing && (editor === "rename" || editor === "note") && (
+        {tile && editing && editor === "rename" && (
           <FilmEditPopover
             key={editor}
             kind={editor}
@@ -563,26 +569,23 @@ export function EntryRow({
             posterUrl={posterUrl}
             note={entry.note ?? ""}
             anchor={() => menuButton.current?.closest("li") ?? null}
-            onSave={(next) =>
-              editor === "rename"
-                ? editing.rename(entry, next)
-                : editing.setNote(entry, next)
-            }
+            onSave={(next) => editing.rename(entry, next)}
             onClose={() => {
               menuButton.current?.focus();
               setEditor("closed");
             }}
           />
         )}
-        {showNote && entry.note && (
+        {filmTab && parent && (
           <FilmNoteDialog
             title={title}
-            note={entry.note}
-            onEdit={() => {
-              setShowNote(false);
-              open("note");
-            }}
-            onClose={() => setShowNote(false)}
+            item={parent}
+            entry={entry}
+            meta={[kind, year].filter(Boolean).join(" · ")}
+            tab={filmTab.tab}
+            returnFocus={filmTab.menu ? menuButton : undefined}
+            onSaveNote={(next) => editing?.setNote(entry, next)}
+            onClose={() => setFilmTab(null)}
           />
         )}
       </>

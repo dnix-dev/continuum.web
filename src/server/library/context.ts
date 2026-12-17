@@ -52,6 +52,8 @@ type UserFields = {
   positionAt?: Date | null;
   note?: string | null;
   tag?: string | null;
+  linkName?: string | null;
+  linkUrl?: string | null;
 };
 
 /** Changes the user's row for an entry, creating it for a catalog one. */

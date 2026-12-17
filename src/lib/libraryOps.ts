@@ -144,6 +144,12 @@ export type LibraryOp =
     }
   | { type: "setEntryNote"; itemId: string; entryId: string; note: string }
   | { type: "setEntryTag"; itemId: string; entryId: string; tag: string }
+  | {
+      type: "setEntryLink";
+      itemId: string;
+      entryId: string;
+      link: ItemLink | null;
+    }
   | { type: "removeEntry"; itemId: string; entryId: string }
   | { type: "restoreEntry"; itemId: string; entry: Entry; index: number }
   /** Brings back source entries you deleted, by their catalog ids. */

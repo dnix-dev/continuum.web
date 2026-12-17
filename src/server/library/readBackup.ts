@@ -111,6 +111,9 @@ function entry(value: unknown): BackupEntry {
     positionAt: optional(data.positionAt, date),
     note: optional(data.note, text(1000)),
     tag: optional(data.tag, text(40)),
+    // A link that isn't a safe address is left behind.
+    linkName: optional(data.linkName, text(60)),
+    linkUrl: optional(data.linkUrl, (v) => cleanUrl(text(500)(v))),
     season: optional(data.season, between(0, 10_000)),
     number: optional(data.number, entryNumber),
     releaseYear: optional(data.releaseYear, between(0, 3000)),

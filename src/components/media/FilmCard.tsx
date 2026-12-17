@@ -4,6 +4,7 @@ import { MoreIcon } from "@/components/ui/icons";
 import { SelectMark } from "@/components/ui/SelectMark";
 import { cn } from "@/lib/cn";
 import type { EntryStatus } from "@/lib/status";
+import { FilmLink } from "./FilmLink";
 import { FilmNote } from "./FilmNote";
 import type { LongPress } from "./useLongPress";
 import { Poster } from "./Poster";
@@ -39,6 +40,8 @@ export function FilmCard({
   pressed,
   onToggle,
   onOpenNote,
+  link,
+  onOpenLink,
   picked,
   end,
   longPress,
@@ -65,6 +68,9 @@ export function FilmCard({
   onToggle: () => void;
   /** Opens the whole note. */
   onOpenNote: () => void;
+  /** The film's own link, as the site it goes to; and a way to open it. */
+  link?: string;
+  onOpenLink: () => void;
   /** Given while films are picked to delete. */
   picked?: boolean;
   /** The menu, or what stands in for it while picking. */
@@ -167,6 +173,14 @@ export function FilmCard({
             note={note}
             title={title}
             onOpen={onOpenNote}
+            className="mt-[5px]"
+          />
+        )}
+        {link && (
+          <FilmLink
+            label={link}
+            title={title}
+            onOpen={onOpenLink}
             className="mt-[5px]"
           />
         )}

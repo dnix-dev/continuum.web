@@ -16,6 +16,7 @@ import {
   ClockIcon,
   DoneIcon,
   FileTextIcon,
+  LinkIcon,
   FilmIcon,
   FlagIcon,
   InfoIcon,
@@ -30,10 +31,25 @@ import { cn } from "@/lib/cn";
 import { Poster } from "./Poster";
 
 const ITEM =
-  "flex h-[50px] w-full cursor-pointer items-center gap-3 rounded-[11px] px-3 text-[15px] font-medium outline-none data-highlighted:bg-hover min-[720px]:h-10 min-[720px]:text-[14px] [&>svg]:size-[18px] [&>svg]:text-muted data-highlighted:[&>svg]:text-secondary";
+  "flex h-[52px] w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 text-[15px] font-medium outline-none data-highlighted:bg-hover min-[720px]:h-11 min-[720px]:text-[14px] [&>svg]:size-[18px] [&>svg]:text-muted data-highlighted:[&>svg]:text-secondary";
 
 const MOVE =
-  "flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[11px] bg-hover text-[13.5px] font-semibold outline-none data-disabled:cursor-default data-disabled:opacity-40 data-highlighted:bg-selected min-[720px]:h-10 [&_svg]:size-[18px] [&_svg]:text-secondary";
+  "flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-hover text-[13.5px] font-semibold outline-none data-disabled:cursor-default data-disabled:opacity-40 data-highlighted:bg-selected min-[720px]:h-10 [&_svg]:size-[18px] [&_svg]:text-secondary";
+
+/** A tile at the top of the menu: it opens the film's note or link. */
+const QUICK =
+  "flex h-[52px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-hover text-[14px] font-semibold outline-none data-highlighted:bg-(--soft) focus-visible:shadow-[0_0_0_3px_var(--ring)] min-[720px]:h-12 [&>svg]:size-[18px] [&>svg]:text-accent";
+
+/** A small dot on a tile: something is saved there. */
+const Saved = ({ what }: { what: string }) => (
+  <>
+    <span
+      aria-hidden="true"
+      className="size-2 shrink-0 rounded-full bg-accent"
+    />
+    <span className="sr-only">{what} saved</span>
+  </>
+);
 
 const Line = () => <Menu.Separator className="mx-2 my-[5px] h-px bg-border" />;
 
@@ -55,7 +71,9 @@ export function FilmMenu({
   skipped = false,
   onSkip,
   onNote,
-  noteLabel,
+  hasNote = false,
+  onLink,
+  hasLink = false,
   onTag,
   tagLabel,
   onRename,
@@ -86,8 +104,14 @@ export function FilmMenu({
   skipped?: boolean;
   /** Skips the film, or unskips it; left out once it is watched. */
   onSkip?: () => void;
+  /** Opens the film's note and link window on its Notes tab. */
   onNote?: () => void;
-  noteLabel?: string;
+  /** Whether a note is saved, shown as a small dot on its tile. */
+  hasNote?: boolean;
+  /** Opens the window on its Link tab. */
+  onLink?: () => void;
+  /** Whether a link is saved, shown as a small dot on its tile. */
+  hasLink?: boolean;
   onTag?: () => void;
   tagLabel?: string;
   onRename: () => void;
@@ -174,7 +198,7 @@ export function FilmMenu({
             data-hold-menu
             // Opened by a hold, so its words are not for selecting by touch.
             finalFocus={() => !keepFocus()}
-            className="max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-raised px-3 pt-2.5 pb-[calc(1.375rem+env(safe-area-inset-bottom))] shadow-(--shadow-sheet) transition-[opacity,translate] duration-(--dur-fast) outline-none [-webkit-touch-callout:none] data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none max-[1024.98px]:select-none min-[720px]:max-h-(--available-height) min-[720px]:w-[272px] min-[720px]:rounded-[18px] min-[720px]:p-1.5 min-[720px]:shadow-(--shadow-popover) [@media(hover:none)]:select-none"
+            className="max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-raised px-3 pt-2.5 pb-[calc(1.375rem+env(safe-area-inset-bottom))] shadow-(--shadow-sheet) transition-[opacity,translate] duration-(--dur-fast) outline-none [-webkit-touch-callout:none] data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none max-[1024.98px]:select-none min-[720px]:max-h-(--available-height) min-[720px]:w-[304px] min-[720px]:max-w-[calc(100vw-24px)] min-[720px]:rounded-[20px] min-[720px]:p-2 min-[720px]:shadow-(--shadow-popover) [@media(hover:none)]:select-none"
           >
             <div {...drag} className="touch-none min-[720px]:hidden">
               <span
@@ -201,7 +225,7 @@ export function FilmMenu({
                 </div>
               </div>
             </div>
-            <p className="mx-2 mb-[5px] hidden items-center gap-2 border-b border-border px-1 pt-2 pb-2.5 text-[12.5px] text-muted min-[720px]:flex [&_svg]:size-[18px]">
+            <p className="mx-2 mb-[5px] hidden items-center gap-2 border-b border-border px-1 pt-2 pb-2.5 text-[13px] text-muted min-[720px]:flex [&_svg]:size-4">
               {watched ? <DoneIcon /> : skipped ? <SkipIcon /> : <ClockIcon />}
               <span>{standing}</span>
             </p>
@@ -213,7 +237,25 @@ export function FilmMenu({
                 <Line />
               </>
             )}
-            {onNote && noteLabel && item(noteLabel, <FileTextIcon />, onNote)}
+            {(onNote || onLink) && (
+              // Two tiles side by side: the note and the link of this film.
+              <div className="flex gap-2 pt-1 pb-1.5">
+                {onNote && (
+                  <Menu.Item className={QUICK} onClick={onNote}>
+                    <FileTextIcon />
+                    Note
+                    {hasNote && <Saved what="note" />}
+                  </Menu.Item>
+                )}
+                {onLink && (
+                  <Menu.Item className={QUICK} onClick={onLink}>
+                    <LinkIcon />
+                    Link
+                    {hasLink && <Saved what="link" />}
+                  </Menu.Item>
+                )}
+              </div>
+            )}
             {onTag && tagLabel && item(tagLabel, <TagIcon />, onTag)}
             {item("Rename", <TextIcon />, onRename)}
             {(onShort || move) && <Line />}
@@ -229,14 +271,14 @@ export function FilmMenu({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "ml-auto flex h-[22px] w-9 shrink-0 items-center rounded-full p-[3px]",
+                    "ml-auto flex h-6 w-10 shrink-0 items-center rounded-full p-0.5",
                     short ? "bg-accent" : "bg-selected",
                   )}
                 >
                   <span
                     className={cn(
-                      "size-4 rounded-full bg-(--pill-bg-solid) shadow-sm transition-transform duration-150 motion-reduce:transition-none",
-                      short && "translate-x-3.5",
+                      "size-5 rounded-full bg-(--pill-bg-solid) shadow-sm transition-transform duration-150 motion-reduce:transition-none",
+                      short && "translate-x-4",
                     )}
                   />
                 </span>

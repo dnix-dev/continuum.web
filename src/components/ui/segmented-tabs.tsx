@@ -40,6 +40,7 @@ export function SegmentedTabs<T extends string>({
   variant = "default",
   fullWidth = true,
   panelId,
+  keepWords = false,
   className,
   ...rest
 }: {
@@ -54,6 +55,8 @@ export function SegmentedTabs<T extends string>({
   fullWidth?: boolean;
   /** The id of the panel these tabs switch, if there is one. */
   panelId?: string;
+  /** Every tab keeps its words beside its icon, however narrow the room. */
+  keepWords?: boolean;
   className?: string;
   "aria-label": string;
 }) {
@@ -218,6 +221,7 @@ export function SegmentedTabs<T extends string>({
                 // Narrow: only the chosen tab keeps its words, beside its icon.
                 withIcons &&
                   !selected &&
+                  !keepWords &&
                   (fullWidth
                     ? "@max-[32rem]/tabs:sr-only"
                     : compact && "sr-only"),

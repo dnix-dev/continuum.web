@@ -13,6 +13,7 @@ import {
   type EntryStatus,
 } from "@/lib/status";
 import { Dot } from "./FilmCard";
+import { FilmLink } from "./FilmLink";
 import { FilmNote } from "./FilmNote";
 import type { LongPress } from "./useLongPress";
 import { Poster } from "./Poster";
@@ -45,6 +46,8 @@ export function FilmTile({
   pressed,
   onToggle,
   onOpenNote,
+  link,
+  onOpenLink,
   picked,
   end,
   longPress,
@@ -70,6 +73,9 @@ export function FilmTile({
   onToggle: () => void;
   /** Opens the whole note. */
   onOpenNote: () => void;
+  /** The film's own link, as the site it goes to; and a way to open it. */
+  link?: string;
+  onOpenLink: () => void;
   /** Given while films are picked to delete. */
   picked?: boolean;
   /** The menu button, or what stands in for it while picking. */
@@ -227,6 +233,11 @@ export function FilmTile({
         {note?.trim() && (
           <div className="mt-1.5 flex">
             <FilmNote note={note} title={title} short onOpen={onOpenNote} />
+          </div>
+        )}
+        {link && (
+          <div className="mt-1.5 flex">
+            <FilmLink label={link} title={title} onOpen={onOpenLink} />
           </div>
         )}
       </div>

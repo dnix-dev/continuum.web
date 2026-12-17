@@ -44,6 +44,8 @@ function entryOf(row: UserEntry, source?: CatalogEntry): BackupEntry {
     positionAt: row.positionAt?.toISOString(),
     note: row.note ?? undefined,
     tag: row.tag ?? undefined,
+    linkName: row.linkName ?? undefined,
+    linkUrl: row.linkUrl ?? undefined,
     season: row.season ?? undefined,
     number: number(row.number),
     releaseYear: row.releaseYear ?? undefined,

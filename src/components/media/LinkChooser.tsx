@@ -52,11 +52,15 @@ function Row({ url, hint }: { url: string; hint?: ReactNode }) {
 export function LinkChooser({
   links,
   onPick,
+  stacked = false,
 }: {
   links: string[];
   onPick: (url: string) => void;
+  /** In a small window: full width, as on a phone, at any screen width. */
+  stacked?: boolean;
 }) {
   const narrow = useNarrow();
+  const trigger = cn(TRIGGER, stacked && "h-12 w-full text-[15px]");
   const [sheet, setSheet] = useState(false);
 
   const label = (
@@ -73,7 +77,7 @@ export function LinkChooser({
           type="button"
           aria-haspopup="dialog"
           onClick={() => setSheet(true)}
-          className={TRIGGER}
+          className={trigger}
         >
           {label}
         </button>
@@ -115,7 +119,7 @@ export function LinkChooser({
 
   return (
     <Menu.Root>
-      <Menu.Trigger className={TRIGGER}>{label}</Menu.Trigger>
+      <Menu.Trigger className={trigger}>{label}</Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={8} className="z-40">
           <Menu.Popup className="w-[340px] max-w-[calc(100vw-2rem)] rounded-[16px] border border-border bg-raised p-1.5 shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:-translate-y-1 data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none">

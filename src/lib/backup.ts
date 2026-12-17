@@ -22,6 +22,8 @@ export interface BackupEntry {
   positionAt?: string;
   note?: string;
   tag?: string;
+  linkName?: string;
+  linkUrl?: string;
   season?: number;
   number?: number;
   releaseYear?: number;

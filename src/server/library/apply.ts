@@ -28,6 +28,7 @@ export async function applyOp(userId: string, op: LibraryOp) {
         case "setPosition":
         case "setEntryNote":
         case "setEntryTag":
+        case "setEntryLink":
         case "removeEntry":
         case "restoreEntry":
         case "restoreHidden":
