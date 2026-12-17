@@ -55,8 +55,14 @@ export function SearchResults({
   joinGroup,
   collectionId,
   term,
+  exact = false,
   onRetry,
+  onTurnOffExact,
 }: {
+  /** Exact match is on: only titles named as typed are shown. */
+  exact?: boolean;
+  /** Switches exact match off, from the "No results" card. */
+  onTurnOffExact?: () => void;
   state: SearchState;
   /** What was typed: shared groups holding a title like it are offered when none is found. */
   term: string;
@@ -268,7 +274,7 @@ export function SearchResults({
             action={<Button onClick={onRetry}>Try again</Button>}
           />
         </div>
-        {!collectionId && <TitleInGroups term={term} />}
+        {!collectionId && <TitleInGroups term={term} exact={exact} />}
       </>
     );
   }
@@ -302,15 +308,24 @@ export function SearchResults({
             icon={<SearchIcon />}
             title="No results"
             description={
-              // A collection has no switch to All, so only the spelling is left.
-              scope === "all" || collectionId
-                ? "Check the spelling or try another title."
-                : "Check the spelling, or switch to All."
+              exact
+                ? "Exact match is on, so only a title named exactly like this shows."
+                : // A collection has no switch to All, so only the spelling is left.
+                  scope === "all" || collectionId
+                  ? "Check the spelling or try another title."
+                  : "Check the spelling, or switch to All."
+            }
+            action={
+              exact && onTurnOffExact ? (
+                <Button variant="soft" onClick={onTurnOffExact}>
+                  Turn off exact match
+                </Button>
+              ) : undefined
             }
           />
         </div>
         {/* Not in the sources, but a shared group may hold one like it. */}
-        {!collectionId && <TitleInGroups term={term} />}
+        {!collectionId && <TitleInGroups term={term} exact={exact} />}
       </>
     );
   }
@@ -332,7 +347,7 @@ export function SearchResults({
 
   return (
     <div className="flex flex-col gap-5">
-      {nothingClose && <TitleInGroups term={term} />}
+      {nothingClose && <TitleInGroups term={term} exact={exact} />}
       {state.readingMissing && (
         <div
           role="status"

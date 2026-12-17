@@ -899,6 +899,17 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
         : undefined;
     assert.equal(onlySearch?.count, 1, "only titles from search are counted");
 
+    // Exact match: the whole group name, ignoring case; nothing looser.
+    const exactNames = async (words: string) => {
+      const answer = await searchGroups(bob, words, "imports", true);
+      return answer.status === "ok"
+        ? answer.groups.filter((group) => group.token === token)
+        : [];
+    };
+    assert.equal((await exactNames("SHARED list")).length, 1);
+    assert.equal((await exactNames("shared")).length, 0, "part of the name");
+    assert.equal((await exactNames("sharedlist")).length, 0, "not joined");
+
     const own = await searchGroups(alice, "shared list");
     assert.ok(
       own.status === "ok" && own.groups.every((group) => group.token !== token),
@@ -945,6 +956,19 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     // A new link is private until its owner lists it.
     assert.equal((await hits(bob, "zorblax")).length, 0, "a link-only group");
     await save(alice, { type: "setShareListed", groupId, on: true });
+
+    // Exact match: only the title as typed, none of the spacing forgiveness.
+    const exactHits = async (words: string) => {
+      const answer = await withTitle(bob, words, true);
+      return answer.status === "ok"
+        ? answer.groups.filter((group) => group.token === token)
+        : [];
+    };
+    assert.equal((await exactHits("zorblax chronicle")).length, 1);
+    assert.equal((await exactHits("  ZORBLAX   Chronicle ")).length, 1);
+    assert.equal((await exactHits("zorblax")).length, 0, "part of the title");
+    assert.equal((await exactHits("Zorb lax chron")).length, 0, "not spaced");
+    assert.equal((await exactHits("zorblaxchronicle")).length, 0, "not joined");
 
     // Found by the title, in any spacing, saying which title matched.
     const found = await hits(bob, "Zorb lax chron");

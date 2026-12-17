@@ -4,7 +4,9 @@
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
+import { typedName } from "@/lib/exactMatch";
 import { looseIncludes, plain } from "@/lib/titleMatch";
+import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { LIST_ORDER } from "@/server/library/listOps";
 import type { GroupSort } from "@/lib/groupSort";
@@ -108,6 +110,7 @@ export async function searchSharedGroups(
   viewerId: string,
   term: string,
   sort: GroupSort = "imports",
+  exact = false,
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },
@@ -121,10 +124,15 @@ export async function searchSharedGroups(
       // Of the groups with the very same titles, only one is listed.
       shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
-      OR: [
-        { name: { contains: term, mode: "insensitive" } },
-        { id: { in: await namedLoosely(viewerId, term) } },
-      ],
+      // Exact match: the whole name is the typed words, nothing looser.
+      ...(exact
+        ? { name: { equals: term.trim(), mode: "insensitive" as const } }
+        : {
+            OR: [
+              { name: { contains: term, mode: "insensitive" } },
+              { id: { in: await namedLoosely(viewerId, term) } },
+            ],
+          }),
     },
     orderBy: orderFor(sort),
     take: LIMIT,
@@ -379,6 +387,7 @@ export async function topSharedGroups(
 export async function groupsWithTitle(
   viewerId: string,
   term: string,
+  exact = false,
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },
@@ -389,6 +398,8 @@ export async function groupsWithTitle(
   // Three letters at least, so a pair doesn't match across two words.
   if (letters.length < 3) return { status: "ok", groups: [] };
   const like = "%" + letters + "%";
+  // Exact match: the title is the typed words, compared as the page does.
+  const typed = typedName(term);
 
   // Letters and digits only on both sides, so nothing in it is a wildcard.
   const rows = await db.$queryRaw<{ id: string }[]>`
@@ -400,10 +411,10 @@ export async function groupsWithTitle(
       AND g."userId" <> ${viewerId}
       AND (
         (c."id" IS NOT NULL AND i."customTypeId" IS NULL
-          AND regexp_replace(lower(c."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like})
+          AND ${exact ? Prisma.sql`lower(btrim(regexp_replace(c."title", '[[:space:]]+', ' ', 'g'))) = ${typed}` : Prisma.sql`regexp_replace(lower(c."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like}`})
         OR (c."id" IS NULL AND g."shareOwnTitles" AND i."title" IS NOT NULL
           AND i."type" <> 'COLLECTION'
-          AND regexp_replace(lower(i."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like})
+          AND ${exact ? Prisma.sql`lower(btrim(regexp_replace(i."title", '[[:space:]]+', ' ', 'g'))) = ${typed}` : Prisma.sql`regexp_replace(lower(i."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like}`})
       )
     LIMIT 100`;
   if (rows.length === 0) return { status: "ok", groups: [] };

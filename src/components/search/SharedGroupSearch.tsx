@@ -56,7 +56,10 @@ export function SharedGroupSearch({
   entered,
   onClear,
   onAddTitle,
+  exact = false,
 }: {
+  /** Only a group named exactly as typed. */
+  exact?: boolean;
   term: string;
   /** The words Enter was last pressed on; searched at once. */
   entered: string;
@@ -74,6 +77,7 @@ export function SharedGroupSearch({
   const [answer, setAnswer] = useState<{
     word: string;
     sort: string;
+    exact: boolean;
     reply: GroupAnswer | null;
   }>();
 
@@ -82,11 +86,14 @@ export function SharedGroupSearch({
     let current = true;
     const timer = setTimeout(
       async () => {
-        const reply = await searchSharedGroups(trimmed, sort.value).catch(
-          () => null,
-        );
+        const reply = await searchSharedGroups(
+          trimmed,
+          sort.value,
+          exact,
+        ).catch(() => null);
         // A slower, older search must not replace a newer one.
-        if (current) setAnswer({ word: trimmed, sort: sort.value, reply });
+        if (current)
+          setAnswer({ word: trimmed, sort: sort.value, exact, reply });
       },
       asked ? 0 : DELAY_MS,
     );
@@ -94,7 +101,7 @@ export function SharedGroupSearch({
       current = false;
       clearTimeout(timer);
     };
-  }, [trimmed, wanted, asked, sort.value]);
+  }, [trimmed, wanted, asked, sort.value, exact]);
 
   // Nothing typed: the same list as on an empty dashboard.
   if (!trimmed) {
@@ -165,7 +172,11 @@ export function SharedGroupSearch({
       </p>
     );
   }
-  if (answer?.word !== trimmed || answer.sort !== sort.value) {
+  if (
+    answer?.word !== trimmed ||
+    answer.sort !== sort.value ||
+    answer.exact !== exact
+  ) {
     return <SharedGroupSkeletons view={view} />;
   }
   const { reply } = answer;
@@ -198,7 +209,10 @@ export function SharedGroupSearch({
               <b title={trimmed} className="font-semibold text-primary">
                 “{shown}”
               </b>
-              . Check the spelling or try another group name.
+              .{" "}
+              {exact
+                ? "Exact match is on, so only a group with exactly this name shows."
+                : "Check the spelling or try another group name."}
             </>
           }
           action={

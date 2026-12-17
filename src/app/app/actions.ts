@@ -84,6 +84,7 @@ export async function saveLibrary(change: unknown): Promise<SaveResult> {
 export async function searchSharedGroups(
   query: unknown,
   sort?: unknown,
+  exact?: unknown,
 ): Promise<GroupAnswer | null> {
   const userId = await currentUserId();
   if (!userId || typeof query !== "string") return null;
@@ -95,6 +96,7 @@ export async function searchSharedGroups(
       userId,
       term,
       isGroupSort(sort) ? sort : undefined,
+      exact === true,
     );
   } catch (error) {
     console.error("Shared group search failed:", error);
@@ -108,6 +110,7 @@ export async function searchSharedGroups(
  */
 export async function findGroupsWithTitle(
   query: unknown,
+  exact?: unknown,
 ): Promise<GroupAnswer | null> {
   const userId = await currentUserId();
   if (!userId || typeof query !== "string") return null;
@@ -115,7 +118,7 @@ export async function findGroupsWithTitle(
   if (!term) return { status: "ok", groups: [] };
   if (!(await allowed(userId, "search"))) return null;
   try {
-    return await groupsWithTitle(userId, term);
+    return await groupsWithTitle(userId, term, exact === true);
   } catch (error) {
     console.error("Looking for groups with a title failed:", error);
     return null;
@@ -149,6 +152,7 @@ export async function fetchLibrary(): Promise<LibraryData | null> {
 export async function searchTitles(
   query: unknown,
   scope?: unknown,
+  exact?: unknown,
 ): Promise<SearchAnswer | null> {
   const userId = await currentUserId();
   if (!userId || typeof query !== "string") return null;
@@ -156,7 +160,7 @@ export async function searchTitles(
   if (!term) return { status: "ok", results: [], readingMissing: false };
   if (!(await allowed(userId, "search"))) return { status: "limited" };
   try {
-    const found = await searchSources(term, parseScope(scope));
+    const found = await searchSources(term, parseScope(scope), exact === true);
     return { status: "ok", ...found };
   } catch (error) {
     console.error("Search failed:", (error as Error).message);

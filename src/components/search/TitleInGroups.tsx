@@ -15,30 +15,39 @@ import type { GroupAnswer } from "@/server/sharing/searchGroups";
  * kept in the catalogue. Nothing shows when none does, or shared groups are
  * turned off.
  */
-export function TitleInGroups({ term }: { term: string }) {
+export function TitleInGroups({
+  term,
+  exact = false,
+}: {
+  term: string;
+  /** Only a group holding a title named exactly as typed. */
+  exact?: boolean;
+}) {
   const word = term.trim();
   const headingId = useId();
   const [view] = useSharedView();
   const [answer, setAnswer] = useState<{
     word: string;
+    exact: boolean;
     reply: GroupAnswer | null;
   }>();
 
   useEffect(() => {
     if (word.length < MIN_LENGTH) return;
     let current = true;
-    findGroupsWithTitle(word)
+    findGroupsWithTitle(word, exact)
       .catch(() => null)
       .then((reply) => {
         // A slower, older answer must not replace a newer one.
-        if (current) setAnswer({ word, reply });
+        if (current) setAnswer({ word, exact, reply });
       });
     return () => {
       current = false;
     };
-  }, [word]);
+  }, [word, exact]);
 
-  const reply = answer?.word === word ? answer.reply : undefined;
+  const reply =
+    answer?.word === word && answer.exact === exact ? answer.reply : undefined;
   if (!reply || reply.status !== "ok" || reply.groups.length === 0) return null;
   return (
     <section aria-labelledby={headingId} className="mt-2">

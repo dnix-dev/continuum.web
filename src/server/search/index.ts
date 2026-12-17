@@ -11,6 +11,7 @@ import {
   splitYear,
 } from "@/lib/titleMatch";
 import type { SearchResult } from "@/types/media";
+import { exactOnly } from "@/lib/exactMatch";
 import { closeTitles, nearest, unique } from "./forgiving";
 import { SourceError } from "./http";
 import { mangaUpdatesDetails, searchMangaUpdates } from "./mangaupdates";
@@ -118,10 +119,26 @@ async function ask(query: string, scope: SearchScope, year?: number) {
   };
 }
 
+/**
+ * Exact match: the words go to the sources once, as typed, and only titles
+ * named exactly that are kept. None of the forgiving below is used.
+ */
+async function searchExact(query: string, scope: SearchScope): Promise<Found> {
+  const found = await ask(query, scope);
+  const results = rankResults(
+    query,
+    exactOnly(query, found.screen),
+    exactOnly(query, found.reading),
+  );
+  return { results, readingMissing: found.readingMissing };
+}
+
 export async function searchSources(
   query: string,
   scope: SearchScope = "all",
+  exact = false,
 ): Promise<Found> {
+  if (exact) return searchExact(query, scope);
   const dated = splitYear(query);
   // A year that is part of the name ("Blade Runner 2049") is found as typed.
   let found = await ask(query, scope);

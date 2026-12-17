@@ -10,12 +10,14 @@ import { SearchBox } from "@/components/search/SearchBox";
 import { SearchResults } from "@/components/search/SearchResults";
 import { SharedGroupSearch } from "@/components/search/SharedGroupSearch";
 import { SourceCredits } from "@/components/search/SourceCredits";
+import { useExactMatch } from "@/components/search/useExactMatch";
 import { useSearchScope } from "@/components/search/useSearchScope";
 import {
   useTitleSearch,
   type SearchState,
 } from "@/components/search/useTitleSearch";
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/Switch";
 import {
   BookIcon,
   ChevronLeftIcon,
@@ -76,6 +78,7 @@ export function SearchView({
   // Words carried here from the library search count as entered.
   const [entered, setEntered] = useState(initialQuery);
   const [chosenTab, setTab] = useSearchScope();
+  const [exact, setExact] = useExactMatch();
   // A collection is for watching only, so the search is held to that. A group
   // is being added to, so shared groups (which would make a new one) are not offered.
   const tab = collectionId
@@ -84,7 +87,14 @@ export function SearchView({
       ? "all"
       : chosenTab;
   const scope = titleScopeOf(tab);
-  const state = useTitleSearch(query, attempt, entered, scope, tab !== "group");
+  const state = useTitleSearch(
+    query,
+    attempt,
+    entered,
+    scope,
+    tab !== "group",
+    exact,
+  );
   const { view, showView, replaceView } = useView();
   // The words are kept in the address, so Back from a title returns to the same
   // search. `synced` is the words the address holds, so that writing them there
@@ -274,9 +284,34 @@ export function SearchView({
           </div>
         )}
       </div>
+      <div className="-mt-2 flex items-center gap-3">
+        <Switch
+          id="exact-match"
+          aria-labelledby="exact-match-label"
+          aria-describedby="exact-match-hint"
+          checked={exact}
+          onCheckedChange={setExact}
+        />
+        <div className="min-w-0">
+          <span
+            id="exact-match-label"
+            className="text-[14px] leading-tight font-semibold"
+          >
+            Exact match
+          </span>
+          <p
+            id="exact-match-hint"
+            className="text-[12.5px] leading-snug text-muted"
+          >
+            Only a title named exactly as you type it. No spelling help or near
+            matches.
+          </p>
+        </div>
+      </div>
       {tab === "group" && !query.trim() && <NewGroupCard />}
       {tab === "group" ? (
         <SharedGroupSearch
+          exact={exact}
           term={query}
           entered={entered}
           onClear={() => {
@@ -298,6 +333,8 @@ export function SearchView({
             joinGroup={joinGroup}
             collectionId={collectionId}
             term={query}
+            exact={exact}
+            onTurnOffExact={() => setExact(false)}
             onRetry={() => setAttempt((value) => value + 1)}
           />
           <div
