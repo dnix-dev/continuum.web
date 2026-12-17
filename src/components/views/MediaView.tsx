@@ -18,6 +18,7 @@ import { GroupSuggestion } from "@/components/media/GroupSuggestion";
 import { MediaSkeleton } from "@/components/media/MediaSkeleton";
 import { NotesCard } from "@/components/media/NotesCard";
 import { NotesStrip } from "@/components/media/NotesStrip";
+import { NotesTabs } from "@/components/media/NotesTabs";
 import { ItemActions } from "@/components/media/ItemActions";
 import { MarkingBar } from "@/components/media/MarkingBar";
 import { useConfirmedMark } from "@/components/media/useConfirmedMark";
@@ -347,24 +348,26 @@ function MediaDetails({ item }: { item: MediaItem }) {
         {item.type !== "movie" && (
           <ContinueFrom item={item} onMarkNext={marking.markNext} />
         )}
-        {showNote ? (
-          <NotesCard
-            notes={item.notes ?? ""}
-            shownNotes={fillNote(item.notes ?? "", item)}
-            unit={typeInfo(item.type).unit ?? undefined}
-            autoFocus={addingNote}
-            onSave={(notes) => {
-              setNotes(item.id, notes);
-              show({
-                variant: "success",
-                title: notes.trim() ? "Note saved" : "Note removed",
-              });
-            }}
-            onClose={() => setAddingNote(false)}
-          />
-        ) : (
-          <NotesStrip onAdd={() => setAddingNote(true)} />
-        )}
+        <NotesTabs item={item}>
+          {showNote ? (
+            <NotesCard
+              notes={item.notes ?? ""}
+              shownNotes={fillNote(item.notes ?? "", item)}
+              unit={typeInfo(item.type).unit ?? undefined}
+              autoFocus={addingNote}
+              onSave={(notes) => {
+                setNotes(item.id, notes);
+                show({
+                  variant: "success",
+                  title: notes.trim() ? "Note saved" : "Note removed",
+                });
+              }}
+              onClose={() => setAddingNote(false)}
+            />
+          ) : (
+            <NotesStrip onAdd={() => setAddingNote(true)} />
+          )}
+        </NotesTabs>
         {item.type === "collection" && (
           <CollectionCheckResults item={item} state={collection} />
         )}

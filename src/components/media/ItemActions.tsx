@@ -16,6 +16,7 @@ import {
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { typeLabel } from "@/lib/mediaTypes";
+import { fillNote, hasPlaceholders } from "@/lib/noteTemplate";
 import { sourceHeading, sourceKind } from "@/lib/sources";
 import type { MediaItem } from "@/types/media";
 import { GroupPicker } from "./GroupPicker";
@@ -31,6 +32,12 @@ import { titleStatus } from "@/lib/status";
 import { useTrailer } from "./TrailerLink";
 import { TagMenu } from "./TagMenu";
 import { Marquee } from "@/components/ui/Marquee";
+
+/** A source link as it opens, or nothing while a placeholder can't be filled. */
+function opened(url: string | undefined, item: MediaItem) {
+  const filled = url && fillNote(url, item);
+  return filled && !hasPlaceholders(filled) ? filled : undefined;
+}
 
 type Panel = "group" | "poster" | "source" | "delete";
 
@@ -185,7 +192,14 @@ export function ItemActions({
         // Shown once set; setting it is in the menu.
         sourceControl={
           kind && item.source ? (
-            <SourceChip source={item.source} onEdit={() => show("source")} />
+            <SourceChip
+              source={{
+                ...item.source,
+                // The next chapter or episode, as it opens.
+                url: opened(item.source.url, item),
+              }}
+              onEdit={() => show("source")}
+            />
           ) : undefined
         }
         tagControl={item.type === "movie" ? <TagMenu item={item} /> : undefined}

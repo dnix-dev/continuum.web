@@ -4,7 +4,11 @@ import { linkVerb, sharedSource } from "../src/lib/sharedSource";
 
 test("a link goes out with the name it was given", () => {
   assert.deepEqual(
-    sharedSource({ key: "other", name: "MangaDex", url: "https://mangadex.org/x" }),
+    sharedSource({
+      key: "other",
+      name: "MangaDex",
+      url: "https://mangadex.org/x",
+    }),
     { label: "MangaDex", url: "https://mangadex.org/x" },
   );
 });
@@ -30,8 +34,14 @@ test("no link, no sharing: a name alone stays private", () => {
 });
 
 test("only http and https links are passed on", () => {
-  assert.equal(sharedSource({ name: "x", url: "javascript:alert(1)" }), undefined);
-  assert.equal(sharedSource({ name: "x", url: "data:text/html,hi" }), undefined);
+  assert.equal(
+    sharedSource({ name: "x", url: "javascript:alert(1)" }),
+    undefined,
+  );
+  assert.equal(
+    sharedSource({ name: "x", url: "data:text/html,hi" }),
+    undefined,
+  );
   assert.equal(
     sharedSource({ name: "Site", url: "example.com/a" })?.url,
     "https://example.com/a",
@@ -43,33 +53,40 @@ test("the words say watch or read by the kind of title", () => {
   assert.equal(linkVerb("manga"), "Read on");
 });
 
-import { noteLink, openNoteLink, shareableLink } from "../src/lib/sharedSource";
+import { openNoteLink, shareableLink } from "../src/lib/sharedSource";
+import { cleanUrl } from "../src/lib/sources";
 
-const NOTE =
-  "Next to read {{chapter_name}} at https://www.example.org/manga/one-piece-chapter-{{chapter}}";
-
-test("only the address in a note is taken, not the words around it", () => {
-  assert.deepEqual(noteLink(NOTE), {
-    label: "example.org",
-    template: "https://www.example.org/manga/one-piece-chapter-{{chapter}}",
-  });
-  assert.equal(noteLink("nothing to see here"), undefined);
-  assert.equal(noteLink("javascript:alert(1)"), undefined);
-});
-
-test("a source link comes before one in the note", () => {
-  const link = shareableLink(
-    { name: "MangaDex", url: "https://mangadex.org/t" },
-    NOTE,
+test("a source link is shared as it is, never one from a note", () => {
+  assert.deepEqual(
+    shareableLink({ name: "MangaDex", url: "https://mangadex.org/t" }),
+    { label: "MangaDex", template: "https://mangadex.org/t" },
   );
-  assert.equal(link?.from, "source");
-  assert.equal(shareableLink({ name: "No link" }, NOTE)?.from, "note");
-  assert.equal(shareableLink(undefined, "plain note"), undefined);
+  assert.equal(shareableLink({ name: "No link" }), undefined);
+  assert.equal(shareableLink(undefined), undefined);
 });
 
-test("a note link opens at the viewer's chapter, or the first", () => {
+test("a chapter placeholder stays readable in a saved link", () => {
+  assert.equal(
+    cleanUrl("example.org/manga/one-piece-chapter-{{chapter}}"),
+    "https://example.org/manga/one-piece-chapter-{{chapter}}",
+  );
+  assert.equal(
+    cleanUrl("example.org/{{nonsense}}"),
+    "https://example.org/%7B%7Bnonsense%7D%7D",
+  );
+  assert.equal(
+    shareableLink({ name: "Site", url: "example.org/ch-{{chapter}}" })
+      ?.template,
+    "https://example.org/ch-{{chapter}}",
+  );
+});
+
+test("a link opens at the viewer's chapter, or the first", () => {
   const template = "https://example.org/ch-{{chapter}}";
-  assert.equal(openNoteLink(template, { number: 7 }), "https://example.org/ch-7");
+  assert.equal(
+    openNoteLink(template, { number: 7 }),
+    "https://example.org/ch-7",
+  );
   assert.equal(openNoteLink(template), "https://example.org/ch-1");
 });
 

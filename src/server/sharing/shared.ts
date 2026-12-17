@@ -136,25 +136,22 @@ export async function loadSharedGroup(
   );
 
   // Where each title is watched or read, when the sharer passes that on: the
-  // source they set, or a link written in the title's note.
+  // link they set on the title.
   const links = new Map(
     group.shareSources
       ? group.memberships.flatMap(({ item }) => {
-          const link = shareableLink(
-            {
-              key: item.sourceKey ?? undefined,
-              name: item.sourceName ?? undefined,
-              url: item.sourceUrl ?? undefined,
-            },
-            item.notes ?? undefined,
-          );
+          const link = shareableLink({
+            key: item.sourceKey ?? undefined,
+            name: item.sourceName ?? undefined,
+            url: item.sourceUrl ?? undefined,
+          });
           return link ? [[item.id, link] as const] : [];
         })
       : [],
   );
-  // A note link follows the viewer's own progress in a title they have.
-  const needsProgress = [...links.values()].some(
-    (link) => link.from === "note" && hasPlaceholders(link.template),
+  // A link follows the viewer's own progress in a title they have.
+  const needsProgress = [...links.values()].some((link) =>
+    hasPlaceholders(link.template),
   );
   const theirs = new Map(
     viewerId && needsProgress
@@ -182,7 +179,6 @@ export async function loadSharedGroup(
   ): SharedSource | undefined => {
     const link = links.get(item.id);
     if (!link) return undefined;
-    if (link.from === "source") return { label: link.label, url: link.url };
     const mine = item.catalogTitleId
       ? theirs.get(item.catalogTitleId)
       : undefined;

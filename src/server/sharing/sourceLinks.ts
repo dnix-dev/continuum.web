@@ -1,13 +1,15 @@
 // Where a title is watched or read, passed on with a shared group when its
-// owner allows it. It arrives as the bare address in the copy's note, and only
-// in a title with an empty note and no place of its own yet.
+// owner allows it. It arrives as the copy's own "where you watch or read", and
+// only in a title with no place of its own yet. Notes are never copied.
 import { db } from "@/server/db";
-import { shareableLink } from "@/lib/sharedSource";
+import { shareableLink, type Shareable } from "@/lib/sharedSource";
+import { sourceKind } from "@/lib/sources";
+import type { MediaType } from "@/types/media";
 
 /**
- * Writes the link of the viewer's titles from the shared group they copied (or
- * `token`'s, on the first import) into their notes. A title the viewer already
- * wrote a note for, or set a service, name or link for, is left as it is.
+ * Sets where the viewer's titles from the shared group they copied (or
+ * `token`'s, on the first import) are watched or read. A title the viewer
+ * already set a service, name or link for is left as it is.
  */
 export async function fillSharedSources(
   userId: string,
@@ -33,7 +35,6 @@ export async function fillSharedSources(
               sourceKey: true,
               sourceName: true,
               sourceUrl: true,
-              notes: true,
             },
           },
         },
@@ -42,24 +43,16 @@ export async function fillSharedSources(
   });
   if (!shared?.shareSources) return;
 
-  // Every link is copied as the bare address, into the note, so the
-  // placeholders in it follow the copy's own progress.
-  const links = new Map<string, string>();
+  // The link keeps its placeholders, so it follows the copy's own progress.
+  const links = new Map<string, Shareable>();
   for (const { item } of shared.memberships) {
     if (!item.catalogTitleId || item.customTypeId) continue;
-    const link = shareableLink(
-      {
-        key: item.sourceKey ?? undefined,
-        name: item.sourceName ?? undefined,
-        url: item.sourceUrl ?? undefined,
-      },
-      item.notes ?? undefined,
-    );
-    if (!link) continue;
-    links.set(
-      item.catalogTitleId,
-      link.from === "source" ? link.url : link.template,
-    );
+    const link = shareableLink({
+      key: item.sourceKey ?? undefined,
+      name: item.sourceName ?? undefined,
+      url: item.sourceUrl ?? undefined,
+    });
+    if (link) links.set(item.catalogTitleId, link);
   }
   if (links.size === 0) return;
 
@@ -71,12 +64,21 @@ export async function fillSharedSources(
       sourceName: null,
       sourceUrl: null,
     },
-    select: { id: true, catalogTitleId: true, notes: true },
+    select: {
+      id: true,
+      catalogTitleId: true,
+      type: true,
+      catalogTitle: { select: { type: true } },
+    },
   });
   for (const item of mine) {
     const link = item.catalogTitleId && links.get(item.catalogTitleId);
-    if (!link || item.notes?.trim()) continue;
-    // Checked again in the update itself, so a note written a moment ago stays.
+    if (!link) continue;
+    const type = (item.type ?? item.catalogTitle?.type)?.toLowerCase();
+    // Watching has a grid of services, so "Other" holds a name and a link.
+    const key =
+      type && sourceKind(type as MediaType) === "watch" ? "other" : null;
+    // Checked again in the update itself, so a source set a moment ago stays.
     await db.libraryItem.updateMany({
       where: {
         id: item.id,
@@ -84,9 +86,12 @@ export async function fillSharedSources(
         sourceKey: null,
         sourceName: null,
         sourceUrl: null,
-        OR: [{ notes: null }, { notes: "" }],
       },
-      data: { notes: link.slice(0, 1000) },
+      data: {
+        sourceKey: key,
+        sourceName: link.label.slice(0, 60),
+        sourceUrl: link.template.slice(0, 500),
+      },
     });
   }
 }

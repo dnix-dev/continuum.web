@@ -538,9 +538,8 @@ export function ShareBody({
             {linked > 0
               ? `${linked} of ${sharable} ${sharable === 1 ? "title has" : "titles have"} a link. `
               : "None of the titles has a link yet. "}
-            From where you watch or read it, or the first link in its note; the
-            rest of the note stays private. Copies get the address in their
-            note.
+            Only the link in each title&apos;s &ldquo;Where you watch or
+            read&rdquo; tab. Notes stay private. Copies get it in the same tab.
           </p>
         </div>
         <Switch

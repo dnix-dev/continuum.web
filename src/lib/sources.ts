@@ -46,7 +46,8 @@ export const sourceHeading = (kind: "watch" | "read") =>
 
 /**
  * A link made safe to open: only http and https, with a scheme added when one
- * is missing ("example.com/x" becomes https). Anything else is refused.
+ * is missing ("example.com/x" becomes https). Anything else is refused. A
+ * placeholder such as {{chapter}} may stand in it.
  */
 export function cleanUrl(value: string): string | undefined {
   const text = value.trim();
@@ -62,7 +63,13 @@ export function cleanUrl(value: string): string | undefined {
     if (!url.hostname.includes(".") && url.hostname !== "localhost") {
       return undefined;
     }
-    return url.toString();
+    // A placeholder like {{chapter}} stays readable; it is filled in when opened.
+    return url
+      .toString()
+      .replace(
+        /%7B%7B(?:(?:chapter|episode)(?:_(?:number|name))?|season)%7D%7D/gi,
+        (found) => decodeURIComponent(found),
+      );
   } catch {
     return undefined;
   }
