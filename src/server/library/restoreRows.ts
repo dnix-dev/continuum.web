@@ -26,6 +26,8 @@ function columns(row: BackupEntry) {
     positionAt: dateOf(row.positionAt),
     note: row.note,
     tag: row.tag,
+    linkName: row.linkName,
+    linkUrl: row.linkUrl,
     season: row.season ?? row.from?.season,
     number: row.number ?? row.from?.number,
     releaseYear: row.releaseYear,
@@ -45,6 +47,8 @@ export type RowChange = Partial<
     | "positionAt"
     | "note"
     | "tag"
+    | "linkName"
+    | "linkUrl"
   >
 >;
 
@@ -66,6 +70,10 @@ function fill(row: UserEntry, from: BackupEntry): RowChange {
   }
   if (!row.note && from.note) change.note = from.note;
   if (!row.tag && from.tag) change.tag = from.tag;
+  if (!row.linkUrl && from.linkUrl) {
+    change.linkName = from.linkName ?? null;
+    change.linkUrl = from.linkUrl;
+  }
   return change;
 }
 

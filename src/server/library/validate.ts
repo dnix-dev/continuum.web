@@ -6,9 +6,11 @@ import type { LibraryOp, WatchedState } from "@/lib/libraryOps";
 import { BUILT_IN } from "@/lib/mediaTypes";
 import {
   cleanUrl,
+  isEmptyLink,
   isEmptySource,
   NAME_MAX,
   SERVICE_KEYS,
+  type ItemLink,
   type ItemSource,
 } from "@/lib/sources";
 import type { Entry, MediaType } from "@/types/media";
@@ -94,6 +96,19 @@ function source(value: unknown): ItemSource | null {
   check(raw === undefined || url !== undefined, "source");
   const result = { key, name, url };
   return isEmptySource(result) ? null : result;
+}
+
+/** A link of its own: a name, and a safe web address. */
+function link(value: unknown): ItemLink | null {
+  const data = object(value);
+  const name =
+    optional(data.name, (v) => text(v, NAME_MAX, "link", 0)) || undefined;
+  const raw = optional(data.url, (v) => text(v, 500, "link", 0)) || undefined;
+  const url = raw === undefined ? undefined : cleanUrl(raw);
+  // A link that isn't a safe web address is refused, not dropped quietly.
+  check(raw === undefined || url !== undefined, "link");
+  const result = { name, url };
+  return isEmptyLink(result) ? null : result;
 }
 
 function list<T>(value: unknown, read: (v: unknown) => T, max = MAX_ENTRIES) {
@@ -258,6 +273,13 @@ export function parseOp(value: unknown): LibraryOp {
         entryId: entryId(),
         note: entryNote(data.note),
       };
+    case "setEntryLink":
+      return {
+        type: data.type,
+        itemId: itemId(),
+        entryId: entryId(),
+        link: data.link === null ? null : link(data.link),
+      };
     case "setEntryTag":
       return {
         type: data.type,
@@ -308,6 +330,7 @@ export function parseOp(value: unknown): LibraryOp {
         notes: clearable(data.notes, (v) => text(v, 1000, "notes", 0)),
         tag: clearable(data.tag, (v) => text(v, 40, "tag")),
         source: clearable(data.source, source),
+        link: clearable(data.link, link),
         title: optional(data.title, (v) => text(v, 120, "title")),
         year: clearable(data.year, year),
         newestFirst: optional(data.newestFirst, flag),
@@ -357,6 +380,7 @@ export function parseOp(value: unknown): LibraryOp {
         description: text(data.description, 500, "description", 0),
       };
     case "setShareListed":
+    case "setShareSources":
     case "setShareEntries":
       return {
         type: data.type,

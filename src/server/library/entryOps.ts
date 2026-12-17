@@ -29,6 +29,7 @@ type EntryOpType =
   | "setPosition"
   | "setEntryNote"
   | "setEntryTag"
+  | "setEntryLink"
   | "removeEntry"
   | "restoreEntry"
   | "restoreHidden";
@@ -217,6 +218,14 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
       });
       break;
 
+    case "setEntryLink":
+      if (!isMovieType(type)) throw new NotAllowed("not a movie list");
+      await writeRow(tx, item.id, findRow(rows, op.entryId), {
+        linkName: op.link?.name ?? null,
+        linkUrl: op.link?.url ?? null,
+      });
+      break;
+
     case "setEntryTag":
       // A collection's films are tagged; other titles are tagged as a whole.
       if (type !== "collection") throw new NotAllowed("not a collection");
@@ -283,6 +292,8 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           positionAt: entry.positionAt ? new Date(entry.positionAt) : null,
           note: entry.note,
           tag: entry.tag,
+          linkName: entry.link?.name,
+          linkUrl: entry.link?.url,
           watched: entry.watched,
           skipped: !entry.watched && Boolean(entry.skipped),
           watchedAt: entry.watchedAt ? new Date(entry.watchedAt) : null,

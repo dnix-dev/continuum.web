@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/cn";
 import { CloseIcon } from "@/components/ui/icons";
 import type { ActiveFilter, FilterKey } from "./use-active-filters";
@@ -45,6 +45,7 @@ export function FilterChips({
   visible,
   onRemove,
   focusFallback,
+  lead,
   className,
 }: {
   filters: ActiveFilter[];
@@ -53,6 +54,8 @@ export function FilterChips({
   onRemove: (key: FilterKey) => void;
   /** Where focus goes when the last chip is removed. */
   focusFallback: () => void;
+  /** Before the first chip, such as "Clear filters" when it has no room beside Sort. */
+  lead?: ReactNode;
   className?: string;
 }) {
   const buttons = useRef(new Map<FilterKey, HTMLButtonElement>());
@@ -80,7 +83,11 @@ export function FilterChips({
   };
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+    <div
+      data-chips
+      className={cn("flex flex-wrap items-center gap-2", className)}
+    >
+      {lead}
       <ul className="contents" aria-label="Active filters">
         {filters.map((filter, index) => (
           <li key={filter.key} className="contents">

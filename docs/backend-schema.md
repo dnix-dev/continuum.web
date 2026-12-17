@@ -26,6 +26,8 @@ User ──< Group, CustomType
 - **UserEntry** exists only where the user did something: ticked, renamed, moved, deleted or added an entry. No row means unwatched and unchanged.
 - An entry (film, episode or chapter) can be **skipped** (`UserEntry.skipped`): it counts as finished in progress and status, but never as watched, so it has no date and stays out of history. A row is never both watched and skipped.
 - A whole title can be skipped too (`LibraryItem.skipped`), keeping its progress. Nothing in it can be marked until it is unskipped. It shows as done if any of it was watched, and as skipped if none was. A movie uses the flag on its entry instead, so copies follow.
+- A shared group can pass on **a link for each title** (`Group.shareSources`, off by default, one switch in the share window). The link is its own field on the title (`LibraryItem.linkName`, `linkUrl`), added in the "Link" tab beside the notes; it is separate from "where you watch or read" (`sourceKey`, `sourceName`, `sourceUrl`), a private reminder of the platform that is never shared. Only a working http(s) link goes out, with the name it shows under (`{{chapter}}` and the like are filled from the viewer's own progress, or the first entry). A name alone, notes, the platform reminder and progress never go out. Viewers see it on the share page. A copy takes it as its own link (name and address), only for titles with no link of their own, on import and when new titles are added from the creator.
+- A film in a **collection** has a link and a note of its own, in the same two tabs (`UserEntry.linkName`, `linkUrl`, `note`). They are private: a shared group still passes on only each title's link, never a film's. A backup carries them and a restore fills them only where the film has none.
 - A title added with **Add your own** has no catalog record. All its entries are UserEntry rows.
 
 ## Schema sketch
@@ -209,6 +211,10 @@ model CustomType {
 **Groups.** A group with no titles left is deleted.
 
 **Deleting.** Removing a title removes the user's rows only. Deleting an account removes everything that belongs to that user.
+
+## Rating Continuum
+
+`AppRating`: one row a signed-in user (`userId` unique, cascades with the account): `stars` 1 to 5, an optional `message` of up to 1000 letters. Set in Settings under "Rate Continuum"; refused for demo accounts, and a message with a blocked word is refused. Six tries a minute per account. Only `/admin` (the Ratings tab) reads them: the average, how many gave each star, and each message, newest change first. Nothing is shown to other users.
 
 ## Posters chosen by the user
 

@@ -1,4 +1,4 @@
-import type { ItemSource } from "@/lib/sources";
+import type { ItemLink, ItemSource } from "@/lib/sources";
 export type BuiltInType =
   | "series"
   | "movie"
@@ -28,6 +28,7 @@ export interface Entry {
   positionAt?: string; // when that was set
   note?: string;
   tag?: string; // a collection's films only, such as Original or OVA
+  link?: ItemLink; // a collection film's own link; none until one is saved
   addedAt?: string; // when a film was added to a collection; none if it was there from the start
   /** Listed by the online source (an episode or chapter the source has). */
   fromSource?: boolean;
@@ -55,7 +56,8 @@ export interface MediaItem {
   groupId?: string; // the first group the title is in
   groupIds?: string[]; // every group the title is in
   tag?: string; // "Live action", "Fan-made" and so on
-  source?: ItemSource; // where it is watched or read
+  source?: ItemSource; // where it is watched or read: a reminder, private
+  link?: ItemLink; // a link of its own, the one thing a shared group passes on
   addedAt?: number; // when it was added to the library, in ms
   updatedAt?: number; // last change, in ms; the sidebar sorts by it
   newEntriesAt?: number; // when a film was last added to a collection, in ms

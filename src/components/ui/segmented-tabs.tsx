@@ -20,6 +20,10 @@ export interface TabItem<T extends string> {
   /** 16px, decorative. Give every tab one, or none. */
   icon?: ReactNode;
   disabled?: boolean;
+  /** A small green dot after the label: something is saved under this tab. */
+  dot?: boolean;
+  /** What a screen reader says for the tab, when the count needs other words. */
+  ariaLabel?: string;
 }
 
 /**
@@ -36,6 +40,7 @@ export function SegmentedTabs<T extends string>({
   variant = "default",
   fullWidth = true,
   panelId,
+  keepWords = false,
   className,
   ...rest
 }: {
@@ -50,6 +55,8 @@ export function SegmentedTabs<T extends string>({
   fullWidth?: boolean;
   /** The id of the panel these tabs switch, if there is one. */
   panelId?: string;
+  /** Every tab keeps its words beside its icon, however narrow the room. */
+  keepWords?: boolean;
   className?: string;
   "aria-label": string;
 }) {
@@ -163,9 +170,10 @@ export function SegmentedTabs<T extends string>({
             aria-controls={panelId}
             // Said whole even when the label is hidden to save room.
             aria-label={
-              hasCount
+              item.ariaLabel ??
+              (hasCount
                 ? `${item.label}, ${item.count}${variant === "filter" ? "" : " items"}`
-                : item.label
+                : item.label)
             }
             tabIndex={selected ? 0 : -1}
             disabled={item.disabled}
@@ -213,6 +221,7 @@ export function SegmentedTabs<T extends string>({
                 // Narrow: only the chosen tab keeps its words, beside its icon.
                 withIcons &&
                   !selected &&
+                  !keepWords &&
                   (fullWidth
                     ? "@max-[32rem]/tabs:sr-only"
                     : compact && "sr-only"),
@@ -220,6 +229,12 @@ export function SegmentedTabs<T extends string>({
             >
               <Marquee>{item.label}</Marquee>
             </span>
+            {item.dot && (
+              <span
+                aria-hidden="true"
+                className="size-[7px] shrink-0 rounded-full bg-accent"
+              />
+            )}
             {hasCount && (
               <span
                 aria-hidden="true"

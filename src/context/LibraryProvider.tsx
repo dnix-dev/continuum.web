@@ -6,7 +6,12 @@ import { copyChange, filmCopies } from "@/lib/collectionCheck";
 import { CopyNames, type Copy } from "@/components/ui/CopyNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { isMovieType } from "@/lib/entries";
-import { isEmptySource, type ItemSource } from "@/lib/sources";
+import {
+  isEmptyLink,
+  isEmptySource,
+  type ItemLink,
+  type ItemSource,
+} from "@/lib/sources";
 import {
   createContext,
   useContext,
@@ -72,6 +77,7 @@ interface LibraryContextValue {
   setPosition: (itemId: string, entryId: string, position?: number) => void;
   /** An empty string removes the note. */
   setEntryNote: (itemId: string, entryId: string, note: string) => void;
+  setEntryLink: (itemId: string, entryId: string, link?: ItemLink) => void;
   /** An empty string removes the tag. */
   setEntryTag: (itemId: string, entryId: string, tag: string) => void;
   moveEntry: (itemId: string, entryId: string, targetId: string) => void;
@@ -84,6 +90,7 @@ interface LibraryContextValue {
   setNotes: (itemId: string, notes: string) => void;
   /** Where it is watched or read; nothing clears it. */
   setSource: (itemId: string, source?: ItemSource) => void;
+  setLink: (itemId: string, link?: ItemLink) => void;
   updateDetails: (itemId: string, title: string, year?: number) => void;
   renameTitle: (itemId: string, title: string) => void;
   /** Shows a poster the server has already saved. */
@@ -125,6 +132,9 @@ interface LibraryContextValue {
   /** Shared groups whose followers get the entries typed in by hand. */
   sharingEntries: Set<string>;
   setShareEntries: (groupId: string, on: boolean) => void;
+  /** Shared groups that pass on where each title is watched or read. */
+  sharingSources: Set<string>;
+  setShareSources: (groupId: string, on: boolean) => void;
   /** Shared groups reached by link only. */
   linkOnly: Set<string>;
   setShareListed: (groupId: string, on: boolean) => void;
@@ -217,6 +227,9 @@ export function LibraryProvider({
   const [sharingEntries, setSharingEntries] = useState(
     () => new Set(initial.sharingEntries),
   );
+  const [sharingSources, setSharingSources] = useState(
+    () => new Set(initial.sharingSources),
+  );
   const [sourceGone, setSourceGone] = useState(
     () => new Set(initial.sourceGone),
   );
@@ -247,6 +260,7 @@ export function LibraryProvider({
     setUnlisted(data.unlisted);
     setDescriptions(data.descriptions);
     setSharingEntries(new Set(data.sharingEntries));
+    setSharingSources(new Set(data.sharingSources));
     setLinkOnly(new Set(data.linkOnly));
     setHeld(data.held);
     setSharingBlocked(data.sharingBlocked);
@@ -484,6 +498,11 @@ export function LibraryProvider({
   const setEntryNote = (itemId: string, entryId: string, note: string) => {
     patchEntry(itemId, entryId, { note: note || undefined });
     send({ type: "setEntryNote", itemId, entryId, note });
+  };
+
+  const setEntryLink = (itemId: string, entryId: string, link?: ItemLink) => {
+    patchEntry(itemId, entryId, { link });
+    send({ type: "setEntryLink", itemId, entryId, link: link ?? null });
   };
 
   const setEntryTag = (itemId: string, entryId: string, tag: string) => {
@@ -769,6 +788,12 @@ export function LibraryProvider({
     send({ type: "updateItem", itemId, source: next ?? null });
   };
 
+  const setLink = (itemId: string, link?: ItemLink) => {
+    const next = isEmptyLink(link) ? undefined : link;
+    updateItem(itemId, (item) => ({ ...item, link: next }));
+    send({ type: "updateItem", itemId, link: next ?? null });
+  };
+
   const setTag = (itemId: string, tag?: string) => {
     updateItem(itemId, (item) => ({ ...item, tag }));
     send({ type: "updateItem", itemId, tag: tag ?? null });
@@ -965,6 +990,11 @@ export function LibraryProvider({
       next.delete(groupId);
       return next;
     });
+    setSharingSources((current) => {
+      const next = new Set(current);
+      next.delete(groupId);
+      return next;
+    });
   };
 
   const setShareEntries = (groupId: string, on: boolean) => {
@@ -975,6 +1005,16 @@ export function LibraryProvider({
       return next;
     });
     send({ type: "setShareEntries", groupId, on });
+  };
+
+  const setShareSources = (groupId: string, on: boolean) => {
+    setSharingSources((current) => {
+      const next = new Set(current);
+      if (on) next.add(groupId);
+      else next.delete(groupId);
+      return next;
+    });
+    send({ type: "setShareSources", groupId, on });
   };
 
   const setShareListed = (groupId: string, on: boolean) => {
@@ -1037,12 +1077,14 @@ export function LibraryProvider({
         setShort,
         setPosition,
         setEntryNote,
+        setEntryLink,
         setEntryTag,
         removeEntry,
         insertEntry,
         restoreDeleted,
         setNotes,
         setSource,
+        setLink,
         updateDetails,
         renameTitle,
         showPoster,
@@ -1068,6 +1110,8 @@ export function LibraryProvider({
         descriptions,
         describeGroup,
         sharingEntries,
+        sharingSources,
+        setShareSources,
         setShareEntries,
         linkOnly,
         setShareListed,

@@ -187,6 +187,12 @@ export async function applyTitleOp(
                 sourceName: op.source?.name ?? null,
                 sourceUrl: op.source?.url ?? null,
               }),
+          ...(op.link === undefined
+            ? {}
+            : {
+                linkName: op.link?.name ?? null,
+                linkUrl: op.link?.url ?? null,
+              }),
           title: op.title,
           year: op.year,
           newestFirst: op.newestFirst,
@@ -303,6 +309,14 @@ export async function applyTitleOp(
       });
       return;
 
+    case "setShareSources":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { shareSources: op.on },
+      });
+      return;
+
     case "setShareListed":
       await ownGroup(tx, userId, op.groupId);
       await tx.group.update({
@@ -378,6 +392,7 @@ export async function applyTitleOp(
           shareToken: null,
           sharedAt: null,
           shareAddedEntries: false,
+          shareSources: false,
           listed: true,
           kind: null,
           seriesOrder: null,

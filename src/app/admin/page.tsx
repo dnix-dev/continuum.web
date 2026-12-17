@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { AdminRatings } from "@/components/admin/AdminRatings";
 import { AdminTours } from "@/components/admin/AdminTours";
 import { AdminGroups } from "@/components/admin/AdminGroups";
 import { AdminSearch } from "@/components/admin/AdminSearch";
@@ -16,6 +17,7 @@ import { UserCard } from "@/components/admin/UserCard";
 import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
 import { adminId } from "@/server/admin/access";
 import { adminGroups, type ReportSort } from "@/server/admin/groups";
+import { adminRatings, ratingSummary } from "@/server/admin/ratings";
 import { adminUsers, blockedEmails } from "@/server/admin/users";
 import { db } from "@/server/db";
 
@@ -72,6 +74,8 @@ export default async function AdminPage({
       <AdminTabs current={current} reports={reported} />
       {current === "tours" ? (
         <Tours />
+      ) : current === "ratings" ? (
+        <Ratings page={Number(page)} />
       ) : current === "emails" ? (
         <Emails query={query} page={Number(page)} />
       ) : (
@@ -103,6 +107,19 @@ export default async function AdminPage({
 async function Tours() {
   const off = await db.disabledTour.findMany({ select: { id: true } });
   return <AdminTours off={off.map((row) => row.id)} />;
+}
+
+async function Ratings({ page }: { page: number }) {
+  const [summary, list] = await Promise.all([
+    ratingSummary(),
+    adminRatings(page),
+  ]);
+  return (
+    <>
+      <AdminRatings summary={summary} ratings={list.items} />
+      <Pagination tab="ratings" query="" page={list.page} pages={list.pages} />
+    </>
+  );
 }
 
 async function Emails({ query, page }: { query: string; page: number }) {

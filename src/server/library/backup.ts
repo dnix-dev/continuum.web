@@ -44,6 +44,8 @@ function entryOf(row: UserEntry, source?: CatalogEntry): BackupEntry {
     positionAt: row.positionAt?.toISOString(),
     note: row.note ?? undefined,
     tag: row.tag ?? undefined,
+    linkName: row.linkName ?? undefined,
+    linkUrl: row.linkUrl ?? undefined,
     season: row.season ?? undefined,
     number: number(row.number),
     releaseYear: row.releaseYear ?? undefined,
@@ -96,6 +98,8 @@ export async function buildBackup(
       sourceKey: item.sourceKey ?? undefined,
       sourceName: item.sourceName ?? undefined,
       sourceUrl: item.sourceUrl ?? undefined,
+      linkName: item.linkName ?? undefined,
+      linkUrl: item.linkUrl ?? undefined,
       chapterLimit: item.chapterLimit ?? undefined,
       chapterLimitOf: item.chapterLimitOf ?? undefined,
       // An upload's address works only for this account's own copy.

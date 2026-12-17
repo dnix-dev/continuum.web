@@ -16,6 +16,7 @@ import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { pictureOf } from "@/server/sharing/shared";
 import { posterFor } from "@/server/sharing/posters";
+import { fillSharedSources } from "@/server/sharing/sourceLinks";
 import { itemsFor } from "@/server/sharing/titleItems";
 
 type SourceMembership = {
@@ -505,6 +506,8 @@ export async function addSourceTitles(
       const itemIds = await itemsFor(userId, found.titles);
       await applyOp(userId, parseOp({ type: "addToGroup", groupId, itemIds }));
     }
+    // Links the creator now shares, for titles that have none here.
+    await fillSharedSources(userId, groupId);
     // Looked up after the titles, so new ones are the viewer's by now.
     const after = await missing(userId, groupId);
     const typed = after?.entries ?? [];

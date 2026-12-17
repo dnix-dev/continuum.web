@@ -52,6 +52,9 @@ function toEntry(
     positionAt: user?.positionAt?.toISOString(),
     note: user?.note ?? undefined,
     tag: user?.tag ?? undefined,
+    link: user?.linkUrl
+      ? { name: user.linkName ?? undefined, url: user.linkUrl }
+      : undefined,
     addedAt: user?.addedAt?.toISOString(),
     fromSource: catalog ? true : undefined,
     watched: user?.watched ?? false,

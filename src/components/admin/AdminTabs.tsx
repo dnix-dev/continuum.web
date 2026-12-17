@@ -4,6 +4,7 @@ import {
   InfoIcon,
   LayersIcon,
   MailXIcon,
+  StarIcon,
   UsersIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -14,6 +15,7 @@ export const TABS = [
   { value: "groups", label: "Shared groups", Icon: LayersIcon },
   { value: "users", label: "Users", Icon: UsersIcon },
   { value: "emails", label: "Blocked emails", Icon: MailXIcon },
+  { value: "ratings", label: "Ratings", Icon: StarIcon },
   { value: "tours", label: "Tours", Icon: InfoIcon },
 ] as const;
 

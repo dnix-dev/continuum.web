@@ -111,6 +111,9 @@ function entry(value: unknown): BackupEntry {
     positionAt: optional(data.positionAt, date),
     note: optional(data.note, text(1000)),
     tag: optional(data.tag, text(40)),
+    // A link that isn't a safe address is left behind.
+    linkName: optional(data.linkName, text(60)),
+    linkUrl: optional(data.linkUrl, (v) => cleanUrl(text(500)(v))),
     season: optional(data.season, between(0, 10_000)),
     number: optional(data.number, entryNumber),
     releaseYear: optional(data.releaseYear, between(0, 3000)),
@@ -137,6 +140,7 @@ function title(value: unknown): BackupTitle {
     return result;
   });
   const link = optional(data.sourceUrl, text(500));
+  const own = optional(data.linkUrl, text(500));
   const poster = optional(data.posterUrl, text(500));
   return {
     name: name(200)(data.name),
@@ -156,6 +160,8 @@ function title(value: unknown): BackupTitle {
     sourceName: optional(data.sourceName, text(60)),
     // A link or picture that isn't a safe address is left behind.
     sourceUrl: link ? cleanUrl(link) : undefined,
+    linkName: optional(data.linkName, text(60)),
+    linkUrl: own ? cleanUrl(own) : undefined,
     posterUrl: poster ? safeImage(poster) : undefined,
     chapterLimit: optional(data.chapterLimit, between(0, 100_000)),
     chapterLimitOf: optional(data.chapterLimitOf, between(0, 100_000)),

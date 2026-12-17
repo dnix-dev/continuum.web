@@ -26,6 +26,16 @@ export const SERVICES = [
   { key: "downloaded", name: "Downloaded" },
 ] as const;
 
+/** A link of your own for a title, with a name if you gave one. */
+export interface ItemLink {
+  name?: string;
+  /** Opens in a new tab; only http and https, and it may hold {{chapter}}. */
+  url?: string;
+}
+
+export const isEmptyLink = (link?: ItemLink) =>
+  !link || (!link.name && !link.url);
+
 export const SERVICE_KEYS: readonly string[] = SERVICES.map((s) => s.key);
 
 export const NAME_MAX = 60;
@@ -46,7 +56,8 @@ export const sourceHeading = (kind: "watch" | "read") =>
 
 /**
  * A link made safe to open: only http and https, with a scheme added when one
- * is missing ("example.com/x" becomes https). Anything else is refused.
+ * is missing ("example.com/x" becomes https). Anything else is refused. A
+ * placeholder such as {{chapter}} may stand in it.
  */
 export function cleanUrl(value: string): string | undefined {
   const text = value.trim();
@@ -62,7 +73,13 @@ export function cleanUrl(value: string): string | undefined {
     if (!url.hostname.includes(".") && url.hostname !== "localhost") {
       return undefined;
     }
-    return url.toString();
+    // A placeholder like {{chapter}} stays readable; it is filled in when opened.
+    return url
+      .toString()
+      .replace(
+        /%7B%7B(?:(?:chapter|episode)(?:_(?:number|name))?|season)%7D%7D/gi,
+        (found) => decodeURIComponent(found),
+      );
   } catch {
     return undefined;
   }
@@ -83,6 +100,13 @@ export function sourceLabel(source: ItemSource): string | undefined {
   if (service) return service.name;
   if (source.name) return source.name;
   if (source.url) return hostOf(source.url);
+  return undefined;
+}
+
+/** What to call a link: the name you gave it, or the site's address. */
+export function linkLabel(link: ItemLink): string | undefined {
+  if (link.name) return link.name;
+  if (link.url) return hostOf(link.url);
   return undefined;
 }
 

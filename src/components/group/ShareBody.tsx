@@ -10,7 +10,13 @@ import {
 import { UnlistedNote } from "@/components/group/UnlistedNote";
 import { Switch } from "@/components/ui/Switch";
 import type { GroupKind, LibraryData, SeriesOrder } from "@/lib/libraryOps";
-import { useEffect, useId, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   CalendarIcon,
   CheckIcon,
@@ -60,7 +66,43 @@ export interface PendingChanges {
   onDiscard: () => void;
 }
 
-/** Save and Discard for the changes made in the panel. */
+/**
+ * Shows one of several alternatives in a box as tall as the tallest, so
+ * switching between them never resizes (or moves) the panel. The others stay
+ * in place, unseen and out of reach.
+ */
+function Stack({
+  active,
+  children,
+  className,
+}: {
+  active: number;
+  children: ReactNode[];
+  className?: string;
+}) {
+  return (
+    <div className={cn("grid", className)}>
+      {children.map((child, index) => (
+        <div
+          key={index}
+          inert={index !== active}
+          aria-hidden={index !== active || undefined}
+          className={cn(
+            "col-start-1 row-start-1 min-w-0",
+            index !== active && "invisible",
+          )}
+        >
+          {child}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Save and Discard for the changes made in the panel. It appears when there is
+ * something to save; the panel grows at the bottom only.
+ */
 function SaveBar({
   pending,
   sheet,
@@ -68,8 +110,7 @@ function SaveBar({
   pending: PendingChanges;
   sheet: boolean;
 }) {
-  const { dirty, warn, saving, onSave, onDiscard } = pending;
-  if (!dirty) return null;
+  const { warn, saving, onSave, onDiscard } = pending;
   const size = sheet ? "h-11" : "h-9";
   return (
     <div
@@ -81,16 +122,26 @@ function SaveBar({
           : "bg-accent-soft",
       )}
     >
-      <p className="text-[13px] font-semibold text-primary">
-        {warn
-          ? "Save or discard your changes first"
-          : "You have unsaved changes"}
-      </p>
-      <p className="mt-0.5 text-[12px] leading-snug text-secondary">
-        {warn
-          ? "They are not kept until you save them."
-          : "Followers and the link only see them once you save."}
-      </p>
+      <Stack active={warn ? 1 : 0}>
+        {[
+          <div key="a">
+            <p className="text-[13px] font-semibold text-primary">
+              You have unsaved changes
+            </p>
+            <p className="mt-0.5 text-[12px] leading-snug text-secondary">
+              Followers and the link only see them once you save.
+            </p>
+          </div>,
+          <div key="b">
+            <p className="text-[13px] font-semibold text-primary">
+              Save or discard your changes first
+            </p>
+            <p className="mt-0.5 text-[12px] leading-snug text-secondary">
+              They are not kept until you save them.
+            </p>
+          </div>,
+        ]}
+      </Stack>
       <div className="mt-2.5 flex gap-2">
         <button
           type="button"
@@ -137,6 +188,10 @@ export function ShareBody({
   onFindable,
   withEntries,
   onWithEntries,
+  withSources,
+  onWithSources,
+  linked,
+  sharable,
   imports,
   followers,
   hearts = 0,
@@ -168,6 +223,13 @@ export function ShareBody({
   /** Whether followers also get the chapters and episodes typed in. */
   withEntries: boolean;
   onWithEntries: (on: boolean) => void;
+  /** Whether the links to where each title is watched or read go out too. */
+  withSources: boolean;
+  onWithSources: (on: boolean) => void;
+  /** How many of the group's shareable titles have such a link. */
+  linked: number;
+  /** How many of the group's titles can be shared at all. */
+  sharable: number;
   /** How many times people added this group to their library. */
   imports: number;
   /** Copies still linked to this one, offered the titles added to it. */
@@ -201,6 +263,7 @@ export function ShareBody({
   const [unranking, setUnranking] = useState(false);
   const [copied, setCopied] = useState(false);
   const entriesId = useId();
+  const sourcesId = useId();
   const findableId = useId();
   const url = token ? `${window.location.origin}/share/${token}` : "";
 
@@ -358,11 +421,20 @@ export function ShareBody({
               >
                 Ranked list
               </p>
-              <p className="mt-0.5 text-[12px] leading-snug text-muted">
-                {ranked
-                  ? `A ranking, like a top 10: people who add it get the numbers, and keep your order while linked.${followers > 0 ? " If you reorder it, they are asked to use your new order." : ""}`
-                  : "Loose picks: people who add it get no numbers and can reorder freely."}
-              </p>
+              <Stack
+                className="mt-0.5 text-[12px] leading-snug text-muted"
+                active={ranked ? 0 : 1}
+              >
+                {[
+                  <p key="r">
+                    {`A ranking, like a top 10: people who add it get the numbers, and keep your order while linked.${followers > 0 ? " If you reorder it, they are asked to use your new order." : ""}`}
+                  </p>,
+                  <p key="l">
+                    Loose picks: people who add it get no numbers and can
+                    reorder freely.
+                  </p>,
+                ]}
+              </Stack>
             </div>
             <Switch
               checked={ranked}
@@ -409,15 +481,30 @@ export function ShareBody({
           <p id={findableId} className="text-[13px] font-semibold text-primary">
             Show in Add → Group
           </p>
-          <p className="mt-0.5 text-[12px] leading-snug text-muted">
-            {held === "words"
-              ? "A name here isn’t allowed in public listings. Rename it to list this group."
-              : held === "reported"
-                ? "This group was reported, so it isn’t listed while it’s reviewed."
-                : findable
-                  ? "Others can find it by name and on their dashboard. Turn this off to share it privately, by link only."
-                  : "Only people you send the link to can find it. Turn this on to share this group publicly."}
-          </p>
+          <Stack
+            className="mt-0.5 text-[12px] leading-snug text-muted"
+            active={
+              held === "words" ? 0 : held === "reported" ? 1 : findable ? 2 : 3
+            }
+          >
+            {[
+              <p key="w">
+                A name here isn’t allowed in public listings. Rename it to list
+                this group.
+              </p>,
+              <p key="r">
+                This group was reported, so it isn’t listed while it’s reviewed.
+              </p>,
+              <p key="f">
+                Others can find it by name and on their dashboard. Turn this off
+                to share it privately, by link only.
+              </p>,
+              <p key="n">
+                Only people you send the link to can find it. Turn this on to
+                share this group publicly.
+              </p>,
+            ]}
+          </Stack>
         </div>
         <Switch
           checked={findable}
@@ -442,7 +529,26 @@ export function ShareBody({
           aria-labelledby={entriesId}
         />
       </div>
-      {pending && <SaveBar pending={pending} sheet={sheet} />}
+      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p id={sourcesId} className="text-[13px] font-semibold text-primary">
+            Include where-to-watch and read links
+          </p>
+          <p className="mt-0.5 text-[12px] leading-snug text-muted">
+            {linked > 0
+              ? `${linked} of ${sharable} ${sharable === 1 ? "title has" : "titles have"} a link. `
+              : "None of the titles has a link yet. "}
+            Only the link in each title&apos;s &ldquo;Where you watch or
+            read&rdquo; tab. Notes stay private. Copies get it in the same tab.
+          </p>
+        </div>
+        <Switch
+          checked={withSources}
+          onCheckedChange={onWithSources}
+          aria-labelledby={sourcesId}
+        />
+      </div>
+      {pending?.dirty && <SaveBar pending={pending} sheet={sheet} />}
       <UnlistedNote other={listed} />
       <Privacy />
       <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>

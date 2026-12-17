@@ -78,6 +78,23 @@ model User {
   groups      Group[]
   customTypes CustomType[]
   avatar      UserAvatar?
+  appRating   AppRating?
+}
+
+/// A signed-in user's rating of Continuum itself, with an optional message.
+/// One a person; read by the admin, never shown to other users.
+model AppRating {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  /// Whole stars, 1 to 5.
+  stars     Int
+  message   String?  @db.VarChar(1000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
 }
 
 // ---- Sign-in (tables Better Auth reads and writes). ----
@@ -200,6 +217,10 @@ model LibraryItem {
   sourceKey           String?   @db.VarChar(30)
   sourceName          String?   @db.VarChar(60)
   sourceUrl           String?   @db.VarChar(500)
+  /// A link of the user's own for this title, with an optional name. It is
+  /// the one thing a shared group passes on when its owner allows it.
+  linkName            String?   @db.VarChar(60)
+  linkUrl             String?   @db.VarChar(500)
   /// A chapter total you set below the source's, and the source's total then.
   /// Dropped from view only until the source goes past that.
   chapterLimit        Int?
@@ -261,6 +282,9 @@ model UserEntry {
   note            String?   @db.VarChar(1000)
   /// A film's tag in a collection, such as Original or OVA.
   tag             String?   @db.VarChar(40)
+  /// A film's own link in a collection: an optional name and a web address.
+  linkName        String?   @db.VarChar(60)
+  linkUrl         String?   @db.VarChar(500)
 
   // Always kept, so progress survives if catalog data is cleared.
   season      Int?
@@ -304,6 +328,9 @@ model Group {
   sourceGoneToldAt DateTime?
   /// Followers are offered the chapters and episodes the sharer typed in.
   shareAddedEntries Boolean @default(false)
+  /// People who see the shared group also see where each title is watched or
+  /// read (the link the sharer set), and copies take it where they have none.
+  shareSources Boolean @default(false)
   /// Catalogue ids a follower has seen in the creator's group, so a title the
   /// creator removes can be told from one the follower added.
   creatorTitleIds String[] @default([])

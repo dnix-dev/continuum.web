@@ -18,6 +18,8 @@ const WIDTH = {
   sm: "sm:w-[min(25rem,calc(100vw-2rem))]",
   // A short form with a header of its own.
   form: "sm:w-[min(27.5rem,calc(100vw-2rem))]",
+  // A short form: 460px.
+  fields: "sm:w-[min(30rem,calc(100vw-2rem))]",
   md: "sm:w-[min(32.5rem,calc(100vw-2rem))]",
   lg: "sm:w-[min(47.5rem,calc(100vw-2rem))]",
   // For a dialog with two columns of its own.
@@ -41,6 +43,7 @@ export type ModalSize = keyof typeof WIDTH;
 export function Modal({
   title,
   description,
+  icon,
   size = "md",
   onClose,
   children,
@@ -68,6 +71,8 @@ export function Modal({
 }: {
   title: ReactNode;
   description?: ReactNode;
+  /** A tile before the title, in the header. */
+  icon?: ReactNode;
   size?: ModalSize;
   onClose: () => void;
   children: ReactNode;
@@ -226,6 +231,7 @@ export function Modal({
                     <Dialog.Title className="sr-only">{title}</Dialog.Title>
                   ) : (
                     <header className="flex items-start gap-3 pt-3 pr-3.5 pb-1.5 pl-5 sm:pt-5 sm:pr-5 sm:pb-2 sm:pl-6">
+                      {icon}
                       <div className="min-w-0 flex-1">
                         <Dialog.Title className="text-[1.125rem] leading-9 font-bold tracking-[-0.01em] break-words min-[1025px]:py-[0.39rem] min-[1025px]:leading-[1.3]">
                           {titleOneLine ? <Marquee>{title}</Marquee> : title}

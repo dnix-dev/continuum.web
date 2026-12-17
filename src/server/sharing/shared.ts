@@ -8,6 +8,14 @@ import { LIST_ORDER } from "@/server/library/listOps";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
+import {
+  openNoteLink,
+  shareableLink,
+  type SharedSource,
+} from "@/lib/sharedSource";
+import { getContinueFrom } from "@/lib/getContinueFrom";
+import { hasPlaceholders } from "@/lib/noteTemplate";
+import { ITEM_INCLUDE, toMediaItem } from "@/server/library/load";
 
 export type SharedTitle = {
   id: string;
@@ -17,6 +25,8 @@ export type SharedTitle = {
   posterUrl?: string;
   /** The viewer already tracks this title. */
   owned: boolean;
+  /** Where the sharer watches or reads it, when they chose to share that. */
+  source?: SharedSource;
 };
 
 export type SharedGroup = {
@@ -125,6 +135,56 @@ export async function loadSharedGroup(
       : [],
   );
 
+  // Each title's link, when the sharer passes that on.
+  const links = new Map(
+    group.shareSources
+      ? group.memberships.flatMap(({ item }) => {
+          const link = shareableLink({
+            name: item.linkName ?? undefined,
+            url: item.linkUrl ?? undefined,
+          });
+          return link ? [[item.id, link] as const] : [];
+        })
+      : [],
+  );
+  // A link follows the viewer's own progress in a title they have.
+  const needsProgress = [...links.values()].some((link) =>
+    hasPlaceholders(link.template),
+  );
+  const theirs = new Map(
+    viewerId && needsProgress
+      ? (
+          await db.libraryItem.findMany({
+            where: {
+              userId: viewerId,
+              catalogTitleId: {
+                in: group.memberships.flatMap(
+                  ({ item }) => item.catalogTitleId ?? [],
+                ),
+              },
+            },
+            include: ITEM_INCLUDE,
+          })
+        ).flatMap((record) =>
+          record.catalogTitleId
+            ? [[record.catalogTitleId, toMediaItem(record)] as const]
+            : [],
+        )
+      : [],
+  );
+  const sourceOf = (
+    item: (typeof group.memberships)[number]["item"],
+  ): SharedSource | undefined => {
+    const link = links.get(item.id);
+    if (!link) return undefined;
+    const mine = item.catalogTitleId
+      ? theirs.get(item.catalogTitleId)
+      : undefined;
+    const entry = mine && (getContinueFrom(mine) ?? mine.entries.at(-1));
+    const url = openNoteLink(link.template, entry);
+    return url ? { label: link.label, url } : undefined;
+  };
+
   const titles = group.memberships.flatMap(({ item }): SharedTitle[] => {
     // Only titles that came from search; "Add your own" titles stay private.
     const catalog = item.catalogTitle;
@@ -139,6 +199,7 @@ export async function loadSharedGroup(
         // The sharer's poster if they set one, else the source's.
         posterUrl: posterFor(item, token),
         owned: have.has(item.catalogTitleId),
+        source: sourceOf(item),
       },
     ];
   });

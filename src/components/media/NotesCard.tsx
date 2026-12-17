@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/IconButton";
 import { PencilIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -8,7 +8,7 @@ import { LinkedText } from "./LinkedText";
 import { NoteEditor } from "./NoteEditor";
 import { NoteTile } from "./NoteTile";
 
-/** A note's text, clamped to three lines with Show more when it runs over. */
+/** A note's text, clamped to two lines with Show more when it runs over. */
 function NoteText({ value }: { value: string }) {
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
@@ -28,16 +28,13 @@ function NoteText({ value }: { value: string }) {
 
   return (
     <div ref={box}>
-      <LinkedText
-        value={value}
-        className={cn(!expanded && "line-clamp-3")}
-      />
+      <LinkedText value={value} className={cn(!expanded && "line-clamp-2")} />
       {(overflowing || expanded) && (
         <button
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="mt-1 block rounded-[8px] text-[13px] font-semibold text-accent-hover outline-none hover:underline focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+          className="mt-0.5 block rounded-[8px] text-[13px] leading-4 font-semibold text-accent-hover outline-none hover:underline focus-visible:shadow-[0_0_0_3px_var(--ring)]"
         >
           {expanded ? "Show less" : "Show more"}
         </button>
@@ -87,7 +84,6 @@ export function NotesCard({
   onSave: (notes: string) => void;
   onClose: () => void;
 }) {
-  const headingId = useId();
   const [editing, setEditing] = useState(!notes);
   const [saved, setSaved] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
@@ -114,35 +110,28 @@ export function NotesCard({
   if (!editing && notes) {
     return (
       <section
-        aria-labelledby={headingId}
-        className="flex gap-3 rounded-[20px] border border-border bg-surface px-3.5 py-3 shadow-sm min-[720px]:px-4 min-[720px]:py-3.5"
+        aria-label="Notes"
+        // As tall as the box that adds a note, until Show more is pressed.
+        className="flex items-center gap-3 rounded-[20px] border border-border bg-surface px-3.5 py-[9px] shadow-sm min-[720px]:px-4 sm:min-h-[84px]"
       >
         <NoteTile />
-        <div className="min-w-0 flex-1">
-          <div className="flex min-h-8 items-center gap-2">
-            <h2 id={headingId} className="text-[14px] font-bold">
-              Notes
-            </h2>
-            <p role="status" className="text-caption text-secondary">
-              {saved ? "Saved" : ""}
-            </p>
-            <IconButton
-              ref={editButton}
-              label="Edit notes"
-              // A 44px tap area on a phone around the 32px visible button.
-              className="-my-1.5 -mr-1.5 ml-auto size-11 rounded-[10px] [&_svg]:size-4 min-[720px]:m-0 min-[720px]:ml-auto min-[720px]:size-8"
-              onClick={() => {
-                setSaved(false);
-                setEditing(true);
-              }}
-            >
-              <PencilIcon />
-            </IconButton>
-          </div>
-          <div className="mt-1 text-[14.5px] leading-[1.55]">
-            <NoteText value={shownNotes} />
-          </div>
+        <div className="min-w-0 flex-1 text-[14.5px] leading-[1.55]">
+          <NoteText value={shownNotes} />
         </div>
+        <p role="status" className="text-caption text-secondary">
+          {saved ? "Saved" : ""}
+        </p>
+        <IconButton
+          ref={editButton}
+          label="Edit notes"
+          className="size-9 rounded-[10px] bg-hover hover:bg-selected [&_svg]:size-4"
+          onClick={() => {
+            setSaved(false);
+            setEditing(true);
+          }}
+        >
+          <PencilIcon />
+        </IconButton>
       </section>
     );
   }

@@ -12,6 +12,7 @@ import { ITEM_INCLUDE, rowsOf, typeOf } from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { alreadyHas } from "@/server/sharing/alreadyAdded";
 import { posterFor } from "@/server/sharing/posters";
+import { fillSharedSources } from "@/server/sharing/sourceLinks";
 import { itemsFor } from "@/server/sharing/titleItems";
 
 export type ImportResult =
@@ -139,6 +140,9 @@ export async function importSharedGroup(
         data: { formerSourceToken: token, creatorTitleIds: [...titles.keys()] },
       });
     }
+    // Where to watch or read, when the creator shares it: only into titles
+    // that have none, so nothing of theirs is replaced.
+    await fillSharedSources(userId, groupId, token);
     // Counted anonymously, for the presets on the dashboard. A person counts
     // once for a group, however many times they add it and delete the copy.
     const first = await db.groupImport.createMany({

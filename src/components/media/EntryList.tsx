@@ -1,8 +1,11 @@
+import { useRef } from "react";
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
 import { Locked } from "@/components/ui/Locked";
 import { CheckIcon, SortIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
 import { isMovieType, progressWords } from "@/lib/entries";
+import { filmStops } from "@/lib/jumpStops";
 import { typeInfo } from "@/lib/mediaTypes";
 import { RANGE_SIZE } from "@/lib/ranges";
 import { EntriesViewToggle, FilmsViewToggle } from "./EntriesViewToggle";
@@ -11,6 +14,7 @@ import { AddToCollection } from "./AddToCollection";
 import { useEntryEditing } from "./EntryEditing";
 import type { EntriesProps } from "./EntryRows";
 import { GroupedEntries } from "./GroupedEntries";
+import { JumpRail } from "./JumpRail";
 import { canMarkAll, MarkAllButton } from "./MarkAllButton";
 import { SelectionBar } from "./EntrySelectBar";
 import { SortButton } from "./SortButton";
@@ -85,6 +89,13 @@ export function EntryList({
   const sortActions = menu.filter((action) => !action.short);
   const markActions = menu.filter((action) => action.short);
 
+  // A collection's films: a dot for each, in the order shown.
+  const section = useRef<HTMLElement>(null);
+  const stops =
+    type === "collection"
+      ? filmStops(newestFirst ? entries.toReversed() : entries, props.nextId)
+      : [];
+
   // A movie's one release is a card of its own, with no list round it.
   if (type === "movie") {
     return (
@@ -95,7 +106,20 @@ export function EntryList({
   }
 
   return (
-    <section className="rounded-[20px] border border-border bg-surface px-3 pt-3.5 pb-3.5 shadow-sm min-[720px]:px-4 min-[720px]:pb-4">
+    <section
+      ref={section}
+      className={cn(
+        "relative rounded-[20px] border border-border bg-surface px-3 pt-3.5 pb-3.5 shadow-sm min-[720px]:px-4 min-[720px]:pb-4",
+        // Room for the dots down the edge.
+      )}
+    >
+      <JumpRail
+        items={stops}
+        scope={section}
+        noun="films"
+        verb={done}
+        order={newestFirst ? "newest" : "oldest"}
+      />
       <Locked
         locked={picking}
         className="flex min-h-10 items-center gap-2.5 px-1 pb-3"
@@ -146,7 +170,7 @@ export function EntryList({
       </Locked>
       <SelectionBar />
       {newestFirst && <Locked locked={picking}>{add}</Locked>}
-      <GroupedEntries {...props} groupName={heading} />
+      <GroupedEntries {...props} groupName={heading} rail />
       {!newestFirst && <Locked locked={picking}>{add}</Locked>}
     </section>
   );

@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronIcon, DoneIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { OPEN_GROUP, scrollTo } from "@/lib/jumpTo";
 import { STATUS_LABEL, type Status } from "@/lib/status";
 
 /**
@@ -17,6 +18,7 @@ export function DisclosureGroup({
   status,
   defaultOpen,
   action,
+  jumpId,
   className,
   children,
 }: {
@@ -28,6 +30,8 @@ export function DisclosureGroup({
   defaultOpen: boolean;
   /** Buttons on the header line, shown while open. */
   action?: ReactNode;
+  /** Lets a jump button open this group and bring it into view. */
+  jumpId?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -37,11 +41,32 @@ export function DisclosureGroup({
   const panelId = `${id}-panel`;
   const showAction = open && Boolean(action);
   const [done, total] = summary.split("/").map(Number);
+  const root = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLButtonElement>(null);
+
+  // A jump button asks: open, then go there once the rows are drawn.
+  useEffect(() => {
+    if (!jumpId) return;
+    const onOpen = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== jumpId) return;
+      setOpen(true);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (root.current) scrollTo(root.current);
+          head.current?.focus({ preventScroll: true });
+        }),
+      );
+    };
+    window.addEventListener(OPEN_GROUP, onOpen);
+    return () => window.removeEventListener(OPEN_GROUP, onOpen);
+  }, [jumpId]);
 
   return (
     <div
+      ref={root}
+      id={jumpId}
       className={cn(
-        "overflow-hidden rounded-[16px] bg-surface",
+        "scroll-mt-4 overflow-hidden rounded-[16px] bg-surface",
         open
           ? // An open one keeps room under its entries.
             "pb-3 shadow-[0_0_0_1.5px_var(--accent-line)]"
@@ -57,6 +82,7 @@ export function DisclosureGroup({
       >
         <Heading className="flex min-w-0 flex-1">
           <button
+            ref={head}
             type="button"
             aria-expanded={open}
             aria-controls={panelId}

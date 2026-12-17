@@ -1,5 +1,5 @@
 import type { CustomMediaInput } from "@/lib/customMedia";
-import type { ItemSource } from "@/lib/sources";
+import type { ItemLink, ItemSource } from "@/lib/sources";
 import type { Groups } from "@/lib/group";
 import type { Entry, MediaItem } from "@/types/media";
 
@@ -42,6 +42,8 @@ export interface LibraryData {
   unlisted: Record<string, { token: string; creator: string; mine: boolean }>;
   /** Shared groups whose followers get the entries typed in by hand. */
   sharingEntries: string[];
+  /** Shared groups that pass on where each title is watched or read. */
+  sharingSources: string[];
   /** Shared groups kept out of search and presets: reached by link only. */
   linkOnly: string[];
   /** Shared groups that may not be listed, and why, by group id. */
@@ -105,6 +107,7 @@ export type LibraryOp =
       progressAt: number | null;
     }
   | { type: "setShareEntries"; groupId: string; on: boolean }
+  | { type: "setShareSources"; groupId: string; on: boolean }
   | { type: "setShareListed"; groupId: string; on: boolean }
   | {
       type: "addEntry";
@@ -141,6 +144,12 @@ export type LibraryOp =
     }
   | { type: "setEntryNote"; itemId: string; entryId: string; note: string }
   | { type: "setEntryTag"; itemId: string; entryId: string; tag: string }
+  | {
+      type: "setEntryLink";
+      itemId: string;
+      entryId: string;
+      link: ItemLink | null;
+    }
   | { type: "removeEntry"; itemId: string; entryId: string }
   | { type: "restoreEntry"; itemId: string; entry: Entry; index: number }
   /** Brings back source entries you deleted, by their catalog ids. */
@@ -153,6 +162,8 @@ export type LibraryOp =
       tag?: string | null;
       /** Where it is watched or read; `null` clears all three parts. */
       source?: ItemSource | null;
+      /** A link of its own; `null` clears it. */
+      link?: ItemLink | null;
       title?: string;
       year?: number | null;
       newestFirst?: boolean;

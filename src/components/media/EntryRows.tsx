@@ -51,7 +51,9 @@ export function EntryRows({
           data-entry-id={entry.id}
           // A tile fills its row's height, so the cards in a row match. An
           // episode or chapter list item is the hover target, in accent.
-          className={
+          className={cn(
+            // Where a jump from the dots lands, just under the top.
+            "scroll-mt-4",
             tiles
               ? // An editor takes the whole width of the grid.
                 "flex min-w-0 has-[>[data-full]]:col-span-full"
@@ -72,8 +74,8 @@ export function EntryRows({
                         ? "bg-accent-soft focus-within:border-(--accent-line) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)"
                         : "focus-within:border-(--accent-line) hover:border-(--accent-line) hover:bg-accent-soft hover:shadow-(--shadow-entry-hover)",
                   ],
-                )
-          }
+                ),
+          )}
         >
           <EntryRow
             type={type}

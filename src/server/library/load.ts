@@ -91,6 +91,13 @@ export function toMediaItem(record: ItemRecord): MediaItem {
             url: record.sourceUrl ?? undefined,
           }
         : undefined,
+    link:
+      record.linkName || record.linkUrl
+        ? {
+            name: record.linkName ?? undefined,
+            url: record.linkUrl ?? undefined,
+          }
+        : undefined,
     notes: record.notes ?? undefined,
     rating: record.rating ?? undefined,
     skipped: record.skipped || undefined,
@@ -222,6 +229,9 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     ),
     sharingEntries: groups.flatMap((group) =>
       group.shareToken && group.shareAddedEntries ? [group.id] : [],
+    ),
+    sharingSources: groups.flatMap((group) =>
+      group.shareToken && group.shareSources ? [group.id] : [],
     ),
     unlisted,
     items: records.map(toMediaItem),
