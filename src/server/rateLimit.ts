@@ -16,6 +16,8 @@ export const LIMITS = {
   sync: 10,
   /** Asking a source for a title's new episodes, chapters or films by hand. */
   titlecheck: 10,
+  /** Rating Continuum: once is the use, so a few tries are plenty. */
+  rating: 6,
 };
 
 /** An address may be a household or an office, so it gets several shares. */

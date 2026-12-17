@@ -212,6 +212,10 @@ model CustomType {
 
 **Deleting.** Removing a title removes the user's rows only. Deleting an account removes everything that belongs to that user.
 
+## Rating Continuum
+
+`AppRating`: one row a signed-in user (`userId` unique, cascades with the account): `stars` 1 to 5, an optional `message` of up to 1000 letters. Set in Settings under "Rate Continuum"; refused for demo accounts, and a message with a blocked word is refused. Six tries a minute per account. Only `/admin` (the Ratings tab) reads them: the average, how many gave each star, and each message, newest change first. Nothing is shown to other users.
+
 ## Posters chosen by the user
 
 `LibraryItem.posterUrl` overrides the catalog's picture: an address on a source's own image host, or `/api/posters/<item>` for an upload. Uploads are JPEG, at most 300 KB, stored in `ItemPoster` and served only to their owner. Moving them to file storage is the step to take if there are many users.

@@ -8,6 +8,7 @@ import { CARD } from "@/components/settings/card";
 import { TourCard } from "@/components/settings/TourCard";
 import { InstallCard } from "@/components/settings/InstallCard";
 import { SharedGroupsCard } from "@/components/settings/SharedGroupsCard";
+import { AppRatingCard } from "@/components/settings/AppRatingCard";
 import { HelpCards } from "@/components/settings/HelpCards";
 
 export function SettingsView() {
@@ -60,6 +61,7 @@ export function SettingsView() {
         <DriveBackupCard />
         <InstallCard />
         <TourCard />
+        <AppRatingCard />
       </div>
       <AccountCard />
       <HelpCards />

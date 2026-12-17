@@ -78,6 +78,23 @@ model User {
   groups      Group[]
   customTypes CustomType[]
   avatar      UserAvatar?
+  appRating   AppRating?
+}
+
+/// A signed-in user's rating of Continuum itself, with an optional message.
+/// One a person; read by the admin, never shown to other users.
+model AppRating {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  /// Whole stars, 1 to 5.
+  stars     Int
+  message   String?  @db.VarChar(1000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
 }
 
 // ---- Sign-in (tables Better Auth reads and writes). ----
