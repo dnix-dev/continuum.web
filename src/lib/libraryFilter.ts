@@ -107,6 +107,24 @@ export function filterLibrary(library: MediaItem[], filter: LibraryFilter) {
     .sort(SORTS[filter.sort]);
 }
 
+/**
+ * The titles a dropdown counts: those passing every other filter, so its
+ * numbers say how many you would see by choosing each option.
+ */
+export const withoutFilter = (
+  library: MediaItem[],
+  filter: LibraryFilter,
+  omit: "type" | "year" | "group" | "tag",
+) =>
+  filterLibrary(library, {
+    ...filter,
+    [omit]: omit === "tag" ? undefined : "all",
+  });
+
+/** Whether a title has a film with this tag. */
+export const hasTag = (item: MediaItem, tag: string) =>
+  item.entries.some((entry) => entry.tag === tag);
+
 /** The types in the library, in the order first met, with their names. */
 export function typesIn(library: MediaItem[]) {
   const seen = new Map<MediaType, string>();

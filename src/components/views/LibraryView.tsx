@@ -53,6 +53,8 @@ import {
   tagsIn,
   typesIn,
   yearsIn,
+  hasTag,
+  withoutFilter,
   type LibraryFilter,
   type SortOrder,
   type StatusFilter,
@@ -126,6 +128,12 @@ export function LibraryView({
   );
   const groupList = groupsIn(library, groups);
   const tagList = tagsIn(library);
+  // Each dropdown counts what the other filters leave, so its numbers match
+  // what you would see.
+  const ofType = withoutFilter(library, filter, "type");
+  const ofYear = withoutFilter(library, filter, "year");
+  const ofGroup = withoutFilter(library, filter, "group");
+  const ofTag = withoutFilter(library, filter, "tag");
   // The groups that have a title in what is shown, in the order they first appear.
   const groupTiles = groupList.length
     ? [...new Set(shown.flatMap((item) => groupsOf(item)))].flatMap((id) =>
@@ -209,13 +217,7 @@ export function LibraryView({
     const bar = toolbar.current;
     if (!bar) return;
     const measure = () => {
-      const button = bar.querySelector<HTMLElement>("[data-clear-button]");
-      if (button && !button.closest("[data-chips]"))
-        clearWidth.current = button.offsetWidth;
-      if (window.innerWidth < 1025) {
-        setClearInChips(true);
-        return setCompact(false);
-      }
+      if (window.innerWidth < 1025) return setCompact(false);
       const fields = bar.querySelectorAll("[data-filter]").length + 1;
       const width = window.innerWidth >= 1400 ? 224 : 176;
       const switchWidth =
@@ -235,22 +237,38 @@ export function LibraryView({
           (filtering ? 140 : 0) +
           16;
       setCompact(isCompact);
-      // Once the fields show only their names, see whether "Clear filters"
-      // still fits between them and Sort, with room to spare.
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, [fixedPage, filtering, tagList.length, groupList.length]);
+  // Once the fields show only their names, see whether "Clear filters" still
+  // fits between them and Sort. Kept apart from the effect above: it reads the
+  // widths that one sets, and the two must not trigger each other.
+  useLayoutEffect(() => {
+    const bar = toolbar.current;
+    if (!bar || fixedPage) return;
+    const measure = () => {
+      const button = bar.querySelector<HTMLElement>("[data-clear-button]");
+      if (button && !button.closest("[data-chips]"))
+        clearWidth.current = button.offsetWidth;
+      if (window.innerWidth < 1025) return setClearInChips(true);
+      const switchWidth =
+        bar.querySelector("[data-switch]")?.getBoundingClientRect().width ??
+        100;
       const used = [...bar.querySelectorAll<HTMLElement>("[data-filter]")]
         .concat(bar.querySelector<HTMLElement>("[data-tour=lib-sort]") ?? [])
         .reduce((sum, field) => sum + field.offsetWidth + 12, switchWidth);
       setClearInChips(
-        !fixedPage &&
-          isCompact &&
-          bar.clientWidth < used + clearWidth.current + 12 + 16,
+        compact && bar.clientWidth < used + clearWidth.current + 12 + 16,
       );
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(bar);
     return () => watch.disconnect();
-  }, [fixedPage, filtering, compact, tagList.length, groupList.length]);
+  }, [fixedPage, compact, filtering, tagList.length, groupList.length]);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
     () =>
@@ -296,6 +314,7 @@ export function LibraryView({
     );
   }
 
+  const atAnyStage = filterLibrary(scope, { ...filter, status: "all" });
   const statusCounts: Record<StatusFilter, number> = groupsPage
     ? {
         all: groupTiles.length,
@@ -305,11 +324,14 @@ export function LibraryView({
         skipped: tilesAtStage("skipped").length,
       }
     : {
-        all: scope.length,
-        ongoing: scope.filter((item) => matchesStatus(item, "ongoing")).length,
-        done: scope.filter((item) => matchesStatus(item, "done")).length,
-        new: scope.filter((item) => matchesStatus(item, "new")).length,
-        skipped: scope.filter((item) => matchesStatus(item, "skipped")).length,
+        // What the other filters leave, split by stage.
+        all: atAnyStage.length,
+        ongoing: atAnyStage.filter((item) => matchesStatus(item, "ongoing"))
+          .length,
+        done: atAnyStage.filter((item) => matchesStatus(item, "done")).length,
+        new: atAnyStage.filter((item) => matchesStatus(item, "new")).length,
+        skipped: atAnyStage.filter((item) => matchesStatus(item, "skipped"))
+          .length,
       };
 
   return (
@@ -481,10 +503,10 @@ export function LibraryView({
                       })
                     }
                     options={[
-                      { value: "all", label: "All", count: library.length },
+                      { value: "all", label: "All", count: ofType.length },
                       ...typesIn(library).map((type) => ({
                         ...type,
-                        count: library.filter((item) => item.type === type.value)
+                        count: ofType.filter((item) => item.type === type.value)
                           .length,
                       })),
                     ]}
@@ -508,13 +530,12 @@ export function LibraryView({
                     value={filter.year}
                     onValueChange={(next) => setFilter({ ...filter, year: next })}
                     options={[
-                      { value: "all", label: "All", count: library.length },
+                      { value: "all", label: "All", count: ofYear.length },
                       ...yearsIn(library).map((year) => ({
                         value: year,
                         label: year,
-                        count: library.filter(
-                          (item) => String(item.year) === year,
-                        ).length,
+                        count: ofYear.filter((item) => String(item.year) === year)
+                          .length,
                       })),
                     ]}
                   />
@@ -540,16 +561,17 @@ export function LibraryView({
                       setFilter({ ...filter, group: next })
                     }
                     options={[
-                      { value: "all", label: "All", count: library.length },
+                      { value: "all", label: "All", count: ofGroup.length },
                       {
                         value: "any",
                         label: "Any group",
-                        count: library.filter((item) => item.groupId).length,
+                        count: ofGroup.filter((item) => item.groupId).length,
                       },
                       ...groupList.map((one) => ({
                         value: one.id,
                         label: one.name,
-                        count: one.count,
+                        count: ofGroup.filter((item) => inGroup(item, one.id))
+                          .length,
                       })),
                     ]}
                   />
@@ -572,8 +594,12 @@ export function LibraryView({
                     value={filter.tag ?? "all"}
                     onValueChange={(next) => setFilter({ ...filter, tag: next })}
                     options={[
-                      { value: "all", label: "All", count: library.length },
-                      ...tagList,
+                      { value: "all", label: "All", count: ofTag.length },
+                      ...tagList.map((tag) => ({
+                        ...tag,
+                        count: ofTag.filter((item) => hasTag(item, tag.value))
+                          .length,
+                      })),
                     ]}
                   />
                 </div>
