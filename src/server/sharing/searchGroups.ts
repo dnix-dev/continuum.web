@@ -4,7 +4,7 @@
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
-import { plain } from "@/lib/titleMatch";
+import { looseIncludes, plain } from "@/lib/titleMatch";
 import { db } from "@/server/db";
 import { LIST_ORDER } from "@/server/library/listOps";
 import type { GroupSort } from "@/lib/groupSort";
@@ -51,6 +51,11 @@ export type SharedGroupHit = {
    * adding would join it, and bring this many new titles.
    */
   sameName?: { name: string; fresh: number };
+  /**
+   * When found by a title inside it: the first title that matched what was
+   * typed, and how many more matched.
+   */
+  includes?: { title: string; more: number };
   /** How many of each kind of title, from search only. */
   kinds: { type: MediaType; count: number }[];
   /** The first five titles from search, for the stacked covers. */
@@ -196,6 +201,16 @@ function creditFor(all: Map<string, SharedEntry>, viewerId: string) {
   };
 }
 
+/** The titles of a group that hold the typed words: the first, and how many more. */
+function matchedIn(shareable: Cover[], typed: string) {
+  const names = shareable.flatMap(({ catalog }) =>
+    looseIncludes(catalog.title, typed) ? [catalog.title] : [],
+  );
+  return names.length > 0
+    ? { title: names[0], more: names.length - 1 }
+    : undefined;
+}
+
 /** Counts of each kind, from the titles a group has from search. */
 function kindsOf(
   shareable: { type: MediaType }[],
@@ -220,6 +235,8 @@ function toHits(
   found: Found,
   has: Awaited<ReturnType<typeof addedCheck>>,
   credit: (token: string) => string | undefined,
+  /** Searching by a title: what was typed, to say which titles matched. */
+  title?: string,
 ): SharedGroupHit[] {
   return found.flatMap((group): SharedGroupHit[] => {
     const shareable = group.memberships.flatMap(({ item }): Cover[] => {
@@ -282,6 +299,7 @@ function toHits(
         identicalGroup:
           holds?.name ??
           has.identical(shareable.map((title) => title.catalogId)),
+        includes: title ? matchedIn(shareable, title) : undefined,
         kinds: kindsOf(shareable),
         covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({
           id,
@@ -350,6 +368,70 @@ export async function topSharedGroups(
   return {
     status: "ok",
     groups: toHits(found, await addedCheck(viewerId), credit),
+  };
+}
+
+/**
+ * Shared groups that hold a title matching the words, for when the sources find
+ * nothing: typed in by their creator, or in the catalogue. Only groups others
+ * listed, as in the Group tab; never the viewer's own.
+ */
+export async function groupsWithTitle(
+  viewerId: string,
+  term: string,
+): Promise<GroupAnswer> {
+  const viewer = await db.user.findUniqueOrThrow({
+    where: { id: viewerId },
+    select: { showSharedGroups: true },
+  });
+  if (!viewer.showSharedGroups) return { status: "off" };
+  const letters = plain(term);
+  // Three letters at least, so a pair doesn't match across two words.
+  if (letters.length < 3) return { status: "ok", groups: [] };
+  const like = "%" + letters + "%";
+
+  // Letters and digits only on both sides, so nothing in it is a wildcard.
+  const rows = await db.$queryRaw<{ id: string }[]>`
+    SELECT DISTINCT g."id" FROM "Group" g
+    JOIN "GroupMembership" m ON m."groupId" = g."id"
+    JOIN "LibraryItem" i ON i."id" = m."itemId"
+    LEFT JOIN "CatalogTitle" c ON c."id" = i."catalogTitleId"
+    WHERE g."shareToken" IS NOT NULL
+      AND g."userId" <> ${viewerId}
+      AND (
+        (c."id" IS NOT NULL AND i."customTypeId" IS NULL
+          AND regexp_replace(lower(c."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like})
+        OR (c."id" IS NULL AND g."shareOwnTitles" AND i."title" IS NOT NULL
+          AND i."type" <> 'COLLECTION'
+          AND regexp_replace(lower(i."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like})
+      )
+    LIMIT 100`;
+  if (rows.length === 0) return { status: "ok", groups: [] };
+
+  const all = await sharedEntries();
+  const found = await db.group.findMany({
+    where: {
+      id: { in: rows.map((row) => row.id) },
+      shareToken: { not: null, notIn: unlistedTokens(all) },
+      userId: { not: viewerId },
+    },
+    orderBy: orderFor("imports"),
+    take: 5,
+    include: {
+      user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: { where: { userId: viewerId }, select: { userId: true } },
+      memberships: { orderBy: LIST_ORDER, select: MEMBERSHIP_SELECT },
+    },
+  });
+  return {
+    status: "ok",
+    groups: toHits(
+      found,
+      await addedCheck(viewerId),
+      creditFor(all, viewerId),
+      term,
+    ),
   };
 }
 

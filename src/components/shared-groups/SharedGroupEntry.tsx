@@ -12,6 +12,7 @@ import { compactCount, heartsShown } from "@/lib/hearts";
 import { kindsLine } from "@/lib/kindsLine";
 import type { SharedGroupHit } from "@/server/sharing/searchGroups";
 import { CoverNote } from "./CoverNote";
+import { GroupIncludes } from "./GroupIncludes";
 import { FanCover } from "./FanCover";
 import { KindChips } from "./KindChips";
 import { Marquee } from "@/components/ui/Marquee";
@@ -176,7 +177,7 @@ function Title({
         href={`/share/${group.token}`}
         onClick={rememberForReturn}
         title={group.name}
-        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} likes` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
+        aria-label={`Open ${group.name}, ${kindsLine(group.kinds).replaceAll(" · ", ", ")}, shared by ${group.sharer.name}, imported ${times(group.imports)}${heartsShown(group.hearts) ? `, ${group.hearts} likes` : ""}${group.includes ? `, includes ${group.includes.title}${group.includes.more > 0 ? ` and ${group.includes.more} more` : ""}` : ""}${group.added ? ", already in your library" : group.sameName ? `, you have a group with this name; adds ${group.sameName.fresh} new` : group.identicalGroup ? `, same titles as your ${group.identicalGroup} group` : ""}`}
         // Stretched over the whole entry, and above its other positioned parts
         // (the chips), so a click anywhere on it opens the group.
         className="block min-w-0 outline-none after:absolute after:inset-0 after:z-[1]"
@@ -218,6 +219,10 @@ export function SharedGroupCard({ group }: { group: SharedGroupHit }) {
         >
           {group.description}
         </p>
+        <GroupIncludes
+          includes={group.includes}
+          className="mt-2 max-[619.98px]:mt-1.5"
+        />
         <KindChips
           kinds={group.kinds}
           compact
@@ -286,6 +291,7 @@ export function SharedGroupRow({ group }: { group: SharedGroupHit }) {
             {group.description}
           </p>
         )}
+        <GroupIncludes includes={group.includes} className="mt-1.5" />
         <KindChips kinds={group.kinds} className="mt-1.5" />
         <BasedOn name={group.basedOn} className="mt-1.5" />
       </div>

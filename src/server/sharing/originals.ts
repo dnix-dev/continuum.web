@@ -3,7 +3,7 @@ import { hasBlockedWord } from "@/lib/blockedWords";
 import type { SharedEntry } from "@/lib/originals";
 import { db } from "@/server/db";
 import { REPORTS_TO_HIDE } from "@/server/sharing/moderation";
-import { ownSharable } from "@/server/sharing/ownTitles";
+import { holdingIds, ownSharable } from "@/server/sharing/ownTitles";
 
 export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
   const groups = await db.group.findMany({
@@ -30,6 +30,7 @@ export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
               customTypeId: true,
               type: true,
               title: true,
+              year: true,
               customType: { select: { name: true } },
               // Names typed in, which followers would be sent.
               entries: {
@@ -78,11 +79,9 @@ export async function sharedEntries(): Promise<Map<string, SharedEntry>> {
           sharedAt: group.sharedAt?.getTime() ?? 0,
           kind: group.kind ?? undefined,
           from: group.sourceToken ?? group.formerSourceToken ?? undefined,
-          titles: group.memberships.flatMap(({ item }) =>
-            item.catalogTitleId && !item.customTypeId
-              ? item.catalogTitleId
-              : [],
-          ),
+          // From search by id, and the typed-in ones that go out by key, so two
+          // groups that differ only there are not taken for repeats.
+          titles: holdingIds(group.memberships, group.shareOwnTitles),
         },
       ];
     }),

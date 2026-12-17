@@ -9,6 +9,7 @@ import { allowed } from "@/server/allowed";
 import { holdOf, markDone } from "@/server/rateLimit";
 import { applyOp } from "@/server/library/apply";
 import {
+  groupsWithTitle,
   searchSharedGroups as findSharedGroups,
   topSharedGroups,
   type GroupAnswer,
@@ -97,6 +98,26 @@ export async function searchSharedGroups(
     );
   } catch (error) {
     console.error("Shared group search failed:", error);
+    return null;
+  }
+}
+
+/**
+ * Shared groups that hold a title matching the words, for when title search
+ * finds nothing. `null` when it could not run.
+ */
+export async function findGroupsWithTitle(
+  query: unknown,
+): Promise<GroupAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return { status: "ok", groups: [] };
+  if (!(await allowed(userId, "search"))) return null;
+  try {
+    return await groupsWithTitle(userId, term);
+  } catch (error) {
+    console.error("Looking for groups with a title failed:", error);
     return null;
   }
 }

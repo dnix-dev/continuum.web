@@ -297,6 +297,7 @@ export function SearchView({
             groupId={groupId}
             joinGroup={joinGroup}
             collectionId={collectionId}
+            term={query}
             onRetry={() => setAttempt((value) => value + 1)}
           />
           <div
