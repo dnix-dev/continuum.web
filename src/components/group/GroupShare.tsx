@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { inGroup } from "@/lib/membership";
 import { sameTitles } from "@/lib/sameTitles";
 import { shareableLink } from "@/lib/sharedSource";
+import { comparisonId, isShareableOwn } from "@/lib/ownTitles";
 
 /**
  * Widens the popup, a step at a time, until its content fits without a
@@ -92,6 +93,8 @@ export function GroupShare({
     setShareEntries,
     sharingSources,
     setShareSources,
+    sharingOwnTitles,
+    setShareOwnTitles,
     linkOnly,
     setShareListed,
     held,
@@ -127,9 +130,7 @@ export function GroupShare({
   const copyOf =
     source &&
     sameTitles(
-      library
-        .filter((item) => inGroup(item, groupId))
-        .map((item) => item.sourceId),
+      library.filter((item) => inGroup(item, groupId)).map(comparisonId),
       source.titles,
     )
       ? source
@@ -146,6 +147,7 @@ export function GroupShare({
     findable?: boolean;
     withEntries?: boolean;
     withSources?: boolean;
+    withOwn?: boolean;
   }>({});
   // Closing was tried with changes waiting.
   const [warn, setWarn] = useState(false);
@@ -156,6 +158,7 @@ export function GroupShare({
     findable: boolean;
     withEntries: boolean;
     withSources: boolean;
+    withOwn: boolean;
   } = {
     kind: kinds[groupId] ?? "recommendations",
     order: seriesOrders[groupId] ?? "custom",
@@ -163,6 +166,7 @@ export function GroupShare({
     findable: !linkOnly.has(groupId) && !held[groupId],
     withEntries: sharingEntries.has(groupId),
     withSources: sharingSources.has(groupId),
+    withOwn: sharingOwnTitles.has(groupId),
   };
   const now = { ...stored, ...draft };
   // Only the settings that apply to this kind of group count.
@@ -173,6 +177,7 @@ export function GroupShare({
     findable: now.findable !== stored.findable,
     withEntries: now.withEntries !== stored.withEntries,
     withSources: now.withSources !== stored.withSources,
+    withOwn: now.withOwn !== stored.withOwn,
   };
   const dirty = Boolean(token) && Object.values(changed).some(Boolean);
   // Sets a draft value; the same as the saved one is no change at all.
@@ -204,6 +209,7 @@ export function GroupShare({
     }
     if (changed.withEntries) setShareEntries(groupId, now.withEntries);
     if (changed.withSources) setShareSources(groupId, now.withSources);
+    if (changed.withOwn) setShareOwnTitles(groupId, now.withOwn);
     setDraft({});
     setWarn(false);
     toast({ variant: "success", title: "Share settings saved" });
@@ -267,14 +273,26 @@ export function GroupShare({
       onWithEntries={(on) => change("withEntries", on)}
       withSources={now.withSources}
       onWithSources={(on) => change("withSources", on)}
+      withOwn={now.withOwn}
+      onWithOwn={(on) => change("withOwn", on)}
+      ownCount={
+        library.filter((item) => inGroup(item, groupId) && isShareableOwn(item))
+          .length
+      }
       linked={
         library.filter(
           (item) =>
-            inGroup(item, groupId) && !item.custom && shareableLink(item.link),
+            inGroup(item, groupId) &&
+            (!item.custom || (now.withOwn && isShareableOwn(item))) &&
+            shareableLink(item.link),
         ).length
       }
       sharable={
-        library.filter((item) => inGroup(item, groupId) && !item.custom).length
+        library.filter(
+          (item) =>
+            inGroup(item, groupId) &&
+            (!item.custom || (now.withOwn && isShareableOwn(item))),
+        ).length
       }
       imports={imports[groupId] ?? 0}
       followers={followers[groupId] ?? 0}

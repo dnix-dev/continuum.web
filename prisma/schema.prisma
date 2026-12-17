@@ -331,6 +331,9 @@ model Group {
   /// People who see the shared group also see where each title is watched or
   /// read (the link the sharer set), and copies take it where they have none.
   shareSources Boolean @default(false)
+  /// People who see the shared group also get the titles typed in with "Add
+  /// your own": name, type, year and how many entries, never progress or notes.
+  shareOwnTitles Boolean @default(false)
   /// Catalogue ids a follower has seen in the creator's group, so a title the
   /// creator removes can be told from one the follower added.
   creatorTitleIds String[] @default([])

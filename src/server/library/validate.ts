@@ -381,6 +381,7 @@ export function parseOp(value: unknown): LibraryOp {
       };
     case "setShareListed":
     case "setShareSources":
+    case "setShareOwnTitles":
     case "setShareEntries":
       return {
         type: data.type,

@@ -2,6 +2,7 @@
 import type { Tx } from "@/server/library/context";
 import { inListOrder } from "@/lib/listOrder";
 import { pictureOf } from "@/server/sharing/shared";
+import { comparisonKey, ownSharable } from "@/server/sharing/ownTitles";
 
 export async function sharedSources(
   db: Pick<Tx, "group">,
@@ -16,6 +17,7 @@ export async function sharedSources(
       kind: true,
       seriesOrder: true,
       ranked: true,
+      shareOwnTitles: true,
       _count: { select: { hearts: true } },
       hearts: viewerId
         ? { where: { userId: viewerId }, select: { userId: true } }
@@ -30,6 +32,10 @@ export async function sharedSources(
             select: {
               customTypeId: true,
               catalogTitleId: true,
+              type: true,
+              title: true,
+              year: true,
+              customType: { select: { name: true } },
               catalogTitle: { select: { source: true, externalId: true } },
             },
           },
@@ -52,21 +58,27 @@ export async function sharedSources(
         picture: pictureOf(group.user.image, group.shareToken!),
         hearts: group._count.hearts,
         hearted: Array.isArray(group.hearts) && group.hearts.length > 0,
-        // The titles from a source in the creator's order, if they placed any.
+        // The titles in the creator's order, if they placed any: from a source,
+        // and typed in when the creator passes those on.
         order: group.memberships.some((m) => m.position !== null)
           ? inListOrder(group.memberships).flatMap(({ item }) =>
               item.catalogTitleId && !item.customTypeId
                 ? [item.catalogTitleId]
-                : [],
+                : group.shareOwnTitles && ownSharable(item)
+                  ? [comparisonKey(item)]
+                  : [],
             )
           : undefined,
-        // As an import takes them: only titles from a source.
+        // As an import takes them: titles from a source, and the ones typed in
+        // when the creator passes those on.
         titles: group.memberships.flatMap(({ item }) =>
           item.catalogTitle && !item.customTypeId
             ? [
                 `${item.catalogTitle.source.toLowerCase()}:${item.catalogTitle.externalId}`,
               ]
-            : [],
+            : group.shareOwnTitles && ownSharable(item)
+              ? [comparisonKey(item)]
+              : [],
         ),
       },
     ]),

@@ -135,6 +135,9 @@ interface LibraryContextValue {
   /** Shared groups that pass on where each title is watched or read. */
   sharingSources: Set<string>;
   setShareSources: (groupId: string, on: boolean) => void;
+  /** Shared groups that pass on the titles typed in with "Add your own". */
+  sharingOwnTitles: Set<string>;
+  setShareOwnTitles: (groupId: string, on: boolean) => void;
   /** Shared groups reached by link only. */
   linkOnly: Set<string>;
   setShareListed: (groupId: string, on: boolean) => void;
@@ -230,6 +233,9 @@ export function LibraryProvider({
   const [sharingSources, setSharingSources] = useState(
     () => new Set(initial.sharingSources),
   );
+  const [sharingOwnTitles, setSharingOwnTitles] = useState(
+    () => new Set(initial.sharingOwnTitles),
+  );
   const [sourceGone, setSourceGone] = useState(
     () => new Set(initial.sourceGone),
   );
@@ -261,6 +267,7 @@ export function LibraryProvider({
     setDescriptions(data.descriptions);
     setSharingEntries(new Set(data.sharingEntries));
     setSharingSources(new Set(data.sharingSources));
+    setSharingOwnTitles(new Set(data.sharingOwnTitles));
     setLinkOnly(new Set(data.linkOnly));
     setHeld(data.held);
     setSharingBlocked(data.sharingBlocked);
@@ -933,9 +940,11 @@ export function LibraryProvider({
     const outcome = await save({ type: "shareGroup", groupId, kind, order });
     if (outcome.ok && outcome.shareToken) {
       const token = outcome.shareToken;
-      // As the server makes a new link: link only, typed entries included.
+      // As the server makes a new link: link only, typed entries and own
+      // titles included.
       setLinkOnly((current) => new Set(current).add(groupId));
       setSharingEntries((current) => new Set(current).add(groupId));
+      setSharingOwnTitles((current) => new Set(current).add(groupId));
       setShares((current) => ({ ...current, [groupId]: token }));
       setKinds((current) => ({ ...current, [groupId]: kind }));
       if (kind === "series") {
@@ -995,6 +1004,11 @@ export function LibraryProvider({
       next.delete(groupId);
       return next;
     });
+    setSharingOwnTitles((current) => {
+      const next = new Set(current);
+      next.delete(groupId);
+      return next;
+    });
   };
 
   const setShareEntries = (groupId: string, on: boolean) => {
@@ -1015,6 +1029,16 @@ export function LibraryProvider({
       return next;
     });
     send({ type: "setShareSources", groupId, on });
+  };
+
+  const setShareOwnTitles = (groupId: string, on: boolean) => {
+    setSharingOwnTitles((current) => {
+      const next = new Set(current);
+      if (on) next.add(groupId);
+      else next.delete(groupId);
+      return next;
+    });
+    send({ type: "setShareOwnTitles", groupId, on });
   };
 
   const setShareListed = (groupId: string, on: boolean) => {
@@ -1112,6 +1136,8 @@ export function LibraryProvider({
         sharingEntries,
         sharingSources,
         setShareSources,
+        sharingOwnTitles,
+        setShareOwnTitles,
         setShareEntries,
         linkOnly,
         setShareListed,

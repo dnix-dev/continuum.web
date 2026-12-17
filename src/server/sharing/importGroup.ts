@@ -13,7 +13,15 @@ import { parseOp } from "@/server/library/validate";
 import { alreadyHas } from "@/server/sharing/alreadyAdded";
 import { posterFor } from "@/server/sharing/posters";
 import { fillSharedSources } from "@/server/sharing/sourceLinks";
-import { itemsFor } from "@/server/sharing/titleItems";
+import { itemMapFor } from "@/server/sharing/titleItems";
+import {
+  holdingIds,
+  keyOf,
+  ownItemsFor,
+  ownSharable,
+  typeStringOf,
+  viewerOwnItems,
+} from "@/server/sharing/ownTitles";
 
 export type ImportResult =
   | { ok: true; groupId: string }
@@ -41,6 +49,7 @@ export async function importSharedGroup(
               catalogTitle: {
                 include: { _count: { select: { entries: true } } },
               },
+              customType: true,
               _count: { select: { entries: true } },
             },
           },
@@ -75,12 +84,36 @@ export async function importSharedGroup(
         : [],
     ),
   );
-  if (titles.size === 0) return { ok: false, reason: "empty" };
-  const had = await alreadyHas(userId, group.name, [...titles.keys()], token);
+  // Titles typed in by hand go too, when the creator allows it.
+  const ownShared = group.shareOwnTitles
+    ? group.memberships.flatMap(({ item }) => (ownSharable(item) ? [item] : []))
+    : [];
+  if (titles.size === 0 && ownShared.length === 0) {
+    return { ok: false, reason: "empty" };
+  }
+  const had = await alreadyHas(
+    userId,
+    group.name,
+    holdingIds(group.memberships, group.shareOwnTitles),
+    token,
+  );
   if (had) return { ok: false, reason: had };
 
   try {
-    const itemIds = await itemsFor(userId, titles);
+    const fromCatalog = await itemMapFor(userId, titles);
+    const fromOwn = await ownItemsFor(userId, ownShared, group.shareSources);
+    // In the creator's order, whichever kind each title is.
+    const itemIds = [
+      ...new Set(
+        group.memberships.flatMap(({ item }) => {
+          const id =
+            item.catalogTitle && !item.customTypeId
+              ? fromCatalog.get(item.catalogTitle.id)
+              : fromOwn.get(item.id);
+          return id ? [id] : [];
+        }),
+      ),
+    ];
 
     // A group already called the same (ignoring case) takes the titles, so the
     // library does not end up with two groups of one name.
@@ -211,7 +244,9 @@ export async function previewSharedGroup(
     where: { shareToken: token },
     include: {
       memberships: {
-        include: { item: { include: { catalogTitle: true } } },
+        include: {
+          item: { include: { catalogTitle: true, customType: true } },
+        },
       },
     },
   });
@@ -225,8 +260,18 @@ export async function previewSharedGroup(
     ),
   );
   const catalogIds = [...shared.keys()];
-  if (catalogIds.length === 0) return { ok: false, reason: "empty" };
-  const had = await alreadyHas(userId, group.name, catalogIds, token);
+  const ownShared = group.shareOwnTitles
+    ? group.memberships.flatMap(({ item }) => (ownSharable(item) ? [item] : []))
+    : [];
+  if (catalogIds.length === 0 && ownShared.length === 0) {
+    return { ok: false, reason: "empty" };
+  }
+  const had = await alreadyHas(
+    userId,
+    group.name,
+    holdingIds(group.memberships, group.shareOwnTitles),
+    token,
+  );
   if (had) return { ok: false, reason: had };
   const owned = await db.libraryItem.findMany({
     where: { userId, catalogTitleId: { in: catalogIds } },
@@ -263,6 +308,68 @@ export async function previewSharedGroup(
     };
   });
   // The rest come from the catalogue, never the sharer's own copy.
+  // Titles typed in: the viewer's own with the same name, type and year are
+  // kept as they are; the others would be made.
+  const mineOwn = ownShared.length ? await viewerOwnItems(userId) : undefined;
+  const heldOwn =
+    same && ownShared.length
+      ? new Set(
+          (
+            await db.groupMembership.findMany({
+              where: { groupId: same.id },
+              select: {
+                item: {
+                  select: {
+                    catalogTitleId: true,
+                    customTypeId: true,
+                    customType: { select: { name: true } },
+                    type: true,
+                    title: true,
+                    year: true,
+                  },
+                },
+              },
+            })
+          ).flatMap(({ item }) => (ownSharable(item) ? [keyOf(item)] : [])),
+        )
+      : undefined;
+  const ownKept: PreviewTitle[] = [];
+  const ownFresh: PreviewTitle[] = [];
+  const seenOwn = new Set<string>();
+  for (const item of ownShared) {
+    const key = keyOf(item);
+    if (seenOwn.has(key)) continue;
+    seenOwn.add(key);
+    const theirs = mineOwn?.get(key);
+    if (theirs) {
+      const entries = rowsOf(theirs).map((row) => row.entry);
+      ownKept.push({
+        id: theirs.id,
+        owned: true,
+        name: theirs.title ?? "Untitled",
+        type: typeLabel(typeOf(theirs)),
+        year: theirs.year ?? undefined,
+        posterUrl: theirs.posterUrl ?? undefined,
+        joins: heldOwn ? !heldOwn.has(key) : undefined,
+        status: statusOf(entries),
+        watched: entries.filter((entry) => entry.watched).length,
+        total: entries.length,
+      });
+    } else {
+      ownFresh.push({
+        id: item.id,
+        owned: false,
+        name: item.title!,
+        type: typeLabel(typeStringOf(item)),
+        year: item.year ?? undefined,
+        posterUrl: posterFor(item, token),
+        joins: same ? true : undefined,
+        status: "new",
+        watched: 0,
+        total: 0,
+      });
+    }
+  }
   const have = new Set(owned.map((item) => item.catalogTitleId));
   const fresh = [...shared].flatMap(([id, item]): PreviewTitle[] => {
     const catalog = item.catalogTitle!;
@@ -295,7 +402,7 @@ export async function previewSharedGroup(
   return {
     ok: true,
     name: group.name,
-    titles: [...kept, ...fresh],
+    titles: [...kept, ...ownKept, ...fresh, ...ownFresh],
     mergeInto: same?.name,
     mergeFollowsThis: same ? same.sourceToken === token : undefined,
     mergeFollowsOther: other,

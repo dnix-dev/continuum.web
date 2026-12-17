@@ -2,6 +2,7 @@
 import { listedInstead } from "@/lib/originals";
 import { recentSharedEntries } from "@/server/sharing/originals";
 import { sharedSources } from "@/server/sharing/sourceTitles";
+import { comparisonKey, ownSharable } from "@/server/sharing/ownTitles";
 import type { Prisma } from "@/generated/prisma/client";
 import type { LibraryData } from "@/lib/libraryOps";
 import { isMovieType } from "@/lib/entries";
@@ -233,6 +234,9 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
     sharingSources: groups.flatMap((group) =>
       group.shareToken && group.shareSources ? [group.id] : [],
     ),
+    sharingOwnTitles: groups.flatMap((group) =>
+      group.shareToken && group.shareOwnTitles ? [group.id] : [],
+    ),
     unlisted,
     items: records.map(toMediaItem),
     groups: Object.fromEntries(groups.map((group) => [group.id, group.name])),
@@ -282,14 +286,15 @@ export async function loadLibrary(userId: string): Promise<LibraryData> {
       const mine = inListOrder(
         records.flatMap((record) => {
           const link = record.memberships.find((m) => m.groupId === group.id);
-          return link && record.catalogTitleId && !record.customTypeId
-            ? [
-                {
-                  ...link,
-                  itemId: record.id,
-                  catalogTitleId: record.catalogTitleId,
-                },
-              ]
+          // From a source by its id; typed in by its key, as the creator's is.
+          const id =
+            record.catalogTitleId && !record.customTypeId
+              ? record.catalogTitleId
+              : ownSharable(record)
+                ? comparisonKey(record)
+                : undefined;
+          return link && id
+            ? [{ ...link, itemId: record.id, catalogTitleId: id }]
             : [];
         }),
       ).map((member) => member.catalogTitleId);

@@ -190,6 +190,9 @@ export function ShareBody({
   onWithEntries,
   withSources,
   onWithSources,
+  withOwn,
+  onWithOwn,
+  ownCount,
   linked,
   sharable,
   imports,
@@ -226,6 +229,11 @@ export function ShareBody({
   /** Whether the links to where each title is watched or read go out too. */
   withSources: boolean;
   onWithSources: (on: boolean) => void;
+  /** Whether the titles typed in with "Add your own" go out too. */
+  withOwn: boolean;
+  onWithOwn: (on: boolean) => void;
+  /** How many of the group's titles were typed in and could go out. */
+  ownCount: number;
   /** How many of the group's shareable titles have such a link. */
   linked: number;
   /** How many of the group's titles can be shared at all. */
@@ -264,6 +272,7 @@ export function ShareBody({
   const [copied, setCopied] = useState(false);
   const entriesId = useId();
   const sourcesId = useId();
+  const ownId = useId();
   const findableId = useId();
   const url = token ? `${window.location.origin}/share/${token}` : "";
 
@@ -476,6 +485,26 @@ export function ShareBody({
           )}
         </div>
       )}
+      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p id={ownId} className="text-[13px] font-semibold text-primary">
+            Include my own titles
+          </p>
+          <p className="mt-0.5 text-[12px] leading-snug text-muted">
+            {ownCount > 0
+              ? `${ownCount} ${ownCount === 1 ? "title was" : "titles were"} typed in by you. `
+              : "None of the titles was typed in with Add your own yet. Collections stay private. "}
+            Only the name, type, year and number of episodes or chapters go out.
+            Progress and notes stay private. Copies get them as titles of their
+            own, with your type made for them if you made one.
+          </p>
+        </div>
+        <Switch
+          checked={withOwn}
+          onCheckedChange={onWithOwn}
+          aria-labelledby={ownId}
+        />
+      </div>
       <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
         <div className="min-w-0 flex-1">
           <p id={findableId} className="text-[13px] font-semibold text-primary">

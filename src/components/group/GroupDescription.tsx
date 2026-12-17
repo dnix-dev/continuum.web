@@ -12,6 +12,7 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { inGroupOrder } from "@/lib/group";
 import type { BlurbOrder } from "@/lib/groupBlurb";
 import { sameTitles } from "@/lib/sameTitles";
+import { comparisonId } from "@/lib/ownTitles";
 import type { MediaItem } from "@/types/media";
 
 /**
@@ -67,10 +68,7 @@ export function GroupDescription({
     shared ||
     (!sharingBlocked &&
       !!from &&
-      !sameTitles(
-        (members ?? []).map((item) => item.sourceId),
-        from.titles,
-      ));
+      !sameTitles((members ?? []).map(comparisonId), from.titles));
   // Following the creator: their words, not to be changed here.
   if (updatable.has(id) && (from?.description?.trim() || !canShare)) {
     // With no words from them, their name is shown with the group's facts.

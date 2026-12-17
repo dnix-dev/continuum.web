@@ -735,7 +735,7 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     assert.notEqual((await row()).shareToken, first);
   });
 
-  test("a shared group shows only titles from search; a stopped link shows nothing", async () => {
+  test("a shared group shows titles from search, and typed-in ones unless switched off; a stopped link shows nothing", async () => {
     const groupId = `sg-${run}`;
     const custom = `cust-${run}`;
     // A title from search that Alice already has (her library holds one).
@@ -761,8 +761,17 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     const shared = await loadShared(token);
     assert.ok(shared);
     assert.equal(shared.name, "Shared list");
+    // A new link includes the titles typed in by hand, marked as such.
+    assert.ok(
+      shared.titles.some((title) => title.id === searched && !title.own),
+    );
+    assert.ok(shared.titles.some((title) => title.id === custom && title.own));
+    // Switched off, only the titles from search go out.
+    await save(alice, { type: "setShareOwnTitles", groupId, on: false });
+    const searchOnly = await loadShared(token);
+    assert.ok(searchOnly);
     assert.deepEqual(
-      shared.titles.map((title) => title.id),
+      searchOnly.titles.map((title) => title.id),
       [searched],
       "the title the user made is left out",
     );
@@ -777,6 +786,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   test("importing a shared group keeps titles the viewer has, adds the rest, and counts the copy", async () => {
     const groupId = `sg-${run}`;
     await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
+    // This one is about titles from search only.
+    await save(alice, { type: "setShareOwnTitles", groupId, on: false });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
     const searched = await db.libraryItem.findFirstOrThrow({
@@ -872,7 +883,19 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
         : undefined;
     assert.ok(hit, "bob finds alice's group, ignoring case");
     assert.equal(hit.name, "Shared list");
-    assert.equal(hit.count, 1, "only titles from search are counted");
+    assert.equal(
+      hit.count,
+      3,
+      "the titles typed in are counted, as a new link includes them",
+    );
+    // Switched off, only the titles from search are counted.
+    await save(alice, { type: "setShareOwnTitles", groupId, on: false });
+    const searchOnly = await searchGroups(bob, "shared LIST");
+    const onlySearch =
+      searchOnly.status === "ok"
+        ? searchOnly.groups.find((group) => group.token === token)
+        : undefined;
+    assert.equal(onlySearch?.count, 1, "only titles from search are counted");
 
     const own = await searchGroups(alice, "shared list");
     assert.ok(
@@ -989,6 +1012,8 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
   test("importing joins a group you already have with the same name, not a second one", async () => {
     const groupId = `sg-${run}`;
     await save(alice, { type: "shareGroup", groupId, kind: "recommendations" });
+    // This one is about titles from search only.
+    await save(alice, { type: "setShareOwnTitles", groupId, on: false });
     const token = (await db.group.findUniqueOrThrow({ where: { id: groupId } }))
       .shareToken!;
 

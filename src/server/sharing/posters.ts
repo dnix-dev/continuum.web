@@ -28,9 +28,18 @@ export async function sharedPoster(token: string, itemId: string) {
     where: {
       itemId,
       item: {
-        customTypeId: null,
-        catalogTitleId: { not: null },
         memberships: { some: { group: { shareToken: token } } },
+        // From search, or typed in when the group passes those on.
+        OR: [
+          { catalogTitleId: { not: null }, customTypeId: null },
+          {
+            catalogTitleId: null,
+            type: { not: "COLLECTION" },
+            memberships: {
+              some: { group: { shareToken: token, shareOwnTitles: true } },
+            },
+          },
+        ],
       },
     },
     select: { data: true },

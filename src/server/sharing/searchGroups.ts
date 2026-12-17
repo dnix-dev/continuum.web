@@ -12,6 +12,11 @@ import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { pictureOf } from "@/server/sharing/shared";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
+import {
+  comparisonKey,
+  ownSharable,
+  typeStringOf,
+} from "@/server/sharing/ownTitles";
 
 export type SharedGroupHit = {
   token: string;
@@ -142,6 +147,9 @@ const MEMBERSHIP_SELECT = {
       posterUrl: true,
       catalogTitleId: true,
       customTypeId: true,
+      title: true,
+      year: true,
+      customType: { select: { name: true, unit: true, action: true } },
       catalogTitle: { select: { title: true, posterUrl: true, type: true } },
     },
   },
@@ -153,6 +161,7 @@ type Found = {
   kind: "series" | "recommendations" | null;
   seriesOrder: "release" | "timeline" | "custom" | null;
   ranked: boolean;
+  shareOwnTitles: boolean;
   shareToken: string | null;
   importCount: number;
   _count: { hearts: number };
@@ -165,6 +174,9 @@ type Found = {
       posterUrl: string | null;
       catalogTitleId: string | null;
       customTypeId: string | null;
+      title: string | null;
+      year: number | null;
+      customType: { name: string; unit: string; action: string } | null;
       catalogTitle: {
         title: string;
         posterUrl: string | null;
@@ -194,6 +206,15 @@ function kindsOf(
   return [...counts].map(([type, count]) => ({ type, count }));
 }
 
+/** One title of a group, as a hit lists it: from search, or typed in. */
+type Cover = {
+  id: string;
+  catalogId: string;
+  type: MediaType;
+  catalog: { title: string; posterUrl: string | null };
+  item: Found[number]["memberships"][number]["item"];
+};
+
 // A group with nothing from search has nothing to add, so it is left out.
 function toHits(
   found: Found,
@@ -201,21 +222,34 @@ function toHits(
   credit: (token: string) => string | undefined,
 ): SharedGroupHit[] {
   return found.flatMap((group): SharedGroupHit[] => {
-    const shareable = group.memberships.flatMap(({ item }) =>
-      item.catalogTitleId && !item.customTypeId && item.catalogTitle
-        ? [
-            {
-              id: item.id,
-              catalogId: item.catalogTitleId,
-              type: (
-                item.type ?? item.catalogTitle.type
-              ).toLowerCase() as MediaType,
-              catalog: item.catalogTitle,
-              item,
-            },
-          ]
-        : [],
-    );
+    const shareable = group.memberships.flatMap(({ item }): Cover[] => {
+      if (item.catalogTitleId && !item.customTypeId && item.catalogTitle) {
+        return [
+          {
+            id: item.id,
+            catalogId: item.catalogTitleId,
+            type: (
+              item.type ?? item.catalogTitle.type
+            ).toLowerCase() as MediaType,
+            catalog: item.catalogTitle,
+            item,
+          },
+        ];
+      }
+      // Titles typed in, when the creator passes them on: told apart by key.
+      if (group.shareOwnTitles && ownSharable(item)) {
+        return [
+          {
+            id: item.id,
+            catalogId: comparisonKey(item),
+            type: typeStringOf(item),
+            catalog: { title: item.title!, posterUrl: null },
+            item,
+          },
+        ];
+      }
+      return [];
+    });
     if (!group.shareToken || shareable.length === 0) return [];
     const holds = has.holding(
       group.name,
@@ -284,9 +318,24 @@ export async function topSharedGroups(
     where: {
       shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
-      memberships: {
-        some: { item: { catalogTitleId: { not: null }, customTypeId: null } },
-      },
+      OR: [
+        {
+          memberships: {
+            some: {
+              item: { catalogTitleId: { not: null }, customTypeId: null },
+            },
+          },
+        },
+        // A group of titles typed in, passed on by its creator.
+        {
+          shareOwnTitles: true,
+          memberships: {
+            some: {
+              item: { catalogTitleId: null, type: { not: "COLLECTION" } },
+            },
+          },
+        },
+      ],
     },
     orderBy: orderFor(sort),
     take: limit,

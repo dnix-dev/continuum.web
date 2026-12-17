@@ -3,8 +3,9 @@
 
 /**
  * Whether two groups hold the same titles, by their source ids ("tmdb:tv:1").
- * Order doesn't matter. A title with no source (the user's own) is never in
- * the other group, so it makes them differ.
+ * Order doesn't matter. A title with no id (one the group's creator keeps
+ * private) is never in the other group, so it makes them differ. A title typed
+ * in has an id of its own when the creator passes those on.
  */
 export function sameTitles(
   mine: (string | undefined)[],

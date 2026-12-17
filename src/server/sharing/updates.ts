@@ -18,6 +18,7 @@ import { pictureOf } from "@/server/sharing/shared";
 import { posterFor } from "@/server/sharing/posters";
 import { fillSharedSources } from "@/server/sharing/sourceLinks";
 import { itemsFor } from "@/server/sharing/titleItems";
+import { comparisonKey, ownSharable } from "@/server/sharing/ownTitles";
 
 type SourceMembership = {
   item: Parameters<typeof rowsOf>[0];
@@ -251,6 +252,9 @@ async function missing(userId: string, groupId: string) {
               catalogTitleId: true,
               customTypeId: true,
               title: true,
+              type: true,
+              year: true,
+              customType: { select: { name: true } },
               catalogTitle: { select: { title: true } },
             },
           },
@@ -343,23 +347,33 @@ async function missing(userId: string, groupId: string) {
     : [];
   // A ranked list is the creator's order: where the copy's differs, it can be
   // put in theirs (its own additions after).
-  const creatorOrder = inListOrder(source.memberships).flatMap(({ item }) =>
-    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
-  );
-  const myOrder = inListOrder(mine.memberships).flatMap(({ item }) =>
-    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
-  );
+  // Titles typed in count too, by key, when the creator passes those on.
+  const orderId = (
+    item: Parameters<typeof ownSharable>[0] & { year: number | null },
+  ) =>
+    item.catalogTitleId && !item.customTypeId
+      ? item.catalogTitleId
+      : source.shareOwnTitles && ownSharable(item)
+        ? comparisonKey(item)
+        : undefined;
+  const creatorOrder = inListOrder(source.memberships).flatMap(({ item }) => {
+    const id = orderId(item);
+    return id ? [id] : [];
+  });
+  const myOrder = inListOrder(mine.memberships).flatMap(({ item }) => {
+    const id = orderId(item);
+    return id ? [id] : [];
+  });
   const orderChanged =
     source.ranked &&
     source.kind !== "series" &&
     source.memberships.some((member) => member.position !== null) &&
     orderDiffers(creatorOrder, myOrder);
   const mineByCatalog = new Map(
-    mine.memberships.flatMap(({ itemId, item }) =>
-      item.catalogTitleId && !item.customTypeId
-        ? [[item.catalogTitleId, itemId] as const]
-        : [],
-    ),
+    mine.memberships.flatMap(({ itemId, item }) => {
+      const id = orderId(item);
+      return id ? [[id, itemId] as const] : [];
+    }),
   );
   const theirOrder = creatorOrder.flatMap((id) => mineByCatalog.get(id) ?? []);
   return {
