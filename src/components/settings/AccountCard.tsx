@@ -4,27 +4,30 @@ import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/context/AuthProvider";
 import { isDemoEmail } from "@/lib/demo";
 import { useState } from "react";
+import { saveDisplayName } from "@/app/app/profileActions";
+import { RenameDialog } from "@/components/ui/RenameDialog";
+import { cleanDisplayName, MAX_DISPLAY_NAME } from "@/lib/names";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { cn } from "@/lib/cn";
 import { initials } from "@/lib/initials";
 import { CARD, ROW_ACTION } from "./card";
 import { AvatarDialog } from "./AvatarDialog";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
-import { NameForm } from "./NameForm";
 import { PasswordForm } from "./PasswordForm";
 import { useHasPassword } from "./useHasPassword";
 import { Marquee } from "@/components/ui/Marquee";
 
 export function AccountCard() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [changing, setChanging] = useState(false);
-  // Which form has taken the buttons' place.
-  const [form, setForm] = useState<"name" | "password">();
+  const [renaming, setRenaming] = useState(false);
+  // The password form takes the buttons' place.
+  const [form, setForm] = useState<"password">();
   const { show } = useToast();
   const [deleting, setDeleting] = useState(false);
   const hasPassword = useHasPassword();
   const close = () => setForm(undefined);
-  const open = (next: "name" | "password") => {
+  const open = (next: "password") => {
     setForm(next);
   };
   if (!user) return null;
@@ -71,41 +74,30 @@ export function AccountCard() {
               {initials(user.name)}
             </span>
           )}
-          {form === "name" ? (
-            <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
-              <NameForm name={user.name} onClose={close} />
-              <p className="mt-0.5 min-w-0 text-[0.8125rem] text-muted">
-                <Marquee>{details}</Marquee>
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
-                <p className="min-w-0 text-[0.9375rem] font-bold">
-                  <Marquee>{user.name}</Marquee>
-                </p>
-                <p className="mt-0.5 min-w-0 text-[0.8125rem] text-muted">
-                  <Marquee>{details}</Marquee>
-                </p>
-              </div>
-              <div className="flex gap-2 max-sm:w-full [&>button]:max-sm:flex-1">
-                <button
-                  type="button"
-                  onClick={() => setChanging(true)}
-                  className={ROW_ACTION}
-                >
-                  Change photo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => open("name")}
-                  className={ROW_ACTION}
-                >
-                  Edit name
-                </button>
-              </div>
-            </>
-          )}
+          <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-66px)]">
+            <p className="min-w-0 text-[0.9375rem] font-bold">
+              <Marquee>{user.name}</Marquee>
+            </p>
+            <p className="mt-0.5 min-w-0 text-[0.8125rem] text-muted">
+              <Marquee>{details}</Marquee>
+            </p>
+          </div>
+          <div className="flex gap-2 max-sm:w-full [&>button]:max-sm:flex-1">
+            <button
+              type="button"
+              onClick={() => setChanging(true)}
+              className={ROW_ACTION}
+            >
+              Change photo
+            </button>
+            <button
+              type="button"
+              onClick={() => setRenaming(true)}
+              className={ROW_ACTION}
+            >
+              Edit name
+            </button>
+          </div>
         </div>
         {demo && (
           <p className="border-t border-border py-3.5 text-caption text-secondary">
@@ -185,6 +177,28 @@ export function AccountCard() {
         <DeleteAccountDialog
           hasPassword={hasPassword}
           onClose={() => setDeleting(false)}
+        />
+      )}
+      {renaming && (
+        <RenameDialog
+          subject={{ kind: "account", image: user.image }}
+          currentName={user.name}
+          onClose={() => setRenaming(false)}
+          onSubmit={async (next) => {
+            if (!cleanDisplayName(next)) {
+              return next.trim()
+                ? `Use ${MAX_DISPLAY_NAME} characters or fewer.`
+                : "Enter your name.";
+            }
+            try {
+              if (!(await saveDisplayName(next))) throw new Error("not saved");
+              await refreshUser();
+              show({ variant: "success", title: "Name saved" });
+              return undefined;
+            } catch {
+              return "Couldn't save your name. Try again.";
+            }
+          }}
         />
       )}
       {changing && (
