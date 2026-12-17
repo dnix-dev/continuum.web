@@ -65,41 +65,44 @@ export function CategoriesView() {
           <LayoutToggle name="categories" />
         </div>
       </div>
-      {/* As many equal columns as fit: three on a desktop, two, then one. */}
-      <ul
-        data-tour="cat-cards"
-        className={
-          layout === "list"
-            ? "flex flex-col gap-2.5"
-            : "grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 min-[720px]:grid-cols-[repeat(3,minmax(0,1fr))] min-[720px]:gap-3.5 min-[1024px]:grid-cols-[repeat(4,minmax(0,1fr))] min-[1024px]:gap-4"
-        }
-      >
-        {grouped && (
-          <li data-tour="cat-groups" className="min-w-0">
-            <CategoryCard
-              icon={<FolderIcon />}
-              layout={layout}
-              groupCount={groupsIn(library, groups).length}
-              category={{ type: "series", label: "Groups", ...grouped }}
-              href={viewToHash({ name: "library", group: "any" })}
-              onOpen={() => showView({ name: "library", group: "any" })}
-            />
-          </li>
-        )}
-        {categories.map((category) => {
-          const view = { name: "library", type: category.type } as const;
-          return (
-            <li key={category.type} className="min-w-0">
+      {/* As many equal columns as fit the room the list has, not the screen:
+          with the sidebar open the same screen holds fewer. */}
+      <div className="@container">
+        <ul
+          data-tour="cat-cards"
+          className={
+            layout === "list"
+              ? "flex flex-col gap-2.5"
+              : "grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 @min-[720px]:grid-cols-[repeat(3,minmax(0,1fr))] @min-[720px]:gap-3.5 @min-[970px]:grid-cols-[repeat(4,minmax(0,1fr))] @min-[970px]:gap-4"
+          }
+        >
+          {grouped && (
+            <li data-tour="cat-groups" className="min-w-0">
               <CategoryCard
-                category={category}
+                icon={<FolderIcon />}
                 layout={layout}
-                href={viewToHash(view)}
-                onOpen={() => showView(view)}
+                groupCount={groupsIn(library, groups).length}
+                category={{ type: "series", label: "Groups", ...grouped }}
+                href={viewToHash({ name: "library", group: "any" })}
+                onOpen={() => showView({ name: "library", group: "any" })}
               />
             </li>
-          );
-        })}
-      </ul>
+          )}
+          {categories.map((category) => {
+            const view = { name: "library", type: category.type } as const;
+            return (
+              <li key={category.type} className="min-w-0">
+                <CategoryCard
+                  category={category}
+                  layout={layout}
+                  href={viewToHash(view)}
+                  onOpen={() => showView(view)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }
