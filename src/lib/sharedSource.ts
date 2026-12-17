@@ -1,14 +1,9 @@
 import { hasBlockedWord } from "@/lib/blockedWords";
 import { fillWith } from "@/lib/noteTemplate";
-import {
-  cleanUrl,
-  sourceKind,
-  sourceLabel,
-  type ItemSource,
-} from "@/lib/sources";
+import { cleanUrl, linkLabel, sourceKind, type ItemLink } from "@/lib/sources";
 import type { MediaType } from "@/types/media";
 
-/** What a shared group says about where a title is watched or read. */
+/** What a shared group says about a title's link. */
 export interface SharedSource {
   /** The service or site, as the sharer named it. */
   label: string;
@@ -17,8 +12,8 @@ export interface SharedSource {
 }
 
 /**
- * A title's link that can go out with a shared group: the one set as where it
- * is watched or read. It may hold placeholders (`{{chapter}}`), filled in for
+ * A title's link that can go out with a shared group: the one its owner added
+ * for the purpose. It may hold placeholders (`{{chapter}}`), filled in for
  * whoever opens it.
  */
 export interface Shareable {
@@ -30,20 +25,20 @@ export interface Shareable {
 const allowed = (label: string) => Boolean(label) && !hasBlockedWord(label);
 
 /**
- * The part of a title's source that goes out with a shared group: only a
- * working link, with the name it shows under. A name alone, an address that
+ * The part of a title's link that goes out with a shared group: only a
+ * working address, with the name it shows under. A name alone, an address that
  * isn't http(s), or blocked words, give nothing.
  */
-export function sharedSource(source?: ItemSource): SharedSource | undefined {
-  const url = source?.url ? cleanUrl(source.url) : undefined;
-  if (!source || !url) return undefined;
-  const label = sourceLabel({ ...source, url });
+export function sharedSource(link?: ItemLink): SharedSource | undefined {
+  const url = link?.url ? cleanUrl(link.url) : undefined;
+  if (!link || !url) return undefined;
+  const label = linkLabel({ ...link, url });
   return label && allowed(label) ? { label, url } : undefined;
 }
 
-/** What a title shares: its source link, as a template. */
-export function shareableLink(source?: ItemSource): Shareable | undefined {
-  const own = sharedSource(source);
+/** What a title shares: its link, as a template. */
+export function shareableLink(link?: ItemLink): Shareable | undefined {
+  const own = sharedSource(link);
   return own && { label: own.label, template: own.url };
 }
 

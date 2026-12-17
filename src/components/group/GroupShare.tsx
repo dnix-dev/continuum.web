@@ -270,9 +270,7 @@ export function GroupShare({
       linked={
         library.filter(
           (item) =>
-            inGroup(item, groupId) &&
-            !item.custom &&
-            shareableLink(item.source),
+            inGroup(item, groupId) && !item.custom && shareableLink(item.link),
         ).length
       }
       sharable={

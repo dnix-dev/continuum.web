@@ -4,19 +4,8 @@ import { linkVerb, sharedSource } from "../src/lib/sharedSource";
 
 test("a link goes out with the name it was given", () => {
   assert.deepEqual(
-    sharedSource({
-      key: "other",
-      name: "MangaDex",
-      url: "https://mangadex.org/x",
-    }),
+    sharedSource({ name: "MangaDex", url: "https://mangadex.org/x" }),
     { label: "MangaDex", url: "https://mangadex.org/x" },
-  );
-});
-
-test("a known service uses its own name", () => {
-  assert.equal(
-    sharedSource({ key: "netflix", url: "https://netflix.com/title/1" })?.label,
-    "Netflix",
   );
 });
 
@@ -28,7 +17,6 @@ test("a bare link is named by its site", () => {
 });
 
 test("no link, no sharing: a name alone stays private", () => {
-  assert.equal(sharedSource({ key: "netflix" }), undefined);
   assert.equal(sharedSource({ name: "My shelf" }), undefined);
   assert.equal(sharedSource(undefined), undefined);
 });

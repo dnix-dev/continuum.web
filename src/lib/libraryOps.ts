@@ -1,5 +1,5 @@
 import type { CustomMediaInput } from "@/lib/customMedia";
-import type { ItemSource } from "@/lib/sources";
+import type { ItemLink, ItemSource } from "@/lib/sources";
 import type { Groups } from "@/lib/group";
 import type { Entry, MediaItem } from "@/types/media";
 
@@ -156,6 +156,8 @@ export type LibraryOp =
       tag?: string | null;
       /** Where it is watched or read; `null` clears all three parts. */
       source?: ItemSource | null;
+      /** A link of its own; `null` clears it. */
+      link?: ItemLink | null;
       title?: string;
       year?: number | null;
       newestFirst?: boolean;

@@ -137,6 +137,7 @@ function title(value: unknown): BackupTitle {
     return result;
   });
   const link = optional(data.sourceUrl, text(500));
+  const own = optional(data.linkUrl, text(500));
   const poster = optional(data.posterUrl, text(500));
   return {
     name: name(200)(data.name),
@@ -156,6 +157,8 @@ function title(value: unknown): BackupTitle {
     sourceName: optional(data.sourceName, text(60)),
     // A link or picture that isn't a safe address is left behind.
     sourceUrl: link ? cleanUrl(link) : undefined,
+    linkName: optional(data.linkName, text(60)),
+    linkUrl: own ? cleanUrl(own) : undefined,
     posterUrl: poster ? safeImage(poster) : undefined,
     chapterLimit: optional(data.chapterLimit, between(0, 100_000)),
     chapterLimitOf: optional(data.chapterLimitOf, between(0, 100_000)),

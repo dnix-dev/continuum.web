@@ -91,6 +91,13 @@ export function toMediaItem(record: ItemRecord): MediaItem {
             url: record.sourceUrl ?? undefined,
           }
         : undefined,
+    link:
+      record.linkName || record.linkUrl
+        ? {
+            name: record.linkName ?? undefined,
+            url: record.linkUrl ?? undefined,
+          }
+        : undefined,
     notes: record.notes ?? undefined,
     rating: record.rating ?? undefined,
     skipped: record.skipped || undefined,

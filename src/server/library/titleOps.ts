@@ -187,6 +187,12 @@ export async function applyTitleOp(
                 sourceName: op.source?.name ?? null,
                 sourceUrl: op.source?.url ?? null,
               }),
+          ...(op.link === undefined
+            ? {}
+            : {
+                linkName: op.link?.name ?? null,
+                linkUrl: op.link?.url ?? null,
+              }),
           title: op.title,
           year: op.year,
           newestFirst: op.newestFirst,

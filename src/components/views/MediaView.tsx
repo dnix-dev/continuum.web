@@ -348,7 +348,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
         {item.type !== "movie" && (
           <ContinueFrom item={item} onMarkNext={marking.markNext} />
         )}
-        <NotesTabs item={item}>
+        <NotesTabs key={item.id} item={item} adding={addingNote}>
           {showNote ? (
             <NotesCard
               notes={item.notes ?? ""}

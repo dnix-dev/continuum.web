@@ -200,6 +200,10 @@ model LibraryItem {
   sourceKey           String?   @db.VarChar(30)
   sourceName          String?   @db.VarChar(60)
   sourceUrl           String?   @db.VarChar(500)
+  /// A link of the user's own for this title, with an optional name. It is
+  /// the one thing a shared group passes on when its owner allows it.
+  linkName            String?   @db.VarChar(60)
+  linkUrl             String?   @db.VarChar(500)
   /// A chapter total you set below the source's, and the source's total then.
   /// Dropped from view only until the source goes past that.
   chapterLimit        Int?

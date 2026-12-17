@@ -50,6 +50,8 @@ export interface BackupTitle {
   sourceKey?: string;
   sourceName?: string;
   sourceUrl?: string;
+  linkName?: string;
+  linkUrl?: string;
   chapterLimit?: number;
   chapterLimitOf?: number;
   /** An online poster the user chose; uploads are not in the file. */

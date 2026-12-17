@@ -96,6 +96,8 @@ export async function buildBackup(
       sourceKey: item.sourceKey ?? undefined,
       sourceName: item.sourceName ?? undefined,
       sourceUrl: item.sourceUrl ?? undefined,
+      linkName: item.linkName ?? undefined,
+      linkUrl: item.linkUrl ?? undefined,
       chapterLimit: item.chapterLimit ?? undefined,
       chapterLimitOf: item.chapterLimitOf ?? undefined,
       // An upload's address works only for this account's own copy.

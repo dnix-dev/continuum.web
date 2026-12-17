@@ -116,6 +116,8 @@ async function newItem(
       sourceKey: title.sourceKey,
       sourceName: title.sourceName,
       sourceUrl: title.sourceUrl,
+      linkName: title.linkName,
+      linkUrl: title.linkUrl,
       chapterLimit: title.chapterLimit,
       chapterLimitOf: title.chapterLimitOf,
       posterUrl: title.posterUrl,
@@ -153,6 +155,9 @@ function planItem(record: ItemRecord, title: BackupTitle, isNew: boolean) {
                 sourceName: title.sourceName,
                 sourceUrl: title.sourceUrl,
               }),
+          ...(record.linkName || record.linkUrl
+            ? {}
+            : { linkName: title.linkName, linkUrl: title.linkUrl }),
         }).filter(([, value]) => value !== undefined && value !== ""),
       );
   const changes =

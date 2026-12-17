@@ -135,15 +135,13 @@ export async function loadSharedGroup(
       : [],
   );
 
-  // Where each title is watched or read, when the sharer passes that on: the
-  // link they set on the title.
+  // Each title's link, when the sharer passes that on.
   const links = new Map(
     group.shareSources
       ? group.memberships.flatMap(({ item }) => {
           const link = shareableLink({
-            key: item.sourceKey ?? undefined,
-            name: item.sourceName ?? undefined,
-            url: item.sourceUrl ?? undefined,
+            name: item.linkName ?? undefined,
+            url: item.linkUrl ?? undefined,
           });
           return link ? [[item.id, link] as const] : [];
         })

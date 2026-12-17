@@ -6,7 +6,12 @@ import { copyChange, filmCopies } from "@/lib/collectionCheck";
 import { CopyNames, type Copy } from "@/components/ui/CopyNames";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { isMovieType } from "@/lib/entries";
-import { isEmptySource, type ItemSource } from "@/lib/sources";
+import {
+  isEmptyLink,
+  isEmptySource,
+  type ItemLink,
+  type ItemSource,
+} from "@/lib/sources";
 import {
   createContext,
   useContext,
@@ -84,6 +89,7 @@ interface LibraryContextValue {
   setNotes: (itemId: string, notes: string) => void;
   /** Where it is watched or read; nothing clears it. */
   setSource: (itemId: string, source?: ItemSource) => void;
+  setLink: (itemId: string, link?: ItemLink) => void;
   updateDetails: (itemId: string, title: string, year?: number) => void;
   renameTitle: (itemId: string, title: string) => void;
   /** Shows a poster the server has already saved. */
@@ -776,6 +782,12 @@ export function LibraryProvider({
     send({ type: "updateItem", itemId, source: next ?? null });
   };
 
+  const setLink = (itemId: string, link?: ItemLink) => {
+    const next = isEmptyLink(link) ? undefined : link;
+    updateItem(itemId, (item) => ({ ...item, link: next }));
+    send({ type: "updateItem", itemId, link: next ?? null });
+  };
+
   const setTag = (itemId: string, tag?: string) => {
     updateItem(itemId, (item) => ({ ...item, tag }));
     send({ type: "updateItem", itemId, tag: tag ?? null });
@@ -1065,6 +1077,7 @@ export function LibraryProvider({
         restoreDeleted,
         setNotes,
         setSource,
+        setLink,
         updateDetails,
         renameTitle,
         showPoster,
