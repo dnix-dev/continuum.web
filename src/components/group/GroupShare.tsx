@@ -14,6 +14,7 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { cn } from "@/lib/cn";
 import { inGroup } from "@/lib/membership";
 import { sameTitles } from "@/lib/sameTitles";
+import { shareableLink } from "@/lib/sharedSource";
 
 function Tile() {
   return (
@@ -46,6 +47,8 @@ export function GroupShare({
     unlisted,
     sharingEntries,
     setShareEntries,
+    sharingSources,
+    setShareSources,
     linkOnly,
     setShareListed,
     held,
@@ -99,6 +102,7 @@ export function GroupShare({
     ranked?: boolean;
     findable?: boolean;
     withEntries?: boolean;
+    withSources?: boolean;
   }>({});
   // Closing was tried with changes waiting.
   const [warn, setWarn] = useState(false);
@@ -108,12 +112,14 @@ export function GroupShare({
     ranked: boolean;
     findable: boolean;
     withEntries: boolean;
+    withSources: boolean;
   } = {
     kind: kinds[groupId] ?? "recommendations",
     order: seriesOrders[groupId] ?? "custom",
     ranked: orders[groupId]?.ranked ?? false,
     findable: !linkOnly.has(groupId) && !held[groupId],
     withEntries: sharingEntries.has(groupId),
+    withSources: sharingSources.has(groupId),
   };
   const now = { ...stored, ...draft };
   // Only the settings that apply to this kind of group count.
@@ -123,6 +129,7 @@ export function GroupShare({
     ranked: now.kind !== "series" && now.ranked !== stored.ranked,
     findable: now.findable !== stored.findable,
     withEntries: now.withEntries !== stored.withEntries,
+    withSources: now.withSources !== stored.withSources,
   };
   const dirty = Boolean(token) && Object.values(changed).some(Boolean);
   // Sets a draft value; the same as the saved one is no change at all.
@@ -153,6 +160,7 @@ export function GroupShare({
       void reload();
     }
     if (changed.withEntries) setShareEntries(groupId, now.withEntries);
+    if (changed.withSources) setShareSources(groupId, now.withSources);
     setDraft({});
     setWarn(false);
     toast({ variant: "success", title: "Share settings saved" });
@@ -213,6 +221,19 @@ export function GroupShare({
       onFindable={(on) => change("findable", on)}
       withEntries={now.withEntries}
       onWithEntries={(on) => change("withEntries", on)}
+      withSources={now.withSources}
+      onWithSources={(on) => change("withSources", on)}
+      linked={
+        library.filter(
+          (item) =>
+            inGroup(item, groupId) &&
+            !item.custom &&
+            shareableLink(item.source, item.notes),
+        ).length
+      }
+      sharable={
+        library.filter((item) => inGroup(item, groupId) && !item.custom).length
+      }
       imports={imports[groupId] ?? 0}
       followers={followers[groupId] ?? 0}
       hearts={hearts[groupId] ?? 0}
@@ -288,8 +309,15 @@ export function GroupShare({
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Positioner
-              side="bottom"
-              align="end"
+              // Beside the button, to its left, so the page below stays in view.
+              side="left"
+              align="start"
+              // The top stays level with the button; only the bottom moves.
+              collisionAvoidance={{
+                side: "flip",
+                align: "none",
+                fallbackAxisSide: "none",
+              }}
               sideOffset={10}
               arrowPadding={12}
               className="z-40"
@@ -298,25 +326,28 @@ export function GroupShare({
                 initialFocus={token ? false : first}
                 className="w-[344px] rounded-[18px] bg-raised p-3.5 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none min-[1025px]:w-[420px]"
               >
-                <Popover.Arrow className="-top-[5px] size-2.5 rotate-45 bg-raised" />
-                <div className="flex items-center gap-2.5">
-                  <Tile />
-                  <Popover.Title className="flex-1 text-[15px] font-bold">
-                    Share group
-                  </Popover.Title>
-                  <Popover.Close
-                    aria-label="Close"
-                    // The X is a way out: it drops any changes waiting.
-                    onClick={() => {
-                      leaving.current = true;
-                      discard();
-                    }}
-                    className="flex size-7 items-center justify-center rounded-[9px] text-muted outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[15px]"
-                  >
-                    <CloseIcon />
-                  </Popover.Close>
+                <Popover.Arrow className="size-2.5 rotate-45 bg-raised data-[side=bottom]:-top-[5px] data-[side=left]:-right-[5px] data-[side=right]:-left-[5px] data-[side=top]:-bottom-[5px]" />
+                {/* Scrolls on a short screen, so Stop sharing is always reachable. */}
+                <div className="-mx-1 max-h-[calc(var(--available-height)-28px)] [scrollbar-width:thin] overflow-y-auto px-1">
+                  <div className="flex items-center gap-2.5">
+                    <Tile />
+                    <Popover.Title className="flex-1 text-[15px] font-bold">
+                      Share group
+                    </Popover.Title>
+                    <Popover.Close
+                      aria-label="Close"
+                      // The X is a way out: it drops any changes waiting.
+                      onClick={() => {
+                        leaving.current = true;
+                        discard();
+                      }}
+                      className="flex size-7 items-center justify-center rounded-[9px] text-muted outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[15px]"
+                    >
+                      <CloseIcon />
+                    </Popover.Close>
+                  </div>
+                  {body}
                 </div>
-                {body}
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>

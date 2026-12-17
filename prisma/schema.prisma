@@ -304,6 +304,9 @@ model Group {
   sourceGoneToldAt DateTime?
   /// Followers are offered the chapters and episodes the sharer typed in.
   shareAddedEntries Boolean @default(false)
+  /// People who see the shared group also see where each title is watched or
+  /// read (the link the sharer set), and copies take it where they have none.
+  shareSources Boolean @default(false)
   /// Catalogue ids a follower has seen in the creator's group, so a title the
   /// creator removes can be told from one the follower added.
   creatorTitleIds String[] @default([])

@@ -32,6 +32,13 @@ function safeHref(text: string) {
   }
 }
 
+/** The web addresses in a text, as written (placeholders and all). */
+export function linkTexts(value: string): string[] {
+  return [...value.matchAll(CANDIDATE)]
+    .map((match) => trimEnd(match[0]))
+    .filter((text) => safeHref(text));
+}
+
 /**
  * Splits text into plain and link parts. It returns data, never HTML, so React
  * escapes everything when it is shown.

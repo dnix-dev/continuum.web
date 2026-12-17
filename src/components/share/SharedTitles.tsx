@@ -4,7 +4,7 @@ import { Poster } from "@/components/media/Poster";
 import { useEffect, useState } from "react";
 import { Choice } from "@/components/search/TypeFilter";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, ClapperIcon } from "@/components/ui/icons";
+import { CheckIcon, ClapperIcon, ExternalIcon } from "@/components/ui/icons";
 import { ViewToggle } from "@/components/ui/view-toggle";
 import {
   useLayoutChoice,
@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/cn";
 import { rememberLayout } from "@/lib/layoutCookie";
 import { BUILT_IN, typeLabel } from "@/lib/mediaTypes";
+import { linkVerb } from "@/lib/sharedSource";
 import type { SharedTitle } from "@/server/sharing/shared";
 import type { MediaType } from "@/types/media";
 
@@ -24,6 +25,43 @@ const smallBox =
 
 const card =
   "rounded-lg border border-border bg-surface shadow-(--shadow-entry)";
+
+/**
+ * Where the sharer watches or reads a title. Opens in a new tab, without
+ * telling that site where you came from; a link from a stranger, so it says
+ * which site it goes to.
+ */
+function SourceLink({
+  title,
+  row = false,
+}: {
+  title: SharedTitle;
+  /** On a list row: only the icon on a phone. */
+  row?: boolean;
+}) {
+  if (!title.source) return null;
+  const words = `${linkVerb(title.type)} ${title.source.label}`;
+  return (
+    <a
+      href={title.source.url}
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      referrerPolicy="no-referrer"
+      title={words}
+      className={cn(
+        "inline-flex min-w-0 items-center gap-1.5 rounded-[8px] font-semibold text-accent-hover outline-none hover:underline focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-3.5 [&_svg]:shrink-0",
+        row
+          ? "h-8 max-w-[190px] shrink-0 px-2 text-[12.5px] max-[720px]:size-8 max-[720px]:justify-center max-[720px]:px-0"
+          : "mt-1 h-6 max-w-full px-0.5 text-[12px]",
+      )}
+    >
+      <ExternalIcon />
+      <span className={cn("truncate", row && "max-[720px]:sr-only")}>
+        {words}
+      </span>
+    </a>
+  );
+}
 
 function Row({
   title,
@@ -68,6 +106,7 @@ function Row({
           {title.year}
         </p>
       </div>
+      <SourceLink title={title} row />
       {pill && (
         <span className="inline-flex h-[26px] shrink-0 items-center gap-1 rounded-full bg-surface px-2.5 text-[12px] font-bold text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] max-[720px]:w-[26px] max-[720px]:justify-center max-[720px]:px-0 [&_svg]:size-3">
           <CheckIcon />
@@ -126,6 +165,7 @@ function Tile({
         </span>
         {title.year}
       </p>
+      <SourceLink title={title} />
     </li>
   );
 }

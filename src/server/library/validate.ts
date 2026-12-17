@@ -357,6 +357,7 @@ export function parseOp(value: unknown): LibraryOp {
         description: text(data.description, 500, "description", 0),
       };
     case "setShareListed":
+    case "setShareSources":
     case "setShareEntries":
       return {
         type: data.type,

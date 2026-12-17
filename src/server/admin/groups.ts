@@ -182,6 +182,7 @@ export async function endLink(groupId: string) {
       shareToken: null,
       sharedAt: null,
       shareAddedEntries: false,
+      shareSources: false,
       listed: true,
     },
   });

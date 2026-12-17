@@ -125,6 +125,9 @@ interface LibraryContextValue {
   /** Shared groups whose followers get the entries typed in by hand. */
   sharingEntries: Set<string>;
   setShareEntries: (groupId: string, on: boolean) => void;
+  /** Shared groups that pass on where each title is watched or read. */
+  sharingSources: Set<string>;
+  setShareSources: (groupId: string, on: boolean) => void;
   /** Shared groups reached by link only. */
   linkOnly: Set<string>;
   setShareListed: (groupId: string, on: boolean) => void;
@@ -217,6 +220,9 @@ export function LibraryProvider({
   const [sharingEntries, setSharingEntries] = useState(
     () => new Set(initial.sharingEntries),
   );
+  const [sharingSources, setSharingSources] = useState(
+    () => new Set(initial.sharingSources),
+  );
   const [sourceGone, setSourceGone] = useState(
     () => new Set(initial.sourceGone),
   );
@@ -247,6 +253,7 @@ export function LibraryProvider({
     setUnlisted(data.unlisted);
     setDescriptions(data.descriptions);
     setSharingEntries(new Set(data.sharingEntries));
+    setSharingSources(new Set(data.sharingSources));
     setLinkOnly(new Set(data.linkOnly));
     setHeld(data.held);
     setSharingBlocked(data.sharingBlocked);
@@ -965,6 +972,11 @@ export function LibraryProvider({
       next.delete(groupId);
       return next;
     });
+    setSharingSources((current) => {
+      const next = new Set(current);
+      next.delete(groupId);
+      return next;
+    });
   };
 
   const setShareEntries = (groupId: string, on: boolean) => {
@@ -975,6 +987,16 @@ export function LibraryProvider({
       return next;
     });
     send({ type: "setShareEntries", groupId, on });
+  };
+
+  const setShareSources = (groupId: string, on: boolean) => {
+    setSharingSources((current) => {
+      const next = new Set(current);
+      if (on) next.add(groupId);
+      else next.delete(groupId);
+      return next;
+    });
+    send({ type: "setShareSources", groupId, on });
   };
 
   const setShareListed = (groupId: string, on: boolean) => {
@@ -1068,6 +1090,8 @@ export function LibraryProvider({
         descriptions,
         describeGroup,
         sharingEntries,
+        sharingSources,
+        setShareSources,
         setShareEntries,
         linkOnly,
         setShareListed,

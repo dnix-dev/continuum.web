@@ -303,6 +303,14 @@ export async function applyTitleOp(
       });
       return;
 
+    case "setShareSources":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { shareSources: op.on },
+      });
+      return;
+
     case "setShareListed":
       await ownGroup(tx, userId, op.groupId);
       await tx.group.update({
@@ -378,6 +386,7 @@ export async function applyTitleOp(
           shareToken: null,
           sharedAt: null,
           shareAddedEntries: false,
+          shareSources: false,
           listed: true,
           kind: null,
           seriesOrder: null,
