@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Personal to-do list, not part of the project
 TODO.local.md
+
+# Design-checking tool: its own settings and cache
+.impeccable/
