@@ -191,6 +191,11 @@ export function LibraryView({
   // When they and the switch no longer fit one line, each hides its value and
   // keeps only its name, so nothing drops to the next line.
   const [compact, setCompact] = useState(false);
+  // "Clear filters" leaves the filter row for the row of chips when it would
+  // touch Sort: always on a narrow screen, where it follows Sort and the
+  // switch, and on a desktop when the row has no room left for it.
+  const [clearInChips, setClearInChips] = useState(false);
+  const clearWidth = useRef(150);
   const filtering = count > 0;
   // The Groups page always shows only the name: its value ran out of room.
   const fieldWidth =
@@ -204,7 +209,13 @@ export function LibraryView({
     const bar = toolbar.current;
     if (!bar) return;
     const measure = () => {
-      if (window.innerWidth < 1025) return setCompact(false);
+      const button = bar.querySelector<HTMLElement>("[data-clear-button]");
+      if (button && !button.closest("[data-chips]"))
+        clearWidth.current = button.offsetWidth;
+      if (window.innerWidth < 1025) {
+        setClearInChips(true);
+        return setCompact(false);
+      }
       const fields = bar.querySelectorAll("[data-filter]").length + 1;
       const width = window.innerWidth >= 1400 ? 224 : 176;
       const switchWidth =
@@ -215,21 +226,31 @@ export function LibraryView({
         ? (bar.querySelector("[role=tablist]")?.getBoundingClientRect().width ??
           0)
         : 0;
-      setCompact(
+      const isCompact =
         bar.clientWidth <
-          fields * (width + 12) +
-            switchWidth +
-            tabs +
-            // "Clear filters" shares the line while a filter is on.
-            (filtering ? 140 : 0) +
-            16,
+        fields * (width + 12) +
+          switchWidth +
+          tabs +
+          // "Clear filters" shares the line while a filter is on.
+          (filtering ? 140 : 0) +
+          16;
+      setCompact(isCompact);
+      // Once the fields show only their names, see whether "Clear filters"
+      // still fits between them and Sort, with room to spare.
+      const used = [...bar.querySelectorAll<HTMLElement>("[data-filter]")]
+        .concat(bar.querySelector<HTMLElement>("[data-tour=lib-sort]") ?? [])
+        .reduce((sum, field) => sum + field.offsetWidth + 12, switchWidth);
+      setClearInChips(
+        !fixedPage &&
+          isCompact &&
+          bar.clientWidth < used + clearWidth.current + 12 + 16,
       );
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(bar);
     return () => watch.disconnect();
-  }, [fixedPage, filtering, tagList.length, groupList.length]);
+  }, [fixedPage, filtering, compact, tagList.length, groupList.length]);
   // Where focus goes when the last chip is removed: the first control.
   const focusToolbar = useCallback(
     () =>
@@ -382,7 +403,7 @@ export function LibraryView({
               // Sort and the switch stay together: if they don't fit beside the
               // filters, they move down as one, at the right end.
               !fixedPage &&
-                "max-lg:order-1 max-lg:ml-auto max-lg:flex max-lg:items-start max-lg:gap-1 lg:order-3 lg:ml-auto lg:flex lg:gap-3 lg:max-[1100px]:gap-1",
+                "max-lg:order-1 max-lg:ml-auto max-lg:flex max-lg:items-start max-lg:gap-1 max-[561px]:shrink-0 lg:order-3 lg:ml-auto lg:flex lg:gap-3 lg:max-[1100px]:gap-1",
             )}
           >
             <div
@@ -434,127 +455,131 @@ export function LibraryView({
               SMALL_SELECT,
             )}
           >
-            {!fixedPage && (
-              <div
-                data-filter
-                data-tour="lib-filters"
-                className={cn(
-                  "max-w-full lg:order-2",
-                  fieldWidth,
-                  !fixedPage && nameOnlyBelow,
-                )}
-              >
-                <Select
-                  prefix="Type"
-                  active={filter.type !== "all"}
-                  leadingIcon={<FilterIcon />}
-                  aria-label="Type"
-                  value={filter.type}
-                  onValueChange={(next) =>
-                    setFilter({
-                      ...filter,
-                      type: next as LibraryFilter["type"],
-                    })
-                  }
-                  options={[
-                    { value: "all", label: "All", count: library.length },
-                    ...typesIn(library).map((type) => ({
-                      ...type,
-                      count: library.filter((item) => item.type === type.value)
-                        .length,
-                    })),
-                  ]}
-                />
-              </div>
-            )}
-            {!fixedPage && (
-              <div
-                data-filter
-                className={cn(
-                  "max-w-full lg:order-2",
-                  fieldWidth,
-                  !fixedPage && nameOnlyBelow,
-                )}
-              >
-                <Select
-                  prefix="Year"
-                  active={filter.year !== "all"}
-                  leadingIcon={<CalendarIcon />}
-                  aria-label="Year"
-                  value={filter.year}
-                  onValueChange={(next) => setFilter({ ...filter, year: next })}
-                  options={[
-                    { value: "all", label: "All", count: library.length },
-                    ...yearsIn(library).map((year) => ({
-                      value: year,
-                      label: year,
-                      count: library.filter(
-                        (item) => String(item.year) === year,
-                      ).length,
-                    })),
-                  ]}
-                />
-              </div>
-            )}
-            {/* In the Groups view the tiles are the list of groups, so no menu. */}
-            {groupList.length > 0 && !fixedPage && (
-              <div
-                data-filter
-                className={cn(
-                  "max-w-full lg:order-2",
-                  fieldWidth,
-                  !fixedPage && nameOnlyBelow,
-                )}
-              >
-                <Select
-                  prefix="Group"
-                  active={filter.group !== "all"}
-                  leadingIcon={<FolderIcon />}
-                  aria-label="Group"
-                  value={filter.group}
-                  onValueChange={(next) =>
-                    setFilter({ ...filter, group: next })
-                  }
-                  options={[
-                    { value: "all", label: "All", count: library.length },
-                    {
-                      value: "any",
-                      label: "Any group",
-                      count: library.filter((item) => item.groupId).length,
-                    },
-                    ...groupList.map((one) => ({
-                      value: one.id,
-                      label: one.name,
-                      count: one.count,
-                    })),
-                  ]}
-                />
-              </div>
-            )}
-            {tagList.length > 0 && !fixedPage && (
-              <div
-                data-filter
-                className={cn(
-                  "max-w-full lg:order-2",
-                  fieldWidth,
-                  !fixedPage && nameOnlyBelow,
-                )}
-              >
-                <Select
-                  prefix="Tag"
-                  active={!!filter.tag && filter.tag !== "all"}
-                  leadingIcon={<FilterIcon />}
-                  aria-label="Tag"
-                  value={filter.tag ?? "all"}
-                  onValueChange={(next) => setFilter({ ...filter, tag: next })}
-                  options={[
-                    { value: "all", label: "All", count: library.length },
-                    ...tagList,
-                  ]}
-                />
-              </div>
-            )}
-            {!fixedPage && (
+            {/* On a phone the fields stay on the line with Sort and the switch,
+                and scroll sideways when they don't all fit. */}
+            <div className="contents max-w-full max-[561px]:order-0 max-[561px]:-my-1 max-[561px]:mr-2 max-[561px]:-ml-0.5 max-[561px]:flex max-[561px]:min-w-0 max-[561px]:flex-1 max-[561px]:gap-1 max-[561px]:overflow-x-auto max-[561px]:px-0.5 max-[561px]:py-1 max-[561px]:[scrollbar-width:none] max-[561px]:[&::-webkit-scrollbar]:hidden max-[561px]:[&>[data-filter]]:shrink-0">
+              {!fixedPage && (
+                <div
+                  data-filter
+                  data-tour="lib-filters"
+                  className={cn(
+                    "max-w-full lg:order-2",
+                    fieldWidth,
+                    !fixedPage && nameOnlyBelow,
+                  )}
+                >
+                  <Select
+                    prefix="Type"
+                    active={filter.type !== "all"}
+                    leadingIcon={<FilterIcon />}
+                    aria-label="Type"
+                    value={filter.type}
+                    onValueChange={(next) =>
+                      setFilter({
+                        ...filter,
+                        type: next as LibraryFilter["type"],
+                      })
+                    }
+                    options={[
+                      { value: "all", label: "All", count: library.length },
+                      ...typesIn(library).map((type) => ({
+                        ...type,
+                        count: library.filter((item) => item.type === type.value)
+                          .length,
+                      })),
+                    ]}
+                  />
+                </div>
+              )}
+              {!fixedPage && (
+                <div
+                  data-filter
+                  className={cn(
+                    "max-w-full lg:order-2",
+                    fieldWidth,
+                    !fixedPage && nameOnlyBelow,
+                  )}
+                >
+                  <Select
+                    prefix="Year"
+                    active={filter.year !== "all"}
+                    leadingIcon={<CalendarIcon />}
+                    aria-label="Year"
+                    value={filter.year}
+                    onValueChange={(next) => setFilter({ ...filter, year: next })}
+                    options={[
+                      { value: "all", label: "All", count: library.length },
+                      ...yearsIn(library).map((year) => ({
+                        value: year,
+                        label: year,
+                        count: library.filter(
+                          (item) => String(item.year) === year,
+                        ).length,
+                      })),
+                    ]}
+                  />
+                </div>
+              )}
+              {/* In the Groups view the tiles are the list of groups, so no menu. */}
+              {groupList.length > 0 && !fixedPage && (
+                <div
+                  data-filter
+                  className={cn(
+                    "max-w-full lg:order-2",
+                    fieldWidth,
+                    !fixedPage && nameOnlyBelow,
+                  )}
+                >
+                  <Select
+                    prefix="Group"
+                    active={filter.group !== "all"}
+                    leadingIcon={<FolderIcon />}
+                    aria-label="Group"
+                    value={filter.group}
+                    onValueChange={(next) =>
+                      setFilter({ ...filter, group: next })
+                    }
+                    options={[
+                      { value: "all", label: "All", count: library.length },
+                      {
+                        value: "any",
+                        label: "Any group",
+                        count: library.filter((item) => item.groupId).length,
+                      },
+                      ...groupList.map((one) => ({
+                        value: one.id,
+                        label: one.name,
+                        count: one.count,
+                      })),
+                    ]}
+                  />
+                </div>
+              )}
+              {tagList.length > 0 && !fixedPage && (
+                <div
+                  data-filter
+                  className={cn(
+                    "max-w-full lg:order-2",
+                    fieldWidth,
+                    !fixedPage && nameOnlyBelow,
+                  )}
+                >
+                  <Select
+                    prefix="Tag"
+                    active={!!filter.tag && filter.tag !== "all"}
+                    leadingIcon={<FilterIcon />}
+                    aria-label="Tag"
+                    value={filter.tag ?? "all"}
+                    onValueChange={(next) => setFilter({ ...filter, tag: next })}
+                    options={[
+                      { value: "all", label: "All", count: library.length },
+                      ...tagList,
+                    ]}
+                  />
+                </div>
+              )}
+            </div>
+            {!fixedPage && !clearInChips && (
               <ClearFiltersButton
                 count={count}
                 onClear={clearAll}
@@ -563,7 +588,16 @@ export function LibraryView({
             )}
             {!fixedPage && (
               <FilterChips
-                className="lg:order-4 lg:basis-full"
+                className="basis-full lg:order-4"
+                lead={
+                  clearInChips && (
+                    <ClearFiltersButton
+                      count={count}
+                      onClear={clearAll}
+                      inChips
+                    />
+                  )
+                }
                 // The group filter is the page itself here, so it is no chip to drop.
                 filters={
                   groupsPage
