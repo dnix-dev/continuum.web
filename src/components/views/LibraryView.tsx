@@ -492,6 +492,7 @@ export function LibraryView({
                 >
                   <Select
                     prefix="Type"
+                    marquee={false}
                     active={filter.type !== "all"}
                     leadingIcon={<FilterIcon />}
                     aria-label="Type"
@@ -524,6 +525,7 @@ export function LibraryView({
                 >
                   <Select
                     prefix="Year"
+                    marquee={false}
                     active={filter.year !== "all"}
                     leadingIcon={<CalendarIcon />}
                     aria-label="Year"
@@ -553,6 +555,7 @@ export function LibraryView({
                 >
                   <Select
                     prefix="Group"
+                    marquee={false}
                     active={filter.group !== "all"}
                     leadingIcon={<FolderIcon />}
                     aria-label="Group"
@@ -588,6 +591,7 @@ export function LibraryView({
                 >
                   <Select
                     prefix="Tag"
+                    marquee={false}
                     active={!!filter.tag && filter.tag !== "all"}
                     leadingIcon={<FilterIcon />}
                     aria-label="Tag"
