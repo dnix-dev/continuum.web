@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { isReturning } from "@/lib/sharedReturn";
 import { useEffect, useRef, useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
+import { ExactButton } from "@/components/search/ExactButton";
 import { AddTour } from "@/components/tour/AddTour";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchResults } from "@/components/search/SearchResults";
@@ -17,7 +18,6 @@ import {
   type SearchState,
 } from "@/components/search/useTitleSearch";
 import { Button } from "@/components/ui/Button";
-import { Switch } from "@/components/ui/Switch";
 import {
   BookIcon,
   ChevronLeftIcon,
@@ -236,13 +236,15 @@ export function SearchView({
       )}
       <AddTour />
       {/* Chosen before typing; beside the box from 640px. */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      {/* -mb-2: what follows sits 16px below, not the page's 24px. */}
+      <div className="-mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3.5">
         <div data-tour="add-search" className="min-w-0 flex-1">
           <SearchBox
             ref={searchBox}
             value={query}
             onChange={setQuery}
             onEnter={() => setEntered(query)}
+            end={<ExactButton exact={exact} onChange={setExact} />}
             placeholder={
               collectionId
                 ? "Find movie or film"
@@ -283,30 +285,6 @@ export function SearchView({
             />
           </div>
         )}
-      </div>
-      <div className="-mt-2 flex items-center gap-3">
-        <Switch
-          id="exact-match"
-          aria-labelledby="exact-match-label"
-          aria-describedby="exact-match-hint"
-          checked={exact}
-          onCheckedChange={setExact}
-        />
-        <div className="min-w-0">
-          <span
-            id="exact-match-label"
-            className="text-[14px] leading-tight font-semibold"
-          >
-            Exact match
-          </span>
-          <p
-            id="exact-match-hint"
-            className="text-[12.5px] leading-snug text-muted"
-          >
-            Only a title named exactly as you type it. No spelling help or near
-            matches.
-          </p>
-        </div>
       </div>
       {tab === "group" && !query.trim() && <NewGroupCard />}
       {tab === "group" ? (

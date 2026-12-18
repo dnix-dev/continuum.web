@@ -80,6 +80,12 @@ export const ArrowRightIcon = () => (
   </Icon>
 );
 
+/** Two closing quote marks: the words as typed. */
+export const QuoteIcon = () => (
+  <Icon>
+    <path d="M5 7h5v6c0 2.5-1.5 4-4 4.5M14 7h5v6c0 2.5-1.5 4-4 4.5" />
+  </Icon>
+);
 export const CheckIcon = () => (
   <Icon>
     <path d="M5 12.5l4.5 4.5L19 7.5" />
