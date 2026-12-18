@@ -111,11 +111,11 @@ export function ContinueList({
             >
               {row.clipTitle ? row.title : <Marquee>{row.title}</Marquee>}
             </p>
-            <p className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-[18px] text-muted min-[720px]:flex-nowrap min-[720px]:whitespace-nowrap">
+            <p className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-[18px] text-muted min-[64rem]:flex-nowrap min-[720px]:whitespace-nowrap">
               <span className="inline-flex h-[22px] shrink-0 items-center rounded-[7px] bg-hover px-2 text-[12px] font-semibold whitespace-nowrap text-secondary">
                 {row.type}
               </span>
-              <span className="min-w-0 max-[720px]:order-last max-[720px]:basis-full min-[720px]:truncate">
+              <span className="min-w-0 max-[64rem]:order-last max-[64rem]:basis-full min-[720px]:truncate">
                 {row.activity}
               </span>
               {row.when && (

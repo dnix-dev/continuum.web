@@ -26,7 +26,7 @@ export function ContinueTile({
         "flex min-w-0 flex-1 items-center",
         small
           ? "h-11 gap-2 rounded-[13px] px-2.5 min-[720px]:pl-2"
-          : "h-12 gap-2.5 rounded-[14px] pr-3.5 pl-2.5 min-[720px]:h-[52px] min-[720px]:w-[200px] min-[720px]:flex-none xl:w-[250px]",
+          : "h-12 gap-2.5 rounded-[14px] pr-3.5 pl-2.5 min-[720px]:h-[52px] min-[720px]:w-[156px] min-[720px]:flex-none lg:w-[200px] xl:w-[250px]",
         next
           ? "bg-(--cover-wash) ring-1 ring-(--accent-line) ring-inset"
           : "bg-hover",
