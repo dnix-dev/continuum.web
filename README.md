@@ -8,8 +8,6 @@ Remembers where you left off: the last episode of a series, the last chapter of 
 
 **Live: [continuum.ndcls.dev](https://continuum.ndcls.dev)**. Press **Try the demo** for a filled library, with no sign-up.
 
-> **Work in progress:** the app works, but the design is still changing.
-
 > **Vibe coded:** this project was built mostly by prompting an AI coding assistant.
 
 Continuum is **not a streaming or reading site**. It only tracks progress. It is a non-commercial portfolio project.
@@ -33,6 +31,10 @@ Continuum is **not a streaming or reading site**. It only tracks progress. It is
 - **Shows where to continue**, and for a part-watched film, the minute you stopped
 - **Finds titles** through TMDB, TVmaze and MangaUpdates, with covers, ratings and running times; anything else can be added by hand
 - **Organises** a library with search, groups, tags and notes
+- **Shares groups** by link: others can copy one, pick up titles added later, search shared lists and heart them
+- **Looks back** month by month at what you watched and read
+- **Backs up** your library to a file you can restore, or daily to your Google Drive once you connect it
+- **Installs** to the home screen like an app
 - **Adapts** to light and dark, five accent colours, phones and desktops
 
 ## How it's built
@@ -42,7 +44,7 @@ Continuum is **not a streaming or reading site**. It only tracks progress. It is
 | Framework | Next.js (App Router), React, TypeScript |
 | Styling | Tailwind CSS v4 with CSS variable tokens, Base UI for dialogs and menus |
 | Data | PostgreSQL through Prisma |
-| Sign-in | Better Auth: email and password, optionally Google |
+| Sign-in | Better Auth: email and password with email confirmation and password reset, optionally Google |
 | Hosting | Vercel and Neon |
 
 Some parts worth a look:
@@ -51,11 +53,12 @@ Some parts worth a look:
 - **One way to change a library.** The browser applies a change at once, then sends it as a small operation that the server validates and checks ownership of. See [`validate.ts`](src/server/library/validate.ts) and [`apply.ts`](src/server/library/apply.ts).
 - **Being polite to outside services.** Searches wait for a pause in typing, answers are remembered, MangaUpdates requests are spaced and a long queue turns searches away, and each user and address is limited. See [`src/server/search/`](src/server/search/).
 - **A demo that can't be spoiled.** Every visitor gets a temporary account, removed after a day. See [`demo.ts`](src/server/demo.ts).
+- **Admin and moderation:** reports, shared groups, users and blocked emails are handled on a private admin page.
 - **The basics of running it:** account deletion, security headers, error pages and a daily cleanup job.
 
 ## Known limits
 
-- No password reset or email verification
+- Password reset and sign-up email confirmation need a [Resend](https://resend.com) key; without one, a hosted copy sends no email
 - Search memory, queues and rate limits live in each server's memory, so they are weaker when several run
 - Western comics and novels aren't searchable
 - Chapter counts from MangaUpdates are estimates, which you can correct when adding
@@ -106,7 +109,7 @@ prisma/             schema and migrations
 tests/
 ```
 
-More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md), [keeping the landing page up to date](docs/maintenance.md) and the original [project brief](continuum_restructure.md).
+More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and [keeping the landing page up to date](docs/maintenance.md).
 
 ## Credits
 

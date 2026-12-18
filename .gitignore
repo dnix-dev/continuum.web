@@ -52,3 +52,12 @@ TODO.local.md
 
 # Design-checking tool: its own settings and cache
 .impeccable/
+
+# Kept on this computer only, not in the repository
+/CLAUDE.md
+/AGENTS.md
+/.mcp.json
+/continuum_restructure.md
+/docs/stage-1-plan.md
+/docs/stage-2-plan.md
+/docs/mobile-api.md

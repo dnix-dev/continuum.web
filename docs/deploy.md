@@ -22,6 +22,8 @@ longer apply.
 | `TMDB_ACCESS_TOKEN`                        | Your TMDB token                                                                                          |
 | `CRON_SECRET`                              | A new one: `openssl rand -base64 32`                                                                     |
 | `CONTACT_EMAIL`                            | Optional: replaces the support address on Privacy and Terms. Not your personal address                   |
+| `RESEND_API_KEY`                           | Optional: a Resend key, for email confirmation and password reset                                        |
+| `EMAIL_FROM`                               | Optional: the sender, on a domain verified in Resend. Set it if you use your own domain                  |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional                                                                                                 |
 
 For Google sign-in, register `<site address>/api/auth/callback/google` as a
@@ -74,6 +76,6 @@ Never run `db:migrate`, `db:admin` or the tests against the live database.
 
 - Search memory, the MangaUpdates queue and rate limits are per server. With
   several running they are weaker.
-- No password reset or email verification.
+- Password reset and sign-up email confirmation need `RESEND_API_KEY`; without it, no email is sent.
 - Neon's free plan keeps only 6 hours of history, so save a copy before each
   migration (above). A 7-day restore window needs a paid plan.
