@@ -109,7 +109,7 @@ prisma/             schema and migrations
 tests/
 ```
 
-More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md), [keeping the landing page up to date](docs/maintenance.md) and the original [project brief](continuum_restructure.md).
+More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and [keeping the landing page up to date](docs/maintenance.md).
 
 ## Credits
 
