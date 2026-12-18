@@ -350,7 +350,7 @@ export function GroupView({ id }: { id: string }) {
             className={
               layout !== "grid"
                 ? "@container flex flex-col gap-2.5"
-                : "grid grid-cols-2 items-stretch gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-3.5 min-[1024px]:grid-cols-[repeat(auto-fill,minmax(224px,1fr))]"
+                : "grid grid-cols-2 items-stretch gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-3.5 min-[64rem]:grid-cols-[repeat(auto-fill,minmax(224px,1fr))]"
             }
           >
             {shown.map((item, index) => {
