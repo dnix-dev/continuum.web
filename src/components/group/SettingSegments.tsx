@@ -1,37 +1,39 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { InfoIcon } from "@/components/ui/icons";
+import { InfoButton, Note, type Notes } from "@/components/group/ShareNote";
 import { cn } from "@/lib/cn";
 
 const RING = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 
-/** A settings section in the share panel: a tile and a title over its body. */
-export function SettingCard({
-  icon,
+/** A title with its ⓘ, the control under it, and the note under that. */
+export function SettingRow({
+  id,
   title,
   titleId,
+  notes,
+  note,
   children,
 }: {
-  icon: ReactNode;
+  id: string;
   title: string;
   titleId: string;
+  notes: Notes;
+  note: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="@container mt-2.5 rounded-[18px] border border-border bg-surface p-3">
-      <div className="mb-2.5 flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className="flex size-7 shrink-0 items-center justify-center rounded-[9px] bg-(--soft) text-accent [&_svg]:size-[15px]"
-        >
-          {icon}
-        </span>
-        <h3 id={titleId} className="text-[14.5px] font-bold text-primary">
+    <section className="@container mt-3">
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <h3 id={titleId} className="text-[13px] font-bold text-primary">
           {title}
         </h3>
+        <InfoButton id={id} title={title} notes={notes} />
       </div>
       {children}
+      <Note id={id} notes={notes} className="mt-1.5">
+        {note}
+      </Note>
     </section>
   );
 }
@@ -78,7 +80,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-labelledby={labelledBy}
       onKeyDown={move}
-      className="flex gap-0.5 rounded-[14px] bg-hover p-1"
+      className="flex gap-0.5 rounded-[12px] bg-hover p-[3px]"
     >
       {items.map((item, at) => {
         const on = item.value === value;
@@ -97,7 +99,7 @@ export function Segmented<T extends string>({
             onClick={() => !on && onChange(item.value)}
             className={cn(
               RING,
-              "flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[11px] px-1 text-[13px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none [&_svg]:size-[15px]",
+              "flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[9px] px-1 text-[13px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-(--dur-fast) ease-(--ease) motion-reduce:transition-none sm:h-[34px] [&_svg]:size-3.5",
               on
                 ? "bg-raised text-(--accent-strong) shadow-(--shadow-deck-pill)"
                 : "text-secondary hover:text-primary",
@@ -117,23 +119,5 @@ export function Segmented<T extends string>({
         );
       })}
     </div>
-  );
-}
-
-/** What the picked option means, said politely when it changes. */
-export function Hint({ children }: { children: ReactNode }) {
-  return (
-    <p
-      aria-live="polite"
-      className="mt-[9px] flex gap-[7px] text-[12.5px] leading-[1.45] text-muted"
-    >
-      <span
-        aria-hidden="true"
-        className="mt-0.5 flex shrink-0 text-muted/70 [&_svg]:size-3.5"
-      >
-        <InfoIcon />
-      </span>
-      <span>{children}</span>
-    </p>
   );
 }

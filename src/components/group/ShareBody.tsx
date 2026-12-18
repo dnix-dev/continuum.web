@@ -2,11 +2,18 @@
 
 import Link from "next/link";
 import {
-  Hint,
   Segmented,
-  SettingCard,
+  SettingRow,
   type Segment,
 } from "@/components/group/SettingSegments";
+import { ShareIncluded } from "@/components/group/ShareIncluded";
+import {
+  InfoButton,
+  Note,
+  useNotes,
+  type Notes,
+} from "@/components/group/ShareNote";
+import { ShareStats } from "@/components/group/ShareStats";
 import { UnlistedNote } from "@/components/group/UnlistedNote";
 import { Switch } from "@/components/ui/Switch";
 import type { GroupKind, LibraryData, SeriesOrder } from "@/lib/libraryOps";
@@ -22,21 +29,14 @@ import {
   CheckIcon,
   ClockIcon,
   CopyIcon,
-  DownloadIcon,
   GripIcon,
-  HeartIcon,
-  InfoIcon,
   LayersIcon,
-  ListIcon,
-  RefreshIcon,
   StarIcon,
   LinkIcon,
   LockIcon,
   UnlinkIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { CountUp } from "@/components/ui/CountUp";
-import { Tip } from "@/components/ui/tip";
 
 const ring = "outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]";
 const primary = cn(
@@ -44,15 +44,20 @@ const primary = cn(
   "flex items-center justify-center gap-2 rounded-[12px] bg-accent font-semibold text-on-accent hover:bg-accent-hover [&_svg]:size-[17px]",
 );
 
-function Privacy() {
+function Privacy({ notes }: { notes: Notes }) {
   return (
-    <p className="mt-3 flex items-start gap-2 text-[12.5px] text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
-      <LockIcon />
-      <span>
-        Your progress and notes stay private. Posters you uploaded or chose are
-        shared with the titles.
-      </span>
-    </p>
+    <div className="mt-3">
+      <p className="flex items-center gap-2 text-[12.5px] text-secondary">
+        <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-3.5">
+          <LockIcon />
+        </span>
+        Your progress and notes stay private.
+        <InfoButton id="privacy" title="privacy" notes={notes} />
+      </p>
+      <Note id="privacy" notes={notes} className="mt-1.5">
+        Posters you uploaded or chose are shared with the titles.
+      </Note>
+    </div>
   );
 }
 
@@ -206,6 +211,7 @@ export function ShareBody({
   withOwn,
   onWithOwn,
   ownCount,
+  entryCount,
   linked,
   sharable,
   imports,
@@ -247,6 +253,8 @@ export function ShareBody({
   onWithOwn: (on: boolean) => void;
   /** How many of the group's titles were typed in and could go out. */
   ownCount: number;
+  /** How many chapters, episodes and films were typed in and could go out. */
+  entryCount: number;
   /** How many of the group's shareable titles have such a link. */
   linked: number;
   /** How many of the group's titles can be shared at all. */
@@ -280,13 +288,10 @@ export function ShareBody({
   // A series is put in release order unless the creator says otherwise.
   const [chosenOrder, setChosenOrder] = useState<SeriesOrder>("release");
   const rankedId = useId();
+  const notes = useNotes();
   // Turning ranking off, when people follow the group: said first, here.
   const [unranking, setUnranking] = useState(false);
   const [copied, setCopied] = useState(false);
-  const entriesId = useId();
-  const sourcesId = useId();
-  const ownId = useId();
-  const findableId = useId();
   const url = token ? `${window.location.origin}/share/${token}` : "";
 
   useEffect(() => {
@@ -359,7 +364,11 @@ export function ShareBody({
           first={first as RefObject<HTMLButtonElement>}
         />
         {chosen === "series" && (
-          <OrderChoice value={chosenOrder} onChange={setChosenOrder} />
+          <OrderChoice
+            value={chosenOrder}
+            onChange={setChosenOrder}
+            notes={notes}
+          />
         )}
         <button
           type="button"
@@ -383,15 +392,15 @@ export function ShareBody({
           Create share link
         </button>
         <UnlistedNote other={listed} />
-        <Privacy />
+        <Privacy notes={notes} />
       </>
     );
   }
 
   return (
     <>
-      <p className="mt-2.5 text-[13.5px] leading-normal text-secondary">
-        Anyone signed in with this link can see the titles in {group}.
+      <p className="mt-2 text-[13px] leading-[1.45] text-secondary">
+        Anyone signed in with the link can view {group}.
       </p>
       <div className="mt-3 flex gap-1.5">
         <input
@@ -403,16 +412,18 @@ export function ShareBody({
           className={cn(
             ring,
             "min-w-0 flex-1 truncate rounded-[12px] bg-hover px-3 font-mono text-[12.5px] font-medium text-secondary",
-            sheet ? "h-[46px]" : "h-10",
+            sheet ? "h-11" : "h-10",
           )}
         />
         <button
+          ref={first as RefObject<HTMLButtonElement>}
           type="button"
           onClick={copy}
           className={cn(
             primary,
             "shrink-0 px-3.5 text-[13.5px] [&_svg]:size-[15px]",
-            sheet ? "h-[46px]" : "h-10",
+            "shadow-(--shadow-cta)",
+            sheet ? "h-11" : "h-10",
             copied &&
               "bg-(--cover-wash) text-accent-hover shadow-[inset_0_0_0_1px_var(--accent-line)] hover:bg-(--cover-wash)",
           )}
@@ -424,40 +435,30 @@ export function ShareBody({
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}
       </span>
-      <StatTiles
+      <ShareStats
         id={token}
         imports={imports}
         followers={followers}
         hearts={hearts}
       />
-      <KindSwitch value={kind ?? "recommendations"} onChange={onKind} />
+      <KindSwitch
+        value={kind ?? "recommendations"}
+        onChange={onKind}
+        notes={notes}
+      />
       {kind === "series" ? (
-        <OrderChoice value={order ?? "custom"} onChange={onOrder} />
+        <OrderChoice
+          value={order ?? "custom"}
+          onChange={onOrder}
+          notes={notes}
+        />
       ) : (
-        <div className="mt-3 rounded-[12px] bg-hover px-3 py-2.5">
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p
-                id={rankedId}
-                className="text-[13px] font-semibold text-primary"
-              >
-                Ranked list
-              </p>
-              <Stack
-                className="mt-0.5 text-[12px] leading-snug text-muted"
-                active={ranked ? 0 : 1}
-              >
-                {[
-                  <p key="r">
-                    {`A ranking, like a top 10: people who add it get the numbers, and keep your order while linked.${followers > 0 ? " If you reorder it, they are asked to use your new order." : ""}`}
-                  </p>,
-                  <p key="l">
-                    Loose picks: people who add it get no numbers and can
-                    reorder freely.
-                  </p>,
-                ]}
-              </Stack>
-            </div>
+        <div className="mt-3">
+          <div className="flex min-h-9 items-center gap-1.5">
+            <p id={rankedId} className="text-[13px] font-bold text-primary">
+              Ranked list
+            </p>
+            <InfoButton id="ranked" title="Ranked list" notes={notes} />
             <Switch
               checked={ranked}
               onCheckedChange={(on) => {
@@ -465,8 +466,14 @@ export function ShareBody({
                 else onRanked(on);
               }}
               aria-labelledby={rankedId}
+              className="ml-auto"
             />
           </div>
+          <Note id="ranked" notes={notes} className="mt-1.5">
+            {ranked
+              ? `A ranking, like a top 10: people who add it get the numbers, and keep your order while linked.${followers > 0 ? " If you reorder it, they are asked to use your new order." : ""}`
+              : "Loose picks: people who add it get no numbers and can reorder freely."}
+          </Note>
           {unranking && (
             <div
               role="alert"
@@ -498,112 +505,88 @@ export function ShareBody({
           )}
         </div>
       )}
-      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
-        <div className="min-w-0 flex-1">
-          <p id={ownId} className="text-[13px] font-semibold text-primary">
-            Include my own titles
-          </p>
-          <p className="mt-0.5 text-[12px] leading-snug text-muted">
-            {ownCount > 0
-              ? `${ownCount} ${ownCount === 1 ? "title was" : "titles were"} typed in by you. `
-              : "None of the titles was typed in with Add your own yet. Collections stay private. "}
-            Only the name, type, year and number of episodes or chapters go out.
-            Progress and notes stay private. Copies get them as titles of their
-            own, with your type made for them if you made one.
-          </p>
-        </div>
-        <Switch
-          checked={withOwn}
-          onCheckedChange={onWithOwn}
-          aria-labelledby={ownId}
-        />
-      </div>
-      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
-        <div className="min-w-0 flex-1">
-          <p id={findableId} className="text-[13px] font-semibold text-primary">
-            Show in Add → Group
-          </p>
-          <Stack
-            className="mt-0.5 text-[12px] leading-snug text-muted"
-            active={
-              held === "words" ? 0 : held === "reported" ? 1 : findable ? 2 : 3
-            }
-          >
-            {[
-              <p key="w">
-                A name here isn’t allowed in public listings. Rename it to list
-                this group.
-              </p>,
-              <p key="r">
-                This group was reported, so it isn’t listed while it’s reviewed.
-              </p>,
-              <p key="f">
-                Others can find it by name and on their dashboard. Turn this off
-                to share it privately, by link only.
-              </p>,
-              <p key="n">
-                Only people you send the link to can find it. Turn this on to
-                share this group publicly.
-              </p>,
-            ]}
-          </Stack>
-        </div>
-        <Switch
-          checked={findable}
-          onCheckedChange={onFindable}
-          disabled={Boolean(held)}
-          aria-labelledby={findableId}
-        />
-      </div>
-      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
-        <div className="min-w-0 flex-1">
-          <p id={entriesId} className="text-[13px] font-semibold text-primary">
-            Include entries I add
-          </p>
-          <p className="mt-0.5 text-[12px] leading-snug text-muted">
-            Chapters, episodes and films you added. Followers get them from
-            their refresh button.
-          </p>
-        </div>
-        <Switch
-          checked={withEntries}
-          onCheckedChange={onWithEntries}
-          aria-labelledby={entriesId}
-        />
-      </div>
-      <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-hover px-3 py-2.5">
-        <div className="min-w-0 flex-1">
-          <p id={sourcesId} className="text-[13px] font-semibold text-primary">
-            Include where-to-watch and read links
-          </p>
-          <p className="mt-0.5 text-[12px] leading-snug text-muted">
-            {linked > 0
-              ? `${linked} of ${sharable} ${sharable === 1 ? "title has" : "titles have"} a link. `
-              : "None of the titles has a link yet. "}
-            Only the link in each title&apos;s &ldquo;Where you watch or
-            read&rdquo; tab. Notes stay private. Copies get it in the same tab.
-          </p>
-        </div>
-        <Switch
-          checked={withSources}
-          onCheckedChange={onWithSources}
-          aria-labelledby={sourcesId}
-        />
-      </div>
+      <ShareIncluded
+        notes={notes}
+        options={[
+          {
+            id: "own",
+            title: "Include my own titles",
+            checked: withOwn,
+            onChange: onWithOwn,
+            summary: "own titles",
+            chip: String(ownCount),
+            quiet: ownCount === 0,
+            note: (
+              <>
+                {ownCount > 0
+                  ? `${ownCount} ${ownCount === 1 ? "title was" : "titles were"} typed in by you. `
+                  : "None of the titles was typed in with Add your own yet. Collections stay private. "}
+                Only the name, type, year and number of episodes or chapters go
+                out. Progress and notes stay private. Copies get them as titles
+                of their own, with your type made for them if you made one.
+              </>
+            ),
+          },
+          {
+            id: "findable",
+            title: "Show in Add → Group",
+            checked: findable,
+            onChange: onFindable,
+            disabled: Boolean(held),
+            summary: "Listed in Add",
+            chip: findable ? "Listed" : "Link only",
+            quiet: !findable,
+            note:
+              held === "words"
+                ? "A name here isn’t allowed in public listings. Rename it to list this group."
+                : held === "reported"
+                  ? "This group was reported, so it isn’t listed while it’s reviewed."
+                  : findable
+                    ? "Others can find it by name and on their dashboard. Turn this off to share it privately, by link only."
+                    : "Only people you send the link to can find it. Turn this on to share this group publicly.",
+          },
+          {
+            id: "entries",
+            title: "Include entries I add",
+            checked: withEntries,
+            onChange: onWithEntries,
+            summary: "entries",
+            chip: String(entryCount),
+            quiet: entryCount === 0,
+            note: "Chapters, episodes and films you added. Followers get them from their refresh button.",
+          },
+          {
+            id: "links",
+            title: "Include where-to-watch and read links",
+            checked: withSources,
+            onChange: onWithSources,
+            summary: "links",
+            chip: `${linked} of ${sharable}`,
+            quiet: linked === 0,
+            note: (
+              <>
+                {linked > 0
+                  ? `${linked} of ${sharable} ${sharable === 1 ? "title has" : "titles have"} a link. `
+                  : "None of the titles has a link yet. "}
+                Only the link in each title&apos;s &ldquo;Where you watch or
+                read&rdquo; tab. Notes stay private. Copies get it in the same
+                tab.
+              </>
+            ),
+          },
+        ]}
+      />
       {pending?.dirty && <SaveBar pending={pending} sheet={sheet} />}
       <UnlistedNote other={listed} />
-      <Privacy />
-      <div className={cn("mt-3", !sheet && "border-t border-border pt-2.5")}>
+      <Privacy notes={notes} />
+      <div className="mt-3 border-t border-border pt-2">
         <button
           type="button"
           onClick={onStop}
           className={cn(
             ring,
-            "flex items-center gap-2 font-semibold text-danger [&_svg]:size-4",
+            "flex h-10 items-center gap-2 rounded-[12px] px-2.5 text-[13.5px] font-semibold text-danger [&_svg]:size-4",
             "hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]",
-            sheet
-              ? "h-[46px] w-full justify-center rounded-[12px] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[14px]"
-              : "h-9 rounded-[10px] px-2.5 text-[13.5px]",
           )}
         >
           <UnlinkIcon />
@@ -714,21 +697,28 @@ const KIND_HINTS: Record<GroupKind, string> = {
 function KindSwitch({
   value,
   onChange,
+  notes,
 }: {
   value: GroupKind;
   onChange: (kind: GroupKind) => void;
+  notes: Notes;
 }) {
   const label = useId();
   return (
-    <SettingCard icon={<LayersIcon />} title="This group is" titleId={label}>
+    <SettingRow
+      id="kind"
+      title="This group is"
+      titleId={label}
+      notes={notes}
+      note={KIND_HINTS[value]}
+    >
       <Segmented
         items={KIND_SEGMENTS}
         value={value}
         onChange={onChange}
         labelledBy={label}
       />
-      <Hint>{KIND_HINTS[value]}</Hint>
-    </SettingCard>
+    </SettingRow>
   );
 }
 
@@ -764,112 +754,27 @@ const ORDER_HINTS: Record<SeriesOrder, string> = {
 function OrderChoice({
   value,
   onChange,
+  notes,
 }: {
   value: SeriesOrder;
   onChange: (order: SeriesOrder) => void;
+  notes: Notes;
 }) {
   const label = useId();
   return (
-    <SettingCard icon={<ListIcon />} title="How is it ordered?" titleId={label}>
+    <SettingRow
+      id="order"
+      title="How is it ordered?"
+      titleId={label}
+      notes={notes}
+      note={ORDER_HINTS[value]}
+    >
       <Segmented
         items={ORDER_SEGMENTS}
         value={value}
         onChange={onChange}
         labelledBy={label}
       />
-      <Hint>{ORDER_HINTS[value]}</Hint>
-    </SettingCard>
-  );
-}
-
-/** Three stat tiles under the link row: imported, still following, likes. */
-function StatTiles({
-  id,
-  imports,
-  followers,
-  hearts,
-}: {
-  id: string;
-  imports: number;
-  followers: number;
-  hearts: number;
-}) {
-  const tiles = [
-    {
-      label: "Imported",
-      n: imports,
-      tip: "People who added a copy to their library",
-      icon: <DownloadIcon />,
-      chip: "bg-(--soft2) text-(--accent-strong)",
-    },
-    {
-      label: "Still following",
-      n: followers,
-      tip: "Copies that still get your updates",
-      icon: <RefreshIcon />,
-      chip: "bg-(--follow-bg) text-(--follow-text)",
-    },
-    {
-      label: "Likes",
-      n: hearts,
-      tip: "People who liked this group",
-      icon: <HeartIcon />,
-      chip: "bg-(--heart-bg) text-(--heart-text)",
-    },
-  ];
-  const none = imports === 0 && followers === 0 && hearts === 0;
-  return (
-    <>
-      <ul
-        role="list"
-        // Equal thirds, but a column grows once its number needs the room.
-        className="mt-3.5 grid grid-cols-[repeat(3,minmax(auto,1fr))] gap-2"
-      >
-        {tiles.map((t) => (
-          <Tip
-            key={t.label}
-            tap
-            label={`${t.n.toLocaleString()} ${t.label.toLowerCase()}`}
-            detail={t.tip}
-          >
-            <li
-              role="listitem"
-              tabIndex={0}
-              aria-label={`${t.n.toLocaleString()} ${t.label}. ${t.tip}`}
-              className="cursor-default rounded-[14px] bg-tint px-2.5 pt-2.5 pb-[9px] shadow-[inset_0_0_0_1px_var(--border)] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-lg [&_svg]:size-3.5",
-                    t.n === 0 ? "bg-hover text-muted" : t.chip,
-                  )}
-                >
-                  {t.icon}
-                </span>
-                <span
-                  className={cn(
-                    "text-[22px] leading-none font-bold tracking-[-0.02em] whitespace-nowrap tabular-nums",
-                    t.n === 0 ? "text-muted" : "text-primary",
-                  )}
-                >
-                  <CountUp value={t.n} id={`${id}:${t.label}`} />
-                </span>
-              </div>
-              <p className="mt-[5px] text-[12px] leading-[1.25] font-medium text-secondary">
-                {t.label}
-              </p>
-            </li>
-          </Tip>
-        ))}
-      </ul>
-      {none && (
-        <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-snug text-muted [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0">
-          <InfoIcon />
-          Nobody has imported this group yet. Share the link to get started.
-        </p>
-      )}
-    </>
+    </SettingRow>
   );
 }

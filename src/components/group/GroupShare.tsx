@@ -2,7 +2,7 @@
 
 import { shake } from "@/lib/shake";
 import { Popover } from "@base-ui/react/popover";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import type { GroupKind, SeriesOrder } from "@/lib/libraryOps";
 import { ShareBody, type PendingChanges } from "@/components/group/ShareBody";
@@ -18,54 +18,11 @@ import { sameTitles } from "@/lib/sameTitles";
 import { shareableLink } from "@/lib/sharedSource";
 import { comparisonId, isShareableOwn } from "@/lib/ownTitles";
 
-/**
- * Widens the popup, a step at a time, until its content fits without a
- * scrollbar or it runs out of room. A wider popup that is no shorter only
- * wastes the space, so it goes back.
- */
-function widen(box: HTMLElement, popup: HTMLElement, room: number) {
-  let width = popup.offsetWidth;
-  while (box.scrollHeight > box.clientHeight + 1 && width < room) {
-    const before = box.scrollHeight;
-    const next = Math.min(width + 40, room);
-    popup.style.width = `${next}px`;
-    if (box.scrollHeight >= before) {
-      popup.style.width = `${width}px`;
-      return;
-    }
-    width = next;
-  }
-}
-
-/** Fits the open popover to its content, using the room beside the button. */
-function useFitWidth(
-  box: HTMLDivElement | null,
-  button: RefObject<HTMLElement | null>,
-) {
-  useEffect(() => {
-    const popup = box?.parentElement;
-    const content = box?.firstElementChild;
-    if (!box || !popup || !content) return;
-    const fit = () => {
-      const left = button.current?.getBoundingClientRect().left ?? 0;
-      widen(box, popup, Math.min(left - 26, 760));
-    };
-    fit();
-    const watch = new ResizeObserver(fit);
-    watch.observe(content);
-    window.addEventListener("resize", fit);
-    return () => {
-      watch.disconnect();
-      window.removeEventListener("resize", fit);
-    };
-  }, [box, button]);
-}
-
 function Tile() {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--cover-wash) text-accent-hover [&_svg]:size-[17px]"
+      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-(--soft) text-accent-hover shadow-[inset_0_0_0_1px_var(--bord)] [&_svg]:size-4"
     >
       <ShareIcon />
     </span>
@@ -239,7 +196,6 @@ export function GroupShare({
     if (next) void reload();
   };
   const button = useRef<HTMLButtonElement>(null);
-  const [box, setBox] = useState<HTMLDivElement | null>(null);
   const first = useRef<HTMLElement>(null);
 
   const label = token ? "Share group, currently shared" : "Share group";
@@ -283,6 +239,16 @@ export function GroupShare({
         library.filter((item) => inGroup(item, groupId) && isShareableOwn(item))
           .length
       }
+      entryCount={library
+        .filter(
+          (item) =>
+            inGroup(item, groupId) && !item.custom && item.type !== "movie",
+        )
+        .reduce(
+          (sum, item) =>
+            sum + item.entries.filter((entry) => !entry.fromSource).length,
+          0,
+        )}
       linked={
         library.filter(
           (item) =>
@@ -322,7 +288,6 @@ export function GroupShare({
     />
   );
 
-  useFitWidth(box, button);
   return (
     <span data-tour="group-share" className="group/share relative inline-flex">
       {narrow ? (
@@ -362,8 +327,8 @@ export function GroupShare({
                   shakeSheet?.();
                 }
               }}
-              // With a link there is nothing to act on first: the panel itself.
-              initialFocus={token ? undefined : first}
+              // Copy, once there is a link.
+              initialFocus={first}
               finalFocus={button}
             >
               <div className="pb-[env(safe-area-inset-bottom)]">{body}</div>
@@ -392,15 +357,12 @@ export function GroupShare({
             >
               <Popover.Popup
                 ref={popup}
-                initialFocus={token ? false : first}
-                className="w-[400px] max-w-[calc(100vw-2rem)] rounded-[18px] bg-raised p-3.5 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none min-[1025px]:w-[500px]"
+                initialFocus={first}
+                className="w-[400px] max-w-[calc(100vw-24px)] rounded-[20px] bg-raised p-4 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
               >
                 <Popover.Arrow className="size-2.5 rotate-45 bg-raised data-[side=bottom]:-top-[5px] data-[side=left]:-right-[5px] data-[side=right]:-left-[5px] data-[side=top]:-bottom-[5px]" />
                 {/* Scrolls on a short screen, so Stop sharing is always reachable. */}
-                <div
-                  ref={setBox}
-                  className="-mx-1 max-h-[calc(var(--available-height)-28px)] [scrollbar-width:thin] overflow-y-auto px-1"
-                >
+                <div className="-mx-1 max-h-[calc(var(--available-height)-28px)] [scrollbar-width:thin] overflow-y-auto px-1">
                   <div>
                     <div className="flex items-center gap-2.5">
                       <Tile />
@@ -414,7 +376,7 @@ export function GroupShare({
                           leaving.current = true;
                           discard();
                         }}
-                        className="flex size-7 items-center justify-center rounded-[9px] text-muted outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[15px]"
+                        className="flex size-8 items-center justify-center rounded-[10px] bg-hover text-secondary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-[15px]"
                       >
                         <CloseIcon />
                       </Popover.Close>
