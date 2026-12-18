@@ -8,6 +8,7 @@ import {
   dateOnly,
   FOCUS,
   GroupStatusPill,
+  LinkMark,
   NextTag,
   ProgressBar,
   titleFacts,
@@ -160,6 +161,7 @@ export function GroupTitleCard({
             {item.year !== undefined && (
               <span className="text-[12px] text-muted">{item.year}</span>
             )}
+            <LinkMark item={item} />
           </span>
           {facts.showProgress && (
             <Progress facts={facts} neutral={!!selection} />

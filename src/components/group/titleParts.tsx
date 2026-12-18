@@ -2,6 +2,7 @@ import {
   BookmarkIcon,
   ClockIcon,
   DoneIcon,
+  LinkIcon,
   SkipIcon,
 } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
@@ -190,6 +191,22 @@ export function TypeChip({
       )}
     >
       {children}
+    </span>
+  );
+}
+
+/** A title with a link saved beside its notes says so, by its type. */
+export function LinkMark({ item }: { item: MediaItem }) {
+  if (!item.link?.url) return null;
+  return (
+    <span
+      title="Has a link"
+      className="inline-flex size-[22px] shrink-0 items-center justify-center rounded-[7px] bg-accent-soft text-accent-hover [&_svg]:size-3.5"
+    >
+      <span aria-hidden="true" className="flex">
+        <LinkIcon />
+      </span>
+      <span className="sr-only">Has a link</span>
     </span>
   );
 }

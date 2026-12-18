@@ -8,6 +8,7 @@ import {
   dateOnly,
   FOCUS,
   GroupStatusPill,
+  LinkMark,
   NextTag,
   ProgressBar,
   titleFacts,
@@ -162,6 +163,7 @@ export function GroupTitleRow({
           {item.year !== undefined && (
             <span className="text-[12px] text-muted">{item.year}</span>
           )}
+          <LinkMark item={item} />
           {/* A film not started has its date beside the type; a watched one's
               goes under it. Date only, no time. */}
           {facts.date !== undefined && line && status === "new" && (
