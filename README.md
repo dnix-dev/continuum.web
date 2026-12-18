@@ -31,6 +31,10 @@ Continuum is **not a streaming or reading site**. It only tracks progress. It is
 - **Shows where to continue**, and for a part-watched film, the minute you stopped
 - **Finds titles** through TMDB, TVmaze and MangaUpdates, with covers, ratings and running times; anything else can be added by hand
 - **Organises** a library with search, groups, tags and notes
+- **Shares groups** by link: others can copy one, pick up titles added later, search shared lists and heart them
+- **Looks back** month by month at what you watched and read
+- **Backs up** your library to a file you can restore, or daily to your Google Drive once you connect it
+- **Installs** to the home screen like an app
 - **Adapts** to light and dark, five accent colours, phones and desktops
 
 ## How it's built
@@ -49,6 +53,7 @@ Some parts worth a look:
 - **One way to change a library.** The browser applies a change at once, then sends it as a small operation that the server validates and checks ownership of. See [`validate.ts`](src/server/library/validate.ts) and [`apply.ts`](src/server/library/apply.ts).
 - **Being polite to outside services.** Searches wait for a pause in typing, answers are remembered, MangaUpdates requests are spaced and a long queue turns searches away, and each user and address is limited. See [`src/server/search/`](src/server/search/).
 - **A demo that can't be spoiled.** Every visitor gets a temporary account, removed after a day. See [`demo.ts`](src/server/demo.ts).
+- **Admin and moderation:** reports, shared groups, users and blocked emails are handled on a private admin page.
 - **The basics of running it:** account deletion, security headers, error pages and a daily cleanup job.
 
 ## Known limits
