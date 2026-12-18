@@ -113,35 +113,22 @@ const PILL: Record<EntryStatus, { icon: React.ReactNode; style: string }> = {
   skipped: { icon: <SkipIcon />, style: "bg-hover text-muted" },
 };
 
-/** Where a title stands, in words and an icon. The same in the list and the grid. */
+/** Where a title stands, in words and an icon. */
 export function GroupStatusPill({
   status,
-  onPoster = false,
   neutral = false,
 }: {
   status: EntryStatus;
   /** Grey in place of the accent, while titles are picked to be deleted. */
   neutral?: boolean;
-  /** On a grid poster: a solid white pill with a soft shadow. */
-  onPoster?: boolean;
 }) {
   const { icon, style } = PILL[status];
   const grey = neutral && status !== "new" && status !== "skipped";
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5",
-        onPoster ? "h-7" : "h-[30px]",
-        onPoster && (status !== "done" || grey)
-          ? cn(
-              "bg-(--pill-bg-solid) shadow-(--shadow-deck-pill) ring-0",
-              status === "progress" && !neutral
-                ? "text-(--pill-ink)"
-                : "text-(--pill-ink-muted)",
-            )
-          : grey
-            ? "bg-hover text-secondary"
-            : style,
+        "inline-flex h-[30px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5",
+        grey ? "bg-hover text-secondary" : style,
       )}
     >
       <span aria-hidden="true">{icon}</span>

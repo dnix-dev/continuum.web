@@ -32,6 +32,43 @@ const SIZES = {
 };
 
 /**
+ * A press shows "Marked" for a second, then marks; leaving the page in that
+ * second still marks.
+ */
+export function useMarkDelay(onMark: () => void) {
+  const [marked, setMarked] = useState(false);
+  // The mark that is waiting, so leaving the page can't lose it.
+  const waiting = useRef<{ run: () => void; timer: number } | null>(null);
+
+  useEffect(
+    () => () => {
+      const pending = waiting.current;
+      if (!pending) return;
+      waiting.current = null;
+      window.clearTimeout(pending.timer);
+      pending.run();
+    },
+    [],
+  );
+
+  const press = () => {
+    if (waiting.current) return;
+    const run = onMark;
+    setMarked(true);
+    waiting.current = {
+      run,
+      timer: window.setTimeout(() => {
+        waiting.current = null;
+        setMarked(false);
+        run();
+      }, SHOWN_MS),
+    };
+  };
+
+  return { marked, press };
+}
+
+/**
  * "Mark watched" or "Mark read": the double check, the words, and a chip for
  * the kind at the right end. Solid when it is the next thing to do, tinted
  * otherwise. A press says "Marked" for a second, then marks.
@@ -54,37 +91,9 @@ export function MarkButton({
   /** For the width of the space it sits in. */
   className?: string;
 }) {
-  const [marked, setMarked] = useState(false);
-  // The mark that is waiting, so leaving the page can't lose it.
-  const waiting = useRef<{ run: () => void; timer: number } | null>(null);
-
-  useEffect(
-    () => () => {
-      const pending = waiting.current;
-      if (!pending) return;
-      waiting.current = null;
-      window.clearTimeout(pending.timer);
-      pending.run();
-    },
-    [],
-  );
-
+  const { marked, press } = useMarkDelay(onMark);
   const { done } = progressWords(type);
   const kind = KINDS[typeInfo(type).action];
-
-  const press = () => {
-    if (waiting.current) return;
-    const run = onMark;
-    setMarked(true);
-    waiting.current = {
-      run,
-      timer: window.setTimeout(() => {
-        waiting.current = null;
-        setMarked(false);
-        run();
-      }, SHOWN_MS),
-    };
-  };
 
   return (
     // Its own width decides how tightly the button is set.
