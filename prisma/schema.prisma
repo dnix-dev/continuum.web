@@ -496,3 +496,10 @@ enum GroupKind {
   series
   recommendations
 }
+
+/// How many demos were started on each day (UTC). Demo accounts are removed
+/// after a while, so this is what remains. Nothing about the visitor.
+model DemoCount {
+  day   DateTime @id @db.Date
+  count Int      @default(0)
+}

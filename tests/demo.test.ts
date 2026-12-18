@@ -14,6 +14,22 @@ test("only the server's own addresses count as demos", () => {
 });
 
 describe("demo accounts", { skip: !local && "no local database" }, () => {
+  test("are counted by the day", async () => {
+    const { db } = await import("@/server/db");
+    const { countDemo } = await import("@/server/demo");
+    // A day long before the app, so real counts are left alone.
+    const day = new Date("2000-01-01T00:00:00Z");
+    try {
+      await db.demoCount.deleteMany({ where: { day } });
+      await countDemo(day.getTime() + 1000);
+      await countDemo(day.getTime() + 80_000_000);
+      const row = await db.demoCount.findUnique({ where: { day } });
+      assert.equal(row?.count, 2);
+    } finally {
+      await db.demoCount.deleteMany({ where: { day } });
+    }
+  });
+
   test("can't be signed up for, expire, and the daily job is guarded", async () => {
     const { auth } = await import("@/server/auth");
     const { db } = await import("@/server/db");
