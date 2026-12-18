@@ -12,6 +12,9 @@ const SECONDARY = cn(
   "bg-surface px-3.5 text-primary shadow-[inset_0_0_0_1px_var(--border)] hover:bg-hover",
 );
 const GHOST = cn(BASE, "px-3 text-secondary hover:bg-hover");
+/** As tall as the list and grid switch beside it, at every width. */
+const HEADER =
+  "h-12 rounded-md max-[1024px]:h-8 max-[1024px]:text-[13px] max-[1024px]:[&_svg]:size-3.5";
 
 /** The quiet button that starts picking; only its icon on a phone. */
 export function UnpinStart({
@@ -28,7 +31,7 @@ export function UnpinStart({
       aria-label="Select titles to unpin"
       title="Select titles to unpin"
       onClick={onClick}
-      className={cn(SECONDARY, "max-sm:size-10 max-sm:px-0")}
+      className={cn(SECONDARY, HEADER, "max-sm:w-8 max-sm:px-0")}
     >
       <UnpinIcon />
       <span className="max-sm:hidden">Unpin…</span>
@@ -109,15 +112,19 @@ export function PickControls({
         {status("Select titles to unpin", "max-md:sr-only")}
         <button
           type="button"
-          className={GHOST}
+          className={cn(GHOST, HEADER)}
           onClick={all ? onClear : onSelectAll}
         >
           {all ? "Clear" : "Select all"}
         </button>
-        <button type="button" className={SECONDARY} onClick={onCancel}>
+        <button
+          type="button"
+          className={cn(SECONDARY, HEADER)}
+          onClick={onCancel}
+        >
           Cancel
         </button>
-        <UnpinButton count={count} onUnpin={onUnpin} />
+        <UnpinButton count={count} onUnpin={onUnpin} className={HEADER} />
       </div>
       {/* On the body, so it is fixed to the screen wherever the page scrolls. */}
       {createPortal(
