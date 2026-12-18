@@ -213,7 +213,7 @@ export function GroupShare({
       {token && (
         <span
           aria-hidden="true"
-          className="absolute top-[5px] right-[5px] size-2 rounded-full bg-accent ring-2 ring-bg min-[720px]:top-[7px] min-[720px]:right-[7px]"
+          className="absolute top-[5px] right-[5px] size-2 rounded-full bg-(--success) ring-2 ring-bg min-[720px]:top-[7px] min-[720px]:right-[7px]"
         />
       )}
     </>
