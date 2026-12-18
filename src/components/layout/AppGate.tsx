@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthProvider";
 import { LibraryProvider } from "@/context/LibraryProvider";
 import { ViewProvider } from "@/context/ViewProvider";
 import type { LibraryData } from "@/lib/libraryOps";
+import { wantsToRate } from "@/lib/rateIntent";
 import { AppShell } from "./AppShell";
 import { AppSkeleton } from "./AppSkeleton";
 
@@ -48,6 +49,11 @@ export function AppGate({
       } catch {}
     }
   }, [user, stale, matched, router]);
+
+  // Signed in by way of Rate: open Settings, where the rating card is.
+  useEffect(() => {
+    if (matched && wantsToRate()) window.location.hash = "/settings";
+  }, [matched]);
 
   if (stale) {
     return (

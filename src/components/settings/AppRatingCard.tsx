@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadAppRating } from "@/app/app/ratingActions";
 import { useAuth } from "@/context/AuthProvider";
 import { isDemoEmail } from "@/lib/demo";
+import { forgetRate, wantsToRate } from "@/lib/rateIntent";
 import { RatingForm } from "./RatingForm";
 import { RatingSummary } from "./RatingSummary";
 import { RatingThanks } from "./RatingThanks";
@@ -24,6 +25,7 @@ export function AppRatingCard() {
   const [focusStars, setFocusStars] = useState(false);
   const focusEdit = useRef(false);
   const edit = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let current = true;
@@ -43,6 +45,13 @@ export function AppRatingCard() {
     edit.current?.focus();
   }, [mode]);
 
+  // Came here by way of Rate: bring the card into view, once.
+  useEffect(() => {
+    if (!mode || !wantsToRate()) return;
+    forgetRate();
+    card.current?.scrollIntoView({ block: "center" });
+  }, [mode]);
+
   // Nothing until it is known, so the form never shows to someone who rated.
   if (!mode) return null;
 
@@ -51,8 +60,9 @@ export function AppRatingCard() {
     setMode("form");
   };
 
+  let content;
   if (mode === "thanks" && saved) {
-    return (
+    content = (
       <RatingThanks
         stars={saved.stars}
         onEdit={openForm}
@@ -62,30 +72,31 @@ export function AppRatingCard() {
         }}
       />
     );
-  }
-  if (mode === "summary" && saved) {
-    return (
+  } else if (mode === "summary" && saved) {
+    content = (
       <RatingSummary stars={saved.stars} editRef={edit} onEdit={openForm} />
     );
+  } else {
+    content = (
+      <RatingForm
+        // A fresh form for each time it opens, from what is saved.
+        key={saved ? `${saved.stars}:${saved.message}` : "new"}
+        initial={saved}
+        demo={isDemoEmail(user?.email ?? "")}
+        focusStars={focusStars}
+        onSaved={(rating) => {
+          setSaved(rating);
+          setFocusStars(false);
+          setMode("thanks");
+        }}
+        onRemoved={() => {
+          setSaved(null);
+          setFocusStars(false);
+          setMode("form");
+        }}
+        onCancel={() => setMode("summary")}
+      />
+    );
   }
-  return (
-    <RatingForm
-      // A fresh form for each time it opens, from what is saved.
-      key={saved ? `${saved.stars}:${saved.message}` : "new"}
-      initial={saved}
-      demo={isDemoEmail(user?.email ?? "")}
-      focusStars={focusStars}
-      onSaved={(rating) => {
-        setSaved(rating);
-        setFocusStars(false);
-        setMode("thanks");
-      }}
-      onRemoved={() => {
-        setSaved(null);
-        setFocusStars(false);
-        setMode("form");
-      }}
-      onCancel={() => setMode("summary")}
-    />
-  );
+  return <div ref={card}>{content}</div>;
 }

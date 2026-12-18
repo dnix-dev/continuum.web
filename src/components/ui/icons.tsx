@@ -353,6 +353,12 @@ export const DownloadIcon = () => (
     <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" />
   </Icon>
 );
+export const CoffeeIcon = () => (
+  <Icon>
+    <path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2" />
+  </Icon>
+);
+
 export const HeartIcon = () => (
   <svg
     width="16"

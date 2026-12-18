@@ -1,16 +1,14 @@
-import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { DonateButton, DONATE_URL } from "@/components/ui/DonateButton";
-import { StarIcon } from "@/components/ui/icons";
 import { FooterCredits } from "./FooterCredits";
 import { FooterLinks } from "./FooterLinks";
+import { SupportMenu } from "./SupportMenu";
 
 const HEADING =
   "text-[11.5px] font-bold tracking-[0.09em] text-muted uppercase";
 
-/** Rate and Support are a pair: equal on a phone, side by side from 640px. */
+/** Full width on a phone, as wide as its words from 640px. */
 const ACTION =
-  "h-12 flex-1 rounded-[12px] px-4 text-[15px] font-semibold sm:h-10 sm:flex-none sm:text-[14px] [&_svg]:size-4";
+  "h-12 rounded-[12px] px-4 text-[15px] font-semibold sm:h-10 sm:text-[14px] [&_svg]:size-4";
 
 /** The page's foot: what Continuum is, where to go, who to credit, and a way to help. */
 export function LandingFooter() {
@@ -47,23 +45,7 @@ export function LandingFooter() {
           <p className="text-[14.5px] font-semibold text-primary sm:text-[14px] sm:font-normal sm:text-secondary">
             Free to use. Enjoying it?
           </p>
-          <div className="flex gap-2.5 sm:gap-3.5">
-            {/* Settings, where the rating card is. Someone not signed in is
-                sent to sign in first. */}
-            <Link
-              href="/app#/settings"
-              aria-label="Rate Continuum"
-              className={`${ACTION} inline-flex items-center justify-center gap-2 bg-(--soft) whitespace-nowrap text-(--accent-strong) shadow-[inset_0_0_0_1px_var(--bord)] outline-none hover:bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface))] focus-visible:shadow-[0_0_0_3px_var(--ring)]`}
-            >
-              <span aria-hidden="true" className="flex">
-                <StarIcon />
-              </span>
-              <span>
-                Rate<span className="max-sm:hidden"> Continuum</span>
-              </span>
-            </Link>
-            {DONATE_URL && <DonateButton className={ACTION} short />}
-          </div>
+          <SupportMenu className={ACTION} />
         </div>
       </div>
     </footer>
