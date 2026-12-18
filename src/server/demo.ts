@@ -5,6 +5,7 @@ import { DEMO_DOMAIN, DEMO_HOURS } from "@/lib/demo";
 import { TOURS } from "@/lib/tours";
 import { auth } from "./auth";
 import { db } from "./db";
+import { utcDay } from "./utcDay";
 import { applyOp } from "./library/apply";
 import { catalogForResult } from "./search/catalog";
 import { parseResultId } from "./search";
@@ -107,6 +108,20 @@ export async function fillDemo(userId: string, now = Date.now()) {
   });
 }
 
+/** Adds one to the day's total. A demo that works isn't lost over this. */
+export async function countDemo(now = Date.now()) {
+  const day = utcDay(now);
+  try {
+    await db.demoCount.upsert({
+      where: { day },
+      create: { day, count: 1 },
+      update: { count: { increment: 1 } },
+    });
+  } catch (error) {
+    console.error("Demo count failed:", (error as Error).message);
+  }
+}
+
 /** Makes the account, signs the visitor in to it and fills it. */
 export async function createDemo(requestHeaders: Headers) {
   await removeExpiredDemos();
@@ -135,5 +150,6 @@ export async function createDemo(requestHeaders: Headers) {
     where: { id: user.id },
     data: { toursDone: TOURS.map((tour) => tour.id) },
   });
+  await countDemo();
   return user.id;
 }

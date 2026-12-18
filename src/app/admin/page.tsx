@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { AdminDemos } from "@/components/admin/AdminDemos";
 import { AdminRatings } from "@/components/admin/AdminRatings";
 import { AdminTours } from "@/components/admin/AdminTours";
 import { AdminGroups } from "@/components/admin/AdminGroups";
@@ -16,6 +17,7 @@ import { ArrowLeftIcon, ShieldCheckIcon } from "@/components/ui/icons";
 import { UserCard } from "@/components/admin/UserCard";
 import { SHARED_LAYOUT_COOKIE } from "@/lib/layoutCookie";
 import { adminId } from "@/server/admin/access";
+import { demoSummary } from "@/server/admin/demos";
 import { adminGroups, type ReportSort } from "@/server/admin/groups";
 import { adminRatings, ratingSummary } from "@/server/admin/ratings";
 import { adminUsers, blockedEmails } from "@/server/admin/users";
@@ -72,7 +74,9 @@ export default async function AdminPage({
         </div>
       </div>
       <AdminTabs current={current} reports={reported} />
-      {current === "tours" ? (
+      {current === "demos" ? (
+        <Demos />
+      ) : current === "tours" ? (
         <Tours />
       ) : current === "ratings" ? (
         <Ratings page={Number(page)} />
@@ -102,6 +106,10 @@ export default async function AdminPage({
       )}
     </main>
   );
+}
+
+async function Demos() {
+  return <AdminDemos summary={await demoSummary()} />;
 }
 
 async function Tours() {
