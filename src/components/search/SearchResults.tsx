@@ -274,7 +274,9 @@ export function SearchResults({
             action={<Button onClick={onRetry}>Try again</Button>}
           />
         </div>
-        {!collectionId && <TitleInGroups term={term} exact={exact} />}
+        {!collectionId && (
+          <TitleInGroups term={term} exact={exact} toggle />
+        )}
       </>
     );
   }
@@ -325,7 +327,9 @@ export function SearchResults({
           />
         </div>
         {/* Not in the sources, but a shared group may hold one like it. */}
-        {!collectionId && <TitleInGroups term={term} exact={exact} />}
+        {!collectionId && (
+          <TitleInGroups term={term} exact={exact} toggle />
+        )}
       </>
     );
   }
@@ -347,7 +351,6 @@ export function SearchResults({
 
   return (
     <div className="flex flex-col gap-5">
-      {nothingClose && <TitleInGroups term={term} exact={exact} />}
       {state.readingMissing && (
         <div
           role="status"
@@ -500,6 +503,7 @@ export function SearchResults({
           </li>
         ))}
       </ul>
+      {nothingClose && <TitleInGroups term={term} exact={exact} />}
       {doubling && (
         <ConfirmDialog
           title="Already in a collection"
