@@ -8,8 +8,6 @@ Remembers where you left off: the last episode of a series, the last chapter of 
 
 **Live: [continuum.ndcls.dev](https://continuum.ndcls.dev)**. Press **Try the demo** for a filled library, with no sign-up.
 
-> **Work in progress:** the app works, but the design is still changing.
-
 > **Vibe coded:** this project was built mostly by prompting an AI coding assistant.
 
 Continuum is **not a streaming or reading site**. It only tracks progress. It is a non-commercial portfolio project.
@@ -42,7 +40,7 @@ Continuum is **not a streaming or reading site**. It only tracks progress. It is
 | Framework | Next.js (App Router), React, TypeScript |
 | Styling | Tailwind CSS v4 with CSS variable tokens, Base UI for dialogs and menus |
 | Data | PostgreSQL through Prisma |
-| Sign-in | Better Auth: email and password, optionally Google |
+| Sign-in | Better Auth: email and password with email confirmation and password reset, optionally Google |
 | Hosting | Vercel and Neon |
 
 Some parts worth a look:
@@ -55,7 +53,7 @@ Some parts worth a look:
 
 ## Known limits
 
-- No password reset or email verification
+- Password reset and sign-up email confirmation need a [Resend](https://resend.com) key; without one, a hosted copy sends no email
 - Search memory, queues and rate limits live in each server's memory, so they are weaker when several run
 - Western comics and novels aren't searchable
 - Chapter counts from MangaUpdates are estimates, which you can correct when adding
