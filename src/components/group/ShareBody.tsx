@@ -101,7 +101,9 @@ function Stack({
 
 /**
  * Save and Discard for the changes made in the panel. It appears when there is
- * something to save; the panel grows at the bottom only.
+ * something to save; the panel grows at the bottom only. It is pinned to the
+ * bottom edge of what scrolls, so it is in sight wherever the panel is
+ * scrolled to.
  */
 function SaveBar({
   pending,
@@ -113,61 +115,72 @@ function SaveBar({
   const { warn, saving, onSave, onDiscard } = pending;
   const size = sheet ? "h-11" : "h-9";
   return (
+    // A solid backing, so what scrolls under it does not show through.
     <div
-      role={warn ? "alert" : "status"}
       className={cn(
-        "mt-3 rounded-[12px] px-3 py-2.5 transition-shadow duration-(--dur-fast) motion-reduce:transition-none",
-        warn
-          ? "bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] shadow-[inset_0_0_0_1.5px_var(--danger)]"
-          : "bg-accent-soft",
+        "sticky bottom-0 z-10 mt-3 bg-raised pt-1.5",
+        // In a sheet the body has padding at its foot, which sticking leaves
+        // out: reach over it, so nothing shows beneath the bar.
+        sheet &&
+          "-bottom-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:-bottom-5 sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
       )}
     >
-      <Stack active={warn ? 1 : 0}>
-        {[
-          <div key="a">
-            <p className="text-[13px] font-semibold text-primary">
-              You have unsaved changes
-            </p>
-            <p className="mt-0.5 text-[12px] leading-snug text-secondary">
-              Followers and the link only see them once you save.
-            </p>
-          </div>,
-          <div key="b">
-            <p className="text-[13px] font-semibold text-primary">
-              Save or discard your changes first
-            </p>
-            <p className="mt-0.5 text-[12px] leading-snug text-secondary">
-              They are not kept until you save them.
-            </p>
-          </div>,
-        ]}
-      </Stack>
-      <div className="mt-2.5 flex gap-2">
-        <button
-          type="button"
-          onClick={onDiscard}
-          disabled={saving}
-          className={cn(
-            ring,
-            "flex-1 rounded-[10px] bg-raised px-3 text-[13px] font-semibold text-primary hover:bg-selected disabled:opacity-60",
-            size,
-          )}
-        >
-          Discard
-        </button>
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saving}
-          aria-busy={saving}
-          className={cn(
-            primary,
-            "flex-1 px-3 text-[13px] disabled:opacity-70",
-            size,
-          )}
-        >
-          Save changes
-        </button>
+      <div
+        role={warn ? "alert" : "status"}
+        className={cn(
+          "rounded-[12px] px-3 py-2.5 transition-shadow duration-(--dur-fast) motion-reduce:transition-none",
+          warn
+            ? "bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] shadow-[inset_0_0_0_1.5px_var(--danger)]"
+            : "bg-accent-soft",
+        )}
+      >
+        <Stack active={warn ? 1 : 0}>
+          {[
+            <div key="a">
+              <p className="text-[13px] font-semibold text-primary">
+                You have unsaved changes
+              </p>
+              <p className="mt-0.5 text-[12px] leading-snug text-secondary">
+                Followers and the link only see them once you save.
+              </p>
+            </div>,
+            <div key="b">
+              <p className="text-[13px] font-semibold text-primary">
+                Save or discard your changes first
+              </p>
+              <p className="mt-0.5 text-[12px] leading-snug text-secondary">
+                They are not kept until you save them.
+              </p>
+            </div>,
+          ]}
+        </Stack>
+        <div className="mt-2.5 flex gap-2">
+          <button
+            type="button"
+            onClick={onDiscard}
+            disabled={saving}
+            className={cn(
+              ring,
+              "flex-1 rounded-[10px] bg-raised px-3 text-[13px] font-semibold text-primary hover:bg-selected disabled:opacity-60",
+              size,
+            )}
+          >
+            Discard
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={saving}
+            aria-busy={saving}
+            className={cn(
+              primary,
+              "flex-1 px-3 text-[13px] disabled:opacity-70",
+              size,
+            )}
+          >
+            Save changes
+          </button>
+        </div>
       </div>
     </div>
   );

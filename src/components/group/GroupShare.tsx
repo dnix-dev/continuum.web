@@ -1,5 +1,6 @@
 "use client";
 
+import { shake } from "@/lib/shake";
 import { Popover } from "@base-ui/react/popover";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useToast } from "@/components/ui/toast/ToastProvider";
@@ -224,9 +225,12 @@ export function GroupShare({
   // Other people change the counts, so opening asks the server again. Closing
   // waits while there are changes to save or discard.
   const leaving = useRef(false);
+  const popup = useRef<HTMLDivElement>(null);
   const show = (next: boolean) => {
     if (!next && dirty && !leaving.current) {
       setWarn(true);
+      // The window would not close, and the bar says why.
+      shake(popup.current);
       return;
     }
     leaving.current = false;
@@ -348,12 +352,15 @@ export function GroupShare({
               // With a link, `dirty` says what is unsaved: a choice already
               // saved is nothing to discard.
               guardEdits={!token}
-              onBlocked={(reason) => {
+              onBlocked={(reason, shakeSheet) => {
                 // The X is a way out: it drops the changes.
                 if (reason === "close-press") {
                   discard();
                   setOpen(false);
-                } else setWarn(true);
+                } else {
+                  setWarn(true);
+                  shakeSheet?.();
+                }
               }}
               // With a link there is nothing to act on first: the panel itself.
               initialFocus={token ? undefined : first}
@@ -384,6 +391,7 @@ export function GroupShare({
               className="z-40"
             >
               <Popover.Popup
+                ref={popup}
                 initialFocus={token ? false : first}
                 className="w-[400px] max-w-[calc(100vw-2rem)] rounded-[18px] bg-raised p-3.5 text-left shadow-(--shadow-popover) transition-[opacity,translate] duration-(--dur-fast) outline-none data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none min-[1025px]:w-[500px]"
               >
