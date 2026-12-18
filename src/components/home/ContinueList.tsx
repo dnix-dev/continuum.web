@@ -2,8 +2,10 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import { ContinueTile } from "@/components/home/ContinueTile";
+import { PickCircle } from "@/components/home/PickCircle";
 import { Poster } from "@/components/media/Poster";
 import { Marquee } from "@/components/ui/Marquee";
+import { cn } from "@/lib/cn";
 
 export interface ContinueRow {
   key: string;
@@ -23,6 +25,10 @@ export interface ContinueRow {
   onOpen: () => void;
   /** The button at the end of the row, marking the next entry. */
   action?: ReactNode;
+  /** Set while rows are being picked: a press picks instead of opening. */
+  picked?: boolean;
+  /** Ends a long title with an ellipsis instead of letting it slide. */
+  clipTitle?: boolean;
 }
 
 /**
@@ -50,30 +56,60 @@ export function ContinueList({
       {rows.map((row) => (
         <li
           key={row.key}
-          className="group relative flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none min-[720px]:h-[84px] min-[720px]:flex-nowrap min-[720px]:gap-4 min-[720px]:py-0 min-[720px]:pr-4"
+          className={cn(
+            "group relative flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-lg border border-border bg-surface p-3 shadow-(--shadow-entry) transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none min-[720px]:h-[84px] min-[720px]:flex-nowrap min-[720px]:gap-4 min-[720px]:py-0 min-[720px]:pr-4",
+            // A picked row is outlined all round.
+            row.picked &&
+              "border-(--accent-line) bg-accent-soft shadow-(--shadow-entry-hover)",
+          )}
         >
-          {/* Stretched over the row, beside the button and never round it. */}
-          <a
-            href={row.href}
-            onClick={(event) => open(event, row)}
-            aria-label={`${row.title}, ${
-              row.upNext
-                ? `up next ${row.upNext}`
-                : row.done
-                  ? "done"
-                  : "not started"
-            }`}
-            className="absolute inset-0 rounded-lg outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
-          />
+          {row.picked === undefined ? (
+            <>
+              {/* Stretched over the row, beside the button and never round it. */}
+              <a
+                href={row.href}
+                onClick={(event) => open(event, row)}
+                aria-label={`${row.title}, ${
+                  row.upNext
+                    ? `up next ${row.upNext}`
+                    : row.done
+                      ? "done"
+                      : "not started"
+                }`}
+                className="absolute inset-0 rounded-lg outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={row.picked}
+              aria-label={`Select ${row.title}`}
+              title={row.title}
+              onClick={row.onOpen}
+              className="absolute inset-0 z-10 cursor-pointer rounded-lg outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+            />
+          )}
+          {row.picked !== undefined && <PickCircle checked={row.picked} />}
           <Poster
             id={row.key}
             title={row.title}
             src={row.posterUrl}
-            className="aspect-auto h-[66px] w-11 shrink-0 rounded-[10px] text-caption shadow-(--shadow-poster-row) min-[720px]:h-[68px] min-[720px]:w-[46px]"
+            className={cn(
+              "aspect-auto h-[66px] w-11 shrink-0 rounded-[10px] text-caption shadow-(--shadow-poster-row) min-[720px]:h-[68px] min-[720px]:w-[46px]",
+              row.picked && "shadow-(--shadow-picked)",
+            )}
           />
           <div className="min-w-0 flex-1">
-            <p className="min-w-0 text-[15.5px] leading-[21px] font-bold">
-              <Marquee>{row.title}</Marquee>
+            <p
+              title={row.title}
+              className={cn(
+                "min-w-0 text-[15.5px] leading-[21px] font-bold",
+                row.clipTitle && "truncate",
+                row.picked && "text-(--accent-strong)",
+              )}
+            >
+              {row.clipTitle ? row.title : <Marquee>{row.title}</Marquee>}
             </p>
             <p className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-[18px] text-muted min-[720px]:flex-nowrap min-[720px]:whitespace-nowrap">
               <span className="inline-flex h-[22px] shrink-0 items-center rounded-[7px] bg-hover px-2 text-[12px] font-semibold whitespace-nowrap text-secondary">
@@ -95,7 +131,14 @@ export function ContinueList({
           </div>
           <div className="flex w-full items-center gap-2 min-[720px]:w-auto min-[720px]:shrink-0 min-[720px]:gap-4">
             <ContinueTile upNext={row.upNext} done={row.done} />
-            {row.action}
+            {row.picked === undefined ? (
+              row.action
+            ) : (
+              // Kept, unused, so the row does not change shape.
+              <div inert className="contents *:opacity-45">
+                {row.action}
+              </div>
+            )}
           </div>
         </li>
       ))}

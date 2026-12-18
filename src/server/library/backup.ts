@@ -107,6 +107,7 @@ export async function buildBackup(
         ? undefined
         : (item.posterUrl ?? undefined),
       progressAt: item.progressAt?.toISOString(),
+      pinnedAt: item.pinnedAt?.toISOString(),
       entriesAddedAt: item.entriesAddedAt?.toISOString(),
       createdAt: item.createdAt.toISOString(),
       updatedAt: item.updatedAt.toISOString(),

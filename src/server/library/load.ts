@@ -105,6 +105,7 @@ export function toMediaItem(record: ItemRecord): MediaItem {
     addedAt: record.createdAt.getTime(),
     updatedAt: record.updatedAt.getTime(),
     progressAt: record.progressAt?.getTime(),
+    pinnedAt: record.pinnedAt?.getTime(),
     newEntriesAt: record.entriesAddedAt?.getTime(),
     entries: rowsOf(record).map((row) => row.entry),
     removedFilms: removedFilmsOf(record),

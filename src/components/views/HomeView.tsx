@@ -1,16 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MarkNextButton } from "@/components/media/ContinueFrom";
 import { MarkButton } from "@/components/media/MarkButton";
+import { Locked } from "@/components/ui/Locked";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { ContinueList, type ContinueRow } from "@/components/home/ContinueList";
 import { ContinueTile } from "@/components/home/ContinueTile";
+import { PickCircle } from "@/components/home/PickCircle";
+import { PickControls, UnpinStart } from "@/components/home/PinnedPicking";
 import { TitleLink } from "@/components/home/TitleLink";
 import { CARD_COLUMNS } from "@/components/ui/cardColumns";
 import { MediaCard, toCardStatus } from "@/components/ui/media-card";
 import { Tip } from "@/components/ui/tip";
 import { NoticeToast } from "@/components/ui/toast/NoticeToast";
+import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { cn } from "@/lib/cn";
@@ -25,6 +29,7 @@ import {
   finishedTitles,
   isStarted,
   newlyAddedTitles,
+  pinnedTitles,
   unfinishedTitles,
 } from "@/lib/home";
 import { progressLabel } from "@/lib/progressLabel";
@@ -44,12 +49,39 @@ const TILES =
 
 /** The dashboard: where you left off, what is newly added, and what you've finished. */
 export function HomeView() {
-  const { library, groups } = useLibrary();
+  const { library, groups, setPinned, repin } = useLibrary();
+  const { show } = useToast();
+  const unpinStart = useRef<HTMLButtonElement>(null);
   const { showView } = useView();
   const quick = useQuickMark();
   // Read once, so what counts as newly added holds still while it is open.
   const [now] = useState(() => Date.now());
   const [layout] = useLayoutChoice("home");
+  // The pinned titles picked to unpin; `null` while not picking.
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  // While picking: Esc leaves, and Ctrl or Cmd with A takes them all.
+  useEffect(() => {
+    if (!picked) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (document.querySelector("[aria-modal='true']")) return;
+      if (event.key === "Escape") {
+        setPicked(null);
+        requestAnimationFrame(() => unpinStart.current?.focus());
+      } else if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "a"
+      ) {
+        event.preventDefault();
+        setPicked(
+          new Set(
+            library.filter((item) => item.pinnedAt).map((item) => item.id),
+          ),
+        );
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [picked, library]);
   // Read by screen readers only: the sections below carry the visible headings.
   const heading = <h1 className="sr-only">Dashboard</h1>;
   if (!library.length) {
@@ -61,10 +93,43 @@ export function HomeView() {
     );
   }
 
-  const unfinished = unfinishedTitles(library);
-  const newlyAdded = newlyAddedTitles(library, now);
-  const finished = finishedTitles(library);
+  // A pinned title shows under Pinned alone.
+  const pinned = pinnedTitles(library);
+  const rest = library.filter((item) => !item.pinnedAt);
+  const unfinished = unfinishedTitles(rest);
+  const newlyAdded = newlyAddedTitles(rest, now);
+  const finished = finishedTitles(rest);
+  // "All caught up" would be wrong while a pinned title still has more.
+  const showContinue =
+    unfinished.length > 0 ||
+    (finished.length > 0 && !pinned.some((item) => getContinueFrom(item)));
+  // A group goes by its name, except when one title of it was pinned.
+  const nameOf = (item: MediaItem) =>
+    item.groupId && !item.pinnedAt ? groups[item.groupId] : item.title;
   const open = (id: string) => showView({ name: "media", id });
+  const picking = picked !== null && pinned.length > 0;
+  const toggle = (id: string) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const selectAll = () => setPicked(new Set(pinned.map((item) => item.id)));
+  // Focus goes back to the button that started picking.
+  const stopPicking = () => {
+    setPicked(null);
+    requestAnimationFrame(() => unpinStart.current?.focus());
+  };
+  const unpin = () => {
+    const ids = [...(picked ?? [])];
+    ids.forEach((id) => setPinned(id, false));
+    stopPicking();
+    show({
+      variant: "undo",
+      title: `Unpinned ${ids.length} ${ids.length === 1 ? "title" : "titles"}`,
+      action: { label: "Undo", onSelect: () => repin(ids) },
+    });
+  };
   const typeOf = (item: MediaItem) =>
     [typeLabel(item.type), item.tag].filter(Boolean).join(" · ");
 
@@ -80,13 +145,19 @@ export function HomeView() {
   // One tile for a title: its type and how long ago, then what is next beside
   // a button marking it. A group goes by its name; the tile opens the title,
   // whose page links back to the group.
-  const card = (item: MediaItem, size: "md" | "lg", fresh = false) => {
+  const card = (
+    item: MediaItem,
+    size: "md" | "lg",
+    fresh = false,
+    choosing = false,
+    checked = false,
+  ) => {
     const progress = progressLabel(item);
     const finished = finishedCount(item.entries);
     const started = isStarted(item);
     const next = getContinueFrom(item);
     const last = getLastWatched(item);
-    const title = item.groupId ? groups[item.groupId] : item.title;
+    const title = nameOf(item);
     const newFilm = fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0);
     const at = newFilm
       ? item.newEntriesAt
@@ -99,6 +170,8 @@ export function HomeView() {
         size={size}
         href={viewToHash({ name: "media", id: item.id })}
         onOpen={() => open(item.id)}
+        ringed={checked}
+        clipTitle={Boolean(item.pinnedAt)}
         title={title}
         metaParts={[typeLabel(item.type), ...(at ? [timeAgo(at)] : [])]}
         coverUrl={item.posterUrl}
@@ -113,7 +186,7 @@ export function HomeView() {
         // Nothing under a finished title: there is nothing left to mark.
         footer={
           next && (
-            <>
+            <span className={cn("flex w-full gap-2", choosing && "opacity-45")}>
               <ContinueTile
                 small
                 upNext={started ? short(item, next) : undefined}
@@ -134,7 +207,7 @@ export function HomeView() {
                   />
                 </span>
               </Tip>
-            </>
+            </span>
           )
         }
       />
@@ -146,7 +219,7 @@ export function HomeView() {
   const continueRow = (item: MediaItem, fresh = false): ContinueRow => {
     const next = getContinueFrom(item);
     const started = isStarted(item);
-    const title = item.groupId ? groups[item.groupId] : item.title;
+    const title = nameOf(item);
     const newFilm = fresh && (item.newEntriesAt ?? 0) > (item.addedAt ?? 0);
     const last = getLastWatched(item);
     const active = started && !newFilm;
@@ -196,128 +269,80 @@ export function HomeView() {
 
   return (
     // Below 1024px, the same room at the bottom as a group's page.
-    <div className="flex flex-col gap-8 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]">
+    <div
+      className={cn(
+        "flex flex-col gap-8 max-lg:pb-[calc(2.25rem+env(safe-area-inset-bottom))]",
+        // Room for the bar at the foot of a phone's screen.
+        picking && "max-sm:!pb-28",
+      )}
+    >
       {heading}
       <HomeTour />
-      {/* Only what you have started. With nothing started yet, and nothing
-          finished, there is nothing to say here: the new titles are below. */}
-      {(unfinished.length > 0 || finished.length > 0) && (
-        <section
-          aria-labelledby="continue"
-          data-tour="home-continue"
-          className="flex flex-col gap-3"
-        >
-          <div className="flex min-h-10 items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2
-                id="continue"
-                className="text-body font-bold tracking-[-0.015em] lg:text-[18px]"
-              >
-                Pick up where you left off
-              </h2>
-              {unfinished.length > 0 && (
-                <p className="text-[13.5px] text-muted">
-                  Next up in {unfinished.length}{" "}
-                  {unfinished.length === 1 ? "title" : "titles"}
-                </p>
-              )}
-            </div>
-            {/* One choice for all three sections, so it is set here. */}
-            {unfinished.length > 0 && (
-              <div data-tour="home-layout" className="shrink-0">
-                <LayoutToggle name="home" />
-              </div>
+      {pinned.length > 0 && (
+        <section aria-labelledby="pinned" className="flex flex-col gap-3">
+          <div className="flex min-h-12 items-center gap-3">
+            <h2 id="pinned" className="text-[18px] font-bold">
+              Pinned
+            </h2>
+            <span className="inline-flex h-[22px] items-center rounded-full bg-hover px-2 text-xs font-bold text-secondary">
+              {pinned.length}
+            </span>
+            <span className="flex-1" />
+            {picking ? (
+              <PickControls
+                count={picked.size}
+                total={pinned.length}
+                onSelectAll={selectAll}
+                onClear={() => setPicked(new Set())}
+                onCancel={stopPicking}
+                onUnpin={unpin}
+              />
+            ) : (
+              <UnpinStart
+                ref={unpinStart}
+                onClick={() => setPicked(new Set())}
+              />
             )}
+            <LayoutToggle name="home" />
           </div>
-          {unfinished.length && layout === "list" ? (
-            <ContinueList
-              label="Pick up where you left off"
-              rows={unfinished.map((item) => continueRow(item))}
-            />
-          ) : unfinished.length ? (
-            <ul className={TILES}>
-              {unfinished.map((item) => (
-                <li key={item.groupId ?? item.id} className="min-w-0">
-                  {card(item, "lg")}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-secondary">You&apos;re all caught up.</p>
-          )}
-        </section>
-      )}
-
-      {newlyAdded.length > 0 && (
-        <section
-          aria-labelledby="added"
-          data-tour="home-added"
-          className="flex flex-col gap-3"
-        >
-          <h2 id="added" className="text-body font-semibold lg:text-[18px]">
-            Newly added
-          </h2>
           {layout === "list" ? (
             <ContinueList
-              label="Newly added"
-              rows={newlyAdded.map((item) => continueRow(item, true))}
+              label="Pinned"
+              rows={pinned.map((item) => ({
+                ...continueRow(item),
+                clipTitle: true,
+                ...(picking && {
+                  picked: picked.has(item.id),
+                  onOpen: () => toggle(item.id),
+                }),
+              }))}
             />
           ) : (
             <ul className={TILES}>
-              {newlyAdded.map((item) => (
-                <li key={item.groupId ?? item.id} className="min-w-0">
-                  {card(item, "lg", true)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {/* Old titles never started are in none of the rows: say so, not nothing. */}
-      {!unfinished.length && !newlyAdded.length && !finished.length && (
-        <p className="text-secondary">
-          Nothing started yet. Open a title in All Library to begin.
-        </p>
-      )}
-
-      {finished.length > 0 && (
-        <section
-          aria-labelledby="finished"
-          data-tour="home-done"
-          className="flex flex-col gap-3"
-        >
-          <h2 id="finished" className="text-body font-semibold lg:text-[18px]">
-            Done and caught up
-          </h2>
-          {layout === "grid" ? (
-            <ul className={TILES}>
-              {finished.map((item) => (
-                <li key={item.id} className="min-w-0">
-                  {card(item, "lg")}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul
-              className={cn(
-                CARD_COLUMNS,
-                "gap-x-3 rounded-lg bg-surface p-2 shadow-sm",
-              )}
-            >
-              {finished.map((item) => {
-                const count = item.entries.length;
+              {pinned.map((item) => {
+                const checked = picking && picked.has(item.id);
                 return (
-                  <li key={item.id}>
-                    {/* The type stays here, to say which part is finished. */}
-                    <TitleLink
-                      posterId={item.id}
-                      posterUrl={item.posterUrl}
-                      status="done"
-                      title={item.groupId ? groups[item.groupId] : item.title}
-                      detail={`${typeOf(item)} · ${count} ${unitName(item.type, count)} ${progressWords(item.type).done}`}
-                      onOpen={() => open(item.id)}
-                    />
+                  <li key={item.id} className="relative min-w-0">
+                    {/* While picking, nothing inside can be pressed. */}
+                    <div inert={picking}>
+                      {card(item, "lg", false, picking, checked)}
+                    </div>
+                    {picking && (
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={checked}
+                        aria-label={`Select ${nameOf(item)}`}
+                        title={nameOf(item)}
+                        onClick={() => toggle(item.id)}
+                        className="absolute inset-0 cursor-pointer rounded-[14px] outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+                      >
+                        <PickCircle
+                          checked={checked}
+                          className="absolute top-2 right-2"
+                        />
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -325,6 +350,142 @@ export function HomeView() {
           )}
         </section>
       )}
+
+      {/* While pinned titles are picked, the rest waits. */}
+      <Locked locked={picking} className="flex flex-col gap-8 empty:hidden">
+        {/* Only what you have started. With nothing started yet, and nothing
+          finished, there is nothing to say here: the new titles are below. */}
+        {showContinue && (
+          <section
+            aria-labelledby="continue"
+            data-tour="home-continue"
+            className="flex flex-col gap-3"
+          >
+            <div className="flex min-h-10 items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2
+                  id="continue"
+                  className="text-body font-bold tracking-[-0.015em] lg:text-[18px]"
+                >
+                  Pick up where you left off
+                </h2>
+                {unfinished.length > 0 && (
+                  <p className="text-[13.5px] text-muted">
+                    Next up in {unfinished.length}{" "}
+                    {unfinished.length === 1 ? "title" : "titles"}
+                  </p>
+                )}
+              </div>
+              {/* One choice for all three sections, so it is set here. */}
+              {unfinished.length > 0 && !pinned.length && (
+                <div data-tour="home-layout" className="shrink-0">
+                  <LayoutToggle name="home" />
+                </div>
+              )}
+            </div>
+            {unfinished.length && layout === "list" ? (
+              <ContinueList
+                label="Pick up where you left off"
+                rows={unfinished.map((item) => continueRow(item))}
+              />
+            ) : unfinished.length ? (
+              <ul className={TILES}>
+                {unfinished.map((item) => (
+                  <li key={item.groupId ?? item.id} className="min-w-0">
+                    {card(item, "lg")}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-secondary">You&apos;re all caught up.</p>
+            )}
+          </section>
+        )}
+
+        {newlyAdded.length > 0 && (
+          <section
+            aria-labelledby="added"
+            data-tour="home-added"
+            className="flex flex-col gap-3"
+          >
+            <h2 id="added" className="text-body font-semibold lg:text-[18px]">
+              Newly added
+            </h2>
+            {layout === "list" ? (
+              <ContinueList
+                label="Newly added"
+                rows={newlyAdded.map((item) => continueRow(item, true))}
+              />
+            ) : (
+              <ul className={TILES}>
+                {newlyAdded.map((item) => (
+                  <li key={item.groupId ?? item.id} className="min-w-0">
+                    {card(item, "lg", true)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {/* Old titles never started are in none of the rows: say so, not nothing. */}
+        {!library.some((item) => item.pinnedAt) &&
+          !unfinished.length &&
+          !newlyAdded.length &&
+          !finished.length && (
+            <p className="text-secondary">
+              Nothing started yet. Open a title in All Library to begin.
+            </p>
+          )}
+
+        {finished.length > 0 && (
+          <section
+            aria-labelledby="finished"
+            data-tour="home-done"
+            className="flex flex-col gap-3"
+          >
+            <h2
+              id="finished"
+              className="text-body font-semibold lg:text-[18px]"
+            >
+              Done and caught up
+            </h2>
+            {layout === "grid" ? (
+              <ul className={TILES}>
+                {finished.map((item) => (
+                  <li key={item.id} className="min-w-0">
+                    {card(item, "lg")}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul
+                className={cn(
+                  CARD_COLUMNS,
+                  "gap-x-3 rounded-lg bg-surface p-2 shadow-sm",
+                )}
+              >
+                {finished.map((item) => {
+                  const count = item.entries.length;
+                  return (
+                    <li key={item.id}>
+                      {/* The type stays here, to say which part is finished. */}
+                      <TitleLink
+                        posterId={item.id}
+                        posterUrl={item.posterUrl}
+                        status="done"
+                        title={item.groupId ? groups[item.groupId] : item.title}
+                        detail={`${typeOf(item)} · ${count} ${unitName(item.type, count)} ${progressWords(item.type).done}`}
+                        onOpen={() => open(item.id)}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+      </Locked>
 
       <NoticeToast notice={quick.toast} onDismiss={quick.dismiss} />
     </div>

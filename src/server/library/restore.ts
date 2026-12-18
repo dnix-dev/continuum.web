@@ -122,6 +122,7 @@ async function newItem(
       chapterLimitOf: title.chapterLimitOf,
       posterUrl: title.posterUrl,
       progressAt: dateOf(title.progressAt),
+      pinnedAt: dateOf(title.pinnedAt),
       entriesAddedAt: dateOf(title.entriesAddedAt),
       createdAt: dateOf(title.createdAt),
       updatedAt: dateOf(title.updatedAt),
@@ -148,6 +149,7 @@ function planItem(record: ItemRecord, title: BackupTitle, isNew: boolean) {
           tag: record.tag ? undefined : title.tag,
           rating: record.rating === null ? title.rating : undefined,
           posterUrl: record.posterUrl ? undefined : title.posterUrl,
+          pinnedAt: record.pinnedAt ? undefined : dateOf(title.pinnedAt),
           ...(record.sourceKey || record.sourceName || record.sourceUrl
             ? {}
             : {

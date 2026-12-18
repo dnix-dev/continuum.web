@@ -24,6 +24,12 @@ function oneCardPerGroup(titles: MediaItem[]) {
   });
 }
 
+/** The titles you pinned, the latest pin first. */
+export const pinnedTitles = (library: MediaItem[]) =>
+  library
+    .filter((item) => item.pinnedAt)
+    .sort((a, b) => b.pinnedAt! - a.pinnedAt!);
+
 /**
  * Titles you have started and not finished, the one you marked something in
  * most recently first. Only adding a title never puts it here. A group gets one

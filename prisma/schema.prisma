@@ -226,6 +226,8 @@ model LibraryItem {
   chapterLimit        Int?
   chapterLimitOf      Int?
   progressAt          DateTime?
+  /// When it was pinned to the dashboard; empty if it isn't.
+  pinnedAt            DateTime?
   /// When a film was last added to this collection, so it shows under "Newly added".
   entriesAddedAt      DateTime?
   createdAt           DateTime  @default(now())

@@ -4,6 +4,7 @@ import type {
   MediaType as DbType,
   TypeAction,
 } from "@/generated/prisma/client";
+import { MAX_PINS } from "@/lib/pins";
 import { buildCustomItem } from "@/lib/customMedia";
 import type { LibraryOp } from "@/lib/libraryOps";
 import { isCustomType, typeInfo } from "@/lib/mediaTypes";
@@ -183,6 +184,12 @@ export async function applyTitleOp(
       if (op.source && !sourceKind(typeOf(item))) {
         throw new NotAllowed("This type has no source.");
       }
+      if (op.pinned && !item.pinnedAt) {
+        const pins = await tx.libraryItem.count({
+          where: { userId, pinnedAt: { not: null } },
+        });
+        if (pins >= MAX_PINS) throw new NotAllowed("Too many pinned titles.");
+      }
       await tx.libraryItem.update({
         where: { id: item.id },
         data: {
@@ -207,6 +214,13 @@ export async function applyTitleOp(
           newestFirst: op.newestFirst,
           suggestionDismissed: op.suggestionDismissed,
           skipped: op.skipped,
+          // Pinning again keeps the first date, so the order holds.
+          pinnedAt:
+            op.pinned === undefined
+              ? undefined
+              : op.pinned
+                ? (item.pinnedAt ?? new Date())
+                : null,
         },
       });
       // A single movie's entry carries the movie's name.

@@ -336,6 +336,7 @@ export function parseOp(value: unknown): LibraryOp {
         newestFirst: optional(data.newestFirst, flag),
         suggestionDismissed: optional(data.suggestionDismissed, flag),
         skipped: optional(data.skipped, flag),
+        pinned: optional(data.pinned, flag),
       };
     case "removeItems":
       return { type: data.type, itemIds: itemIds() };

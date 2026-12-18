@@ -173,6 +173,8 @@ export type LibraryOp =
       suggestionDismissed?: boolean;
       /** Passes over the whole title, or takes that back. */
       skipped?: boolean;
+      /** Pins it to the dashboard, or takes it off. */
+      pinned?: boolean;
     }
   | { type: "removeItems"; itemIds: string[] }
   | {

@@ -8,10 +8,12 @@ import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import {
   LinkIcon,
+  PinIcon,
   PlayIcon,
   SelectBoxIcon,
   TrashIcon,
   SkipIcon,
+  UnpinIcon,
 } from "@/components/ui/icons";
 import { groupsOf, inGroup } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
@@ -58,7 +60,8 @@ export function ItemActions({
   /** Skips the whole title, or takes that back. */
   onSkip: (skipped: boolean) => void;
 }) {
-  const { library, groups, removeItems, removeFromGroup } = useLibrary();
+  const { library, groups, removeItems, removeFromGroup, setPinned } =
+    useLibrary();
   const { view, showView } = useView();
   const { show: toast } = useToast();
   // The group this title was opened from, if it came from one.
@@ -118,6 +121,11 @@ export function ItemActions({
   const skipping = useSkipConfirm((_, next) => onSkip(next));
   const skipped = item.skipped || status === "skipped";
   const actions: MenuAction[] = [
+    {
+      label: item.pinnedAt ? "Unpin from dashboard" : "Pin to dashboard",
+      icon: item.pinnedAt ? <UnpinIcon /> : <PinIcon />,
+      onSelect: () => setPinned(item.id, !item.pinnedAt),
+    },
     // A watched one has nothing to skip, unless it was skipped part-way.
     // Anything with entries is skipped through Select; this stays to unskip it.
     ...(!skipped && (status === "done" || item.type !== "movie")

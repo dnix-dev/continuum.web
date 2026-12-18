@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_PINS } from "@/lib/pins";
 import { isInLibrary } from "@/lib/libraryMatch";
 import { isFinished } from "@/lib/status";
 import { copyChange, filmCopies } from "@/lib/collectionCheck";
@@ -175,6 +176,10 @@ interface LibraryContextValue {
   setSkipped: (itemId: string, entryIds: string[], skipped: boolean) => void;
   /** Skips or unskips a whole title; returns what undoes it. */
   setTitleSkipped: (itemId: string, skipped: boolean) => () => void;
+  /** Pins a title to the dashboard, up to the limit, or unpins it. */
+  setPinned: (itemId: string, pinned: boolean) => void;
+  /** Puts back titles just unpinned. */
+  repin: (itemIds: string[]) => void;
   /** Puts entries back exactly as they were, for Undo. */
   restoreEntries: (
     itemId: string,
@@ -1074,6 +1079,35 @@ export function LibraryProvider({
     send({ type: "updateItem", itemId, suggestionDismissed: true });
   };
 
+  // A view choice, not an edit, so the title keeps its place elsewhere.
+  const setPinned = (itemId: string, pinned: boolean) => {
+    const full = library.filter((item) => item.pinnedAt).length >= MAX_PINS;
+    if (pinned && full) {
+      show({
+        variant: "info",
+        title: `You can pin ${MAX_PINS} titles`,
+        description: "Unpin one to make room.",
+      });
+      return;
+    }
+    setLibrary((items) =>
+      items.map((item) =>
+        item.id === itemId
+          ? { ...item, pinnedAt: pinned ? Date.now() : undefined }
+          : item,
+      ),
+    );
+    send({ type: "updateItem", itemId, pinned });
+  };
+
+  // The newest one, for the toast's Undo, which is pressed later.
+  const pin = useRef(setPinned);
+  useEffect(() => {
+    pin.current = setPinned;
+  });
+  const repin = (itemIds: string[]) =>
+    itemIds.forEach((id) => pin.current(id, true));
+
   const toggleSort = (itemId: string) => {
     const next = !newestFirst.has(itemId);
     setNewestFirst((current) => {
@@ -1096,6 +1130,8 @@ export function LibraryProvider({
         addCustom,
         addEntry,
         addMovie,
+        setPinned,
+        repin,
         moveEntry,
         renameEntry,
         setShort,
