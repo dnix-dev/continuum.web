@@ -313,7 +313,7 @@ export function JumpRail({
           type="button"
           onClick={() => setSheet(true)}
           aria-haspopup="dialog"
-          className="fixed right-[4.5rem] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 inline-flex h-11 max-w-[calc(100vw-6.5rem)] items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold text-primary shadow-(--shadow-popover) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-accent"
+          className="fixed right-[4.5rem] bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 inline-flex h-11 max-w-[calc(100vw-6.5rem)] items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold text-primary shadow-(--shadow-popover) outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] lg:bottom-6 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-accent max-[720px]:[body:has([data-bottom-bar])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]"
         >
           <ListIcon />
           <span className="truncate">{current.label}</span>

@@ -9,6 +9,7 @@ import { allowed } from "@/server/allowed";
 import { holdOf, markDone } from "@/server/rateLimit";
 import { applyOp } from "@/server/library/apply";
 import {
+  groupsWithTitle,
   searchSharedGroups as findSharedGroups,
   topSharedGroups,
   type GroupAnswer,
@@ -83,6 +84,7 @@ export async function saveLibrary(change: unknown): Promise<SaveResult> {
 export async function searchSharedGroups(
   query: unknown,
   sort?: unknown,
+  exact?: unknown,
 ): Promise<GroupAnswer | null> {
   const userId = await currentUserId();
   if (!userId || typeof query !== "string") return null;
@@ -94,9 +96,31 @@ export async function searchSharedGroups(
       userId,
       term,
       isGroupSort(sort) ? sort : undefined,
+      exact === true,
     );
   } catch (error) {
     console.error("Shared group search failed:", error);
+    return null;
+  }
+}
+
+/**
+ * Shared groups that hold a title matching the words, for when title search
+ * finds nothing. `null` when it could not run.
+ */
+export async function findGroupsWithTitle(
+  query: unknown,
+  exact?: unknown,
+): Promise<GroupAnswer | null> {
+  const userId = await currentUserId();
+  if (!userId || typeof query !== "string") return null;
+  const term = query.trim().slice(0, 100);
+  if (!term) return { status: "ok", groups: [] };
+  if (!(await allowed(userId, "search"))) return null;
+  try {
+    return await groupsWithTitle(userId, term, exact === true);
+  } catch (error) {
+    console.error("Looking for groups with a title failed:", error);
     return null;
   }
 }
@@ -128,6 +152,7 @@ export async function fetchLibrary(): Promise<LibraryData | null> {
 export async function searchTitles(
   query: unknown,
   scope?: unknown,
+  exact?: unknown,
 ): Promise<SearchAnswer | null> {
   const userId = await currentUserId();
   if (!userId || typeof query !== "string") return null;
@@ -135,7 +160,7 @@ export async function searchTitles(
   if (!term) return { status: "ok", results: [], readingMissing: false };
   if (!(await allowed(userId, "search"))) return { status: "limited" };
   try {
-    const found = await searchSources(term, parseScope(scope));
+    const found = await searchSources(term, parseScope(scope), exact === true);
     return { status: "ok", ...found };
   } catch (error) {
     console.error("Search failed:", (error as Error).message);

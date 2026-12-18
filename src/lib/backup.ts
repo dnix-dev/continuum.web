@@ -59,6 +59,7 @@ export interface BackupTitle {
   /** An online poster the user chose; uploads are not in the file. */
   posterUrl?: string;
   progressAt?: string;
+  pinnedAt?: string;
   entriesAddedAt?: string;
   createdAt: string;
   updatedAt: string;

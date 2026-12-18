@@ -7,6 +7,7 @@ import { DemoButton } from "./DemoButton";
 import { CheckEmail } from "./CheckEmail";
 import { ForgotPassword } from "./ForgotPassword";
 import { GoogleButton } from "./GoogleButton";
+import { RateNotice } from "./RateNotice";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
 import type { AuthFormProps, Busy } from "./types";
@@ -78,6 +79,7 @@ export function AuthCard({ google }: { google: boolean }) {
         />
       ) : (
         <>
+          <RateNotice />
           <SegmentedTabs
             aria-label="Choose a form"
             items={TABS.map((one) => ({ ...one, disabled: busy !== null }))}

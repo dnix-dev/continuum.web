@@ -61,9 +61,9 @@ export function SettingsView() {
         <DriveBackupCard />
         <InstallCard />
         <TourCard />
-        <AppRatingCard />
       </div>
       <AccountCard />
+      <AppRatingCard />
       <HelpCards />
     </div>
   );

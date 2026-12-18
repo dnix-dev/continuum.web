@@ -30,7 +30,10 @@ export function EditableTitle({
   className?: string;
   /** The pencil button's own classes. */
   pencilClassName?: string;
-  /** Below 720px the pencil stays hidden until the heading is tapped. */
+  /**
+   * Below 720px the pencil stays out of sight until the heading is tapped; its
+   * room is kept, so the heading does not move when it comes.
+   */
   pencilOnDoubleTap?: boolean;
   /** Sets `data-wrapped` on a heading that needs a second line, to style it. */
   markWrapped?: boolean;
@@ -80,7 +83,7 @@ export function EditableTitle({
           // Its room is kept even while it is hidden: if the title took that room
           // back and gave it up on hover, a name near the end of a line would
           // wrap, and the pencil would jump from under the pointer.
-          pencilOnDoubleTap && !pencilShown && "max-[720px]:hidden",
+          pencilOnDoubleTap && !pencilShown && "max-[720px]:invisible",
           pencilClassName,
         )}
       >

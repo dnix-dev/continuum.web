@@ -90,7 +90,7 @@ function Node({ state, number }: { state: State; number: number }) {
 function Status({ state }: { state: State }) {
   if (state === "done") {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-(--accent-strong) [&_svg]:size-4 [&_svg]:stroke-[2.4]">
+      <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-(--success-text) [&_svg]:size-4 [&_svg]:stroke-[2.4]">
         <DoneIcon />
         <span className="@max-[480px]:sr-only">Done</span>
       </span>

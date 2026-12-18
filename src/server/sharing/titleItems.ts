@@ -11,6 +11,14 @@ import { copyPoster } from "@/server/sharing/posters";
  */
 export async function itemsFor(
   userId: string,
+  titles: Parameters<typeof itemMapFor>[1],
+) {
+  return [...new Set((await itemMapFor(userId, titles)).values())];
+}
+
+/** The same, by catalogue id, so a caller can keep the group's order. */
+export async function itemMapFor(
+  userId: string,
   titles: Map<
     string,
     {
@@ -29,11 +37,11 @@ export async function itemsFor(
   });
   const have = new Map(owned.map((row) => [row.catalogTitleId, row.id]));
 
-  const itemIds: string[] = [];
+  const itemIds = new Map<string, string>();
   for (const [catalogId, catalog] of titles) {
     const existing = have.get(catalogId);
     if (existing) {
-      itemIds.push(existing);
+      itemIds.set(catalogId, existing);
       continue;
     }
     // The same id form a search result has.
@@ -48,7 +56,7 @@ export async function itemsFor(
     );
     if (!added?.id) throw new Error("title not added");
     await copyPoster(userId, added.id, catalog.from);
-    itemIds.push(added.id);
+    itemIds.set(catalogId, added.id);
   }
-  return [...new Set(itemIds)];
+  return itemIds;
 }

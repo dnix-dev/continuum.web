@@ -55,7 +55,7 @@ export function LibraryPreview({
                 {movie.year ? `Movie · ${movie.year}` : "Movie"}
               </span>
             </span>
-            <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 text-[12.5px] font-semibold text-on-accent [&_svg]:size-3.5">
+            <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-(--success) px-3 text-[12.5px] font-semibold text-(--on-success) [&_svg]:size-3.5">
               <DoneIcon />
               Done
             </span>

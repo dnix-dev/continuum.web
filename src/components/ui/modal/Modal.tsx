@@ -12,6 +12,7 @@ import { CloseIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { Marquee } from "@/components/ui/Marquee";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { shake } from "@/lib/shake";
 import { useSheetDrag } from "./useSheetDrag";
 
 const WIDTH = {
@@ -86,8 +87,12 @@ export function Modal({
   alert?: boolean;
   /** False while something is being saved: nothing then closes it. */
   dismissible?: boolean;
-  /** Called when closing was tried but `dismissible` is off. */
-  onBlocked?: (reason?: string) => void;
+  /**
+   * Called when closing was tried but `dismissible` is off. The second argument
+   * shakes the panel, to say it would not close; nothing shakes unless it is
+   * called.
+   */
+  onBlocked?: (reason?: string, shake?: () => void) => void;
   /** False where the contents keep track of what is unsaved themselves. */
   guardEdits?: boolean;
   /** With a picture: a panel as tall as its content (at least the usual height), up to the screen. */
@@ -135,9 +140,10 @@ export function Modal({
       edited.current = true;
     }
   };
+  const shakePanel = () => shake(popup.current);
   const drag = useSheetDrag(popup, () => {
     if (!dismissible) {
-      onBlocked?.("drag");
+      onBlocked?.("drag", shakePanel);
       return false;
     }
     if (guardEdits && edited.current) {
@@ -168,7 +174,7 @@ export function Modal({
           if (!next && dismissible) {
             if (guardEdits && edited.current) setAsking(true);
             else setOpen(false);
-          } else if (!next) onBlocked?.(details.reason);
+          } else if (!next) onBlocked?.(details.reason, shakePanel);
         }}
         onOpenChangeComplete={(next) => !next && onClose()}
       >

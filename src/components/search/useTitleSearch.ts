@@ -16,8 +16,8 @@ const answers = new Map<
   { at: number; results: SearchResult[]; note?: SearchNote }
 >();
 
-const keyOf = (scope: SearchScope, term: string) =>
-  `${scope}:${term.toLowerCase()}`;
+const keyOf = (scope: SearchScope, term: string, exact: boolean) =>
+  `${scope}:${exact ? "exact:" : ""}${term.toLowerCase()}`;
 
 function remembered(key: string) {
   const hit = answers.get(key);
@@ -47,12 +47,14 @@ export function useTitleSearch(
   scope: SearchScope,
   /** Off while another tab is showing: no source is asked. */
   enabled = true,
+  /** Only titles named exactly as typed, none of the usual forgiving. */
+  exact = false,
 ): SearchState {
   const term = query.trim();
   const asked = term === entered.trim();
   const wanted =
     enabled && Boolean(term) && (asked || term.length >= MIN_LENGTH);
-  const key = keyOf(scope, term);
+  const key = keyOf(scope, term, exact);
   const request = `${attempt}:${key}`;
   const [answer, setAnswer] = useState<{
     request: string;
@@ -76,7 +78,7 @@ export function useTitleSearch(
     let current = true;
     const timer = setTimeout(
       async () => {
-        const reply = await searchTitles(term, scope).catch(() => null);
+        const reply = await searchTitles(term, scope, exact).catch(() => null);
         // Only a whole answer is worth keeping.
         if (reply?.status === "ok" && !reply.readingMissing) {
           const { results, note } = reply;
@@ -91,7 +93,7 @@ export function useTitleSearch(
       current = false;
       clearTimeout(timer);
     };
-  }, [term, scope, key, request, wanted, now, known, answered]);
+  }, [term, scope, exact, key, request, wanted, now, known, answered]);
 
   if (!term) return { status: "idle" };
   if (known) {

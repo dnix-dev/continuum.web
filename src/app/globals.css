@@ -154,6 +154,25 @@
   /* The "still following" chip on the share stats: green in every theme. */
   --follow-bg: #e6f4ee;
   --follow-text: #1f7a53;
+  /* Finished: the bar and the check, and the word on a cover's white pill. */
+  --success: #2e9d62;
+  --success-ink: #1e7a4a;
+  --on-success: #ffffff;
+  /* Finished, as words or an icon on a soft green wash. */
+  --success-text: #1e7a4a;
+  --success-soft: color-mix(in srgb, var(--success) 14%, transparent);
+  /* A title's card in a group's grid: at rest, pointed at, and its ⋮. */
+  --shadow-title-card:
+    inset 0 0 0 1px var(--border), 0 10px 24px -18px rgb(28 24 48 / 0.35);
+  --shadow-title-card-hover:
+    inset 0 0 0 1px var(--bord), 0 20px 34px -16px rgb(28 24 48 / 0.42);
+  --shadow-title-card-menu: 0 4px 12px rgb(0 0 0 / 0.28);
+  /* A title's row in a group's list, pointed at. */
+  --shadow-title-row-hover:
+    inset 0 0 0 1px var(--bord), 0 14px 28px -18px rgb(28 24 48 / 0.4);
+  /* A title being dragged to a new place. */
+  --shadow-title-drag:
+    inset 0 0 0 1px var(--bord), 0 30px 50px -18px rgb(28 24 48 / 0.5);
   /* Something held back but not gone, such as sharing blocked. Amber in every
      accent. */
   --warn-text: #8a5a00;
@@ -246,6 +265,11 @@
   --shadow-media:
     0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.08),
     0 12px 24px -16px rgb(0 0 0 / 0.4);
+  /* A title picked to unpin: the poster's ring and its round mark. */
+  --shadow-picked: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--accent);
+  --shadow-pick-on: 0 0 0 2px var(--surface), 0 2px 8px rgb(0 0 0 / 0.3);
+  --shadow-pick-off:
+    inset 0 0 0 1.5px var(--border), 0 2px 8px rgb(0 0 0 / 0.25);
   --shadow-media-hover:
     0 0 0 2px var(--surface), 0 0 0 4px var(--accent),
     0 18px 30px -14px color-mix(in srgb, var(--accent) 55%, transparent);
@@ -290,6 +314,11 @@
   --heart-text: #ff9dbd;
   --follow-bg: #14301f;
   --follow-text: #7fd6a8;
+  --success-text: #7fd6a8;
+  --shadow-title-card:
+    inset 0 0 0 1px var(--border), 0 10px 24px -18px rgb(0 0 0 / 0.8);
+  --shadow-title-card-hover:
+    inset 0 0 0 1px var(--bord), 0 20px 34px -16px rgb(0 0 0 / 0.9);
   --warn-bg: #33260c;
   --warn-border: #5c4617;
   --tile-glass: rgb(255 255 255 / 0.1);
@@ -331,12 +360,6 @@
   --accent-soft: rgb(115 56 214 / 0.12);
   --on-accent: #ffffff;
 }
-[data-accent="green"] {
-  --accent: #1b7332;
-  --accent-hover: #145c27;
-  --accent-soft: rgb(27 115 50 / 0.12);
-  --on-accent: #ffffff;
-}
 [data-accent="orange"] {
   --accent: #a84300;
   --accent-hover: #8a3700;
@@ -361,6 +384,12 @@
   --accent-soft: rgb(0 119 125 / 0.12);
   --on-accent: #ffffff;
 }
+[data-accent="graphite"] {
+  --accent: #55606e;
+  --accent-hover: #434d59;
+  --accent-soft: rgb(85 96 110 / 0.12);
+  --on-accent: #ffffff;
+}
 
 :root[data-mode="dark"],
 :root[data-mode="dark"] [data-accent="blue"] {
@@ -376,12 +405,12 @@
   --accent-soft: rgb(183 148 255 / 0.2);
   --on-accent: #1a0b38;
 }
-:root[data-mode="dark"][data-accent="green"],
-:root[data-mode="dark"] [data-accent="green"] {
-  --accent: #4cd471;
-  --accent-hover: #75e092;
-  --accent-soft: rgb(76 212 113 / 0.18);
-  --on-accent: #04220d;
+:root[data-mode="dark"][data-accent="graphite"],
+:root[data-mode="dark"] [data-accent="graphite"] {
+  --accent: #a9b4c4;
+  --accent-hover: #c2cbd8;
+  --accent-soft: rgb(169 180 196 / 0.2);
+  --on-accent: #131922;
 }
 :root[data-mode="dark"][data-accent="orange"],
 :root[data-mode="dark"] [data-accent="orange"] {
@@ -1264,4 +1293,106 @@ li[data-settling] {
   .info-i-spark {
     animation: none;
   }
+}
+
+/*
+ * A title's card in a group's grid. Its states are all the card's, never only
+ * the cover's: pointed at (a mouse), reached by keyboard, pressed, picked.
+ */
+.title-card {
+  box-shadow: var(--shadow-title-card);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.title-card-art {
+  transition: transform 0.35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .title-card:hover {
+    box-shadow: var(--shadow-title-card-hover);
+  }
+  .title-card:hover .title-card-title {
+    color: var(--accent-strong);
+  }
+  /* Not while the button itself is pointed at, open or focused. */
+  .title-card:hover
+    .title-card-menu:not(:hover, :focus-visible, [data-popup-open]) {
+    color: var(--accent-strong);
+    box-shadow: var(--shadow-title-card-menu);
+  }
+}
+/* Picked: an accent edge and wash, unlike the lift or the focus ring. */
+.title-card[data-selected] {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+/* Keyboard focus on anything in it: a gap, then a ring round the whole card. */
+.title-card:has(:focus-visible) {
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    0 0 0 2px var(--surface),
+    0 0 0 4.5px var(--accent);
+}
+.title-card[data-selected]:has(:focus-visible) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 2px var(--surface),
+    0 0 0 4.5px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) {
+    .title-card:hover {
+      transform: translateY(-3px);
+    }
+    .title-card:hover .title-card-art {
+      transform: scale(1.05);
+    }
+  }
+  /* Pressing the cover, the name or anywhere that opens the title. */
+  .title-card:has([data-hold]:active) {
+    transform: scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-card {
+    transition: box-shadow 0.18s ease;
+  }
+  .title-card-art {
+    transition: none;
+  }
+}
+
+/* The same states for its row in the list, which does not lift. */
+.title-row {
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: box-shadow 0.18s ease;
+}
+.title-row[data-next] {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--bord);
+}
+@media (hover: hover) and (pointer: fine) {
+  .title-row:hover {
+    box-shadow: var(--shadow-title-row-hover);
+  }
+  .title-row:hover .title-card-title {
+    color: var(--accent-strong);
+  }
+}
+.title-row[data-selected] {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.title-row:has(:focus-visible) {
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    0 0 0 2px var(--surface),
+    0 0 0 4.5px var(--accent);
+}
+.title-row[data-selected]:has(:focus-visible) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 2px var(--surface),
+    0 0 0 4.5px var(--accent);
 }

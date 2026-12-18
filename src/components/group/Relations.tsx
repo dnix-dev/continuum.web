@@ -232,6 +232,9 @@ export function CardRelation({
   relation,
   onOpen,
   quiet = false,
+  flat = false,
+  className,
+  listClassName = "inset-x-0 bottom-[calc(100%+6px)]",
 }: {
   relation: Relation;
   /** A click on the "Also in" pill opens the title, as the rest of the card does. */
@@ -241,8 +244,32 @@ export function CardRelation({
    * under the card's click layer, so hovering it is hovering the card.
    */
   quiet?: boolean;
+  /** One neutral line for either kind, as a group's grid card draws it. */
+  flat?: boolean;
+  /** Where the pill sits, and where its list opens. */
+  className?: string;
+  listClassName?: string;
 }) {
   const popover = usePopover();
+
+  if (relation.kind === "also" && flat) {
+    return (
+      <p
+        title={`In ${relation.names}`}
+        className={cn("relative z-10 mt-2 flex min-w-0", className)}
+      >
+        <span
+          onClick={onOpen}
+          className={cn(PILL, NEUTRAL, "cursor-pointer font-semibold")}
+        >
+          <span aria-hidden="true" className={ICON}>
+            <CornerArrowIcon />
+          </span>
+          <span className="truncate">In {relation.names}</span>
+        </span>
+      </p>
+    );
+  }
 
   if (relation.kind === "also") {
     return (
@@ -269,8 +296,19 @@ export function CardRelation({
 
   const label = `Includes ${count(relation.titles.length)}`;
   return (
-    <div {...popover.box} className="relative mt-2 flex">
-      <button {...popover.toggle(0)} className={TRIGGER}>
+    <div {...popover.box} className={cn("relative mt-2 flex", className)}>
+      <button
+        {...popover.toggle(0)}
+        className={
+          flat
+            ? cn(
+                PILL,
+                NEUTRAL,
+                "relative z-10 cursor-pointer font-semibold outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]",
+              )
+            : TRIGGER
+        }
+      >
         <span aria-hidden="true" className={ICON}>
           <LayersIcon />
         </span>
@@ -284,7 +322,7 @@ export function CardRelation({
           id={popover.id}
           heading={label}
           titles={relation.titles}
-          className="inset-x-0 bottom-[calc(100%+6px)]"
+          className={listClassName}
         />
       )}
     </div>

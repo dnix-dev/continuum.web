@@ -5,20 +5,28 @@ import { useId, useRef, useState } from "react";
 import { useKeyboardInset } from "@/components/media/useKeyboardInset";
 import { GroupsMiniCover } from "@/components/media/GroupsMiniCover";
 import { Poster } from "@/components/media/Poster";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { CountRing } from "@/components/ui/CountRing";
 import { CheckIcon, CloseIcon, InfoIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal/Modal";
+import { initials } from "@/lib/initials";
 import { typeLabel } from "@/lib/mediaTypes";
 import type { MediaItem, MediaType } from "@/types/media";
 
-const MAX = 120;
-/** From here the counter turns amber. */
-const NEAR = 100;
+/** The most a name can hold, and where the counter turns amber. */
+const LIMITS = {
+  // A title's or a group's name.
+  other: { max: 120, near: 100 },
+  // A display name shows in small places.
+  account: { max: 40, near: 34 },
+};
 
 /** What is being renamed: its kind, and what to draw its cover from. */
 export type RenameSubject =
   | { kind: "group"; items: MediaItem[] }
+  /** The signed-in person's own display name, with their picture. */
+  | { kind: "account"; image?: string }
   | {
       kind: MediaType;
       id: string;
@@ -29,12 +37,17 @@ export type RenameSubject =
 
 /** "Rename movie" and "Movie title". A series is not a "TV series" here. */
 function words(kind: RenameSubject["kind"]) {
+  if (kind === "account") {
+    return { title: "Edit name", field: "Display name" };
+  }
   if (kind === "group" || kind === "collection") {
-    const noun = kind;
-    return { noun, field: `${kind === "group" ? "Group" : "Collection"} name` };
+    return {
+      title: `Rename ${kind}`,
+      field: `${kind === "group" ? "Group" : "Collection"} name`,
+    };
   }
   const label = kind === "series" ? "Series" : typeLabel(kind);
-  return { noun: label.toLowerCase(), field: `${label} title` };
+  return { title: `Rename ${label.toLowerCase()}`, field: `${label} title` };
 }
 
 /**
@@ -53,6 +66,8 @@ export function RenameDialog({
   onSubmit: (next: string) => string | undefined | Promise<string | undefined>;
   onClose: () => void;
 }) {
+  const { max: MAX, near: NEAR } =
+    LIMITS[subject.kind === "account" ? "account" : "other"];
   const [draft, setDraft] = useState(currentName);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -66,10 +81,11 @@ export function RenameDialog({
   const next = draft.trim();
   const changed = next !== currentName;
   const invalid = next === "";
-  const ready = !invalid && changed && !saving;
-  const { noun, field: label } = words(subject.kind);
-  const title = `Rename ${noun}`;
-  const original = "items" in subject ? undefined : subject.originalName;
+  // A name saved before a limit was lowered can be longer; it must be cut.
+  const tooLong = next.length > MAX;
+  const ready = !invalid && !tooLong && changed && !saving;
+  const { title, field: label } = words(subject.kind);
+  const original = "originalName" in subject ? subject.originalName : undefined;
 
   const save = async () => {
     if (!ready) return;
@@ -106,12 +122,27 @@ export function RenameDialog({
         className="flex flex-col gap-4"
       >
         <div className="flex items-center gap-3.5">
-          {"items" in subject ? (
+          {subject.kind === "group" ? (
             <GroupsMiniCover
               items={subject.items}
               className="size-12 rounded-[14px] bg-(--soft) shadow-[inset_0_0_0_1px_var(--bord)]"
               posterClassName="left-[13px]"
             />
+          ) : subject.kind === "account" ? (
+            subject.image ? (
+              <Avatar
+                name={currentName}
+                image={subject.image}
+                className="size-12 rounded-[14px]"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-base font-bold text-accent-hover"
+              >
+                {initials(currentName)}
+              </span>
+            )
           ) : (
             <Poster
               id={subject.id}
@@ -157,7 +188,7 @@ export function RenameDialog({
             enterKeyHint="done"
             maxLength={MAX}
             value={draft}
-            aria-invalid={invalid || error ? true : undefined}
+            aria-invalid={invalid || tooLong || error ? true : undefined}
             aria-describedby={`${noteId} ${countId}`}
             onFocus={(event) => event.currentTarget.select()}
             onChange={(event) => {
@@ -168,9 +199,12 @@ export function RenameDialog({
           />
           <div className="flex min-h-5 items-center justify-between gap-3">
             <div id={noteId} className="min-w-0 text-[12.5px]">
-              {invalid || error ? (
+              {invalid || tooLong || error ? (
                 <p role="alert" className="font-semibold text-danger">
-                  {error ?? "Enter a name."}
+                  {error ??
+                    (tooLong
+                      ? `Use ${MAX} characters or fewer.`
+                      : "Enter a name.")}
                 </p>
               ) : original && original !== draft ? (
                 <p className="text-secondary">
@@ -192,7 +226,9 @@ export function RenameDialog({
                   <InfoIcon />
                   {subject.kind === "group"
                     ? "Shown to you and to people you share it with."
-                    : "Shown everywhere this appears."}
+                    : subject.kind === "account"
+                      ? "Shown on your account and to people you share a group with."
+                      : "Shown everywhere this appears."}
                 </p>
               )}
             </div>

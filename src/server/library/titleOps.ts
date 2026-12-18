@@ -4,6 +4,7 @@ import type {
   MediaType as DbType,
   TypeAction,
 } from "@/generated/prisma/client";
+import { MAX_PINS } from "@/lib/pins";
 import { buildCustomItem } from "@/lib/customMedia";
 import type { LibraryOp } from "@/lib/libraryOps";
 import { isCustomType, typeInfo } from "@/lib/mediaTypes";
@@ -11,6 +12,7 @@ import { reordered } from "@/lib/listOrder";
 import { sameTitles } from "@/lib/sameTitles";
 import { sourceKind } from "@/lib/sources";
 import { sharedSources } from "@/server/sharing/sourceTitles";
+import { comparisonKey, ownSharable } from "@/server/sharing/ownTitles";
 import type { MediaType } from "@/types/media";
 import {
   NotAllowed,
@@ -103,6 +105,12 @@ async function copiesSource(tx: Tx, userId: string, groupId: string) {
           item: {
             select: {
               catalogTitle: { select: { source: true, externalId: true } },
+              catalogTitleId: true,
+              customTypeId: true,
+              type: true,
+              title: true,
+              year: true,
+              customType: { select: { name: true } },
             },
           },
         },
@@ -114,11 +122,13 @@ async function copiesSource(tx: Tx, userId: string, groupId: string) {
   const source = (await sharedSources(tx, [token])).get(token);
   if (!source) return false;
   return sameTitles(
-    mine.memberships.map(
-      ({ item }) =>
-        item.catalogTitle &&
-        `${item.catalogTitle.source.toLowerCase()}:${item.catalogTitle.externalId}`,
-    ) as (string | undefined)[],
+    mine.memberships.map(({ item }) =>
+      item.catalogTitle
+        ? `${item.catalogTitle.source.toLowerCase()}:${item.catalogTitle.externalId}`
+        : ownSharable(item)
+          ? comparisonKey(item)
+          : undefined,
+    ),
     source.titles,
   );
 }
@@ -174,6 +184,12 @@ export async function applyTitleOp(
       if (op.source && !sourceKind(typeOf(item))) {
         throw new NotAllowed("This type has no source.");
       }
+      if (op.pinned && !item.pinnedAt) {
+        const pins = await tx.libraryItem.count({
+          where: { userId, pinnedAt: { not: null } },
+        });
+        if (pins >= MAX_PINS) throw new NotAllowed("Too many pinned titles.");
+      }
       await tx.libraryItem.update({
         where: { id: item.id },
         data: {
@@ -198,6 +214,13 @@ export async function applyTitleOp(
           newestFirst: op.newestFirst,
           suggestionDismissed: op.suggestionDismissed,
           skipped: op.skipped,
+          // Pinning again keeps the first date, so the order holds.
+          pinnedAt:
+            op.pinned === undefined
+              ? undefined
+              : op.pinned
+                ? (item.pinnedAt ?? new Date())
+                : null,
         },
       });
       // A single movie's entry carries the movie's name.
@@ -317,6 +340,14 @@ export async function applyTitleOp(
       });
       return;
 
+    case "setShareOwnTitles":
+      await ownGroup(tx, userId, op.groupId);
+      await tx.group.update({
+        where: { id: op.groupId },
+        data: { shareOwnTitles: op.on },
+      });
+      return;
+
     case "setShareListed":
       await ownGroup(tx, userId, op.groupId);
       await tx.group.update({
@@ -369,9 +400,11 @@ export async function applyTitleOp(
         data: {
           shareToken: randomBytes(24).toString("base64url"),
           sharedAt: new Date(),
-          // A new link starts private (not listed), with typed entries on.
+          // A new link starts private (not listed), with typed entries and
+          // the titles typed in with "Add your own" on.
           listed: false,
           shareAddedEntries: true,
+          shareOwnTitles: true,
           kind: op.kind,
           seriesOrder: op.kind === "series" ? (op.order ?? "custom") : null,
         },
@@ -393,6 +426,7 @@ export async function applyTitleOp(
           sharedAt: null,
           shareAddedEntries: false,
           shareSources: false,
+          shareOwnTitles: false,
           listed: true,
           kind: null,
           seriesOrder: null,

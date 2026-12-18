@@ -258,7 +258,10 @@ export function MediaHeader({
                   className="h-1.5 w-[60px] min-w-4 shrink overflow-hidden rounded-[3px] bg-border min-[720px]:w-[140px]"
                 >
                   <div
-                    className="h-full rounded-[3px] bg-accent"
+                    className={cn(
+                      "h-full rounded-[3px]",
+                      finished === total ? "bg-(--success)" : "bg-accent",
+                    )}
                     style={{ width: `${(finished / total) * 100}%` }}
                   />
                 </div>

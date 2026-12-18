@@ -4,6 +4,7 @@
 // refresh button brings the new ones. Otherwise it is read from what they
 // have: a group of the same name (ignoring case) holding every title shared.
 import { db } from "@/server/db";
+import { comparisonKey, ownSharable } from "@/server/sharing/ownTitles";
 
 /** Reads the person's groups once; then answers for any shared group. */
 export async function addedCheck(
@@ -28,7 +29,18 @@ export async function addedCheck(
       name: true,
       sourceToken: true,
       memberships: {
-        select: { item: { select: { catalogTitleId: true } } },
+        select: {
+          item: {
+            select: {
+              catalogTitleId: true,
+              customTypeId: true,
+              type: true,
+              title: true,
+              year: true,
+              customType: { select: { name: true } },
+            },
+          },
+        },
       },
     },
   });
@@ -36,7 +48,16 @@ export async function addedCheck(
     id: group.id,
     name: group.name.toLowerCase(),
     source: group.sourceToken,
-    held: new Set(group.memberships.map(({ item }) => item.catalogTitleId)),
+    // The titles from search it holds, and the ones typed in by key.
+    held: new Set(
+      group.memberships.flatMap(({ item }) =>
+        item.catalogTitleId
+          ? [item.catalogTitleId]
+          : ownSharable(item)
+            ? [comparisonKey(item)]
+            : [],
+      ),
+    ),
   }));
   // The id of their group that holds it, if one does.
   const has = (name: string, catalogIds: string[], link?: string) =>

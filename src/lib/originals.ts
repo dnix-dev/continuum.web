@@ -13,7 +13,7 @@ export interface SharedEntry {
   held?: "words" | "reported";
   /** The link it was imported from, if it was. */
   from?: string;
-  /** The titles from search it holds. */
+  /** The titles it holds: from search by id, typed in by key when passed on. */
   titles: string[];
   /** What the creator says it is. */
   kind?: "series" | "recommendations";

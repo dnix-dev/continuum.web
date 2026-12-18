@@ -1,6 +1,6 @@
 export const MODES = ["light", "dark", "system"] as const;
 // prettier-ignore
-export const ACCENTS = ["blue", "purple", "green", "orange", "pink", "maroon", "teal"] as const;
+export const ACCENTS = ["blue", "purple", "orange", "pink", "maroon", "teal", "graphite"] as const;
 
 export type Mode = (typeof MODES)[number];
 export type Accent = (typeof ACCENTS)[number];

@@ -4,7 +4,9 @@
 import type { MediaType as DbType } from "@/generated/prisma/client";
 import type { MediaType } from "@/types/media";
 import { basedOn, unlistedTokens, type SharedEntry } from "@/lib/originals";
-import { plain } from "@/lib/titleMatch";
+import { typedName } from "@/lib/exactMatch";
+import { looseIncludes, plain } from "@/lib/titleMatch";
+import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { LIST_ORDER } from "@/server/library/listOps";
 import type { GroupSort } from "@/lib/groupSort";
@@ -12,6 +14,11 @@ import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { pictureOf } from "@/server/sharing/shared";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
+import {
+  comparisonKey,
+  ownSharable,
+  typeStringOf,
+} from "@/server/sharing/ownTitles";
 
 export type SharedGroupHit = {
   token: string;
@@ -46,6 +53,11 @@ export type SharedGroupHit = {
    * adding would join it, and bring this many new titles.
    */
   sameName?: { name: string; fresh: number };
+  /**
+   * When found by a title inside it: the first title that matched what was
+   * typed, and how many more matched.
+   */
+  includes?: { title: string; more: number };
   /** How many of each kind of title, from search only. */
   kinds: { type: MediaType; count: number }[];
   /** The first five titles from search, for the stacked covers. */
@@ -98,6 +110,7 @@ export async function searchSharedGroups(
   viewerId: string,
   term: string,
   sort: GroupSort = "imports",
+  exact = false,
 ): Promise<GroupAnswer> {
   const viewer = await db.user.findUniqueOrThrow({
     where: { id: viewerId },
@@ -111,10 +124,15 @@ export async function searchSharedGroups(
       // Of the groups with the very same titles, only one is listed.
       shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
-      OR: [
-        { name: { contains: term, mode: "insensitive" } },
-        { id: { in: await namedLoosely(viewerId, term) } },
-      ],
+      // Exact match: the whole name is the typed words, nothing looser.
+      ...(exact
+        ? { name: { equals: term.trim(), mode: "insensitive" as const } }
+        : {
+            OR: [
+              { name: { contains: term, mode: "insensitive" } },
+              { id: { in: await namedLoosely(viewerId, term) } },
+            ],
+          }),
     },
     orderBy: orderFor(sort),
     take: LIMIT,
@@ -142,6 +160,9 @@ const MEMBERSHIP_SELECT = {
       posterUrl: true,
       catalogTitleId: true,
       customTypeId: true,
+      title: true,
+      year: true,
+      customType: { select: { name: true, unit: true, action: true } },
       catalogTitle: { select: { title: true, posterUrl: true, type: true } },
     },
   },
@@ -153,6 +174,7 @@ type Found = {
   kind: "series" | "recommendations" | null;
   seriesOrder: "release" | "timeline" | "custom" | null;
   ranked: boolean;
+  shareOwnTitles: boolean;
   shareToken: string | null;
   importCount: number;
   _count: { hearts: number };
@@ -165,6 +187,9 @@ type Found = {
       posterUrl: string | null;
       catalogTitleId: string | null;
       customTypeId: string | null;
+      title: string | null;
+      year: number | null;
+      customType: { name: string; unit: string; action: string } | null;
       catalogTitle: {
         title: string;
         posterUrl: string | null;
@@ -184,6 +209,16 @@ function creditFor(all: Map<string, SharedEntry>, viewerId: string) {
   };
 }
 
+/** The titles of a group that hold the typed words: the first, and how many more. */
+function matchedIn(shareable: Cover[], typed: string) {
+  const names = shareable.flatMap(({ catalog }) =>
+    looseIncludes(catalog.title, typed) ? [catalog.title] : [],
+  );
+  return names.length > 0
+    ? { title: names[0], more: names.length - 1 }
+    : undefined;
+}
+
 /** Counts of each kind, from the titles a group has from search. */
 function kindsOf(
   shareable: { type: MediaType }[],
@@ -194,28 +229,52 @@ function kindsOf(
   return [...counts].map(([type, count]) => ({ type, count }));
 }
 
+/** One title of a group, as a hit lists it: from search, or typed in. */
+type Cover = {
+  id: string;
+  catalogId: string;
+  type: MediaType;
+  catalog: { title: string; posterUrl: string | null };
+  item: Found[number]["memberships"][number]["item"];
+};
+
 // A group with nothing from search has nothing to add, so it is left out.
 function toHits(
   found: Found,
   has: Awaited<ReturnType<typeof addedCheck>>,
   credit: (token: string) => string | undefined,
+  /** Searching by a title: what was typed, to say which titles matched. */
+  title?: string,
 ): SharedGroupHit[] {
   return found.flatMap((group): SharedGroupHit[] => {
-    const shareable = group.memberships.flatMap(({ item }) =>
-      item.catalogTitleId && !item.customTypeId && item.catalogTitle
-        ? [
-            {
-              id: item.id,
-              catalogId: item.catalogTitleId,
-              type: (
-                item.type ?? item.catalogTitle.type
-              ).toLowerCase() as MediaType,
-              catalog: item.catalogTitle,
-              item,
-            },
-          ]
-        : [],
-    );
+    const shareable = group.memberships.flatMap(({ item }): Cover[] => {
+      if (item.catalogTitleId && !item.customTypeId && item.catalogTitle) {
+        return [
+          {
+            id: item.id,
+            catalogId: item.catalogTitleId,
+            type: (
+              item.type ?? item.catalogTitle.type
+            ).toLowerCase() as MediaType,
+            catalog: item.catalogTitle,
+            item,
+          },
+        ];
+      }
+      // Titles typed in, when the creator passes them on: told apart by key.
+      if (group.shareOwnTitles && ownSharable(item)) {
+        return [
+          {
+            id: item.id,
+            catalogId: comparisonKey(item),
+            type: typeStringOf(item),
+            catalog: { title: item.title!, posterUrl: null },
+            item,
+          },
+        ];
+      }
+      return [];
+    });
     if (!group.shareToken || shareable.length === 0) return [];
     const holds = has.holding(
       group.name,
@@ -248,6 +307,7 @@ function toHits(
         identicalGroup:
           holds?.name ??
           has.identical(shareable.map((title) => title.catalogId)),
+        includes: title ? matchedIn(shareable, title) : undefined,
         kinds: kindsOf(shareable),
         covers: shareable.slice(0, 5).map(({ id, catalog, item }) => ({
           id,
@@ -284,9 +344,24 @@ export async function topSharedGroups(
     where: {
       shareToken: { not: null, notIn: unlistedTokens(all) },
       userId: { not: viewerId },
-      memberships: {
-        some: { item: { catalogTitleId: { not: null }, customTypeId: null } },
-      },
+      OR: [
+        {
+          memberships: {
+            some: {
+              item: { catalogTitleId: { not: null }, customTypeId: null },
+            },
+          },
+        },
+        // A group of titles typed in, passed on by its creator.
+        {
+          shareOwnTitles: true,
+          memberships: {
+            some: {
+              item: { catalogTitleId: null, type: { not: "COLLECTION" } },
+            },
+          },
+        },
+      ],
     },
     orderBy: orderFor(sort),
     take: limit,
@@ -301,6 +376,73 @@ export async function topSharedGroups(
   return {
     status: "ok",
     groups: toHits(found, await addedCheck(viewerId), credit),
+  };
+}
+
+/**
+ * Shared groups that hold a title matching the words, for when the sources find
+ * nothing: typed in by their creator, or in the catalogue. Only groups others
+ * listed, as in the Group tab; never the viewer's own.
+ */
+export async function groupsWithTitle(
+  viewerId: string,
+  term: string,
+  exact = false,
+): Promise<GroupAnswer> {
+  const viewer = await db.user.findUniqueOrThrow({
+    where: { id: viewerId },
+    select: { showSharedGroups: true },
+  });
+  if (!viewer.showSharedGroups) return { status: "off" };
+  const letters = plain(term);
+  // Three letters at least, so a pair doesn't match across two words.
+  if (letters.length < 3) return { status: "ok", groups: [] };
+  const like = "%" + letters + "%";
+  // Exact match: the title is the typed words, compared as the page does.
+  const typed = typedName(term);
+
+  // Letters and digits only on both sides, so nothing in it is a wildcard.
+  const rows = await db.$queryRaw<{ id: string }[]>`
+    SELECT DISTINCT g."id" FROM "Group" g
+    JOIN "GroupMembership" m ON m."groupId" = g."id"
+    JOIN "LibraryItem" i ON i."id" = m."itemId"
+    LEFT JOIN "CatalogTitle" c ON c."id" = i."catalogTitleId"
+    WHERE g."shareToken" IS NOT NULL
+      AND g."userId" <> ${viewerId}
+      AND (
+        (c."id" IS NOT NULL AND i."customTypeId" IS NULL
+          AND ${exact ? Prisma.sql`lower(btrim(regexp_replace(c."title", '[[:space:]]+', ' ', 'g'))) = ${typed}` : Prisma.sql`regexp_replace(lower(c."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like}`})
+        OR (c."id" IS NULL AND g."shareOwnTitles" AND i."title" IS NOT NULL
+          AND i."type" <> 'COLLECTION'
+          AND ${exact ? Prisma.sql`lower(btrim(regexp_replace(i."title", '[[:space:]]+', ' ', 'g'))) = ${typed}` : Prisma.sql`regexp_replace(lower(i."title"), '[^[:alnum:]]+', '', 'g') LIKE ${like}`})
+      )
+    LIMIT 100`;
+  if (rows.length === 0) return { status: "ok", groups: [] };
+
+  const all = await sharedEntries();
+  const found = await db.group.findMany({
+    where: {
+      id: { in: rows.map((row) => row.id) },
+      shareToken: { not: null, notIn: unlistedTokens(all) },
+      userId: { not: viewerId },
+    },
+    orderBy: orderFor("imports"),
+    take: 5,
+    include: {
+      user: { select: { name: true, image: true } },
+      _count: { select: { hearts: true } },
+      hearts: { where: { userId: viewerId }, select: { userId: true } },
+      memberships: { orderBy: LIST_ORDER, select: MEMBERSHIP_SELECT },
+    },
+  });
+  return {
+    status: "ok",
+    groups: toHits(
+      found,
+      await addedCheck(viewerId),
+      creditFor(all, viewerId),
+      term,
+    ),
   };
 }
 

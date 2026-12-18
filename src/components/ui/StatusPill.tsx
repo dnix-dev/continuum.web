@@ -3,7 +3,10 @@ import { ENTRY_STATUS_LABEL, type EntryStatus } from "@/lib/status";
 import { BookmarkIcon, ClockIcon, DoneIcon, SkipIcon } from "./icons";
 
 const PILL = {
-  done: { icon: <DoneIcon />, style: "border-accent bg-accent text-on-accent" },
+  done: {
+    icon: <DoneIcon />,
+    style: "border-(--success) bg-(--success) text-(--on-success)",
+  },
   progress: {
     icon: <BookmarkIcon />,
     style: "border-border bg-surface text-accent-hover",

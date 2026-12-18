@@ -48,7 +48,7 @@ function Chevron({ className }: { className?: string }) {
 function StageBar({ category }: { category: Category }) {
   const { done, ongoing, notStarted, total } = category;
   const parts = [
-    { key: "done", count: done, bar: "bg-accent" },
+    { key: "done", count: done, bar: "bg-(--success)" },
     { key: "ongoing", count: ongoing, bar: "bg-(--mid)" },
     { key: "new", count: notStarted, bar: "bg-selected" },
   ].filter((part) => part.count > 0);
@@ -79,7 +79,7 @@ function Legend({
   className?: string;
 }) {
   const items = [
-    { key: "done", count: category.done, word: "Done", dot: "bg-accent" },
+    { key: "done", count: category.done, word: "Done", dot: "bg-(--success)" },
     {
       key: "ongoing",
       count: category.ongoing,

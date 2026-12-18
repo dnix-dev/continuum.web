@@ -166,6 +166,7 @@ function title(value: unknown): BackupTitle {
     chapterLimit: optional(data.chapterLimit, between(0, 100_000)),
     chapterLimitOf: optional(data.chapterLimitOf, between(0, 100_000)),
     progressAt: optional(data.progressAt, date),
+    pinnedAt: optional(data.pinnedAt, date),
     entriesAddedAt: optional(data.entriesAddedAt, date),
     createdAt: date(data.createdAt),
     updatedAt: date(data.updatedAt),

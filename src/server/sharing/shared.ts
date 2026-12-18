@@ -1,6 +1,7 @@
 // A shared group as someone else may see it: its titles and who shared it.
-// Only titles from search go out, with the posters the sharer set for them.
-// Progress, notes and custom titles are never read here.
+// Titles from search go out, with the posters the sharer set for them, and
+// typed-in titles only when the sharer allows it. Progress and notes are never
+// read here, nor are titles of a type the sharer made.
 import type { MediaType } from "@/types/media";
 import { basedOn } from "@/lib/originals";
 import { db } from "@/server/db";
@@ -8,6 +9,13 @@ import { LIST_ORDER } from "@/server/library/listOps";
 import { sharedEntries } from "@/server/sharing/originals";
 import { posterFor } from "@/server/sharing/posters";
 import { addedCheck } from "@/server/sharing/alreadyAdded";
+import {
+  holdingIds,
+  keyOf,
+  ownSharable,
+  typeStringOf,
+  viewerOwnKeys,
+} from "@/server/sharing/ownTitles";
 import {
   openNoteLink,
   shareableLink,
@@ -27,6 +35,8 @@ export type SharedTitle = {
   owned: boolean;
   /** Where the sharer watches or reads it, when they chose to share that. */
   source?: SharedSource;
+  /** Typed in by the sharer, so a copy is a title of the viewer's own. */
+  own?: boolean;
 };
 
 export type SharedGroup = {
@@ -106,6 +116,7 @@ export async function loadSharedGroup(
           item: {
             include: {
               catalogTitle: true,
+              customType: true,
             },
           },
         },
@@ -185,8 +196,29 @@ export async function loadSharedGroup(
     return url ? { label: link.label, url } : undefined;
   };
 
+  // Titles typed in go out only when the creator switched that on; the viewer
+  // has one when a title of theirs has the same name, type and year.
+  const mineOwn =
+    group.shareOwnTitles && viewerId
+      ? await viewerOwnKeys(viewerId)
+      : undefined;
+
   const titles = group.memberships.flatMap(({ item }): SharedTitle[] => {
-    // Only titles that came from search; "Add your own" titles stay private.
+    if (group.shareOwnTitles && ownSharable(item)) {
+      return [
+        {
+          id: item.id,
+          title: item.title!,
+          type: typeStringOf(item),
+          year: item.year ?? undefined,
+          posterUrl: posterFor(item, token),
+          owned: Boolean(mineOwn?.has(keyOf(item))),
+          source: sourceOf(item),
+          own: true,
+        },
+      ];
+    }
+    // Otherwise only titles that came from search; "Add your own" stay private.
     const catalog = item.catalogTitle;
     // A type the user made is theirs, so it stays private too.
     if (!catalog || item.customTypeId) return [];
@@ -204,9 +236,7 @@ export async function loadSharedGroup(
     ];
   });
 
-  const catalogIds = group.memberships.flatMap(({ item }) =>
-    item.catalogTitleId && !item.customTypeId ? item.catalogTitleId : [],
-  );
+  const catalogIds = holdingIds(group.memberships, group.shareOwnTitles);
   const has =
     viewerId && group.userId !== viewerId
       ? await addedCheck(viewerId)

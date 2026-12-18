@@ -104,6 +104,8 @@ export function MediaCard({
   actions,
   actionsLabel,
   picked,
+  ringed = false,
+  clipTitle = false,
   details,
   metaAction,
   compactMeta = false,
@@ -138,6 +140,10 @@ export function MediaCard({
   actionsLabel?: string;
   /** Picked for an action on several titles: the poster takes the accent border. */
   picked?: boolean;
+  /** Rings the poster and colours the title, as for a title picked. */
+  ringed?: boolean;
+  /** Ends a long title with an ellipsis instead of letting it slide. */
+  clipTitle?: boolean;
   /** Extra lines under the title, such as where it was left. */
   details?: ReactNode;
   /** A control beside the meta line; it must stop its own clicks. */
@@ -153,7 +159,7 @@ export function MediaCard({
   metaParts?: string[];
   /**
    * A row under the words, beside the link and never inside it. Pointing at it
-   * or the card rings the poster softly.
+   * or the card rings the poster.
    */
   footer?: ReactNode;
 }) {
@@ -204,10 +210,9 @@ export function MediaCard({
               "relative block aspect-2/3 w-full overflow-hidden border-2 bg-hover shadow-(--shadow-media) transition-[translate,box-shadow,border-color] duration-150 ease-out",
               picked ? "border-accent" : "border-transparent",
             ),
-            metaParts
-              ? "group-focus-within:shadow-(--shadow-entry-hover) group-hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none"
-              : "group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover) group-has-[a:focus-visible]:shadow-(--shadow-add-focus) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
+            "group-hover:-translate-y-[3px] group-hover:border-accent group-hover:shadow-(--shadow-media-hover) group-has-[a:focus-visible]:shadow-(--shadow-add-focus) motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
             look.radius,
+            ringed && "shadow-(--shadow-picked)",
           )}
         >
           {cover ? (
@@ -235,7 +240,7 @@ export function MediaCard({
                 // Clear of the bar when there is one.
                 bar && "mb-1.5",
                 status === "done"
-                  ? "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
+                  ? "bg-(--success) text-(--on-success) shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
                   : cn(
                       "bg-(--pill-bg)",
                       status === "ongoing"
@@ -263,7 +268,10 @@ export function MediaCard({
               )}
             >
               <span
-                className="block h-full rounded-r-full bg-accent"
+                className={cn(
+                  "block h-full rounded-r-full",
+                  progressPct >= 100 ? "bg-(--success)" : "bg-accent",
+                )}
                 style={{ width: `${Math.min(100, Math.max(0, progressPct))}%` }}
               />
             </span>
@@ -274,9 +282,13 @@ export function MediaCard({
             <span className="block px-0.5">
               <span
                 title={title}
-                className="block min-w-0 text-[14.5px] leading-5 font-semibold"
+                className={cn(
+                  "block min-w-0 text-[14.5px] leading-5 font-semibold",
+                  clipTitle && "truncate",
+                  ringed && "text-(--accent-strong)",
+                )}
               >
-                <Marquee>{title}</Marquee>
+                {clipTitle ? title : <Marquee>{title}</Marquee>}
               </span>
               <span className="mt-px flex items-center gap-1.5 text-[12.5px] leading-[18px] whitespace-nowrap text-muted">
                 {metaParts.map((part, index) => (

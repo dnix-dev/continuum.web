@@ -103,44 +103,37 @@ export function dateOnly(time: number | string) {
 export type TitleFacts = ReturnType<typeof titleFacts>;
 
 const PILL: Record<EntryStatus, { icon: React.ReactNode; style: string }> = {
-  done: { icon: <DoneIcon />, style: "bg-accent text-on-accent" },
+  done: {
+    icon: <DoneIcon />,
+    style: "bg-(--success-soft) text-(--success-text)",
+  },
   progress: {
     icon: <BookmarkIcon />,
-    style: "bg-surface text-accent-hover ring-1 ring-accent/25 ring-inset",
+    style:
+      "bg-(--soft) text-(--accent-strong) shadow-[inset_0_0_0_1px_var(--bord)]",
   },
   new: { icon: <ClockIcon />, style: "bg-hover text-secondary" },
   skipped: { icon: <SkipIcon />, style: "bg-hover text-muted" },
 };
 
-/** Where a title stands, in words and an icon. The same in the list and the grid. */
+/** Where a title stands, in words and an icon, as a list row says it. */
 export function GroupStatusPill({
   status,
-  onPoster = false,
   neutral = false,
+  className,
 }: {
   status: EntryStatus;
   /** Grey in place of the accent, while titles are picked to be deleted. */
   neutral?: boolean;
-  /** On a grid poster: a solid white pill with a soft shadow. */
-  onPoster?: boolean;
+  className?: string;
 }) {
   const { icon, style } = PILL[status];
-  const grey = neutral && status !== "new" && status !== "skipped";
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5",
-        onPoster ? "h-7" : "h-[30px]",
-        onPoster && (status !== "done" || grey)
-          ? cn(
-              "bg-(--pill-bg-solid) shadow-(--shadow-deck-pill) ring-0",
-              status === "progress" && !neutral
-                ? "text-(--pill-ink)"
-                : "text-(--pill-ink-muted)",
-            )
-          : grey
-            ? "bg-hover text-secondary"
-            : style,
+        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full pr-[11px] pl-[9px] text-[12.5px] font-bold whitespace-nowrap [&_svg]:size-3.5",
+        neutral ? "bg-hover text-secondary" : style,
+        className,
       )}
     >
       <span aria-hidden="true">{icon}</span>
@@ -150,20 +143,11 @@ export function GroupStatusPill({
 }
 
 /** Marks the first title not yet done. */
-export function NextTag({
-  className,
-  neutral = false,
-}: {
-  className?: string;
-  neutral?: boolean;
-}) {
+export function NextTag({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-[22px] shrink-0 items-center rounded-full px-2 text-[11.5px] font-bold",
-        neutral
-          ? "bg-(--pill-bg-solid) text-(--pill-ink-muted) ring-1 ring-border ring-inset"
-          : "bg-surface text-accent-hover ring-1 ring-accent/25 ring-inset",
+        "inline-flex h-[22px] shrink-0 items-center rounded-full bg-accent px-2.5 text-[11.5px] font-bold text-on-accent",
         className,
       )}
     >
@@ -199,15 +183,20 @@ export function ProgressBar({
   facts,
   className,
   neutral = false,
+  label,
 }: {
   facts: TitleFacts;
+  /** What a screen reader hears, when "watched" or "read" is not enough. */
+  label?: string;
   className?: string;
   neutral?: boolean;
 }) {
   return (
     <span
       role="progressbar"
-      aria-label={`${facts.watched} of ${facts.total} ${facts.words.done}`}
+      aria-label={
+        label ?? `${facts.watched} of ${facts.total} ${facts.words.done}`
+      }
       aria-valuemin={0}
       aria-valuemax={facts.total}
       aria-valuenow={facts.watched}
@@ -219,7 +208,11 @@ export function ProgressBar({
       <span
         className={cn(
           "block h-full rounded-[3px]",
-          neutral ? "bg-muted" : "bg-accent",
+          neutral
+            ? "bg-muted"
+            : facts.pct === 100
+              ? "bg-(--success)"
+              : "bg-accent",
         )}
         style={{ width: `${facts.pct}%` }}
       />

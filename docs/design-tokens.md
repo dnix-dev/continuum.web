@@ -7,7 +7,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 ## How themes work
 
 - **Mode** (light / dark / system) is set with `data-mode="light|dark"` on `<html>`. "System" follows the device setting and resolves to one of the two.
-- **Accent** is set with `data-accent="blue|purple|green|orange|pink"` on `<html>`
+- **Accent** is set with `data-accent="blue|purple|orange|pink|maroon|teal|graphite"` on `<html>`
 - Mode and accent are independent, so any accent works in any mode
 - Both are saved to localStorage (UI stage). A small inline script in the layout sets them before first paint to avoid a flash.
 - Adding a new accent or theme means adding one block of values, with no component changes
@@ -59,7 +59,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 
 ## Accent presets (starting list, easy to change)
 
-Blue, purple, green, orange, pink, maroon, teal. Each defines `--accent`, `--accent-hover`, `--accent-soft`, `--on-accent` for both light and dark.
+Blue, purple, orange, pink, maroon, teal, graphite. Each defines `--accent`, `--accent-hover`, `--accent-soft`, `--on-accent` for both light and dark.
 
 ## Apple-like rules
 

@@ -212,7 +212,7 @@ export function ReorderList({
               style={
                 drag
                   ? {
-                      transform: `translateY(${shift(index)}px)${held ? " scale(1.015)" : ""}`,
+                      transform: `translateY(${shift(index)}px)`,
                     }
                   : undefined
               }
@@ -220,13 +220,17 @@ export function ReorderList({
                 "group/row relative flex h-[84px] items-center gap-2 rounded-[18px] border py-2 pr-2 pl-0.5 transition-[background-color,box-shadow,border-color] duration-300 ease-(--ease) before:absolute before:inset-y-3.5 before:left-0 before:w-1 before:rounded-r-[4px] before:bg-accent before:transition-opacity before:duration-300 motion-reduce:transition-none min-[640px]:h-[76px] min-[640px]:gap-3 min-[640px]:pr-3 min-[640px]:pl-1.5",
                 lit
                   ? "border-transparent bg-(--soft) shadow-[inset_0_0_0_1px_var(--bord)] before:opacity-100"
-                  : "border-border bg-surface before:opacity-0 hover:border-(--bord)",
+                  : "border-border bg-surface before:opacity-0",
+                // No hover on the others while one is being dragged.
+                !lit && !drag && "hover:border-(--bord)",
                 // The others slide aside as the held row is dragged.
                 drag &&
                   !held &&
                   "transition-transform duration-150 ease-(--ease)",
+                // Lifted, level: less than a card would be, as a row is
+                // wide.
                 held &&
-                  "z-10 border-transparent shadow-(--shadow-popover) outline-2 outline-accent",
+                  "z-10 cursor-grabbing border-transparent opacity-[0.96] shadow-(--shadow-title-drag) motion-safe:scale-[1.01]",
               )}
             >
               <button
@@ -243,7 +247,9 @@ export function ReorderList({
                 onBlur={() => lift?.id === id && setLift(null)}
                 // The page must not scroll while the handle is dragged.
                 className={cn(
-                  "flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-[12px] text-muted outline-none group-hover/row:bg-(--soft) group-hover/row:text-accent focus-visible:shadow-[0_0_0_3px_var(--ring)] active:cursor-grabbing min-[640px]:w-9 [&_svg]:size-5",
+                  "flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-[12px] text-muted outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] active:cursor-grabbing min-[640px]:w-9 [&_svg]:size-5",
+                  !drag &&
+                    "group-hover/row:bg-(--soft) group-hover/row:text-accent",
                   held && "cursor-grabbing bg-(--soft) text-accent",
                 )}
               >
@@ -318,7 +324,7 @@ export function ReorderList({
           <li
             aria-hidden="true"
             style={{ top: drag.tops[drag.to], height: drag.own }}
-            className="pointer-events-none absolute inset-x-0 flex items-center justify-center rounded-[18px] border-[1.5px] border-dashed border-accent bg-(--soft) text-[13px] font-semibold text-accent-hover"
+            className="pointer-events-none absolute inset-x-0 flex items-center justify-center rounded-[20px] border-2 border-dashed border-(--bord) bg-(--soft) text-[13px] font-semibold text-accent-hover opacity-70"
           >
             Drop here
           </li>

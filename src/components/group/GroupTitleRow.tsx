@@ -1,33 +1,30 @@
 import { useRef } from "react";
-import { SkipMenu } from "@/components/group/SkipMenu";
-import { useLongPress } from "@/components/media/useLongPress";
-import { MarkButton } from "@/components/media/MarkButton";
+import { CardActions, CardRest } from "@/components/group/CardActions";
+import { CardLink, finishedAt, unitWord } from "@/components/group/cardParts";
 import { PickMark, PickTrash } from "@/components/group/PickMarks";
+import { CardRelation } from "@/components/group/Relations";
+import { SkipMenu } from "@/components/group/SkipMenu";
 import {
   DetailLine,
   dateOnly,
-  FOCUS,
   GroupStatusPill,
   NextTag,
   ProgressBar,
   titleFacts,
   TypeChip,
-  type TitleFacts,
 } from "@/components/group/titleParts";
-import { RowRelation } from "@/components/group/Relations";
 import { Poster } from "@/components/media/Poster";
-import { Marquee } from "@/components/ui/Marquee";
+import { useLongPress } from "@/components/media/useLongPress";
+import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { progressWords } from "@/lib/entries";
-import { typeInfo } from "@/lib/mediaTypes";
 import type { Relation } from "@/lib/collectionCheck";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
- * A title in a group as one row. The cover, then the name, type and progress,
- * then the status and the button that marks it, each in a column of its own so
- * they line up down the list. Under 720px the status and button drop to a
- * footer. The name and cover open the title.
+ * A title in a group as one row, built of the same parts as its grid card. The
+ * status, the button and the menu have columns of their own, so they line up
+ * down the list. It goes by the list's width, which the sidebar changes, not
+ * only the screen's. Under 640px the button runs across the foot.
  */
 export function GroupTitleRow({
   item,
@@ -62,42 +59,63 @@ export function GroupTitleRow({
   const longPress = useLongPress(
     skippable ? () => openMenu.current?.() : undefined,
   );
-  // A collection, an anime, a TV series, or something read, with a line to show: its
-  // progress goes beside the type instead of under it.
-  const beside =
-    !facts.film &&
-    !!line &&
-    (item.type === "collection" ||
-      item.type === "anime" ||
-      item.type === "series" ||
-      typeInfo(item.type).action === "read");
+  const done = status === "done";
+  const finished = done ? finishedAt(item) : undefined;
+  const watchedWord = facts.words.done;
+  const context = !facts.film && line ? line : undefined;
+  // A film says when it was added; a finished one says when it was seen.
+  const added = facts.film && !done ? facts.date : undefined;
+
+  // Beside the type where the list is wide; otherwise on the line below.
+  const progress = done ? (
+    <span className="flex shrink-0 items-center gap-1.5 text-[12.5px] whitespace-nowrap">
+      <span
+        aria-hidden="true"
+        className="flex text-(--success) [&_svg]:size-3.5"
+      >
+        <CheckIcon />
+      </span>
+      <b className="font-bold text-primary">
+        {watchedWord.charAt(0).toUpperCase() + watchedWord.slice(1)}
+        {finished && ` ${dateOnly(finished)}`}
+      </b>
+    </span>
+  ) : status === "progress" && !facts.film ? (
+    <span className="flex min-w-0 items-center gap-2 text-[12.5px] whitespace-nowrap text-muted max-sm:w-full sm:@max-[960px]:text-[11px]">
+      <ProgressBar
+        facts={facts}
+        label={`${facts.watched} of ${facts.total} ${unitWord(item, facts.total)}`}
+        className="w-[120px] max-sm:w-auto max-sm:flex-1"
+        neutral={!!selection}
+      />
+      <span>
+        <b className="font-bold text-primary">{facts.watched}</b> of{" "}
+        {facts.total}
+      </span>
+      <b className="font-bold text-(--accent-strong)">{facts.pct}%</b>
+    </span>
+  ) : null;
+
+  // Only rows of four lines or more get more air between their lines.
+  // With both the pill and what was last watched, that is so at every width;
+  // with the progress too, only where it has a line of its own (under 960px).
+  const tall = Boolean(relation && context);
+  const tallNarrow = !tall && Boolean(progress && (relation || context));
 
   return (
     <article
       {...longPress}
       aria-label={item.title}
+      data-next={(upNext && !selection) || undefined}
+      data-selected={selection?.checked || undefined}
+      // Its states (hover, focus, picked, next) are in globals.css.
       className={cn(
-        "relative isolate grid items-center gap-x-3 gap-y-3 rounded-[20px] border p-3 transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:shadow-(--shadow-entry-hover) hover:shadow-(--shadow-entry-hover) has-[[data-relation-open]]:z-30 motion-reduce:transition-none max-[1024.98px]:select-none [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]",
-        // Pointing at it rings it softly: in the accent, or in red while
-        // titles are picked to be deleted.
+        "title-row relative isolate grid items-center gap-3 rounded-[20px] bg-surface p-3 has-[[data-relation-open]]:z-30 max-[1024.98px]:select-none sm:gap-x-4 sm:gap-y-0 sm:@min-[760px]:min-h-24 sm:@min-[760px]:pr-4 [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]",
+        // A phone: cover, words, menu, with the button across the foot. A
+        // pick mark adds a column.
         selection
-          ? "focus-within:border-pick focus-within:shadow-(--shadow-entry-danger) hover:border-pick hover:shadow-(--shadow-entry-danger)"
-          : "focus-within:border-(--accent-line) focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:shadow-(--shadow-entry-hover)",
-        // Mobile: cover | text, then the footer across. A pick mark adds a column.
-        selection
-          ? "grid-cols-[auto_48px_minmax(0,1fr)]"
-          : "grid-cols-[48px_minmax(0,1fr)]",
-        // Tablet and desktop: cover | text | status | button.
-        selection
-          ? "min-[720px]:grid-cols-[auto_52px_minmax(0,1fr)_116px_176px] min-[1024px]:grid-cols-[auto_52px_minmax(0,1fr)_124px_188px]"
-          : "min-[720px]:grid-cols-[52px_minmax(0,1fr)_116px_176px_40px] min-[1024px]:grid-cols-[52px_minmax(0,1fr)_124px_188px_40px]",
-        "min-[720px]:min-h-[100px] min-[720px]:gap-x-3.5 min-[720px]:gap-y-0 min-[720px]:py-3 min-[720px]:pr-4 min-[720px]:pl-3 min-[1024px]:gap-x-4",
-        upNext && !selection
-          ? "border-accent/25 bg-accent-soft"
-          : "border-border bg-surface",
-        // Picked to be deleted: the border warns.
-        selection?.checked &&
-          "border-pick bg-pick/10 shadow-(--shadow-entry-danger)",
+          ? "grid-cols-[auto_56px_minmax(0,1fr)_32px] sm:grid-cols-[auto_60px_minmax(0,1fr)_clamp(172px,22cqw,220px)_36px] sm:@min-[760px]:grid-cols-[auto_60px_minmax(0,1fr)_128px_clamp(172px,22cqw,220px)_36px]"
+          : "grid-cols-[56px_minmax(0,1fr)_32px] sm:grid-cols-[60px_minmax(0,1fr)_clamp(172px,22cqw,220px)_36px] sm:@min-[760px]:grid-cols-[60px_minmax(0,1fr)_128px_clamp(172px,22cqw,220px)_36px]",
       )}
     >
       {selection && (
@@ -111,24 +129,28 @@ export function GroupTitleRow({
         onClick={open}
         aria-label={`Open ${item.title}`}
         aria-pressed={selection ? selection.checked : undefined}
-        className={cn(
-          "h-[70px] w-12 rounded-[10px] shadow-(--shadow-poster-row) min-[720px]:h-[76px] min-[720px]:w-[52px]",
-          FOCUS,
-        )}
+        // The row draws the focus ring for this and the name.
+        className="h-20 w-14 rounded-[10px] outline-none max-sm:self-start sm:h-[72px] sm:w-[60px] sm:rounded-[12px]"
       >
         <Poster
           id={item.id}
           title={item.title}
           src={item.posterUrl}
           eager
-          className="aspect-auto size-full rounded-[10px]"
+          className="aspect-auto size-full rounded-[10px] sm:rounded-[12px]"
         />
       </button>
 
-      <div className="min-w-0">
-        <div className="flex items-center gap-x-2">
+      <div
+        className={cn(
+          "flex min-w-0 flex-col gap-1.5",
+          tall && "sm:@max-[760px]:gap-2.5",
+          tallNarrow && "sm:@max-[960px]:gap-2.5",
+        )}
+      >
+        <div className={cn("flex min-w-0 items-center gap-2")}>
           {rank !== undefined && (
-            <span className="shrink-0 text-[15.5px] leading-[21px] font-bold text-accent tabular-nums min-[1024px]:text-base">
+            <span className="shrink-0 text-[15px] font-bold text-accent tabular-nums sm:text-base">
               <span className="sr-only">Number </span>
               {rank}
             </span>
@@ -140,144 +162,123 @@ export function GroupTitleRow({
             aria-pressed={selection ? selection.checked : undefined}
             title={item.title}
             // Its `after` layer covers the row, so a click anywhere opens it.
-            className={cn(
-              "min-w-0 cursor-pointer rounded-sm text-left text-[15.5px] leading-[21px] font-bold after:absolute after:inset-0 after:rounded-[20px] min-[1024px]:text-base",
-              FOCUS,
-            )}
+            className="min-w-0 cursor-pointer rounded-sm text-left text-[15px] leading-[21px] font-bold outline-none after:absolute after:inset-0 after:rounded-[20px] sm:text-base"
           >
-            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+            <span className="title-card-title block truncate">
               {item.title}
             </span>
           </button>
-          {upNext && <NextTag neutral={!!selection} />}
+          {upNext && !selection && <NextTag />}
+          <CardLink item={item} facts={facts} />
         </div>
         <div
           className={cn(
-            "mt-[5px] flex items-center gap-2 text-[13.5px] text-muted",
-            // With the progress beside the type, the bar shrinks to fit.
-            !(facts.showProgress && beside) && "flex-wrap",
+            "flex min-h-6 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 @min-[960px]:flex-nowrap",
           )}
         >
           <TypeChip>{facts.type}</TypeChip>
           {item.year !== undefined && (
-            <span className="text-[12px] text-muted">{item.year}</span>
+            <span className="text-[12.5px] text-muted">{item.year}</span>
           )}
-          {/* A film not started has its date beside the type; a watched one's
-              goes under it. Date only, no time. */}
-          {facts.date !== undefined && line && status === "new" && (
-            <span>
-              {line.label}{" "}
-              <b className="font-semibold text-secondary">
-                {dateOnly(facts.date)}
-              </b>
+          {added !== undefined && line && (
+            <span className="text-[12.5px] whitespace-nowrap text-muted">
+              {line.label} {dateOnly(added)}
             </span>
           )}
-          {facts.showProgress && beside && (
-            <RowProgress
-              facts={facts}
-              className="ml-2.5"
-              neutral={!!selection}
-            />
+          <GroupStatusPill
+            status={status}
+            neutral={!!selection}
+            className="h-[22px] text-[11.5px] sm:@min-[760px]:hidden"
+          />
+          {progress && (
+            <span className="ml-1.5 hidden @min-[960px]:inline">
+              {progress}
+            </span>
           )}
         </div>
-        {facts.showProgress && !beside && (
-          <RowProgress
-            facts={facts}
-            className="mt-[7px]"
+        {/* Where the list is narrow: the progress on a line of its own, so
+            the words and the pill under it are never pushed out of the row. */}
+        {progress && (
+          <div
+            className={cn(
+              "flex min-h-6 min-w-0 items-center @min-[960px]:hidden",
+            )}
+          >
+            {progress}
+          </div>
+        )}
+        {/* Where the list has room, the pill follows what was last watched;
+            when it doesn't fit there, it takes the line above. */}
+        {(context || relation) && (
+          <div className="flex min-w-0 flex-col-reverse items-start gap-1.5 sm:@min-[760px]:flex-row sm:@min-[760px]:flex-wrap-reverse sm:@min-[760px]:items-center sm:@min-[760px]:gap-x-3">
+            {context && (
+              <DetailLine
+                line={context}
+                className="max-w-full min-w-0 truncate text-[12.5px]"
+              />
+            )}
+            {relation && (
+              <CardRelation
+                relation={relation}
+                onOpen={open}
+                flat
+                className="mt-0 max-w-full shrink-0"
+                listClassName="top-full left-0 mt-1.5 w-64 max-w-[70vw]"
+              />
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* On a narrower list, against the button: 8px from it, whatever the
+          words. */}
+      <div className="hidden justify-self-start sm:@max-[960px]:-mr-2 sm:@max-[960px]:justify-self-end sm:@min-[760px]:block">
+        <GroupStatusPill status={status} neutral={!!selection} />
+      </div>
+
+      <div className="relative z-10 min-w-0 max-sm:col-span-full max-sm:row-start-2">
+        {next ? (
+          // Kept in place, unseen, while titles are picked.
+          <div className={cn(selection && "invisible")} inert={!!selection}>
+            <CardActions
+              type={item.type}
+              title={item.title}
+              onMark={() => onMarkNext(next)}
+              primary={upNext}
+              wide
+            />
+          </div>
+        ) : (
+          <CardRest
+            status={status}
             neutral={!!selection}
+            className="max-sm:h-11"
           />
         )}
-        {facts.date !== undefined && line && status !== "new" && (
-          <p className="mt-[5px] min-w-0 text-[13px] text-muted">
-            <Marquee>
-              {line.label}{" "}
-              <b className="font-semibold text-secondary">
-                {dateOnly(facts.date)}
-              </b>
-            </Marquee>
-          </p>
-        )}
-        {!facts.film && line && (
-          <DetailLine line={line} className="mt-[5px] text-[13px]" marquee />
-        )}
-        {relation && (
-          <RowRelation relation={relation} tinted={upNext && !selection} />
+      </div>
+
+      {/* Its column is kept when there is no menu, so the rest line up. */}
+      <div className="relative z-10 max-sm:col-start-[-2] max-sm:row-start-1 max-sm:self-start">
+        {skippable && (
+          <SkipMenu
+            title={item.title}
+            label={`More actions for ${item.title}`}
+            skipped={skipped}
+            onSkip={onSkip}
+            openRef={openMenu}
+            className="size-8 rounded-[12px] bg-hover text-secondary hover:bg-selected sm:size-9"
+          />
         )}
       </div>
 
       {selection?.checked && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-3 right-3 z-10 min-[720px]:top-1/2 min-[720px]:right-4 min-[720px]:-translate-y-1/2"
+          className="pointer-events-none absolute top-3 right-3 z-10 sm:top-1/2 sm:right-4 sm:-translate-y-1/2"
         >
           <PickTrash />
         </span>
       )}
-
-      {/* Under 720px a footer across the row; from there, two columns. */}
-      <div
-        className={cn(
-          "relative z-10 flex items-center gap-2.5 border-t pt-3 min-[720px]:contents",
-          selection ? "col-span-3" : "col-span-2",
-          upNext && !selection ? "border-accent/25" : "border-border",
-        )}
-      >
-        {/* One width in the footer, so every row's button lines up. */}
-        <div className="w-[116px] shrink-0 min-[720px]:w-auto min-[720px]:justify-self-start">
-          <GroupStatusPill status={status} neutral={!!selection} />
-        </div>
-        {next && !selection && (
-          <div className="relative z-10 min-w-0 flex-1 min-[720px]:flex-none">
-            <MarkButton
-              type={item.type}
-              onMark={() => onMarkNext(next)}
-              label={`Mark ${progressWords(item.type).done}: ${item.title}`}
-              primary={upNext}
-            />
-          </div>
-        )}
-        {skippable && (
-          // Always in the last column, with or without a Mark button.
-          <div className="relative z-10 ml-auto shrink-0 min-[720px]:col-start-[-2] min-[720px]:ml-0">
-            <SkipMenu
-              title={item.title}
-              skipped={skipped}
-              onSkip={onSkip}
-              openRef={openMenu}
-              className="size-10 rounded-[12px] text-secondary hover:bg-selected"
-            />
-          </div>
-        )}
-      </div>
     </article>
-  );
-}
-
-/** "7 of 7", the bar and the percentage on one line. */
-function RowProgress({
-  facts,
-  className,
-  neutral,
-}: {
-  facts: TitleFacts;
-  className?: string;
-  neutral?: boolean;
-}) {
-  return (
-    <p
-      className={cn(
-        "flex min-w-0 items-center gap-2 text-[13px] whitespace-nowrap text-muted",
-        className,
-      )}
-    >
-      <b className="text-primary">{facts.watched}</b>
-      <span>of {facts.total}</span>
-      <ProgressBar
-        facts={facts}
-        className="w-24 min-[720px]:w-[120px]"
-        neutral={neutral}
-      />
-      <b className="text-primary">{facts.pct}%</b>
-    </p>
   );
 }

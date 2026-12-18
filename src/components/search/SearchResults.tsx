@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
 import { isShortRuntime } from "@/lib/shortFilm";
+import { looksFound } from "@/lib/titleMatch";
 import { cn } from "@/lib/cn";
 import { SMALL_SELECT } from "@/components/views/smallControls";
 
@@ -28,6 +29,7 @@ import { moviesInCollections } from "@/lib/collectionCheck";
 import { sortResults, type SearchSort } from "@/lib/searchSort";
 import { SCOPE_HINTS, type SearchScope } from "@/lib/searchScope";
 import { ChapterPrompt } from "./ChapterPrompt";
+import { TitleInGroups } from "./TitleInGroups";
 import { ResultCard, ResultRow } from "./ResultCard";
 import { TypeChoices, typesIn } from "./TypeFilter";
 import { useCompactSort } from "./useCompactSort";
@@ -52,9 +54,18 @@ export function SearchResults({
   groupId,
   joinGroup,
   collectionId,
+  term,
+  exact = false,
   onRetry,
+  onTurnOffExact,
 }: {
+  /** Exact match is on: only titles named as typed are shown. */
+  exact?: boolean;
+  /** Switches exact match off, from the "No results" card. */
+  onTurnOffExact?: () => void;
   state: SearchState;
+  /** What was typed: shared groups holding a title like it are offered when none is found. */
+  term: string;
   scope: SearchScope;
   /** The group being added to, once it exists. */
   groupId?: string;
@@ -255,13 +266,18 @@ export function SearchResults({
   }
   if (state.status === "error") {
     return (
-      <div role="alert">
-        <EmptyState
-          title="Search didn't work"
-          description="Something went wrong. Check your connection and try again."
-          action={<Button onClick={onRetry}>Try again</Button>}
-        />
-      </div>
+      <>
+        <div role="alert">
+          <EmptyState
+            title="Search didn't work"
+            description="Something went wrong. Check your connection and try again."
+            action={<Button onClick={onRetry}>Try again</Button>}
+          />
+        </div>
+        {!collectionId && (
+          <TitleInGroups term={term} exact={exact} toggle />
+        )}
+      </>
     );
   }
   if (state.status === "limited") {
@@ -288,18 +304,33 @@ export function SearchResults({
   }
   if (state.results.length === 0) {
     return (
-      <div role="status">
-        <EmptyState
-          icon={<SearchIcon />}
-          title="No results"
-          description={
-            // A collection has no switch to All, so only the spelling is left.
-            scope === "all" || collectionId
-              ? "Check the spelling or try another title."
-              : "Check the spelling, or switch to All."
-          }
-        />
-      </div>
+      <>
+        <div role="status">
+          <EmptyState
+            icon={<SearchIcon />}
+            title="No results"
+            description={
+              exact
+                ? "Exact match is on, so only a title named exactly like this shows."
+                : // A collection has no switch to All, so only the spelling is left.
+                  scope === "all" || collectionId
+                  ? "Check the spelling or try another title."
+                  : "Check the spelling, or switch to All."
+            }
+            action={
+              exact && onTurnOffExact ? (
+                <Button variant="soft" onClick={onTurnOffExact}>
+                  Turn off exact match
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
+        {/* Not in the sources, but a shared group may hold one like it. */}
+        {!collectionId && (
+          <TitleInGroups term={term} exact={exact} toggle />
+        )}
+      </>
     );
   }
   // With one kind there are no boxes, so nothing is filtered out.
@@ -311,6 +342,12 @@ export function SearchResults({
   );
 
   const Result = layout === "grid" ? ResultCard : ResultRow;
+
+  // The sources return near misses too; none like what was typed means a title
+  // they don't have, which a shared group may hold.
+  const nothingClose =
+    !collectionId &&
+    !state.results.some((result) => looksFound(term, result.title));
 
   return (
     <div className="flex flex-col gap-5">
@@ -466,6 +503,7 @@ export function SearchResults({
           </li>
         ))}
       </ul>
+      {nothingClose && <TitleInGroups term={term} exact={exact} />}
       {doubling && (
         <ConfirmDialog
           title="Already in a collection"

@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { pageOf, type Paged } from "@/server/admin/paging";
 import { posterFor } from "@/server/sharing/posters";
+import { ownSharable, typeStringOf } from "@/server/sharing/ownTitles";
 import { sharedEntries } from "@/server/sharing/originals";
 import type { MediaType } from "@/types/media";
 
@@ -105,14 +106,23 @@ export async function adminGroups({
         orderBy: { createdAt: "asc" },
       },
       _count: { select: { memberships: true } },
+      shareOwnTitles: true,
       memberships: {
-        // Only what sharing shows: titles from search, of built-in types.
+        // Only what sharing shows: titles from search, and the ones typed in
+        // when the group passes those on (picked below).
         where: {
-          item: { customTypeId: null, catalogTitleId: { not: null } },
+          item: {
+            OR: [
+              { customTypeId: null, catalogTitleId: { not: null } },
+              { catalogTitleId: null, type: { not: "COLLECTION" } },
+            ],
+          },
         },
         orderBy: { addedAt: "asc" },
-        take: 5,
-        select: { item: { include: { catalogTitle: true } } },
+        take: 30,
+        select: {
+          item: { include: { catalogTitle: true, customType: true } },
+        },
       },
     },
   });
@@ -128,19 +138,33 @@ export async function adminGroups({
       owner: group.user,
       token: group.shareToken ?? undefined,
       titles: group._count.memberships,
-      covers: group.memberships.flatMap(({ item }) => {
-        const catalog = item.catalogTitle;
-        if (!catalog) return [];
-        return {
-          id: item.id,
-          title: catalog.title,
-          type: (item.type ?? catalog.type).toLowerCase() as MediaType,
-          // An upload is only served while there is a link.
-          posterUrl: group.shareToken
-            ? posterFor(item, group.shareToken)
-            : (catalog.posterUrl ?? undefined),
-        };
-      }),
+      covers: group.memberships
+        .flatMap(({ item }) => {
+          const catalog = item.catalogTitle;
+          if (!catalog) {
+            // Typed in: shown to the moderator only when it goes out.
+            if (!group.shareOwnTitles || !ownSharable(item)) return [];
+            return {
+              id: item.id,
+              title: item.title!,
+              type: typeStringOf(item),
+              posterUrl: group.shareToken
+                ? posterFor(item, group.shareToken)
+                : (item.posterUrl ?? undefined),
+            };
+          }
+          if (item.customTypeId) return [];
+          return {
+            id: item.id,
+            title: catalog.title,
+            type: (item.type ?? catalog.type).toLowerCase() as MediaType,
+            // An upload is only served while there is a link.
+            posterUrl: group.shareToken
+              ? posterFor(item, group.shareToken)
+              : (catalog.posterUrl ?? undefined),
+          };
+        })
+        .slice(0, 5),
       imports: group.importCount,
       hidden: group.hiddenByModerator,
       reports: group.reports.map((report) => report.reason),
@@ -183,6 +207,7 @@ export async function endLink(groupId: string) {
       sharedAt: null,
       shareAddedEntries: false,
       shareSources: false,
+      shareOwnTitles: false,
       listed: true,
     },
   });

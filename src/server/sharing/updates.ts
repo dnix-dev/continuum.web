@@ -18,6 +18,12 @@ import { pictureOf } from "@/server/sharing/shared";
 import { posterFor } from "@/server/sharing/posters";
 import { fillSharedSources } from "@/server/sharing/sourceLinks";
 import { itemsFor } from "@/server/sharing/titleItems";
+import {
+  comparisonKey,
+  keyOf,
+  ownSharable,
+  viewerOwnItems,
+} from "@/server/sharing/ownTitles";
 
 type SourceMembership = {
   item: Parameters<typeof rowsOf>[0];
@@ -72,6 +78,62 @@ async function typedEntries(
     const entries = missingEntries(typed, have);
     return entries.length
       ? [{ catalogId: catalog.id, title: catalog.title, type, entries, poster }]
+      : [];
+  });
+}
+
+/**
+ * The same for titles typed in by hand, when the creator passes those on: the
+ * numbers the viewer's matching title lacks. Never the entries' names, which
+ * stay private. A title the viewer doesn't have gets none here.
+ */
+async function typedOwnEntries(
+  userId: string,
+  source: SourceMembership[],
+  token: string,
+) {
+  const theirs = source.flatMap(({ item }) =>
+    ownSharable(item) && !isMovieType(typeOf(item)) ? [item] : [],
+  );
+  if (!theirs.length) return [];
+  const owned = await viewerOwnItems(userId);
+  return theirs.flatMap((item) => {
+    const mine = owned.get(keyOf(item));
+    if (!mine) return [];
+    const typed = item.entries.flatMap((row) =>
+      row.hidden || row.number === null
+        ? []
+        : [
+            {
+              season: row.season ?? undefined,
+              number: Number(row.number),
+              title: "",
+            },
+          ],
+    );
+    const have = rowsOf(mine).map((row) => row.entry);
+    let entries = missingEntries(typed, have);
+    // A copy is numbered from 1 with no seasons. Where the creator's numbering
+    // differs from that, only as many as they have more of are new.
+    const renumbered =
+      (typed.some((e) => e.season !== undefined) &&
+        have.every((e) => e.season === undefined)) ||
+      (typed.some((e) => e.number === 0) && !have.some((e) => e.number === 0));
+    if (renumbered) {
+      const more = Math.max(typed.length - have.length, 0);
+      entries = more ? entries.slice(-more) : [];
+    }
+    return entries.length
+      ? [
+          {
+            catalogId: mine.id,
+            itemId: mine.id,
+            title: mine.title ?? "Untitled",
+            type: typeOf(item),
+            entries,
+            poster: posterFor(item, token),
+          },
+        ]
       : [];
   });
 }
@@ -251,6 +313,9 @@ async function missing(userId: string, groupId: string) {
               catalogTitleId: true,
               customTypeId: true,
               title: true,
+              type: true,
+              year: true,
+              customType: { select: { name: true } },
               catalogTitle: { select: { title: true } },
             },
           },
@@ -298,6 +363,16 @@ async function missing(userId: string, groupId: string) {
     lacking.filter(([id]) => isNewFromCreator(id, have, known)),
   );
   const dropped = new Map(lacking.filter(([id]) => !titles.has(id)));
+  // What a title is matched by: its catalogue id, or for one typed in, its name,
+  // type and year, when the creator passes those on.
+  const orderId = (
+    item: Parameters<typeof ownSharable>[0] & { year: number | null },
+  ) =>
+    item.catalogTitleId && !item.customTypeId
+      ? item.catalogTitleId
+      : source.shareOwnTitles && ownSharable(item)
+        ? comparisonKey(item)
+        : undefined;
   // And the other way round: what is only in the viewer's.
   const theirs = new Set(
     source.memberships.flatMap(({ item }) =>
@@ -321,13 +396,18 @@ async function missing(userId: string, groupId: string) {
       ? [{ itemId: item.id, name: nameOf(item) }]
       : [],
   );
-  // Only the viewer's own additions: not what the creator took out.
-  const extra = mine.memberships.flatMap(({ item }) =>
-    item.catalogTitleId &&
-    (theirs.has(item.catalogTitleId) || gone.has(item.catalogTitleId))
-      ? []
-      : [{ itemId: item.id, name: nameOf(item) }],
+  // Only the viewer's own additions: not what the creator took out. A title
+  // typed in that the creator has too is in both.
+  const theirIds = new Set(
+    source.memberships.flatMap(({ item }) => orderId(item) ?? []),
   );
+  const extra = mine.memberships.flatMap(({ item }) => {
+    const id = orderId(item);
+    return (id && theirIds.has(id)) ||
+      (item.catalogTitleId && gone.has(item.catalogTitleId))
+      ? []
+      : [{ itemId: item.id, name: nameOf(item) }];
+  });
   const goneEntries = source.shareAddedEntries
     ? await removedEntries(
         mine,
@@ -335,31 +415,45 @@ async function missing(userId: string, groupId: string) {
         new Map(mine.memberships.map(({ item }) => [item.id, nameOf(item)])),
       )
     : [];
-  const entries = source.shareAddedEntries
-    ? await typedEntries(userId, source.memberships, mine.sourceToken)
+  const entries: {
+    catalogId: string;
+    /** For a typed-in title: the viewer's own, which no catalogue id finds. */
+    itemId?: string;
+    title: string;
+    type: ReturnType<typeof typeOf>;
+    entries: { season?: number; number: number; title: string }[];
+    poster?: string;
+  }[] = source.shareAddedEntries
+    ? [
+        ...(await typedEntries(userId, source.memberships, mine.sourceToken)),
+        ...(source.shareOwnTitles
+          ? await typedOwnEntries(userId, source.memberships, mine.sourceToken)
+          : []),
+      ]
     : [];
   const films = source.shareAddedEntries
     ? await addedFilms(userId, source.memberships, mine.sourceToken)
     : [];
   // A ranked list is the creator's order: where the copy's differs, it can be
   // put in theirs (its own additions after).
-  const creatorOrder = inListOrder(source.memberships).flatMap(({ item }) =>
-    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
-  );
-  const myOrder = inListOrder(mine.memberships).flatMap(({ item }) =>
-    item.catalogTitleId && !item.customTypeId ? [item.catalogTitleId] : [],
-  );
+  const creatorOrder = inListOrder(source.memberships).flatMap(({ item }) => {
+    const id = orderId(item);
+    return id ? [id] : [];
+  });
+  const myOrder = inListOrder(mine.memberships).flatMap(({ item }) => {
+    const id = orderId(item);
+    return id ? [id] : [];
+  });
   const orderChanged =
     source.ranked &&
     source.kind !== "series" &&
     source.memberships.some((member) => member.position !== null) &&
     orderDiffers(creatorOrder, myOrder);
   const mineByCatalog = new Map(
-    mine.memberships.flatMap(({ itemId, item }) =>
-      item.catalogTitleId && !item.customTypeId
-        ? [[item.catalogTitleId, itemId] as const]
-        : [],
-    ),
+    mine.memberships.flatMap(({ itemId, item }) => {
+      const id = orderId(item);
+      return id ? [[id, itemId] as const] : [];
+    }),
   );
   const theirOrder = creatorOrder.flatMap((id) => mineByCatalog.get(id) ?? []);
   return {
@@ -526,9 +620,11 @@ export async function addSourceTitles(
         await markCopied(entryId);
       }
     }
-    for (const { catalogId, entries } of typed) {
+    for (const { catalogId, itemId, entries } of typed) {
       const item = await db.libraryItem.findFirst({
-        where: { userId, catalogTitleId: catalogId },
+        where: itemId
+          ? { id: itemId, userId }
+          : { userId, catalogTitleId: catalogId },
         select: { id: true },
       });
       if (!item) continue;

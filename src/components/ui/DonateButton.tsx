@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { HeartIcon } from "@/components/ui/icons";
+import { CoffeeIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-// Set in .env to show the "Support" button; without it the button is left out.
+// Set in .env to show the "Donate" button; without it the button is left out.
 export const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL;
 
 /** A link to the donation page: this app's own page opens here, another site in a new tab. */
@@ -15,9 +15,9 @@ export function DonateButton({ className }: { className?: string }) {
   const content = (
     <>
       <span aria-hidden="true" className="text-(--heart)">
-        <HeartIcon />
+        <CoffeeIcon />
       </span>
-      Support Continuum
+      Donate
     </>
   );
   // A path on this site is opened here, like any other page.

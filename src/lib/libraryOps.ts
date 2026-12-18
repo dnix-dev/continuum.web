@@ -44,6 +44,8 @@ export interface LibraryData {
   sharingEntries: string[];
   /** Shared groups that pass on where each title is watched or read. */
   sharingSources: string[];
+  /** Shared groups that pass on the titles typed in with "Add your own". */
+  sharingOwnTitles: string[];
   /** Shared groups kept out of search and presets: reached by link only. */
   linkOnly: string[];
   /** Shared groups that may not be listed, and why, by group id. */
@@ -108,6 +110,7 @@ export type LibraryOp =
     }
   | { type: "setShareEntries"; groupId: string; on: boolean }
   | { type: "setShareSources"; groupId: string; on: boolean }
+  | { type: "setShareOwnTitles"; groupId: string; on: boolean }
   | { type: "setShareListed"; groupId: string; on: boolean }
   | {
       type: "addEntry";
@@ -170,6 +173,8 @@ export type LibraryOp =
       suggestionDismissed?: boolean;
       /** Passes over the whole title, or takes that back. */
       skipped?: boolean;
+      /** Pins it to the dashboard, or takes it off. */
+      pinned?: boolean;
     }
   | { type: "removeItems"; itemIds: string[] }
   | {

@@ -12,16 +12,18 @@ export function SkipMenu({
   onSkip,
   openRef,
   className,
+  label = `Options: ${title}`,
 }: {
   title: string;
   skipped: boolean;
   onSkip: (skipped: boolean) => void;
   openRef: Ref<() => void>;
   className?: string;
+  label?: string;
 }) {
   return (
     <ActionMenu
-      label={`Options: ${title}`}
+      label={label}
       openRef={openRef}
       className={className}
       actions={[

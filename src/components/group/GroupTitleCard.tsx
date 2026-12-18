@@ -1,30 +1,30 @@
 import { useRef } from "react";
-import { SkipMenu } from "@/components/group/SkipMenu";
-import { useLongPress } from "@/components/media/useLongPress";
-import { MarkButton } from "@/components/media/MarkButton";
+import { CardActions, CardRest } from "@/components/group/CardActions";
+import {
+  CardLink,
+  CardProgress,
+  CardStatusPill,
+} from "@/components/group/cardParts";
 import { PickMark } from "@/components/group/PickMarks";
+import { CardRelation } from "@/components/group/Relations";
+import { SkipMenu } from "@/components/group/SkipMenu";
 import {
   DetailLine,
   dateOnly,
-  FOCUS,
-  GroupStatusPill,
   NextTag,
-  ProgressBar,
   titleFacts,
-  type TitleFacts,
   TypeChip,
 } from "@/components/group/titleParts";
-import { CardRelation } from "@/components/group/Relations";
 import { Poster } from "@/components/media/Poster";
+import { useLongPress } from "@/components/media/useLongPress";
 import { cn } from "@/lib/cn";
-import { progressWords } from "@/lib/entries";
 import type { Relation } from "@/lib/collectionCheck";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
- * A title in a group as a card of the grid: the cover with its status on it,
- * then the name, type and progress, and the Mark button under the last of
- * them. The cover and the name open the title.
+ * A title in a group as a card of the grid, every one built the same way: the
+ * cover with its status on it, the name, the type, the progress, and the
+ * buttons at the foot. The cover and the name open the title.
  */
 export function GroupTitleCard({
   item,
@@ -60,19 +60,17 @@ export function GroupTitleCard({
     skippable ? () => openMenu.current?.() : undefined,
   );
   const filmDate = facts.date;
-  const hasDate = filmDate !== undefined && line !== undefined;
-  // A film not started yet has its "Added" date beside the type; a watched
-  // one's date goes under it.
-  const dateBeside = hasDate && status === "new";
-  const dateBelow = hasDate && !dateBeside;
+  // A film not started yet says when it was added, at the end of its type.
+  const added =
+    filmDate !== undefined && line && status === "new" ? line : undefined;
 
   return (
     <article
       {...longPress}
       aria-label={item.title}
-      className={cn(
-        "group relative isolate flex w-full min-w-0 flex-1 flex-col has-[[data-relation-open]]:z-30 max-[1024.98px]:select-none [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]",
-      )}
+      data-selected={selection?.checked || undefined}
+      // Its states (hover, focus, pressed, picked) are in globals.css.
+      className="title-card relative isolate flex w-full min-w-0 flex-1 flex-col rounded-[18px] bg-surface p-1.5 has-[[data-relation-open]]:z-30 max-[1024.98px]:select-none sm:rounded-[20px] sm:p-2 [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]"
     >
       <div className="relative">
         <button
@@ -81,59 +79,47 @@ export function GroupTitleCard({
           onClick={open}
           aria-label={`Open ${item.title}`}
           aria-pressed={selection ? selection.checked : undefined}
-          className={cn(
-            "relative block aspect-2/3 w-full overflow-hidden rounded-md border-2 bg-hover transition-[translate,box-shadow,border-color] duration-150 ease-out group-hover:-translate-y-[3px] motion-reduce:transition-shadow motion-reduce:group-hover:translate-y-0",
-            selection?.checked
-              ? "-translate-y-[3px] border-pick shadow-(--shadow-media-danger)"
-              : selection
-                ? "border-transparent shadow-(--shadow-media) group-hover:border-pick group-hover:shadow-(--shadow-media-danger)"
-                : "border-transparent shadow-(--shadow-media) group-hover:border-accent group-hover:shadow-(--shadow-media-hover)",
-            FOCUS,
-          )}
+          // The card draws the focus ring for this and the name.
+          className="relative isolate block aspect-2/3 w-full overflow-hidden rounded-[12px] bg-hover outline-none sm:rounded-[14px]"
         >
           <Poster
             id={item.id}
             title={item.title}
             src={item.posterUrl}
-            className="absolute inset-0 size-full"
+            className="title-card-art absolute inset-0 size-full"
           />
-          {upNext && !selection && (
-            <NextTag
-              // The rank number has the corner; the tag moves across.
-              className={
-                rank === undefined
-                  ? "absolute top-2.5 left-2.5"
-                  : "absolute top-2.5 right-2.5"
-              }
-              neutral={!!selection}
-            />
-          )}
-          {rank !== undefined && (
-            <span className="absolute top-2.5 left-2.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-on-accent tabular-nums shadow-(--shadow-media)">
-              <span className="sr-only">Number </span>
-              {rank}
-            </span>
-          )}
-          <span className="absolute bottom-2.5 left-2.5">
-            <GroupStatusPill status={status} onPoster neutral={!!selection} />
+          <span className="absolute top-2 left-2 flex flex-col items-start gap-1.5">
+            {rank !== undefined && (
+              <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-on-accent tabular-nums shadow-(--shadow-deck-pill)">
+                <span className="sr-only">Number </span>
+                {rank}
+              </span>
+            )}
+            {upNext && !selection && (
+              <NextTag className="h-6 text-[12px] shadow-(--shadow-deck-pill)" />
+            )}
+          </span>
+          <span className="absolute bottom-2 left-2">
+            <CardStatusPill status={status} neutral={!!selection} />
           </span>
         </button>
         {/* On the cover, beside its button and never inside it. */}
         {skippable && (
-          <div className="absolute right-2.5 bottom-2.5 z-10">
+          <div className="absolute top-2 right-2 z-10">
             <SkipMenu
               title={item.title}
+              label={`More actions for ${item.title}`}
               skipped={skipped}
               onSkip={onSkip}
               openRef={openMenu}
-              className="size-8 rounded-[11px] bg-(--pill-bg-solid) text-(--pill-ink) shadow-(--shadow-deck-pill) hover:bg-accent hover:text-on-accent"
+              className="title-card-menu size-8 rounded-full bg-(--pill-bg-solid) text-(--pill-ink-muted) shadow-(--shadow-deck-pill) hover:bg-accent hover:text-on-accent"
             />
           </div>
         )}
       </div>
 
-      <div className="min-w-0 pt-2.5">
-        <h2 className="text-sm leading-5 font-bold min-[1024px]:text-[15px]">
+      <div className="flex min-w-0 flex-1 flex-col px-1 pt-2.5 pb-1 sm:px-1.5 sm:pt-3 sm:pb-1.5">
+        <h2 className="text-[14px] leading-5 font-bold sm:text-[15px]">
           <button
             type="button"
             data-hold
@@ -141,91 +127,62 @@ export function GroupTitleCard({
             aria-pressed={selection ? selection.checked : undefined}
             title={item.title}
             // Its `after` layer covers the card, so a click anywhere opens it;
-            // only the Mark button sits above.
-            className={cn(
-              "block w-full cursor-pointer rounded-sm text-left after:absolute after:inset-0",
-              FOCUS,
-            )}
+            // only the controls sit above.
+            className="block w-full cursor-pointer rounded-sm text-left outline-none after:absolute after:inset-0"
           >
-            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+            <span className="title-card-title block truncate">
               {item.title}
             </span>
           </button>
         </h2>
-        {/* The type on the left and the progress on the right, on one line,
-            finished or not. */}
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
-          <span className="flex shrink-0 items-center gap-1.5">
-            <TypeChip>{facts.type}</TypeChip>
-            {item.year !== undefined && (
-              <span className="text-[12px] text-muted">{item.year}</span>
+        <div className="mt-1.5 flex h-6 items-center gap-2">
+          <TypeChip>{facts.type}</TypeChip>
+          {item.year !== undefined && (
+            <span className="text-[12.5px] text-muted">{item.year}</span>
+          )}
+          <span className="ml-auto flex min-w-0 items-center gap-2">
+            {added && filmDate !== undefined && (
+              <span className="truncate text-[12px] text-muted">
+                {added.label} {dateOnly(filmDate)}
+              </span>
             )}
+            <CardLink item={item} facts={facts} />
           </span>
-          {facts.showProgress && (
-            <Progress facts={facts} neutral={!!selection} />
-          )}
-          {dateBeside && line && (
-            <span className="text-[12px] whitespace-nowrap text-muted">
-              {line.label}{" "}
-              <b className="font-semibold text-secondary">
-                {dateOnly(filmDate)}
-              </b>
-            </span>
-          )}
         </div>
-        {dateBelow && line && (
-          // A single date, under the type: date only, no time.
-          <p className="mt-2 text-[12.5px] text-muted">
-            {line.label}{" "}
-            <b className="font-semibold text-secondary">{dateOnly(filmDate)}</b>
-          </p>
-        )}
-        {line && !hasDate && (
-          <DetailLine line={line} className="mt-2 truncate text-[12.5px]" />
-        )}
-        {relation && <CardRelation relation={relation} onOpen={open} />}
-      </div>
-
-      {next && !selection && (
-        // Straight under the card's last line, however tall its neighbours are.
-        <div className="relative z-10 pt-2.5">
-          <MarkButton
-            type={item.type}
-            onMark={() => onMarkNext(next)}
-            label={`Mark ${progressWords(item.type).done}: ${item.title}`}
-            primary={upNext}
+        <CardProgress item={item} facts={facts} neutral={!!selection} />
+        {!facts.film && line && (
+          <DetailLine
+            line={line}
+            className="mt-2 truncate text-[12px] sm:text-[12.5px]"
           />
+        )}
+        {relation && <CardRelation relation={relation} onOpen={open} flat />}
+
+        {/* Held to the foot, so the buttons line up along a row. */}
+        <div className="relative z-10 mt-auto pt-3">
+          {next ? (
+            // Kept in place, unseen, while titles are picked.
+            <div className={cn(selection && "invisible")} inert={!!selection}>
+              <CardActions
+                type={item.type}
+                title={item.title}
+                onMark={() => onMarkNext(next)}
+                primary={upNext}
+              />
+            </div>
+          ) : (
+            <CardRest status={status} neutral={!!selection} />
+          )}
         </div>
-      )}
+      </div>
       {selection && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 right-2.5 z-20"
+          className="pointer-events-none absolute top-3.5 right-3.5 z-20"
         >
           <PickMark picked={selection.checked} large />
         </span>
       )}
     </article>
-  );
-}
-
-/** "7 of 7" and "100%" on one line, the bar under them. */
-function Progress({
-  facts,
-  neutral,
-}: {
-  facts: TitleFacts;
-  neutral?: boolean;
-}) {
-  return (
-    <div className="min-w-[96px] flex-1">
-      <p className="flex justify-between gap-1 text-[12px] whitespace-nowrap text-muted">
-        <span>
-          <b className="text-primary">{facts.watched}</b> of {facts.total}
-        </span>
-        <b className="text-primary">{facts.pct}%</b>
-      </p>
-      <ProgressBar facts={facts} className="mt-0.5 w-full" neutral={neutral} />
-    </div>
   );
 }

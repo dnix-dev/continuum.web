@@ -5,11 +5,13 @@ import { cn } from "@/lib/cn";
 import { isReturning } from "@/lib/sharedReturn";
 import { useEffect, useRef, useState } from "react";
 import { CustomMediaForm } from "@/components/search/CustomMediaForm";
+import { ExactButton } from "@/components/search/ExactButton";
 import { AddTour } from "@/components/tour/AddTour";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchResults } from "@/components/search/SearchResults";
 import { SharedGroupSearch } from "@/components/search/SharedGroupSearch";
 import { SourceCredits } from "@/components/search/SourceCredits";
+import { useExactMatch } from "@/components/search/useExactMatch";
 import { useSearchScope } from "@/components/search/useSearchScope";
 import {
   useTitleSearch,
@@ -76,6 +78,7 @@ export function SearchView({
   // Words carried here from the library search count as entered.
   const [entered, setEntered] = useState(initialQuery);
   const [chosenTab, setTab] = useSearchScope();
+  const [exact, setExact] = useExactMatch();
   // A collection is for watching only, so the search is held to that. A group
   // is being added to, so shared groups (which would make a new one) are not offered.
   const tab = collectionId
@@ -84,7 +87,14 @@ export function SearchView({
       ? "all"
       : chosenTab;
   const scope = titleScopeOf(tab);
-  const state = useTitleSearch(query, attempt, entered, scope, tab !== "group");
+  const state = useTitleSearch(
+    query,
+    attempt,
+    entered,
+    scope,
+    tab !== "group",
+    exact,
+  );
   const { view, showView, replaceView } = useView();
   // The words are kept in the address, so Back from a title returns to the same
   // search. `synced` is the words the address holds, so that writing them there
@@ -226,13 +236,15 @@ export function SearchView({
       )}
       <AddTour />
       {/* Chosen before typing; beside the box from 640px. */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      {/* -mb-2: what follows sits 16px below, not the page's 24px. */}
+      <div className="-mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3.5">
         <div data-tour="add-search" className="min-w-0 flex-1">
           <SearchBox
             ref={searchBox}
             value={query}
             onChange={setQuery}
             onEnter={() => setEntered(query)}
+            end={<ExactButton exact={exact} onChange={setExact} />}
             placeholder={
               collectionId
                 ? "Find movie or film"
@@ -277,6 +289,7 @@ export function SearchView({
       {tab === "group" && !query.trim() && <NewGroupCard />}
       {tab === "group" ? (
         <SharedGroupSearch
+          exact={exact}
           term={query}
           entered={entered}
           onClear={() => {
@@ -297,6 +310,9 @@ export function SearchView({
             groupId={groupId}
             joinGroup={joinGroup}
             collectionId={collectionId}
+            term={query}
+            exact={exact}
+            onTurnOffExact={() => setExact(false)}
             onRetry={() => setAttempt((value) => value + 1)}
           />
           <div
