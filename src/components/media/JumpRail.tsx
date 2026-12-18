@@ -264,10 +264,7 @@ export function JumpRail({
                           )}
                         >
                           <span
-                            className={cn(
-                              "absolute inset-x-0 bottom-0",
-                              share >= 1 ? "bg-(--success)" : "bg-accent",
-                            )}
+                            className="absolute inset-x-0 bottom-0 bg-accent"
                             style={{ height: `${share * 100}%` }}
                           />
                         </span>
@@ -286,12 +283,7 @@ export function JumpRail({
                           </span>
                           <span className="mt-2 block h-[5px] overflow-hidden rounded-full bg-bg/25">
                             <span
-                              className={cn(
-                                "block h-full rounded-full",
-                                share >= 1
-                                  ? "bg-(--success)"
-                                  : "bg-[color-mix(in_srgb,var(--accent)_60%,white)]",
-                              )}
+                              className="block h-full rounded-full bg-[color-mix(in_srgb,var(--accent)_60%,white)]"
                               style={{ width: `${share * 100}%` }}
                             />
                           </span>

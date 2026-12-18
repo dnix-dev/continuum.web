@@ -133,13 +133,8 @@ export function DisclosureGroup({
             )}
             <span
               className={cn(
-                "inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-bold tabular-nums [&_svg]:size-3.5",
-                status === "done"
-                  ? "bg-(--success-soft) text-(--success-text)"
-                  : cn(
-                      "text-(--accent-strong)",
-                      open ? "bg-surface" : "bg-hover",
-                    ),
+                "inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-bold text-(--accent-strong) tabular-nums [&_svg]:size-3.5",
+                open ? "bg-surface" : "bg-hover",
               )}
             >
               {status === "done" && <DoneIcon />}
