@@ -74,7 +74,10 @@ function Row({ title }: { title: PreviewTitle }) {
                 className="block h-1.5 max-w-[84px] min-w-0 flex-1 overflow-hidden rounded-full bg-selected sm:w-24 sm:max-w-24 sm:flex-none"
               >
                 <span
-                  className="block h-full rounded-full bg-accent"
+                  className={cn(
+                    "block h-full rounded-full",
+                    watched >= total ? "bg-(--success)" : "bg-accent",
+                  )}
                   style={{ width: `${(watched / total) * 100}%` }}
                 />
               </span>

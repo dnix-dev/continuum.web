@@ -11,7 +11,7 @@ const STATUS: Record<EntryStatus, { icon: ReactNode; style: string }> = {
   done: {
     icon: <DoneIcon />,
     style:
-      "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]",
+      "bg-(--success) text-(--on-success) shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]",
   },
   progress: {
     icon: <BookmarkIcon />,
@@ -76,7 +76,7 @@ export function DonePreview({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-accent-soft font-semibold whitespace-nowrap text-accent-hover ring-1 ring-accent/25 ring-inset",
+        "inline-flex items-center gap-1.5 rounded-full bg-(--success-soft) font-semibold whitespace-nowrap text-(--success-text) ring-1 ring-(--success) ring-inset",
         compact
           ? "h-[26px] px-2.5 text-[12.5px] [&_svg]:size-[13px]"
           : row

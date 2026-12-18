@@ -2,7 +2,6 @@ import {
   BookmarkIcon,
   ClockIcon,
   DoneIcon,
-  LinkIcon,
   SkipIcon,
 } from "@/components/ui/icons";
 import { Marquee } from "@/components/ui/Marquee";
@@ -104,31 +103,37 @@ export function dateOnly(time: number | string) {
 export type TitleFacts = ReturnType<typeof titleFacts>;
 
 const PILL: Record<EntryStatus, { icon: React.ReactNode; style: string }> = {
-  done: { icon: <DoneIcon />, style: "bg-accent text-on-accent" },
+  done: {
+    icon: <DoneIcon />,
+    style: "bg-(--success-soft) text-(--success-text)",
+  },
   progress: {
     icon: <BookmarkIcon />,
-    style: "bg-surface text-accent-hover ring-1 ring-accent/25 ring-inset",
+    style:
+      "bg-(--soft) text-(--accent-strong) shadow-[inset_0_0_0_1px_var(--bord)]",
   },
   new: { icon: <ClockIcon />, style: "bg-hover text-secondary" },
   skipped: { icon: <SkipIcon />, style: "bg-hover text-muted" },
 };
 
-/** Where a title stands, in words and an icon. */
+/** Where a title stands, in words and an icon, as a list row says it. */
 export function GroupStatusPill({
   status,
   neutral = false,
+  className,
 }: {
   status: EntryStatus;
   /** Grey in place of the accent, while titles are picked to be deleted. */
   neutral?: boolean;
+  className?: string;
 }) {
   const { icon, style } = PILL[status];
-  const grey = neutral && status !== "new" && status !== "skipped";
   return (
     <span
       className={cn(
-        "inline-flex h-[30px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5",
-        grey ? "bg-hover text-secondary" : style,
+        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full pr-[11px] pl-[9px] text-[12.5px] font-bold whitespace-nowrap [&_svg]:size-3.5",
+        neutral ? "bg-hover text-secondary" : style,
+        className,
       )}
     >
       <span aria-hidden="true">{icon}</span>
@@ -138,20 +143,11 @@ export function GroupStatusPill({
 }
 
 /** Marks the first title not yet done. */
-export function NextTag({
-  className,
-  neutral = false,
-}: {
-  className?: string;
-  neutral?: boolean;
-}) {
+export function NextTag({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-[22px] shrink-0 items-center rounded-full px-2 text-[11.5px] font-bold",
-        neutral
-          ? "bg-(--pill-bg-solid) text-(--pill-ink-muted) ring-1 ring-border ring-inset"
-          : "bg-surface text-accent-hover ring-1 ring-accent/25 ring-inset",
+        "inline-flex h-[22px] shrink-0 items-center rounded-full bg-accent px-2.5 text-[11.5px] font-bold text-on-accent",
         className,
       )}
     >
@@ -182,36 +178,25 @@ export function TypeChip({
   );
 }
 
-/** A title with a link saved beside its notes says so, by its type. */
-export function LinkMark({ item }: { item: MediaItem }) {
-  if (!item.link?.url) return null;
-  return (
-    <span
-      title="Has a link"
-      className="inline-flex size-[22px] shrink-0 items-center justify-center rounded-[7px] bg-accent-soft text-accent-hover [&_svg]:size-3.5"
-    >
-      <span aria-hidden="true" className="flex">
-        <LinkIcon />
-      </span>
-      <span className="sr-only">Has a link</span>
-    </span>
-  );
-}
-
 /** A 6px bar, with the words for screen readers. */
 export function ProgressBar({
   facts,
   className,
   neutral = false,
+  label,
 }: {
   facts: TitleFacts;
+  /** What a screen reader hears, when "watched" or "read" is not enough. */
+  label?: string;
   className?: string;
   neutral?: boolean;
 }) {
   return (
     <span
       role="progressbar"
-      aria-label={`${facts.watched} of ${facts.total} ${facts.words.done}`}
+      aria-label={
+        label ?? `${facts.watched} of ${facts.total} ${facts.words.done}`
+      }
       aria-valuemin={0}
       aria-valuemax={facts.total}
       aria-valuenow={facts.watched}
@@ -223,7 +208,11 @@ export function ProgressBar({
       <span
         className={cn(
           "block h-full rounded-[3px]",
-          neutral ? "bg-muted" : "bg-accent",
+          neutral
+            ? "bg-muted"
+            : facts.pct === 100
+              ? "bg-(--success)"
+              : "bg-accent",
         )}
         style={{ width: `${facts.pct}%` }}
       />

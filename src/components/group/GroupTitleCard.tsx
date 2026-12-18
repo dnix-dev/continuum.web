@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { CardActions } from "@/components/group/CardActions";
+import { CardActions, CardRest } from "@/components/group/CardActions";
 import {
   CardLink,
   CardProgress,
@@ -11,15 +11,14 @@ import { SkipMenu } from "@/components/group/SkipMenu";
 import {
   DetailLine,
   dateOnly,
+  NextTag,
   titleFacts,
   TypeChip,
 } from "@/components/group/titleParts";
 import { Poster } from "@/components/media/Poster";
 import { useLongPress } from "@/components/media/useLongPress";
-import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import type { Relation } from "@/lib/collectionCheck";
-import { ENTRY_STATUS_LABEL } from "@/lib/status";
 import type { Entry, MediaItem } from "@/types/media";
 
 /**
@@ -97,9 +96,7 @@ export function GroupTitleCard({
               </span>
             )}
             {upNext && !selection && (
-              <span className="inline-flex h-6 items-center rounded-full bg-accent px-2.5 text-[12px] font-bold text-on-accent shadow-(--shadow-deck-pill)">
-                Next
-              </span>
+              <NextTag className="h-6 text-[12px] shadow-(--shadow-deck-pill)" />
             )}
           </span>
           <span className="absolute bottom-2 left-2">
@@ -174,14 +171,7 @@ export function GroupTitleCard({
               />
             </div>
           ) : (
-            <p className="flex h-10 items-center justify-center gap-2 rounded-[12px] bg-hover text-[14px] font-semibold text-muted [&_svg]:size-4">
-              {status === "done" && (
-                <span aria-hidden="true" className="flex text-(--success)">
-                  <CheckIcon />
-                </span>
-              )}
-              {status === "done" ? "Completed" : ENTRY_STATUS_LABEL[status]}
-            </p>
+            <CardRest status={status} neutral={!!selection} />
           )}
         </div>
       </div>

@@ -349,7 +349,7 @@ export function GroupView({ id }: { id: string }) {
             aria-label={`Titles in ${name}`}
             className={
               layout !== "grid"
-                ? "flex flex-col gap-3"
+                ? "@container flex flex-col gap-2.5"
                 : "grid grid-cols-2 items-stretch gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-3.5 min-[1024px]:grid-cols-[repeat(auto-fill,minmax(224px,1fr))]"
             }
           >

@@ -230,7 +230,7 @@ export function ReorderList({
                 // Lifted, level: less than a card would be, as a row is
                 // wide.
                 held &&
-                  "z-10 cursor-grabbing border-transparent opacity-[0.96] shadow-(--shadow-title-drag) motion-safe:scale-[1.02]",
+                  "z-10 cursor-grabbing border-transparent opacity-[0.96] shadow-(--shadow-title-drag) motion-safe:scale-[1.01]",
               )}
             >
               <button

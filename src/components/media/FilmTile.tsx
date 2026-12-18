@@ -153,7 +153,7 @@ export function FilmTile({
                   PILL,
                   "[grid-area:1/1]",
                   status === "done"
-                    ? "bg-accent text-on-accent"
+                    ? "bg-(--success) text-(--on-success)"
                     : cn(
                         "bg-(--pill-bg-solid)",
                         status === "progress"
@@ -180,7 +180,7 @@ export function FilmTile({
                   aria-hidden="true"
                   className={cn(
                     PILL,
-                    "bg-accent text-on-accent opacity-0 transition-opacity duration-150 [grid-area:1/1] motion-reduce:transition-none motion-reduce:delay-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:opacity-100 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:delay-150",
+                    "bg-(--success) text-(--on-success) opacity-0 transition-opacity duration-150 [grid-area:1/1] motion-reduce:transition-none motion-reduce:delay-0 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:opacity-100 min-[1025px]:[@media(hover:hover)]:group-[:hover:not([data-over-menu])]/toggle:delay-150",
                   )}
                 >
                   <DoneIcon />

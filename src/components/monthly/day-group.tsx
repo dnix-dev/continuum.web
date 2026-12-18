@@ -37,7 +37,9 @@ function StatusPill({ done, text }: { done: boolean; text: string }) {
     <span
       className={cn(
         "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold [&_svg]:size-3.5",
-        done ? "bg-accent text-on-accent" : "bg-accent-soft text-accent-hover",
+        done
+          ? "bg-(--success) text-(--on-success)"
+          : "bg-accent-soft text-accent-hover",
       )}
     >
       {done ? <DoneIcon /> : <BookmarkIcon />}

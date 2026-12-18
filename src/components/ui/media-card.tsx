@@ -235,7 +235,7 @@ export function MediaCard({
                 // Clear of the bar when there is one.
                 bar && "mb-1.5",
                 status === "done"
-                  ? "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
+                  ? "bg-(--success) text-(--on-success) shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
                   : cn(
                       "bg-(--pill-bg)",
                       status === "ongoing"
@@ -263,7 +263,10 @@ export function MediaCard({
               )}
             >
               <span
-                className="block h-full rounded-r-full bg-accent"
+                className={cn(
+                  "block h-full rounded-r-full",
+                  progressPct >= 100 ? "bg-(--success)" : "bg-accent",
+                )}
                 style={{ width: `${Math.min(100, Math.max(0, progressPct))}%` }}
               />
             </span>

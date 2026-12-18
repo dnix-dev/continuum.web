@@ -88,6 +88,17 @@ export function CardLink({
   );
 }
 
+/** When the last of it was watched or read, if that was noted. */
+export const finishedAt = (item: MediaItem) =>
+  item.entries
+    .flatMap((entry) => (entry.watched ? (entry.watchedAt ?? []) : []))
+    .sort()
+    .at(-1);
+
+/** "chapters", "episode". */
+export const unitWord = (item: MediaItem, total: number) =>
+  `${typeInfo(item.type).unit}${total === 1 ? "" : "s"}`;
+
 /** The bar and the line under it: the same height whatever the title's state. */
 export function CardProgress({
   item,
@@ -101,13 +112,8 @@ export function CardProgress({
   const { status, watched, total, pct } = facts;
   const done = status === "done";
   const idle = status === "new" || status === "skipped";
-  const when = done
-    ? item.entries
-        .flatMap((entry) => (entry.watched ? (entry.watchedAt ?? []) : []))
-        .sort()
-        .at(-1)
-    : undefined;
-  const unit = `${typeInfo(item.type).unit}${total === 1 ? "" : "s"}`;
+  const when = done ? finishedAt(item) : undefined;
+  const unit = unitWord(item, total);
   const word = facts.words.done;
   return (
     <div className="mt-2.5">
