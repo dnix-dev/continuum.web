@@ -14,30 +14,24 @@ const plural = (count: number, one: string, many: string) =>
 const ENTRY =
   "group relative rounded-[20px] bg-surface shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-[box-shadow,background-color] duration-150 ease-out hover:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] focus-visible:shadow-[inset_0_0_0_1.5px_var(--accent),0_0_0_3px_var(--ring)] active:bg-accent-soft motion-reduce:transition-none";
 
-/** The 48px tile holding the type's icon; smaller where room is short. */
-function Tile({ icon, className }: { icon: ReactNode; className?: string }) {
+/** The tile holding the type's icon: 48px, or 36px on a tablet or phone. */
+function Tile({ icon }: { icon: ReactNode }) {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-accent-soft text-accent shadow-[inset_0_0_0_1px_var(--accent-line)] min-[720px]:size-12 min-[720px]:rounded-[14px] [&_svg]:size-[22px]",
-        className,
-      )}
+      className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-accent-soft text-accent shadow-[inset_0_0_0_1px_var(--accent-line)] lg:size-12 lg:rounded-[14px] [&_svg]:size-[18px] lg:[&_svg]:size-[22px]"
     >
       {icon}
     </span>
   );
 }
 
-/** The arrow: it takes a tint when the whole entry is hovered or focused. */
-function Chevron({ className }: { className?: string }) {
+/** The arrow, on a desktop only: tinted when the entry is hovered or focused. */
+function Chevron() {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-[12px] text-secondary transition-colors duration-150 ease-out group-hover:bg-accent-soft group-hover:text-accent-hover group-focus-visible:bg-accent-soft group-focus-visible:text-accent-hover motion-reduce:transition-none min-[720px]:size-9 [&_svg]:size-[18px]",
-        className,
-      )}
+      className="flex size-9 shrink-0 items-center justify-center rounded-[12px] text-secondary transition-colors duration-150 ease-out group-hover:bg-accent-soft group-hover:text-accent-hover group-focus-visible:bg-accent-soft group-focus-visible:text-accent-hover motion-reduce:transition-none max-lg:hidden [&_svg]:size-[18px]"
     >
       <ChevronIcon />
     </span>
@@ -147,18 +141,20 @@ export function CategoryCard({
 }) {
   const { label, total, done } = category;
   const percent = total ? Math.round((done / total) * 100) : 0;
-  // "14 groups · 42 titles" for the entry of groups, else just the titles.
-  const count = [
-    groupCount !== undefined && plural(groupCount, "group", "groups"),
-    plural(total, "title", "titles"),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const count = plural(total, "title", "titles");
   const mark = <Tile icon={icon ?? <TypeIcon type={category.type} />} />;
   const name = (
     <span aria-hidden="true" className="min-w-0">
       <span className="block min-w-0 text-base leading-tight font-bold">
-        <Marquee>{label}</Marquee>
+        <Marquee>
+          {label}
+          {/* The Groups entry says how many groups, beside its name. */}
+          {groupCount !== undefined && (
+            <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 align-top text-xs font-semibold tabular-nums text-accent shadow-[inset_0_0_0_1px_var(--accent-line)]">
+              {groupCount}
+            </span>
+          )}
+        </Marquee>
       </span>
       <span className="mt-0.5 block min-w-0 text-[13.5px] text-secondary">
         <Marquee>{count}</Marquee>
@@ -168,7 +164,14 @@ export function CategoryCard({
 
   const link = {
     href,
-    "aria-label": `${label}, ${count}, ${percent}% done`,
+    "aria-label": [
+      label,
+      groupCount !== undefined && plural(groupCount, "group", "groups"),
+      count,
+      `${percent}% done`,
+    ]
+      .filter(Boolean)
+      .join(", "),
     onClick: (event: React.MouseEvent) => {
       // A plain click goes there within the app; modified clicks open as links.
       if (
@@ -190,8 +193,8 @@ export function CategoryCard({
         className={cn(
           ENTRY,
           "grid min-h-[84px] items-center gap-x-2.5 gap-y-3 p-3",
-          "grid-cols-[44px_minmax(0,1fr)_auto_28px]",
-          "min-[720px]:grid-cols-[48px_150px_minmax(0,1fr)_56px_36px] min-[720px]:gap-x-3.5 min-[720px]:p-3.5",
+          "grid-cols-[36px_minmax(0,1fr)_auto]",
+          "min-[720px]:grid-cols-[36px_150px_minmax(0,1fr)_56px] min-[720px]:gap-x-3.5 min-[720px]:p-3.5",
           "min-[1024px]:grid-cols-[48px_190px_minmax(0,1fr)_64px_36px] min-[1024px]:gap-x-4",
         )}
       >
@@ -229,10 +232,7 @@ export function CategoryCard({
       className={cn(ENTRY, "flex h-full flex-col p-3 min-[720px]:p-4")}
     >
       <span className="flex items-center gap-2.5 min-[720px]:gap-3">
-        <Tile
-          icon={icon ?? <TypeIcon type={category.type} />}
-          className="max-[719.98px]:size-10 max-[719.98px]:rounded-[12px]"
-        />
+        {mark}
         <span className="min-w-0 flex-1">{name}</span>
         <Chevron />
       </span>

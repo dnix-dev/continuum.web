@@ -400,16 +400,14 @@ export function LibraryView({
           >
             <div
               data-tour="lib-status"
-              // The tabs have a line of their own below 1024px on All Library,
-              // where the filters follow. On a category or the Groups page they
-              // share the line with Sort and the switch.
+              // The tabs have a line of their own below 1024px.
               className={cn(
                 // Never wider than the page: the tabs narrow to fit instead.
                 "max-w-full min-w-0",
                 !fixedPage && "max-lg:basis-full",
-                // A category or the Groups page on a small phone: Sort and the
-                // switch drop below the tabs, at the right.
-                fixedPage && "max-lg:flex-1 max-[475px]:basis-full",
+                // A category or the Groups page on a tablet or phone: Sort and
+                // the switch drop below the tabs, at the right.
+                fixedPage && "max-lg:basis-full",
               )}
             >
               <StatusSwitch
