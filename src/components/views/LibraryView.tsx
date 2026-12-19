@@ -407,9 +407,9 @@ export function LibraryView({
                 // Never wider than the page: the tabs narrow to fit instead.
                 "max-w-full min-w-0",
                 !fixedPage && "max-lg:basis-full",
-                // A category or the Groups page on a small phone: Sort and the
+                // A category or the Groups page on a phone: Sort and the
                 // switch drop below the tabs, at the right.
-                fixedPage && "max-lg:flex-1 max-[475px]:basis-full",
+                fixedPage && "max-lg:flex-1 max-[561px]:basis-full!",
               )}
             >
               <StatusSwitch
