@@ -34,6 +34,7 @@ import { groupPill } from "@/components/group/groupPill";
 import { SourceLink, sourceTarget } from "./SourceLink";
 import { TitleDetails } from "./TitleDetails";
 import { Marquee } from "@/components/ui/Marquee";
+import { LOCALE } from "@/lib/locale";
 
 /** A book for reading, a screen for watching, a tick for the rest. */
 function ProgressIcon({ done }: { done: string }) {
@@ -290,7 +291,7 @@ export function MediaHeader({
                 title={[
                   fullNote,
                   item.addedAt &&
-                    `Added to library on ${new Date(item.addedAt).toLocaleDateString("en-US", { dateStyle: "medium" })}`,
+                    `Added to library on ${new Date(item.addedAt).toLocaleDateString(LOCALE, { dateStyle: "medium" })}`,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -320,7 +321,7 @@ export function MediaHeader({
                     <PlusIcon />
                     <span className="sr-only">Added</span>
                     <time dateTime={new Date(item.addedAt).toISOString()}>
-                      {new Date(item.addedAt).toLocaleDateString("en-US", {
+                      {new Date(item.addedAt).toLocaleDateString(LOCALE, {
                         dateStyle: "medium",
                       })}
                     </time>

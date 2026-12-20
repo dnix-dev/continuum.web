@@ -7,6 +7,7 @@ import { Locked } from "@/components/ui/Locked";
 import { useQuickMark } from "@/components/group/useQuickMark";
 import { ContinueList, type ContinueRow } from "@/components/home/ContinueList";
 import { ContinueTile } from "@/components/home/ContinueTile";
+import { DemoBanner } from "@/components/home/DemoBanner";
 import { PickCircle } from "@/components/home/PickCircle";
 import { PickControls, UnpinStart } from "@/components/home/PinnedPicking";
 import { TitleLink } from "@/components/home/TitleLink";
@@ -88,6 +89,7 @@ export function HomeView() {
     return (
       <>
         {heading}
+        <DemoBanner className="mb-5" />
         <EmptyView />
       </>
     );
@@ -277,6 +279,8 @@ export function HomeView() {
       )}
     >
       {heading}
+      {/* 20px to what follows, not the 32px between sections. */}
+      <DemoBanner className="-mb-3" />
       <HomeTour />
       {pinned.length > 0 && (
         <section aria-labelledby="pinned" className="flex flex-col gap-3">

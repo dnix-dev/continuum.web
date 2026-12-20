@@ -2,6 +2,7 @@ import { typeInfo } from "@/lib/mediaTypes";
 import { isFinished } from "@/lib/status";
 import { duration } from "@/lib/titleInfo";
 import type { Entry, MediaItem, MediaType } from "@/types/media";
+import { LOCALE } from "@/lib/locale";
 
 /** The latest watched entry in release order. */
 export function getLastWatched({ entries }: MediaItem): Entry | null {
@@ -107,7 +108,7 @@ export function rowTitle(type: MediaType, entry: Entry) {
 export function formatDate(iso: string) {
   // A year on its own is shown as it is.
   if (iso.length === 4) return iso;
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(LOCALE, {
     dateStyle: "medium",
     timeZone: "UTC",
   }).format(new Date(iso));
@@ -115,7 +116,7 @@ export function formatDate(iso: string) {
 
 /** A moment in the reader's own time zone. */
 export const formatWhen = (time: number | string) =>
-  new Intl.DateTimeFormat("en-US", {
+  new Intl.DateTimeFormat(LOCALE, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(time));
@@ -128,7 +129,7 @@ export const watchedWhen = (entry: Entry) =>
 const formatWhenShort = (time: number) => {
   const date = new Date(time);
   const thisYear = date.getFullYear() === new Date().getFullYear();
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(LOCALE, {
     month: "short",
     day: "numeric",
     ...(thisYear ? {} : { year: "numeric" }),
@@ -139,7 +140,8 @@ const formatWhenShort = (time: number) => {
 
 const timeOf = (iso?: string) => (iso ? Date.parse(iso) : 0);
 
-/** The latest time given among these, or 0. */
+/** The latest time given among these, or 0. Of entries tied on it, the lines
+ * below name the furthest along. */
 const newest = (times: number[]) => Math.max(0, ...times);
 
 /** The unwatched entry whose stopping time was set last, if any has one. */
@@ -168,7 +170,7 @@ function markedInfo(item: MediaItem) {
   const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
   const entry =
     latest >= item.progressAt
-      ? watched.find((one) => timeOf(one.watchedAt) === latest)
+      ? watched.findLast((one) => timeOf(one.watchedAt) === latest)
       : undefined;
   return named(
     item,
@@ -188,7 +190,7 @@ export function lastChangedLabel(item: MediaItem) {
   }
   const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
   if (latest < item.progressAt) return undefined;
-  const entry = watched.find((one) => timeOf(one.watchedAt) === latest);
+  const entry = watched.findLast((one) => timeOf(one.watchedAt) === latest);
   return entry && entryLabel(item.type, entry);
 }
 
@@ -216,7 +218,7 @@ export function lastChangedInfo(
     const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
     const entry =
       latest >= item.progressAt
-        ? watched.find((one) => timeOf(one.watchedAt) === latest)
+        ? watched.findLast((one) => timeOf(one.watchedAt) === latest)
         : undefined;
     const which =
       entry && item.entries.length > 1 ? entryLabel(item.type, entry) : "";

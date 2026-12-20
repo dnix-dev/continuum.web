@@ -15,6 +15,7 @@ import type { DriveStatus } from "@/server/driveBackup";
 import { PANEL_ACTION } from "./card";
 import { RestoreBackup } from "./RestoreBackup";
 import { PanelText, SettingsPanel } from "./SettingsPanel";
+import { LOCALE } from "@/lib/locale";
 
 const TINTED =
   "bg-(--soft2) text-(--accent-strong) shadow-[inset_0_0_0_1px_var(--bord)] focus-visible:shadow-[0_0_0_3px_var(--ring)]";
@@ -152,7 +153,7 @@ export function DriveBackupCard() {
       {!lapsed && (
         <p className="mt-2 text-[0.84375rem] text-secondary">
           {status.lastAt
-            ? `Backed up ${new Date(status.lastAt).toLocaleString([], {
+            ? `Backed up ${new Date(status.lastAt).toLocaleString(LOCALE, {
                 dateStyle: "medium",
                 timeStyle: "short",
               })}. A new copy is saved every day, replacing the last.`

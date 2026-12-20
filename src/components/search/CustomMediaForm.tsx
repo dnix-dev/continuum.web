@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/Switch";
 import { TagField } from "@/components/ui/TagField";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useView } from "@/context/ViewProvider";
-import { countNoun, entryNoun } from "@/lib/customMedia";
+import { entryNoun, totalLabel } from "@/lib/customMedia";
 import { progressWords } from "@/lib/entries";
 import { BUILT_IN, isCustomType, typeLabel } from "@/lib/mediaTypes";
 import { CustomTypeFields } from "./CustomTypeFields";
@@ -190,7 +190,7 @@ export function CustomMediaForm({
         {!isMovie && (
           <div className="grid items-start gap-4 min-[720px]:grid-cols-2">
             <Field
-              label={`Number of ${countNoun(type)} so far`}
+              label={totalLabel(type)}
               inputMode="numeric"
               placeholder="e.g. 24"
               value={fields.count}

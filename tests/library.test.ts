@@ -210,6 +210,42 @@ describe("saving a library", { skip: !local && "no local database" }, () => {
     await save(alice, { type: "removeItems", itemIds: [films] });
   });
 
+  test("a comic is added part read, and a low total can be lifted", async () => {
+    const id = `9${String(Date.now()).slice(-9)}`;
+    const stored = await db.catalogTitle.create({
+      data: {
+        source: "MANGAUPDATES",
+        externalId: `series:${id}`,
+        type: "MANGA",
+        title: "Made-up manga",
+        fetchedAt: new Date(),
+        entries: {
+          create: [1, 2, 3, 4, 5].map((number) => ({
+            externalId: String(number),
+            title: `Chapter ${number}`,
+            number,
+            sortKey: number * 1000,
+          })),
+        },
+      },
+    });
+    extraShows.push(stored.id);
+    const itemId = `manga-${run}`;
+    await save(alice, {
+      type: "addFromSearch",
+      itemId,
+      resultId: `mangaupdates:series:${id}`,
+      chapters: 3,
+      read: 2,
+    });
+    const watched = async () =>
+      (await item(alice, itemId)).entries.map((entry) => entry.watched);
+    assert.deepEqual(await watched(), [true, true, false]);
+    await assert.rejects(save(bob, { type: "liftChapterLimit", itemId }));
+    await save(alice, { type: "liftChapterLimit", itemId });
+    assert.deepEqual(await watched(), [true, true, false, false, false]);
+  });
+
   test("chapters can start at 0", async () => {
     const zero = `zero-${run}`;
     const input = {

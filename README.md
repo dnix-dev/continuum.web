@@ -29,13 +29,16 @@ Continuum is **not a streaming or reading site**. It only tracks progress. It is
 - **Tracks** TV series, movies, movie collections, anime, manga, manhwa, manhua, novels and types you name yourself
 - **Marks progress** one entry at a time, everything before one, or a whole season or range, with Undo
 - **Shows where to continue**, and for a part-watched film, the minute you stopped
+- **Checks for updates:** new episodes, chapters and collection films, and restores ones you hid or removed
+- **Edits lists:** add missing entries, rename, reorder and delete them
+- **Makes it yours:** your own posters, and links to where you watch or read
 - **Finds titles** through TMDB, TVmaze and MangaUpdates, with covers, ratings and running times; anything else can be added by hand
-- **Organises** a library with search, groups, tags and notes
-- **Shares groups** by link: others can copy one, pick up titles added later, search shared lists and heart them
+- **Organises** a library with search, filters, sorting, categories, pins, groups, tags and notes
+- **Shares groups** by link: others can copy one, pick up titles added later, search shared lists and heart them; a ranked list carries its order to followers
 - **Looks back** month by month at what you watched and read
 - **Backs up** your library to a file you can restore, or daily to your Google Drive once you connect it
 - **Installs** to the home screen like an app
-- **Adapts** to light and dark, five accent colours, phones and desktops
+- **Adapts** to light and dark, seven accent colours, phones and desktops
 
 ## How it's built
 
@@ -109,7 +112,7 @@ prisma/             schema and migrations
 tests/
 ```
 
-More: [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and [keeping the landing page up to date](docs/maintenance.md).
+More: [user guide and FAQ](docs/user-guide.md), [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and [keeping the landing page up to date](docs/maintenance.md).
 
 ## Credits
 

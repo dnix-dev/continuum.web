@@ -32,6 +32,7 @@ export async function applyOp(userId: string, op: LibraryOp) {
         case "removeEntry":
         case "restoreEntry":
         case "restoreHidden":
+        case "liftChapterLimit":
           await applyEntryOp(tx, userId, op);
           return undefined;
         default:

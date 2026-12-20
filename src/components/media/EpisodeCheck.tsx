@@ -4,7 +4,6 @@ import { useCoolOff } from "@/lib/useCoolOff";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { checkEpisodes } from "@/app/app/actions";
-import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { entryNoun } from "@/lib/customMedia";
@@ -88,7 +87,10 @@ export function useEpisodeCheck(item: MediaItem) {
     }
     setAnswer(found);
     if (found?.found) markChecked();
-    if (found?.found && found.cached) {
+    if (found?.found && found.capped) {
+      // Not "up to date": the section below says what is hidden.
+      await reload();
+    } else if (found?.found && found.cached) {
       // Not asked again: the source answered a moment ago. What it found then
       // is already stored, so reloading brings in anything new.
       await reload();
@@ -193,7 +195,7 @@ export function EpisodeCheckButton({
 
 /** What the check found, under the Continue row. */
 export function EpisodeCheckResults({
-  state: { noun, answer, restoring, restore },
+  state: { noun, answer },
 }: {
   state: EpisodeCheckState;
 }) {
@@ -202,7 +204,7 @@ export function EpisodeCheckResults({
   const shown =
     answer === null ||
     answer?.found === false ||
-    (answer?.found && (answer.added.length > 0 || answer.deleted.length > 0));
+    (answer?.found && answer.added.length > 0);
   if (answer === undefined || !shown) return null;
 
   return (
@@ -251,59 +253,6 @@ export function EpisodeCheckResults({
                   and {answer.added.length - 8} more
                 </li>
               )}
-            </ul>
-          </div>
-        )}
-        {answer?.found && answer.deleted.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-semibold text-primary">
-                {count(answer.deleted.length, `deleted ${noun}`)}{" "}
-                {answer.deleted.length === 1 ? "is" : "are"} still listed by the
-                source
-              </p>
-              {answer.deleted.length > 1 && (
-                <Button
-                  disabled={restoring}
-                  onClick={() => void restore(answer.deleted)}
-                >
-                  Restore all{" "}
-                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-surface px-2 text-xs font-bold text-primary">
-                    {answer.deleted.length}
-                  </span>
-                </Button>
-              )}
-            </div>
-            <ul
-              aria-label={`Deleted ${noun}s`}
-              className="flex flex-col gap-1 rounded-[16px] border border-border bg-surface p-2 shadow-sm"
-            >
-              {answer.deleted.map((episode) => (
-                <li
-                  key={episode.id}
-                  className="flex items-center justify-between gap-3 rounded-[12px] px-2 py-1"
-                >
-                  <span className="min-w-0 text-[14.5px]">
-                    <span className="block min-w-0 font-semibold text-primary">
-                      <Marquee>{label(episode)}</Marquee>
-                    </span>
-                    {episode.date && (
-                      <span className="block text-[12.5px] text-secondary">
-                        {formatDate(episode.date)}
-                      </span>
-                    )}
-                  </span>
-                  <Button
-                    variant="soft"
-                    disabled={restoring}
-                    aria-label={`Restore ${label(episode)}`}
-                    onClick={() => void restore([episode])}
-                    className="min-h-10 rounded-[12px] px-3.5 text-sm font-semibold"
-                  >
-                    Restore
-                  </Button>
-                </li>
-              ))}
             </ul>
           </div>
         )}

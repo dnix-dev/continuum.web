@@ -5,9 +5,13 @@ import type { ToastInput } from "./types";
 import { useToast } from "./ToastProvider";
 
 /** What a page wants said for as long as it holds it: shown as a toast. */
-export type Notice = Omit<ToastInput, "id" | "onClose" | "action"> & {
+export type Notice = Omit<
+  ToastInput,
+  "id" | "onClose" | "action" | "secondary"
+> & {
   /** Runs when the action is pressed. */
   action?: { label: string; onSelect: () => void };
+  secondary?: { label: string; onSelect: () => void };
   /** After the action, what to say: "Restored …". */
   then?: { title: string; description?: string };
 };
@@ -32,9 +36,10 @@ export function NoticeToast({
 
   useEffect(() => {
     if (!notice) return;
-    const { then, action, ...rest } = notice;
+    const { then, action, secondary, ...rest } = notice;
     const id = show({
       ...rest,
+      secondary,
       action: action && {
         label: action.label,
         onSelect: () => {

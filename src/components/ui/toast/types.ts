@@ -15,8 +15,10 @@ export interface ToastInput {
   title: string;
   /** Text, or text with an icon in it. */
   description?: ReactNode;
-  /** One action only: Undo, Retry or the like. Closes the toast when pressed. */
+  /** Undo, Retry or the like. Closes the toast when pressed. */
   action?: ToastAction;
+  /** A second choice beside it; the two then sit on their own line. */
+  secondary?: ToastAction;
   /** Milliseconds; the variant's own time when left out. */
   duration?: number;
   /** Called when it is dismissed by you or by running out, not by the code. */

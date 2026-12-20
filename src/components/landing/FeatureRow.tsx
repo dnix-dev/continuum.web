@@ -13,7 +13,7 @@ const FEATURES: { icon: ReactNode; text: string }[] = [
 /** Three short promises under the headline: an icon beside each, one per line. */
 export function FeatureRow() {
   return (
-    <ul className="flex flex-col gap-1.5 max-lg:mx-auto max-lg:w-fit">
+    <ul className="flex flex-col gap-1.5 max-lg:mx-auto max-lg:w-fit max-sm:hidden">
       {FEATURES.map(({ icon, text }) => (
         <li key={text} className="flex items-center gap-3">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] border border-(--tile-glass-line) bg-(--tile-glass) text-accent lg:size-10 lg:rounded-[12px] [&_svg]:size-[22px] lg:[&_svg]:size-7">

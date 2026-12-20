@@ -13,6 +13,7 @@ import {
   DESKTOP_EXTRA,
   DURATION,
   EXIT_MS,
+  type ToastAction,
   type ToastItem,
   type ToastVariant,
 } from "./types";
@@ -54,7 +55,7 @@ function Spinner() {
 
 /**
  * One notification: an icon tile, a short title, an optional muted line, one
- * action and a close button. Its timer pauses while it is pointed at, has
+ * action (or two, on their own line) and a close button. Its timer pauses while it is pointed at, has
  * focus, is being swiped or the tab is hidden.
  */
 export function Toast({
@@ -70,7 +71,7 @@ export function Toast({
   onClose: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const { variant, title, description, action, id } = toast;
+  const { variant, title, description, action, secondary, id } = toast;
   // Asked once: a toast only ever draws in the browser.
   const [desktop] = useState(
     () => window.matchMedia("(min-width: 1025px)").matches,
@@ -162,6 +163,7 @@ export function Toast({
       }}
       className={cn(
         "pointer-events-auto relative flex w-max max-w-[27.5rem] min-w-80 touch-none items-center gap-3 overflow-hidden rounded-[16px] border border-border bg-raised p-3 shadow-(--shadow-toast) max-sm:w-full max-sm:max-w-none max-sm:min-w-0 min-[1025px]:gap-3.5 min-[1025px]:px-5 min-[1025px]:py-4",
+        secondary && "flex-wrap",
         toast.leaving
           ? "animate-[toast-out_140ms_ease-in_forwards]"
           : "animate-[toast-in_180ms_ease-out]",
@@ -192,22 +194,13 @@ export function Toast({
           </p>
         )}
       </div>
-      {action && (
-        <button
-          type="button"
-          onClick={() => {
-            action.onSelect();
-            onClose(id);
-          }}
-          className={cn(
-            "relative inline-flex h-8 shrink-0 items-center rounded-[10px] px-3 text-[0.84375rem] font-semibold transition-colors duration-(--dur-fast) ease-(--ease) outline-none after:absolute after:-inset-1 focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none",
-            failed
-              ? "bg-danger/10 text-danger hover:bg-danger/15"
-              : "bg-accent-soft text-accent-hover hover:bg-accent/15",
-          )}
-        >
-          {action.label}
-        </button>
+      {action && !secondary && (
+        <ActionButton
+          action={action}
+          id={id}
+          failed={failed}
+          onClose={onClose}
+        />
       )}
       {variant !== "loading" && (
         <button
@@ -219,6 +212,17 @@ export function Toast({
         >
           <CloseIcon />
         </button>
+      )}
+      {action && secondary && (
+        <div className="order-last flex basis-full gap-2 [&>button]:flex-1 [&>button]:justify-center">
+          <ActionButton
+            action={action}
+            id={id}
+            failed={failed}
+            onClose={onClose}
+          />
+          <ActionButton action={secondary} id={id} quiet onClose={onClose} />
+        </div>
       )}
       {variant === "undo" && Number.isFinite(duration) && (
         <span
@@ -233,5 +237,40 @@ export function Toast({
         />
       )}
     </article>
+  );
+}
+
+function ActionButton({
+  action,
+  id,
+  failed,
+  quiet,
+  onClose,
+}: {
+  action: ToastAction;
+  id: string;
+  failed?: boolean;
+  /** The second of two: plain, beside the accented one. */
+  quiet?: boolean;
+  onClose: (id: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        action.onSelect();
+        onClose(id);
+      }}
+      className={cn(
+        "relative inline-flex h-8 shrink-0 items-center rounded-[10px] px-3 text-[0.84375rem] font-semibold transition-colors duration-(--dur-fast) ease-(--ease) outline-none after:absolute after:-inset-1 focus-visible:shadow-(--shadow-add-focus) motion-reduce:transition-none",
+        failed
+          ? "bg-danger/10 text-danger hover:bg-danger/15"
+          : quiet
+            ? "bg-hover text-primary hover:bg-selected"
+            : "bg-accent-soft text-accent-hover hover:bg-accent/15",
+      )}
+    >
+      {action.label}
+    </button>
   );
 }

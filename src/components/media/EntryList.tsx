@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
 import { Locked } from "@/components/ui/Locked";
@@ -23,8 +23,13 @@ import { HEADER_BUTTON, HEADER_MARK, HEADER_TOGGLE } from "./headerControls";
 /** A single list, for anything not split into seasons. */
 export function EntryList({
   heading,
+  notice,
   ...props
-}: Omit<EntriesProps, "groupName"> & { heading: string }) {
+}: Omit<EntriesProps, "groupName"> & {
+  heading: string;
+  /** Sits under the card's header, over the list, whichever way it's sorted. */
+  notice?: ReactNode;
+}) {
   const editing = useEntryEditing();
   const newestFirst = editing?.newestFirst ?? false;
   // Picking entries to delete: the other controls wait.
@@ -168,6 +173,13 @@ export function EntryList({
           )}
         </div>
       </Locked>
+      {notice && (
+        // Even gaps: the header gives 12px above, and the list brings its own
+        // padding below (16px on a phone, 6px from 720px up).
+        <Locked locked={picking} className="pt-0.5 min-[720px]:pb-2">
+          {notice}
+        </Locked>
+      )}
       <SelectionBar />
       {newestFirst && <Locked locked={picking}>{add}</Locked>}
       <GroupedEntries {...props} groupName={heading} rail />

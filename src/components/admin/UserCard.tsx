@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/cn";
 import type { AdminUser } from "@/server/admin/users";
 import { plural } from "./groupText";
+import { LOCALE } from "@/lib/locale";
 
 const PILL =
   "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-semibold whitespace-nowrap";
@@ -96,7 +97,7 @@ export function UserCard({ user }: { user: AdminUser }) {
         <p className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-secondary">
           <Fact icon={<CalendarIcon />}>
             Joined{" "}
-            {new Date(user.joinedAt).toLocaleDateString("en-US", {
+            {new Date(user.joinedAt).toLocaleDateString(LOCALE, {
               dateStyle: "medium",
             })}
           </Fact>

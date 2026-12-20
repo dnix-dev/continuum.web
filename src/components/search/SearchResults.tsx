@@ -184,10 +184,14 @@ export function SearchResults({
     });
   };
 
-  const add = async (result: SearchResult, chapters?: number) => {
+  const add = async (
+    result: SearchResult,
+    chapters?: number,
+    read?: number,
+  ) => {
     if (collectionId) return addFilm(result);
     setAdding(result.id);
-    const id = await addItem(result, chapters);
+    const id = await addItem(result, chapters, read);
     setAdding(undefined);
     if (!id) return; // The save error is already on screen.
     if (joinGroup) {
@@ -274,9 +278,7 @@ export function SearchResults({
             action={<Button onClick={onRetry}>Try again</Button>}
           />
         </div>
-        {!collectionId && (
-          <TitleInGroups term={term} exact={exact} toggle />
-        )}
+        {!collectionId && <TitleInGroups term={term} exact={exact} toggle />}
       </>
     );
   }
@@ -327,9 +329,7 @@ export function SearchResults({
           />
         </div>
         {/* Not in the sources, but a shared group may hold one like it. */}
-        {!collectionId && (
-          <TitleInGroups term={term} exact={exact} toggle />
-        )}
+        {!collectionId && <TitleInGroups term={term} exact={exact} toggle />}
       </>
     );
   }
@@ -491,7 +491,7 @@ export function SearchResults({
                   resultId={result.id}
                   title={result.title}
                   adding={adding === result.id}
-                  onAdd={(chapters) => void add(result, chapters)}
+                  onAdd={(chapters, read) => void add(result, chapters, read)}
                   onCancel={() => setAsking(undefined)}
                   row={layout === "list"}
                   addLabel={

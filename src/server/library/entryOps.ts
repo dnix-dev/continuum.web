@@ -32,7 +32,8 @@ type EntryOpType =
   | "setEntryLink"
   | "removeEntry"
   | "restoreEntry"
-  | "restoreHidden";
+  | "restoreHidden"
+  | "liftChapterLimit";
 export type EntryOp = Extract<LibraryOp, { type: EntryOpType }>;
 
 const yearOf = (date?: string) => (date ? Number(date.slice(0, 4)) : null);
@@ -261,6 +262,13 @@ export async function applyEntryOp(tx: Tx, userId: string, op: EntryOp) {
           catalogEntryId: { in: op.entryIds },
         },
         data: { hidden: false },
+      });
+      break;
+
+    case "liftChapterLimit":
+      await tx.libraryItem.update({
+        where: { id: item.id },
+        data: { chapterLimit: null, chapterLimitOf: null },
       });
       break;
 

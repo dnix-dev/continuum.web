@@ -79,7 +79,7 @@ export function useMarking(item: MediaItem) {
     );
   };
 
-  const mark = (entries: Entry[], watched: boolean) => {
+  const mark = (entries: Entry[], watched: boolean, at?: string | false) => {
     // Marking all leaves the skipped ones skipped.
     const previous = entries.filter((entry) =>
       watched ? !isFinished(entry) : entry.watched,
@@ -89,6 +89,7 @@ export function useMarking(item: MediaItem) {
       item.id,
       previous.map((entry) => entry.id),
       watched,
+      at,
     );
     const { done } = progressWords(item.type);
     setNotice({
@@ -172,9 +173,17 @@ export function useMarking(item: MediaItem) {
         : watchedAfter(item, notice.entryId)
       : [];
 
+  // When the entry that raised the offer was ticked. Ones marked "today" take
+  // the same time, so it still reads as the latest.
+  const tickedAt =
+    notice?.kind === "offer"
+      ? item.entries.find((entry) => entry.id === notice.entryId)?.watchedAt
+      : undefined;
+
   return {
     notice,
     offered,
+    tickedAt,
     toggle,
     mark,
     markNext,
@@ -182,6 +191,8 @@ export function useMarking(item: MediaItem) {
     skipTitle,
     remove,
     undo,
-    dismiss: () => setNotice(null),
+    // Only the notice being closed: choosing from an offer has already put
+    // the Undo one in its place.
+    dismiss: () => setNotice((now) => (now === notice ? null : now)),
   };
 }

@@ -29,7 +29,12 @@ import {
 } from "@/server/sharing/updates";
 import { isGroupSort } from "@/lib/groupSort";
 import type { SourceUpdates } from "@/lib/sourceUpdates";
-import { ITEM_INCLUDE, loadLibrary, rowsOf } from "@/server/library/load";
+import {
+  cappedCount,
+  ITEM_INCLUDE,
+  loadLibrary,
+  rowsOf,
+} from "@/server/library/load";
 import { parseOp } from "@/server/library/validate";
 import { db } from "@/server/db";
 import { searchSources } from "@/server/search";
@@ -566,6 +571,7 @@ export async function checkEpisodes(
     return {
       found: true,
       cached: true,
+      capped: cappedCount(item),
       added: [],
       deleted: [...catalog.entries]
         .sort((one, two) => one.sortKey - two.sortKey)
@@ -611,8 +617,14 @@ export async function checkEpisodes(
             date: row.releaseDate?.toISOString().slice(0, 10),
           }))
       : [];
+    // Read again: the source may now be past the total, which ends the cap.
+    const now = await db.libraryItem.findFirst({
+      where: { id: item.id, userId },
+      include: ITEM_INCLUDE,
+    });
     return {
       found: true,
+      capped: now ? cappedCount(now) : 0,
       deleted,
       added: data.entries
         .filter(

@@ -208,6 +208,7 @@ export function parseOp(value: unknown): LibraryOp {
         chapters: optional(data.chapters, (v) =>
           whole(v, 1, MAX_ENTRIES, "chapters"),
         ),
+        read: optional(data.read, (v) => whole(v, 1, MAX_ENTRIES, "read")),
       };
     case "addCustom":
       return {
@@ -316,6 +317,8 @@ export function parseOp(value: unknown): LibraryOp {
         itemId: itemId(),
         entryIds: list(data.entryIds, id, 500),
       };
+    case "liftChapterLimit":
+      return { type: data.type, itemId: itemId() };
     case "restoreEntry":
       return {
         type: data.type,

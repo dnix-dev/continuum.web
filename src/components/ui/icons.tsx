@@ -190,6 +190,11 @@ export const ClockIcon = () => (
     <path d="M12 7v5l3.5 2" />
   </Icon>
 );
+export const HourglassIcon = () => (
+  <Icon>
+    <path d="M6 3h12M6 21h12M7 3v3.5L12 12l5-5.5V3M7 21v-3.5L12 12l5 5.5V21" />
+  </Icon>
+);
 export const SunIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="4" />
@@ -216,6 +221,12 @@ export const PlayIcon = () => (
     <path d="M8 5.5l11 6.5-11 6.5z" />
   </Icon>
 );
+export const RestoreIcon = () => (
+  <Icon>
+    <path d="M3.5 12a8.5 8.5 0 108.5-8.5A8.5 8.5 0 005.6 6.4L3.5 8.5M3.5 4v4.5H8" />
+  </Icon>
+);
+
 export const HistoryIcon = () => (
   <Icon>
     <path d="M3.5 12a8.5 8.5 0 108.5-8.5A8.5 8.5 0 005.6 6.4L3.5 8.5" />
@@ -523,6 +534,12 @@ export const TrashIcon = () => (
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" />
   </Icon>
 );
+export const WarningIcon = () => (
+  <Icon>
+    <path d="M12 4 2.5 20h19L12 4zM12 10v4.5M12 17.5v.01" />
+  </Icon>
+);
+
 export const AlertIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />
@@ -633,5 +650,17 @@ export const PhoneInstallIcon = () => (
   <Icon>
     <rect x="6" y="3" width="12" height="18" rx="2.5" />
     <path d="M12 15V9M9.5 11.5L12 9l2.5 2.5" />
+  </Icon>
+);
+export const TrendIcon = () => (
+  <Icon>
+    <path d="M4 16l5-5 4 3 7-7" />
+    <path d="M15 7h5v5" />
+  </Icon>
+);
+export const DevicesIcon = () => (
+  <Icon>
+    <rect x="3" y="5" width="12" height="10" rx="2" />
+    <rect x="14" y="10" width="7" height="10" rx="2" />
   </Icon>
 );
