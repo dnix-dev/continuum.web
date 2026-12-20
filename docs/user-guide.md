@@ -53,6 +53,7 @@ If the number you enter is very different from what the source lists, you are as
 ## Tracking progress
 
 - Tick an episode, chapter or film to mark it watched or read.
+- Tick one with unwatched ones before it and you are offered to mark those too: **Watched today** (or **Read today**) counts them in Monthly, **Earlier** leaves them without a date.
 - **Mark all** marks a whole season, range or list. **Undo** puts things back as they were.
 - **Set where I stopped** saves the minute you stopped at.
 - **Continue from** always shows what is next.
@@ -158,7 +159,7 @@ Use **Undo** straight away. Later, if it came from the source, you can restore i
 Add it again, or restore a backup that has it.
 
 **Why didn't Monthly count some of what I watched?**
-Entries marked in bulk have no date, so they are not counted.
+Entries with no date are not counted. That is what you get from **Mark all**, and from choosing **Earlier** when offered to mark the earlier ones. (**Mark all** on films does date them.)
 
 **I changed something on another device and don't see it here.**
 Reload the page. The app also refreshes by itself when you return after more than 5 minutes.

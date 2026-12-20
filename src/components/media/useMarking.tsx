@@ -79,7 +79,7 @@ export function useMarking(item: MediaItem) {
     );
   };
 
-  const mark = (entries: Entry[], watched: boolean) => {
+  const mark = (entries: Entry[], watched: boolean, today?: boolean) => {
     // Marking all leaves the skipped ones skipped.
     const previous = entries.filter((entry) =>
       watched ? !isFinished(entry) : entry.watched,
@@ -89,6 +89,7 @@ export function useMarking(item: MediaItem) {
       item.id,
       previous.map((entry) => entry.id),
       watched,
+      today,
     );
     const { done } = progressWords(item.type);
     setNotice({
@@ -182,6 +183,8 @@ export function useMarking(item: MediaItem) {
     skipTitle,
     remove,
     undo,
-    dismiss: () => setNotice(null),
+    // Only the notice being closed: choosing from an offer has already put
+    // the Undo one in its place.
+    dismiss: () => setNotice((now) => (now === notice ? null : now)),
   };
 }

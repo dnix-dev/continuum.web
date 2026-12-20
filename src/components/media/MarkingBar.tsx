@@ -12,7 +12,7 @@ export function MarkingBar({
   type: MediaType;
   marking: ReturnType<typeof useMarking>;
 }) {
-  const { done } = progressWords(type);
+  const { done, Done } = progressWords(type);
   const count = offered.length;
 
   const toast = useMemo<Notice | undefined>(() => {
@@ -23,13 +23,19 @@ export function MarkingBar({
         title: watched
           ? `Mark the ${count} earlier ${unitName(type, count)} too?`
           : `Unmark the ${count} later ${unitName(type, count)} too?`,
-        description: watched ? `They aren't ${done} yet` : `They're ${done} too`,
+        description: watched
+          ? `They aren't ${done} yet`
+          : `They're ${done} too`,
         // An offer, so it waits a little longer than a plain message.
         duration: 8000,
+        // Marking asks when, as that decides what Monthly counts.
         action: {
-          label: watched ? "Mark all" : "Unmark all",
-          onSelect: () => mark(offered, watched),
+          label: watched ? `${Done} today` : "Unmark all",
+          onSelect: () => mark(offered, watched, watched || undefined),
         },
+        secondary: watched
+          ? { label: "Earlier", onSelect: () => mark(offered, true, false) }
+          : undefined,
       };
     }
     if (notice?.kind === "undo") {

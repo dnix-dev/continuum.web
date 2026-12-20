@@ -174,7 +174,13 @@ interface LibraryContextValue {
   newestFirst: Set<string>;
   toggleSort: (itemId: string) => void;
   toggleWatched: (itemId: string, entryId: string) => void;
-  setWatched: (itemId: string, entryIds: string[], watched: boolean) => void;
+  setWatched: (
+    itemId: string,
+    entryIds: string[],
+    watched: boolean,
+    /** Whether to date them today. Left out: films only. */
+    today?: boolean,
+  ) => void;
   /** Passes over an entry that isn't watched, or takes that back. */
   setSkipped: (itemId: string, entryIds: string[], skipped: boolean) => void;
   /** Skips or unskips a whole title; returns what undoes it. */
@@ -764,13 +770,18 @@ export function LibraryProvider({
     );
   };
 
-  // Films get the date they are marked, as one by one would; a run of
-  // episodes or chapters caught up in bulk wasn't all watched just now.
-  const setWatched = (itemId: string, entryIds: string[], watched: boolean) => {
+  // Unless told when, films get the date they are marked, as one by one would;
+  // a run of episodes or chapters caught up in bulk wasn't all watched just now.
+  const setWatched = (
+    itemId: string,
+    entryIds: string[],
+    watched: boolean,
+    today?: boolean,
+  ) => {
     const item = find(itemId);
     if (!item) return;
     const ids = new Set(entryIds);
-    const films = isMovieType(item.type);
+    const dated = today ?? isMovieType(item.type);
     const now = new Date();
     applyWatched(
       itemId,
@@ -780,7 +791,7 @@ export function LibraryProvider({
           ...entry,
           watched,
           skipped: watched ? undefined : entry.skipped,
-          watchedAt: watched && films ? now.toISOString() : undefined,
+          watchedAt: watched && dated ? now.toISOString() : undefined,
           position: watched ? undefined : entry.position,
           positionAt: watched ? undefined : entry.positionAt,
         })),
