@@ -7,7 +7,7 @@ import type { useMarking } from "./useMarking";
 /** The catch-up offer, or Undo, said as a toast. */
 export function MarkingBar({
   type,
-  marking: { notice, offered, mark, undo, dismiss },
+  marking: { notice, offered, tickedAt, mark, undo, dismiss },
 }: {
   type: MediaType;
   marking: ReturnType<typeof useMarking>;
@@ -31,7 +31,8 @@ export function MarkingBar({
         // Marking asks when, as that decides what Monthly counts.
         action: {
           label: watched ? `${Done} today` : "Unmark all",
-          onSelect: () => mark(offered, watched, watched || undefined),
+          onSelect: () =>
+            mark(offered, watched, watched ? tickedAt : undefined),
         },
         secondary: watched
           ? { label: "Earlier", onSelect: () => mark(offered, true, false) }

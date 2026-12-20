@@ -178,8 +178,8 @@ interface LibraryContextValue {
     itemId: string,
     entryIds: string[],
     watched: boolean,
-    /** Whether to date them today. Left out: films only. */
-    today?: boolean,
+    /** The time to date them with, or `false` for none. Left out: now, for films only. */
+    at?: string | false,
   ) => void;
   /** Passes over an entry that isn't watched, or takes that back. */
   setSkipped: (itemId: string, entryIds: string[], skipped: boolean) => void;
@@ -776,13 +776,13 @@ export function LibraryProvider({
     itemId: string,
     entryIds: string[],
     watched: boolean,
-    today?: boolean,
+    at?: string | false,
   ) => {
     const item = find(itemId);
     if (!item) return;
     const ids = new Set(entryIds);
-    const dated = today ?? isMovieType(item.type);
     const now = new Date();
+    const when = at ?? (isMovieType(item.type) ? now.toISOString() : undefined);
     applyWatched(
       itemId,
       item.entries
@@ -791,11 +791,16 @@ export function LibraryProvider({
           ...entry,
           watched,
           skipped: watched ? undefined : entry.skipped,
-          watchedAt: watched && dated ? now.toISOString() : undefined,
+          watchedAt: watched && when ? when : undefined,
           position: watched ? undefined : entry.position,
           positionAt: watched ? undefined : entry.positionAt,
         })),
-      watched ? now.getTime() : item.progressAt,
+      // Ones marked as seen earlier are history: the last thing done stays last.
+      watched && at !== false
+        ? at
+          ? Date.parse(at)
+          : now.getTime()
+        : item.progressAt,
     );
   };
 

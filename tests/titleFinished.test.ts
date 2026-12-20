@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishedInfo, lastChangedInfo, titleLastInfo } from "@/lib/entries";
+import {
+  finishedInfo,
+  lastChangedInfo,
+  lastChangedLabel,
+  titleLastInfo,
+} from "@/lib/entries";
 import type { MediaItem, MediaType } from "@/types/media";
 
 const item = (
@@ -95,4 +100,15 @@ test("the line under a title's name says which entry was last marked", () => {
   Object.assign(film.entries[0], { watched: true, watchedAt: day(2) });
   assert.match(lastChangedInfo(film)!, /^Last changed to watched on <i>Dec 2/);
   assert.equal(lastChangedInfo(item("series", ["One"])), null);
+});
+
+test("entries tied on the time name the furthest one", () => {
+  const show = item("series", ["One", "Two", "Three"], {
+    progressAt: Date.parse(day(2)),
+  });
+  show.entries.forEach((entry) =>
+    Object.assign(entry, { watched: true, watchedAt: day(2) }),
+  );
+  assert.match(lastChangedInfo(show)!, /watched Episode 3 Three on/);
+  assert.equal(lastChangedLabel(show), "Episode 3 Three");
 });

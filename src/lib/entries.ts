@@ -140,7 +140,8 @@ const formatWhenShort = (time: number) => {
 
 const timeOf = (iso?: string) => (iso ? Date.parse(iso) : 0);
 
-/** The latest time given among these, or 0. */
+/** The latest time given among these, or 0. Of entries tied on it, the lines
+ * below name the furthest along. */
 const newest = (times: number[]) => Math.max(0, ...times);
 
 /** The unwatched entry whose stopping time was set last, if any has one. */
@@ -169,7 +170,7 @@ function markedInfo(item: MediaItem) {
   const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
   const entry =
     latest >= item.progressAt
-      ? watched.find((one) => timeOf(one.watchedAt) === latest)
+      ? watched.findLast((one) => timeOf(one.watchedAt) === latest)
       : undefined;
   return named(
     item,
@@ -189,7 +190,7 @@ export function lastChangedLabel(item: MediaItem) {
   }
   const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
   if (latest < item.progressAt) return undefined;
-  const entry = watched.find((one) => timeOf(one.watchedAt) === latest);
+  const entry = watched.findLast((one) => timeOf(one.watchedAt) === latest);
   return entry && entryLabel(item.type, entry);
 }
 
@@ -217,7 +218,7 @@ export function lastChangedInfo(
     const latest = newest(watched.map((entry) => timeOf(entry.watchedAt)));
     const entry =
       latest >= item.progressAt
-        ? watched.find((one) => timeOf(one.watchedAt) === latest)
+        ? watched.findLast((one) => timeOf(one.watchedAt) === latest)
         : undefined;
     const which =
       entry && item.entries.length > 1 ? entryLabel(item.type, entry) : "";
