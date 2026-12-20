@@ -100,7 +100,11 @@ export type LibraryOp =
       resultId: string;
       /** Comics and novels: the chapter total the user confirmed. */
       chapters?: number;
+      /** Comics and novels: the last chapter already read, if any. */
+      read?: number;
     }
+  /** Shows again the chapters above a total the user set too low. */
+  | { type: "liftChapterLimit"; itemId: string }
   | { type: "addCustom"; itemId: string; input: CustomMediaInput }
   | {
       type: "setWatched";

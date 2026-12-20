@@ -15,7 +15,7 @@ import {
   SkipIcon,
   UnpinIcon,
 } from "@/components/ui/icons";
-import { groupsOf, inGroup } from "@/lib/membership";
+import { groupsOf } from "@/lib/membership";
 import { BoldNames } from "@/components/ui/BoldNames";
 import { typeLabel } from "@/lib/mediaTypes";
 import { fillNote, hasPlaceholders } from "@/lib/noteTemplate";
@@ -60,9 +60,8 @@ export function ItemActions({
   /** Skips the whole title, or takes that back. */
   onSkip: (skipped: boolean) => void;
 }) {
-  const { library, groups, removeItems, removeFromGroup, setPinned } =
-    useLibrary();
-  const { view, showView } = useView();
+  const { groups, removeItems, removeFromGroup, setPinned } = useLibrary();
+  const { view, replaceView } = useView();
   const { show: toast } = useToast();
   // The group this title was opened from, if it came from one.
   const from = view.name === "media" ? view.from : undefined;
@@ -88,15 +87,8 @@ export function ItemActions({
       title: "Deleted from library",
       description: <BoldNames names={[item.title]} />,
     });
-    // Stay in the group if it still has titles.
-    const rest = library.filter((other) => other.id !== item.id);
-    if (from && rest.some((other) => inGroup(other, from))) {
-      showView({ name: "group", id: from });
-    } else if (item.type === "movie") {
-      showView({ name: "library", type: "movie" });
-    } else {
-      showView(rest[0] ? { name: "media", id: rest[0].id } : { name: "home" });
-    }
+    // In place of the deleted title, so Back doesn't return to it.
+    replaceView({ name: "home" });
   };
 
   const memberOf = groupsOf(item).flatMap((id) =>

@@ -21,6 +21,8 @@ export type EpisodeAnswer =
       deleted: DeletedEpisode[];
       /** Answered from what was stored a moment ago, not asked of the source. */
       cached?: boolean;
+      /** Chapters hidden by a total the user set below the source's. */
+      capped?: number;
     }
   /** Not asked: this title was checked a moment ago, or too many were. */
   | { found: false; limited?: { wait?: number } };

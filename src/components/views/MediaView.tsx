@@ -19,6 +19,8 @@ import { MediaSkeleton } from "@/components/media/MediaSkeleton";
 import { NotesCard } from "@/components/media/NotesCard";
 import { NotesStrip } from "@/components/media/NotesStrip";
 import { NotesTabs } from "@/components/media/NotesTabs";
+import { HiddenChapters } from "@/components/media/HiddenChapters";
+import { useHiddenChapters } from "@/components/media/useHiddenChapters";
 import { ItemActions } from "@/components/media/ItemActions";
 import { MarkingBar } from "@/components/media/MarkingBar";
 import { useConfirmedMark } from "@/components/media/useConfirmedMark";
@@ -153,6 +155,10 @@ function MediaDetails({ item }: { item: MediaItem }) {
   const marking = useMarking(item);
   const bulk = useConfirmedMark(item, marking.mark);
   const check = useEpisodeCheck(item);
+  const chapters = useHiddenChapters(
+    item,
+    check.answer?.found ? (check.answer.capped ?? 0) : 0,
+  );
   const collection = useCollectionCheck(item);
   const { show } = useToast();
   // A new, still empty note that was opened from the menu.
@@ -388,7 +394,8 @@ function MediaDetails({ item }: { item: MediaItem }) {
             <EntryList
               heading={listHeading(item.type)}
               type={item.type}
-              entries={item.entries}
+              entries={chapters.entries}
+              notice={chapters.strip && <HiddenChapters {...chapters.strip} />}
               nextId={next?.id}
               onToggle={marking.toggle}
               onMark={bulk.request}

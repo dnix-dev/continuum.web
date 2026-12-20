@@ -44,6 +44,12 @@ export const rowsOf = (record: ItemRecord) =>
       : { limit: record.chapterLimit, of: record.chapterLimitOf },
   );
 
+/** How many of the source's chapters the user's lower total is hiding. */
+export const cappedCount = (record: ItemRecord) =>
+  record.chapterLimit === null
+    ? 0
+    : rowsOf({ ...record, chapterLimit: null }).length - rowsOf(record).length;
+
 /**
  * The films a collection's user removed: their own hidden rows, and the source's
  * films they hid. Only films have TMDB ids, so other titles have none.

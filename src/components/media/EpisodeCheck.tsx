@@ -88,7 +88,10 @@ export function useEpisodeCheck(item: MediaItem) {
     }
     setAnswer(found);
     if (found?.found) markChecked();
-    if (found?.found && found.cached) {
+    if (found?.found && found.capped) {
+      // Not "up to date": the section below says what is hidden.
+      await reload();
+    } else if (found?.found && found.cached) {
       // Not asked again: the source answered a moment ago. What it found then
       // is already stored, so reloading brings in anything new.
       await reload();

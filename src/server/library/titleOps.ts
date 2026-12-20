@@ -23,7 +23,7 @@ import {
   writeRow,
   type Tx,
 } from "./context";
-import type { EntryOp } from "./entryOps";
+import { applyEntryOp, type EntryOp } from "./entryOps";
 import { addMembers, membersOf, placeAll, placeByRelease } from "./listOps";
 import {
   ITEM_INCLUDE,
@@ -93,6 +93,31 @@ async function setChapters(tx: Tx, item: ItemRecord, total?: number) {
   });
 }
 
+/** Marks everything up to the chapter already read while adding it. */
+async function markRead(
+  tx: Tx,
+  userId: string,
+  item: ItemRecord,
+  last?: number,
+) {
+  if (!last || item.catalogTitle?.source !== "MANGAUPDATES") return item;
+  const entries = rowsOf(item)
+    .map((row) => row.entry)
+    .filter((entry) => entry.number !== undefined && entry.number <= last)
+    .map((entry) => ({ id: entry.id, watched: true }));
+  if (!entries.length) return item;
+  await applyEntryOp(tx, userId, {
+    type: "setWatched",
+    itemId: item.id,
+    entries,
+    progressAt: Date.now(),
+  });
+  return tx.libraryItem.findUniqueOrThrow({
+    where: { id: item.id },
+    include: ITEM_INCLUDE,
+  });
+}
+
 /** Whether a copied group still holds exactly its creator's titles. */
 async function copiesSource(tx: Tx, userId: string, groupId: string) {
   const mine = await tx.group.findFirst({
@@ -147,7 +172,8 @@ export async function applyTitleOp(
         data: { id: op.itemId, userId, ...found },
         include: ITEM_INCLUDE,
       });
-      return toMediaItem(await setChapters(tx, item, op.chapters));
+      const sized = await setChapters(tx, item, op.chapters);
+      return toMediaItem(await markRead(tx, userId, sized, op.read));
     }
 
     case "addCustom": {

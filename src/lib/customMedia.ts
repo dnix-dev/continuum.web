@@ -1,4 +1,4 @@
-import { unitName } from "@/lib/entries";
+import { progressWords, unitName } from "@/lib/entries";
 import type { Entry, MediaItem, MediaType } from "@/types/media";
 
 export const MAX_ENTRIES = 2000;
@@ -79,3 +79,7 @@ export function insertByNumber(entries: Entry[], entry: Entry) {
   }
   return entries.toSpliced(index, 0, entry);
 }
+
+/** The label over the total: reading is "published", watching "so far". */
+export const totalLabel = (type: MediaType) =>
+  `Number of ${countNoun(type)} ${progressWords(type).done === "read" ? "published" : "so far"}`;

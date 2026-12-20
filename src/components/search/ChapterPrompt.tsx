@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { fetchChapterCount } from "@/app/app/actions";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   CloseIcon,
@@ -12,6 +11,11 @@ import {
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { MAX_ENTRIES } from "@/lib/customMedia";
+import { ChapterConfirm } from "./ChapterConfirm";
+import { ChapterSheet } from "./ChapterSheet";
+import { LastReadField } from "./LastReadField";
+import { SheetHeader } from "./SheetHeader";
+import { useChapterFields } from "./useChapterFields";
 
 /** A row's hint: under the number on a phone; beside it from 720px up. */
 const HINT_PLACE =
@@ -36,73 +40,41 @@ export function ChapterPrompt({
   adding: boolean;
   /**
    * For a list row: from 720px up one line in the row's action space, below
-   * that a sheet floating over the row, and a tap outside it cancels.
+   * that a sheet floating over the row.
    */
   row?: boolean;
   /** The words on the button, when it adds to a group too. */
   addLabel?: string;
-  onAdd: (chapters: number) => void;
+  onAdd: (chapters: number, read?: number) => void;
   onCancel: () => void;
 }) {
-  // `undefined` while the source is being asked.
-  const [value, setValue] = useState<string>();
-  const [hint, setHint] = useState("");
-  const [touched, setTouched] = useState(false);
+  const fields = useChapterFields(resultId);
+  const { value, setValue, count, touched, setTouched, read, setRead } = fields;
+  const { number, valid, readValid, step } = fields;
   const input = useRef<HTMLInputElement>(null);
 
+  // The row puts the cursor in the number as soon as it is there.
   useEffect(() => {
-    let current = true;
-    void fetchChapterCount(resultId)
-      .catch(() => null)
-      .then((count) => {
-        if (!current) return;
-        setValue(count ? String(count) : "");
-        setHint(
-          count
-            ? "Via MangaUpdates, may be off."
-            : count === 0
-              ? "MangaUpdates has no count. Enter the latest chapter."
-              : "Couldn't get the count. Enter the latest chapter.",
-        );
-      });
-    return () => {
-      current = false;
-    };
-  }, [resultId]);
-
-  // The sheet puts the cursor in the number as soon as it is there.
-  useEffect(() => {
-    if (value !== undefined) input.current?.focus();
+    if (row && value !== undefined) input.current?.focus();
     // Once, when the count arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value === undefined]);
 
-  const number = Number(value);
-  const valid =
-    /^\d+$/.test(value ?? "") && number >= 1 && number <= MAX_ENTRIES;
   const shownError = touched && !valid;
-  const message =
-    value && /^\d+$/.test(value) && number > MAX_ENTRIES
-      ? `Enter a number from 1 to ${MAX_ENTRIES}.`
-      : "Enter 1 or more chapters.";
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (!row) return;
-    // On a phone the sheet floats, so a tap outside it is a "never mind".
-    const away = (event: PointerEvent) => {
-      if (!window.matchMedia("(max-width: 719.98px)").matches) return;
-      if (form.current && !form.current.contains(event.target as Node)) {
-        onCancel();
-      }
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [row, onCancel]);
-  const step = (by: number) => {
-    const next = Math.min(MAX_ENTRIES, Math.max(1, (valid ? number : 0) + by));
-    setValue(String(next));
-    setTouched(true);
-  };
+  const readError = readValid
+    ? undefined
+    : valid
+      ? `Enter a number up to ${number}.`
+      : "Enter a whole number.";
+  const message = fields.error;
+  const hint =
+    count === undefined
+      ? ""
+      : count
+        ? "Via MangaUpdates, may be off."
+        : count === 0
+          ? "MangaUpdates has no count. Enter the latest chapter."
+          : "Couldn't get the count. Enter the latest chapter.";
   const cancel = (
     <button
       type="button"
@@ -112,21 +84,62 @@ export function ChapterPrompt({
       className={cn(
         "flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary outline-none hover:bg-selected focus-visible:shadow-(--shadow-field-focus) [&_svg]:size-4",
         // At the end of a wide row, the same height as the number.
-        row &&
-          "col-start-2 row-start-1 justify-self-end min-[720px]:col-start-4 min-[720px]:row-start-2 min-[720px]:size-10 min-[720px]:rounded-md min-[720px]:[&_svg]:size-[18px]",
+        "col-start-2 row-start-1 justify-self-end min-[720px]:col-start-4 min-[720px]:row-start-2 min-[720px]:size-10 min-[720px]:rounded-md min-[720px]:[&_svg]:size-[18px]",
       )}
     >
       <CloseIcon />
     </button>
   );
+  if (!row) {
+    return (
+      <ChapterSheet
+        id={resultId}
+        title={title}
+        fields={fields}
+        adding={adding}
+        addLabel={addLabel}
+        onAdd={onAdd}
+        onCancel={onCancel}
+      />
+    );
+  }
+  if (fields.confirming) {
+    return (
+      <div
+        role="dialog"
+        aria-label="Confirm chapters"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onCancel();
+          }
+        }}
+        className="flex flex-col min-[720px]:w-[260px]"
+      >
+        <SheetHeader
+          title={title}
+          disabled={adding}
+          onBack={() => fields.setConfirming(false)}
+          onClose={onCancel}
+        />
+        <ChapterConfirm
+          title={title}
+          fields={fields}
+          adding={adding}
+          onAdd={onAdd}
+        />
+      </div>
+    );
+  }
   return (
     <form
-      ref={form}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         setTouched(true);
-        if (valid) onAdd(number);
+        if (!valid || !readValid) return;
+        if (fields.unusual) fields.setConfirming(true);
+        else onAdd(...fields.answer);
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -136,62 +149,33 @@ export function ChapterPrompt({
       }}
       role="group"
       aria-label={`Add ${title}`}
-      className={cn(
-        // A card's sheet is one column. A row's is the same below 720px; from
-        // there it is one line: the number with its label above, then the
-        // hint, the button and the X.
-        row
-          ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[720px]:grid-cols-[auto_auto_auto_auto] min-[720px]:gap-x-3.5 min-[720px]:gap-y-[5px]"
-          : "flex flex-col gap-2",
-      )}
+      // One column below 720px; from there one line: the number with its label
+      // above, then the hint, the button and the X.
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[720px]:grid-cols-[auto_auto_auto_auto] min-[720px]:gap-x-3.5 min-[720px]:gap-y-[5px]"
     >
-      <div
-        className={cn(
-          "flex items-center gap-1.5",
-          row && "col-start-1 row-start-1 min-[720px]:hidden",
-        )}
-      >
-        <p
-          className={cn(
-            "min-w-0 flex-1 truncate font-bold text-primary",
-            row ? "text-[14px]" : "text-[13px]",
-          )}
-        >
-          {title}
-        </p>
-        {!row && cancel}
-      </div>
-      {row && cancel}
+      <p className="col-start-1 row-start-1 min-w-0 truncate text-[14px] font-bold text-primary min-[720px]:hidden">
+        {title}
+      </p>
+      {cancel}
       <label
         htmlFor={`chapters-${resultId}`}
-        className={cn(
-          "text-[12.5px] font-semibold text-primary",
-          row &&
-            "col-span-2 row-start-2 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-1",
-        )}
+        className="col-span-2 row-start-2 text-[12.5px] font-semibold text-primary min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-1"
       >
-        Chapters so far
+        Chapters published
       </label>
       {value === undefined ? (
         <div
           role="status"
           aria-label="Getting the chapter count"
-          className={cn(
-            row &&
-              "col-span-2 row-start-3 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:w-[176px]",
-          )}
+          className="col-span-2 row-start-3 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:w-[176px]"
         >
-          <Skeleton
-            className={cn("rounded-md", row ? "h-12 min-[720px]:h-11" : "h-11")}
-          />
+          <Skeleton className="h-12 rounded-md min-[720px]:h-11" />
         </div>
       ) : (
         <div
           className={cn(
             "grid items-center rounded-md bg-surface shadow-[inset_0_0_0_1px_var(--border)] transition-shadow duration-150 motion-reduce:transition-none",
-            row
-              ? "col-span-2 row-start-3 h-12 grid-cols-[48px_minmax(0,1fr)_48px] min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:h-11 min-[720px]:w-[176px] min-[720px]:grid-cols-[40px_96px_40px]"
-              : "h-11 grid-cols-[36px_minmax(0,1fr)_36px]",
+            "col-span-2 row-start-3 h-12 grid-cols-[48px_minmax(0,1fr)_48px] min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:h-11 min-[720px]:w-[176px] min-[720px]:grid-cols-[40px_96px_40px]",
             "focus-within:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)]",
             shownError &&
               "shadow-[inset_0_0_0_1px_var(--danger),var(--shadow-field-invalid)] focus-within:shadow-[inset_0_0_0_1px_var(--danger),var(--shadow-field-invalid)]",
@@ -247,7 +231,7 @@ export function ChapterPrompt({
           role="alert"
           className={cn(
             "flex items-start gap-1.5 text-[12px] leading-[1.4] font-semibold text-danger [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0",
-            row && HINT_PLACE,
+            HINT_PLACE,
           )}
         >
           <InfoIcon />
@@ -259,7 +243,7 @@ export function ChapterPrompt({
             id={`chapters-${resultId}-note`}
             className={cn(
               "flex items-start gap-1.5 text-[12px] leading-[1.4] text-secondary [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-accent",
-              row && HINT_PLACE,
+              HINT_PLACE,
             )}
           >
             <InfoIcon />
@@ -267,15 +251,19 @@ export function ChapterPrompt({
           </p>
         )
       )}
+      <LastReadField
+        id={`read-${resultId}`}
+        value={read}
+        error={readError}
+        onChange={setRead}
+        className="col-span-2 row-start-5 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-3 min-[720px]:w-[176px]"
+      />
       <Button
         type="submit"
-        disabled={adding || value === undefined || !valid}
+        disabled={adding || value === undefined || !valid || !readValid}
         className={cn(
           "min-h-11 w-full justify-center text-[14px] font-semibold whitespace-nowrap",
-          // In a narrow card the longer words are smaller, to fit the button.
-          addLabel && !row && "gap-0.5 px-2 text-[12px] [&_svg]:size-3",
-          row &&
-            "col-span-2 row-start-5 min-h-12 min-[720px]:col-span-1 min-[720px]:col-start-3 min-[720px]:row-start-2 min-[720px]:min-h-11 min-[720px]:w-auto min-[720px]:px-5",
+          "col-span-2 row-start-6 min-h-12 min-[720px]:col-span-1 min-[720px]:col-start-3 min-[720px]:row-start-2 min-[720px]:min-h-11 min-[720px]:w-auto min-[720px]:px-5",
         )}
       >
         {adding ? (

@@ -59,6 +59,7 @@ interface LibraryContextValue {
   addItem: (
     result: SearchResult,
     chapters?: number,
+    read?: number,
   ) => Promise<string | undefined>;
   addCustom: (input: CustomMediaInput) => string;
   addEntry: (
@@ -88,6 +89,8 @@ interface LibraryContextValue {
   insertEntry: (itemId: string, entry: Entry, index: number) => void;
   /** Brings back source episodes you deleted, then fetches the list again. */
   restoreDeleted: (itemId: string, entryIds: string[]) => Promise<void>;
+  /** Lifts a chapter total set below the source's. */
+  showAllChapters: (itemId: string) => Promise<void>;
   setNotes: (itemId: string, notes: string) => void;
   /** Where it is watched or read; nothing clears it. */
   setSource: (itemId: string, source?: ItemSource) => void;
@@ -344,7 +347,11 @@ export function LibraryProvider({
   const findInLibrary = (result: SearchResult) =>
     library.find((item) => isInLibrary(item, result));
 
-  const addItem = async (result: SearchResult, chapters?: number) => {
+  const addItem = async (
+    result: SearchResult,
+    chapters?: number,
+    read?: number,
+  ) => {
     const existing = findInLibrary(result);
     if (existing) return existing.id;
     if (readOnly) return undefined;
@@ -353,6 +360,7 @@ export function LibraryProvider({
       itemId: newId(),
       resultId: result.id,
       chapters,
+      read,
     });
     if (!outcome.ok || !outcome.item) return undefined;
     const item = outcome.item;
@@ -548,6 +556,11 @@ export function LibraryProvider({
   const restoreDeleted = async (itemId: string, entryIds: string[]) => {
     send({ type: "restoreHidden", itemId, entryIds });
     // They are not in the list here, so fetch it as the server now has it.
+    await refresh();
+  };
+
+  const showAllChapters = async (itemId: string) => {
+    send({ type: "liftChapterLimit", itemId });
     await refresh();
   };
 
@@ -1142,6 +1155,7 @@ export function LibraryProvider({
         removeEntry,
         insertEntry,
         restoreDeleted,
+        showAllChapters,
         setNotes,
         setSource,
         setLink,

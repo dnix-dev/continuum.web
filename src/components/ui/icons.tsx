@@ -528,6 +528,12 @@ export const TrashIcon = () => (
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" />
   </Icon>
 );
+export const WarningIcon = () => (
+  <Icon>
+    <path d="M12 4 2.5 20h19L12 4zM12 10v4.5M12 17.5v.01" />
+  </Icon>
+);
+
 export const AlertIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />

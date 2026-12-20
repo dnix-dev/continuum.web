@@ -372,7 +372,7 @@ export function ResultCard({
   // line of facts below, and the Add button under them. A click anywhere else
   // opens its details, with the Add button there too.
   const [info, setInfo] = useState(false);
-  // A question to answer is a sheet over the card's lower part: the card keeps
+  // A question to answer is a sheet over the card: the card keeps
   // all it had, so opening it moves nothing else on the page.
   const asking = Boolean(children);
   // Asking how many chapters closes the details that its button was pressed in.
@@ -396,7 +396,9 @@ export function ResultCard({
       });
     } else if (wasAsking.current) {
       // Back on the button it came from.
-      actionBox.current?.querySelector("button")?.focus();
+      actionBox.current
+        ?.querySelector("button")
+        ?.focus({ preventScroll: true });
     }
     wasAsking.current = asking;
   }, [asking]);
@@ -427,8 +429,10 @@ export function ResultCard({
       onClick={() => !asking && setInfo(true)}
       className={cn(
         "group relative flex min-w-0 cursor-pointer flex-col rounded-[20px] border border-transparent px-2 pt-2 pb-3 transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease) focus-within:border-(--accent-line) focus-within:bg-surface focus-within:shadow-(--shadow-entry-hover) hover:border-(--accent-line) hover:bg-surface hover:shadow-(--shadow-entry-hover) motion-reduce:transition-none",
+        // The sheet covers the whole tile and draws its own edge.
+        // It can be shorter than the tile, so the tile shows no edge of its own.
         asking &&
-          "cursor-auto border-transparent bg-surface shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)] focus-within:shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)] hover:shadow-[0_0_0_2px_var(--accent),0_0_0_6px_var(--ring),0_14px_30px_-14px_var(--glow)]",
+          "cursor-auto focus-within:border-transparent focus-within:bg-transparent focus-within:shadow-none hover:border-transparent hover:bg-transparent hover:shadow-none",
       )}
     >
       <span
@@ -441,13 +445,6 @@ export function ResultCard({
           src={result.posterUrl}
           className="absolute inset-0 size-full rounded-none text-large-title"
         />
-        {asking && (
-          // The cover dims, its top still showing, under the sheet.
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgb(28_24_48/0.1),rgb(28_24_48/0.6))]"
-          />
-        )}
       </span>
       <div
         // Kept in the card, so it stays as tall; not seen or reached meanwhile.
@@ -494,10 +491,11 @@ export function ResultCard({
         />
       </div>
       {children && (
-        // Anchored to the card's foot: it grows upward, never down.
+        // Over the whole tile, and a little past it. Should it need more room
+        // it grows down, over the row below, so nothing moves.
         <div
           onClick={(event) => event.stopPropagation()}
-          className="absolute right-2 bottom-2 left-2 z-20 cursor-auto rounded-[16px] bg-surface p-2.5 shadow-[0_0_0_1px_var(--border),0_-10px_28px_-8px_rgb(28_24_48/0.45)] motion-safe:animate-[sheet-up_150ms_ease-out]"
+          className="absolute -top-[7px] -right-[7px] -left-[7px] z-20 flex min-h-[calc(100%+14px)] cursor-auto flex-col rounded-[20px] bg-surface p-3 shadow-[0_0_0_1.5px_var(--accent),0_18px_36px_-14px_rgb(28_24_48/0.45)] has-[[data-confirm]]:min-h-0 motion-safe:animate-[sheet-pop_120ms_ease-out]"
         >
           {children}
         </div>

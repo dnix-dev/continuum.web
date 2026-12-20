@@ -3,7 +3,7 @@ import { FieldLabel, FORM_INPUT, FORM_LABEL } from "@/components/ui/FieldLabel";
 import { BookIcon, CheckIcon, EyeIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
-import { countNoun } from "@/lib/customMedia";
+import { totalLabel } from "@/lib/customMedia";
 import { progressWords } from "@/lib/entries";
 import type { TypeAction } from "@/types/media";
 import {
@@ -65,7 +65,7 @@ export function CustomTypeFields({
 }) {
   const type = effectiveType(fields);
   const labels = [
-    `Number of ${countNoun(type)} so far`,
+    totalLabel(type),
     `How many have you ${progressWords(type).done}?`,
   ];
 
