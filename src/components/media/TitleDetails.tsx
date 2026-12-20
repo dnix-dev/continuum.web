@@ -83,7 +83,7 @@ export function TitleDetails({ itemId }: { itemId: string }) {
       </div>
       {/* The tiles and genres are pinned to the card's foot, level with the
           poster's bottom edge. */}
-      <div className="mt-3 max-[720px]:col-start-2 max-[720px]:row-start-3 max-[720px]:mt-1 min-[720px]:mt-auto min-[720px]:pt-3">
+      <div className="mt-3 max-[720px]:col-start-2 max-[720px]:row-start-3 max-[720px]:mt-1 max-[720px]:self-end min-[720px]:mt-auto min-[720px]:pt-3">
         <FactGrid facts={facts} />
         {genres && genres.length > 0 && (
           <GenreChips key={genres.join("|")} genres={genres} />
