@@ -11,15 +11,14 @@ import {
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { MAX_ENTRIES } from "@/lib/customMedia";
-import { ChapterConfirm } from "./ChapterConfirm";
+import { ChapterConfirmRow } from "./ChapterConfirmRow";
 import { ChapterSheet } from "./ChapterSheet";
 import { LastReadField } from "./LastReadField";
-import { SheetHeader } from "./SheetHeader";
 import { useChapterFields } from "./useChapterFields";
 
-/** A row's hint: under the number on a phone; beside it from 720px up. */
+/** A row's hint: under the number, above the last chapter read. */
 const HINT_PLACE =
-  "col-span-2 row-start-4 min-[720px]:col-span-1 min-[720px]:col-start-2 min-[720px]:row-start-2 min-[720px]:w-[160px] min-[900px]:w-[230px] min-[720px]:items-center";
+  "col-span-2 row-start-4 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-3 min-[720px]:w-[200px] min-[720px]:text-[11.5px]";
 
 /**
  * Asks how many chapters there are before adding a comic or novel, with the
@@ -84,7 +83,7 @@ export function ChapterPrompt({
       className={cn(
         "flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-hover text-secondary outline-none hover:bg-selected focus-visible:shadow-(--shadow-field-focus) [&_svg]:size-4",
         // At the end of a wide row, the same height as the number.
-        "col-start-2 row-start-1 justify-self-end min-[720px]:col-start-4 min-[720px]:row-start-2 min-[720px]:size-10 min-[720px]:rounded-md min-[720px]:[&_svg]:size-[18px]",
+        "col-start-2 row-start-1 justify-self-end min-[720px]:col-start-3 min-[720px]:row-start-2 min-[720px]:size-10 min-[720px]:rounded-md min-[720px]:[&_svg]:size-[18px]",
       )}
     >
       <CloseIcon />
@@ -105,30 +104,12 @@ export function ChapterPrompt({
   }
   if (fields.confirming) {
     return (
-      <div
-        role="dialog"
-        aria-label="Confirm chapters"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            onCancel();
-          }
-        }}
-        className="flex flex-col min-[720px]:w-[260px]"
-      >
-        <SheetHeader
-          title={title}
-          disabled={adding}
-          onBack={() => fields.setConfirming(false)}
-          onClose={onCancel}
-        />
-        <ChapterConfirm
-          title={title}
-          fields={fields}
-          adding={adding}
-          onAdd={onAdd}
-        />
-      </div>
+      <ChapterConfirmRow
+        fields={fields}
+        adding={adding}
+        onAdd={onAdd}
+        onCancel={onCancel}
+      />
     );
   }
   return (
@@ -149,9 +130,9 @@ export function ChapterPrompt({
       }}
       role="group"
       aria-label={`Add ${title}`}
-      // One column below 720px; from there one line: the number with its label
-      // above, then the hint, the button and the X.
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[720px]:grid-cols-[auto_auto_auto_auto] min-[720px]:gap-x-3.5 min-[720px]:gap-y-[5px]"
+      // One column below 720px; from there the number, its hint and the last
+      // chapter read in a column, with the button and the X beside the number.
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[720px]:grid-cols-[auto_auto_auto] min-[720px]:gap-x-3.5 min-[720px]:gap-y-[5px]"
     >
       <p className="col-start-1 row-start-1 min-w-0 truncate text-[14px] font-bold text-primary min-[720px]:hidden">
         {title}
@@ -167,7 +148,7 @@ export function ChapterPrompt({
         <div
           role="status"
           aria-label="Getting the chapter count"
-          className="col-span-2 row-start-3 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:w-[176px]"
+          className="col-span-2 row-start-3 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:w-[200px]"
         >
           <Skeleton className="h-12 rounded-md min-[720px]:h-11" />
         </div>
@@ -175,7 +156,7 @@ export function ChapterPrompt({
         <div
           className={cn(
             "grid items-center rounded-md bg-surface shadow-[inset_0_0_0_1px_var(--border)] transition-shadow duration-150 motion-reduce:transition-none",
-            "col-span-2 row-start-3 h-12 grid-cols-[48px_minmax(0,1fr)_48px] min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:h-11 min-[720px]:w-[176px] min-[720px]:grid-cols-[40px_96px_40px]",
+            "col-span-2 row-start-3 h-12 grid-cols-[48px_minmax(0,1fr)_48px] min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-2 min-[720px]:h-11 min-[720px]:w-[200px] min-[720px]:grid-cols-[40px_120px_40px]",
             "focus-within:shadow-[inset_0_0_0_1px_var(--accent),0_0_0_3px_var(--ring)]",
             shownError &&
               "shadow-[inset_0_0_0_1px_var(--danger),var(--shadow-field-invalid)] focus-within:shadow-[inset_0_0_0_1px_var(--danger),var(--shadow-field-invalid)]",
@@ -256,14 +237,14 @@ export function ChapterPrompt({
         value={read}
         error={readError}
         onChange={setRead}
-        className="col-span-2 row-start-5 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-3 min-[720px]:w-[176px]"
+        className="col-span-2 row-start-5 min-[720px]:col-span-1 min-[720px]:col-start-1 min-[720px]:row-start-4 min-[720px]:w-[200px]"
       />
       <Button
         type="submit"
         disabled={adding || value === undefined || !valid || !readValid}
         className={cn(
           "min-h-11 w-full justify-center text-[14px] font-semibold whitespace-nowrap",
-          "col-span-2 row-start-6 min-h-12 min-[720px]:col-span-1 min-[720px]:col-start-3 min-[720px]:row-start-2 min-[720px]:min-h-11 min-[720px]:w-auto min-[720px]:px-5",
+          "col-span-2 row-start-6 min-h-12 min-[720px]:col-span-1 min-[720px]:col-start-2 min-[720px]:row-start-2 min-[720px]:min-h-11 min-[720px]:w-auto min-[720px]:px-5",
         )}
       >
         {adding ? (

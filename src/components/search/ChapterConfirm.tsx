@@ -6,6 +6,7 @@ import {
   WarningIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { confirmChoices } from "./confirmChoices";
 import type { ChapterFields } from "./useChapterFields";
 
 /** "Is that the total you meant?", with the fix one press away. */
@@ -20,22 +21,10 @@ export function ChapterConfirm({
   adding: boolean;
   onAdd: (chapters: number, read?: number) => void;
 }) {
-  const { number } = fields;
-  const count = fields.count ?? 0;
-  const lower = number < count;
-  // A lower number with nothing read is usually where someone has got to.
-  const read = Number(fields.read) || (lower ? number : undefined);
+  const { number, count, lower, keep, add, question, keepWords, addWords } =
+    confirmChoices(fields, onAdd);
   const primary = useRef<HTMLButtonElement>(null);
   useEffect(() => primary.current?.focus({ preventScroll: true }), []);
-
-  const keep = () => {
-    if (!read || read <= count) return onAdd(count, read);
-    // What was read no longer fits, so back to the numbers to fix it.
-    fields.setValue(String(count));
-    fields.setConfirming(false);
-  };
-  const one = number + 1 === count;
-  const range = one ? `${count}` : `${number + 1}–${count}`;
 
   return (
     // The marker lets the card's sheet fit itself to this step.
@@ -51,9 +40,7 @@ export function ChapterConfirm({
           <WarningIcon />
         </span>
         <p className="min-w-0 text-[14px] leading-[1.25] font-bold text-primary">
-          {lower
-            ? `Only ${number} of ${count} chapters?`
-            : `${number} chapters, not ${count}?`}
+          {question}
         </p>
       </div>
       <div className="mt-2.5 mb-3 flex items-center justify-between gap-2 rounded-[12px] bg-hover px-3 py-2 whitespace-nowrap shadow-[inset_0_0_0_1px_var(--border)]">
@@ -72,27 +59,15 @@ export function ChapterConfirm({
         ref={primary}
         disabled={adding}
         onClick={keep}
-        label={lower ? `Keep ${count}` : `Use ${count}`}
-        detail={lower ? `I've read ${read}` : "As listed"}
-        aria-label={lower ? `Keep ${count}, I've read ${read}` : undefined}
+        {...keepWords}
         className="shadow-[0_6px_16px_-4px_var(--glow)]"
         detailClassName="opacity-85"
       />
       <Choice
         variant="soft"
         disabled={adding}
-        onClick={() => onAdd(...fields.answer)}
-        label={`Add with ${number}`}
-        detail={
-          lower
-            ? `Hides ${one ? "chapter" : "chapters"} ${range}`
-            : `${number - count} more than listed`
-        }
-        aria-label={
-          lower
-            ? `Add with ${number}, hides ${one ? `chapter ${count}` : `chapters ${number + 1} to ${count}`}`
-            : undefined
-        }
+        onClick={add}
+        {...addWords}
         detailClassName="text-muted"
       />
       {lower && (
@@ -106,7 +81,7 @@ export function ChapterConfirm({
 }
 
 /** One of the two totals being compared. */
-function Figure({
+export function Figure({
   value,
   label,
   className,
@@ -135,7 +110,7 @@ function Figure({
 }
 
 /** A button of two lines: what it does, and what comes of it. */
-function Choice({
+export function Choice({
   label,
   detail,
   className,

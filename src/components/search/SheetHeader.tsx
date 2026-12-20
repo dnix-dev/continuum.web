@@ -2,7 +2,7 @@ import type { Ref } from "react";
 import { ChevronLeftIcon, CloseIcon } from "@/components/ui/icons";
 
 // The wider `before` layer makes each a 44px target on a phone.
-const BUTTON =
+export const SHEET_BUTTON =
   "relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-hover text-secondary outline-none hover:bg-selected focus-visible:shadow-[0_0_0_3px_var(--ring)] max-sm:size-8 max-sm:before:absolute max-sm:before:-inset-1.5 [&_svg]:size-3.5";
 
 /** The top line of the add sheet: a way back, the title, and close. */
@@ -27,7 +27,7 @@ export function SheetHeader({
           aria-label="Back"
           disabled={disabled}
           onClick={onBack}
-          className={BUTTON}
+          className={SHEET_BUTTON}
         >
           <ChevronLeftIcon />
         </button>
@@ -44,7 +44,7 @@ export function SheetHeader({
         aria-label="Close"
         disabled={disabled}
         onClick={onClose}
-        className={BUTTON}
+        className={SHEET_BUTTON}
       >
         <CloseIcon />
       </button>
