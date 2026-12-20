@@ -35,6 +35,7 @@ import { useEntryEditing } from "./EntryEditing";
 import { SelectMark } from "@/components/ui/SelectMark";
 import type { EntriesProps } from "./EntryRows";
 import { Marquee } from "@/components/ui/Marquee";
+import { Tip } from "@/components/ui/tip";
 import { holdSelection } from "./useLongPress";
 
 type Via = "hover" | "focus" | "key" | "menu";
@@ -374,12 +375,32 @@ export function EntryGrid({
                   </span>
                 )}
                 {fromSource && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute right-1.5 bottom-1.5 opacity-70 [&_svg]:size-[11px]"
+                  <Tip
+                    label={
+                      type === "collection"
+                        ? "In the original TMDB list"
+                        : "From the online source"
+                    }
                   >
-                    <GlobeIcon />
-                  </span>
+                    {/* The padding makes the small globe easy to point at. An
+                      empty title keeps the tile's own hint away from it, and
+                      the menu waits so it doesn't open over this one. */}
+                    <span
+                      aria-hidden="true"
+                      title=""
+                      onPointerEnter={() => clearTimeout(timer.current)}
+                      onPointerLeave={(event) => {
+                        const el = event.currentTarget.closest("button");
+                        if (selection || event.pointerType !== "mouse" || !el) {
+                          return;
+                        }
+                        later(() => show(entry, el, "hover"), HOVER_MS);
+                      }}
+                      className="absolute right-0 bottom-0 p-1.5 opacity-70 [&_svg]:size-[11px]"
+                    >
+                      <GlobeIcon />
+                    </span>
+                  </Tip>
                 )}
                 {entry.watched || passed(entry) ? (
                   <span
