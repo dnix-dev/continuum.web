@@ -42,6 +42,7 @@ import { PositionEditor } from "./PositionEditor";
 import { SourceMark } from "./SourceMark";
 import { useDragSort } from "./useDragSort";
 import { useLongPress } from "./useLongPress";
+import { LOCALE } from "@/lib/locale";
 
 /**
  * An episode, chapter or release: tap to toggle, ⋮ for its menu, hold ⋮ to move.
@@ -65,7 +66,7 @@ export function ListStatus({ status }: { status: EntryStatus }) {
 /** "Dec 3, 2026", for a film's row and menu. */
 const shortDate = (iso?: string) =>
   iso
-    ? new Date(iso).toLocaleDateString("en-US", { dateStyle: "medium" })
+    ? new Date(iso).toLocaleDateString(LOCALE, { dateStyle: "medium" })
     : undefined;
 
 export function EntryRow({

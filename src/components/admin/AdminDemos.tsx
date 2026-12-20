@@ -1,4 +1,5 @@
 import type { DemoSummary } from "@/server/admin/demos";
+import { LOCALE } from "@/lib/locale";
 
 /** How many times "Try the demo" gave someone a demo. */
 export function AdminDemos({ summary }: { summary: DemoSummary }) {
@@ -17,7 +18,7 @@ export function AdminDemos({ summary }: { summary: DemoSummary }) {
           >
             <dt className="text-[13px] text-muted">{label}</dt>
             <dd className="text-[34px] leading-10 font-bold text-primary tabular-nums">
-              {value.toLocaleString("en-US")}
+              {value.toLocaleString(LOCALE)}
             </dd>
           </div>
         ))}
@@ -26,7 +27,7 @@ export function AdminDemos({ summary }: { summary: DemoSummary }) {
         {summary.since === null
           ? "No demos counted yet."
           : `Counted since ${new Date(summary.since).toLocaleDateString(
-              "en-US",
+              LOCALE,
               {
                 year: "numeric",
                 month: "short",

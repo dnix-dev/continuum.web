@@ -22,6 +22,7 @@ import {
   type EntryStatus,
 } from "@/lib/status";
 import type { MediaItem } from "@/types/media";
+import { LOCALE } from "@/lib/locale";
 
 /** What the list row and the grid card both say about a title, worked out once. */
 export function titleFacts(item: MediaItem) {
@@ -93,7 +94,7 @@ export function titleFacts(item: MediaItem) {
 export function dateOnly(time: number | string) {
   const date = new Date(time);
   const thisYear = date.getFullYear() === new Date().getFullYear();
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(LOCALE, {
     month: "short",
     day: "numeric",
     ...(thisYear ? {} : { year: "numeric" }),

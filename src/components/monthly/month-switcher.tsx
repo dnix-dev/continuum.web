@@ -8,10 +8,11 @@ import {
   ChevronRightIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { LOCALE } from "@/lib/locale";
 import { monthLabel, nextMonth } from "@/lib/monthly";
 
 const monthName = (month: number, style: "short" | "long") =>
-  new Date(2000, month - 1, 1).toLocaleDateString(undefined, { month: style });
+  new Date(2000, month - 1, 1).toLocaleDateString(LOCALE, { month: style });
 
 const keyOf = (year: number, month: number) =>
   `${year}-${String(month).padStart(2, "0")}`;

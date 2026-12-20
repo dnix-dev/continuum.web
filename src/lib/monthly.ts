@@ -1,5 +1,6 @@
 import { typeInfo } from "@/lib/mediaTypes";
 import type { MediaItem } from "@/types/media";
+import { LOCALE } from "@/lib/locale";
 
 export interface MonthTitle {
   item: MediaItem;
@@ -37,7 +38,7 @@ export const monthKeyOf = (date: Date) =>
 /** "March 2026". */
 export function monthLabel(key: string) {
   const [year, month] = key.split("-").map(Number);
-  return new Date(year, month - 1, 1).toLocaleDateString(undefined, {
+  return new Date(year, month - 1, 1).toLocaleDateString(LOCALE, {
     month: "long",
     year: "numeric",
   });
@@ -153,8 +154,8 @@ export function dayHeading(key: string, nowDate = new Date()) {
       date.getTime()) /
       86_400_000,
   );
-  const weekday = date.toLocaleDateString(undefined, { weekday: "long" });
-  const short = date.toLocaleDateString(undefined, {
+  const weekday = date.toLocaleDateString(LOCALE, { weekday: "long" });
+  const short = date.toLocaleDateString(LOCALE, {
     month: "short",
     day: "numeric",
   });

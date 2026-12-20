@@ -16,6 +16,7 @@ import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { PasswordForm } from "./PasswordForm";
 import { useHasPassword } from "./useHasPassword";
 import { Marquee } from "@/components/ui/Marquee";
+import { LOCALE } from "@/lib/locale";
 
 export function AccountCard() {
   const { user, refreshUser } = useAuth();
@@ -35,7 +36,7 @@ export function AccountCard() {
   const demo = isDemoEmail(user.email);
 
   const joined = user.joinedAt ? new Date(user.joinedAt) : undefined;
-  const month = joined?.toLocaleDateString(undefined, {
+  const month = joined?.toLocaleDateString(LOCALE, {
     year: "numeric",
     month: "long",
   });

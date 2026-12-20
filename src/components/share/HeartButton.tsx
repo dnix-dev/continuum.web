@@ -6,6 +6,7 @@ import { Tip } from "@/components/ui/tip";
 import { useToast } from "@/components/ui/toast/ToastProvider";
 import { compactCount, heartsShown } from "@/lib/hearts";
 import { cn } from "@/lib/cn";
+import { LOCALE } from "@/lib/locale";
 
 function Heart({
   filled,
@@ -70,7 +71,7 @@ export function HeartButton({
 
   if (own) {
     // The sharer is always told the number, short, with the exact one on hover.
-    const exact = `${state.hearts.toLocaleString()} ${state.hearts === 1 ? "like" : "likes"}`;
+    const exact = `${state.hearts.toLocaleString(LOCALE)} ${state.hearts === 1 ? "like" : "likes"}`;
     return (
       <Tip label={exact} tap>
         <span
@@ -123,7 +124,7 @@ export function HeartButton({
           ? state.hearted
             ? "Click to remove your like"
             : undefined
-          : `${state.hearts.toLocaleString()} ${state.hearts === 1 ? "like" : "likes"}${state.hearted ? " · Click to remove yours" : ""}`
+          : `${state.hearts.toLocaleString(LOCALE)} ${state.hearts === 1 ? "like" : "likes"}${state.hearted ? " · Click to remove yours" : ""}`
       }
     >
       <button
@@ -168,7 +169,9 @@ export function HeartButton({
           size={large ? 18 : 16}
           pop={pop && state.hearted}
         />
-        {shown !== undefined && <span aria-hidden="true">{compactCount(shown)}</span>}
+        {shown !== undefined && (
+          <span aria-hidden="true">{compactCount(shown)}</span>
+        )}
       </button>
     </Tip>
   );

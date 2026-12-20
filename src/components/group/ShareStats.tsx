@@ -1,6 +1,7 @@
 import { CountUp } from "@/components/ui/CountUp";
 import { InfoIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { LOCALE } from "@/lib/locale";
 
 /** One slim bar under the link row: imported, following, likes. */
 export function ShareStats({
@@ -45,7 +46,7 @@ export function ShareStats({
           <li
             key={cell.label}
             title={`${cell.full}: ${cell.tip}`}
-            aria-label={`${cell.n.toLocaleString()} ${cell.full}. ${cell.tip}`}
+            aria-label={`${cell.n.toLocaleString(LOCALE)} ${cell.full}. ${cell.tip}`}
             className="flex min-w-0 flex-col items-center justify-center"
           >
             <span

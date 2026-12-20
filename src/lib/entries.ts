@@ -2,6 +2,7 @@ import { typeInfo } from "@/lib/mediaTypes";
 import { isFinished } from "@/lib/status";
 import { duration } from "@/lib/titleInfo";
 import type { Entry, MediaItem, MediaType } from "@/types/media";
+import { LOCALE } from "@/lib/locale";
 
 /** The latest watched entry in release order. */
 export function getLastWatched({ entries }: MediaItem): Entry | null {
@@ -107,7 +108,7 @@ export function rowTitle(type: MediaType, entry: Entry) {
 export function formatDate(iso: string) {
   // A year on its own is shown as it is.
   if (iso.length === 4) return iso;
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(LOCALE, {
     dateStyle: "medium",
     timeZone: "UTC",
   }).format(new Date(iso));
@@ -115,7 +116,7 @@ export function formatDate(iso: string) {
 
 /** A moment in the reader's own time zone. */
 export const formatWhen = (time: number | string) =>
-  new Intl.DateTimeFormat("en-US", {
+  new Intl.DateTimeFormat(LOCALE, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(time));
@@ -128,7 +129,7 @@ export const watchedWhen = (entry: Entry) =>
 const formatWhenShort = (time: number) => {
   const date = new Date(time);
   const thisYear = date.getFullYear() === new Date().getFullYear();
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(LOCALE, {
     month: "short",
     day: "numeric",
     ...(thisYear ? {} : { year: "numeric" }),

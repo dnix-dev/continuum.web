@@ -5,6 +5,7 @@ import type { AdminGroup } from "@/server/admin/groups";
 import { GroupMenu } from "./GroupMenu";
 import { GroupThumb } from "./GroupThumb";
 import { plural, reportLine, STATES } from "./groupText";
+import { LOCALE } from "@/lib/locale";
 
 /** A list row: the covers, whose group it is, and what can be done. */
 export function AdminGroupRow({ group }: { group: AdminGroup }) {
@@ -61,7 +62,7 @@ export function AdminGroupRow({ group }: { group: AdminGroup }) {
             <span className="text-muted">
               Reported{" "}
               <time dateTime={group.reportedAt.toISOString()}>
-                {group.reportedAt.toLocaleDateString("en-US", {
+                {group.reportedAt.toLocaleDateString(LOCALE, {
                   dateStyle: "medium",
                 })}
               </time>

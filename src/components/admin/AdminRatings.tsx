@@ -1,6 +1,7 @@
 import type { AdminRating, RatingSummary } from "@/server/admin/ratings";
 import { cn } from "@/lib/cn";
 import { plural } from "./groupText";
+import { LOCALE } from "@/lib/locale";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -94,7 +95,7 @@ export function AdminRatings({
                 dateTime={new Date(rating.at).toISOString()}
                 className="ml-auto text-[13px] text-muted tabular-nums"
               >
-                {new Date(rating.at).toLocaleDateString("en-US", {
+                {new Date(rating.at).toLocaleDateString(LOCALE, {
                   year: "numeric",
                   month: "short",
                   day: "numeric",
