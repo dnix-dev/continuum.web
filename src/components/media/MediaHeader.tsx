@@ -151,13 +151,18 @@ export function MediaHeader({
     ) : undefined;
 
   return (
-    <header className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-1 rounded-[20px] border border-border bg-surface p-3 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
+    <header className="group/header grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-1 rounded-[20px] border border-border bg-surface p-3 shadow-sm min-[720px]:grid-cols-[168px_minmax(0,1fr)] min-[720px]:gap-x-5 min-[720px]:gap-y-0 min-[720px]:p-4">
       <div
         className={cn(
           "relative self-start min-[720px]:max-h-[320px]",
           // On a phone the poster is the only thing on the left: it spans the
           // title, the description and the tiles, which all sit to its right.
           item.sourceId && "max-[720px]:row-span-3",
+          // Stretched to end level with the boxes beside it, never shorter
+          // than a 2:3 poster. An opened description would pull it too tall,
+          // so it goes back to its own shape then.
+          item.sourceId &&
+            "max-[719.98px]:min-h-[156px] max-[719.98px]:self-stretch max-[719.98px]:group-has-[[data-open=true]]/header:self-start",
           "min-[720px]:min-h-[252px] min-[720px]:self-stretch",
         )}
       >
@@ -165,7 +170,11 @@ export function MediaHeader({
           id={item.id}
           title={item.title}
           src={item.posterUrl}
-          className="aspect-2/3 w-full rounded-[14px] object-top text-large-title shadow-[0_8px_24px_rgb(28_24_48/0.18)] min-[720px]:absolute min-[720px]:inset-0 min-[720px]:aspect-auto min-[720px]:size-full"
+          className={cn(
+            "aspect-2/3 w-full rounded-[14px] object-top text-large-title shadow-[0_8px_24px_rgb(28_24_48/0.18)] min-[720px]:absolute min-[720px]:inset-0 min-[720px]:aspect-auto min-[720px]:size-full",
+            item.sourceId &&
+              "max-[719.98px]:absolute max-[719.98px]:inset-0 max-[719.98px]:aspect-auto max-[719.98px]:size-full max-[719.98px]:group-has-[[data-open=true]]/header:static max-[719.98px]:group-has-[[data-open=true]]/header:aspect-2/3 max-[719.98px]:group-has-[[data-open=true]]/header:h-auto",
+          )}
         />
         {onAddPoster && (
           // The whole poster is the button: it shows the poster larger, and the
