@@ -263,6 +263,6 @@ An unknown address shows "Page not found", under the logo and name, with a link 
 
 ## Getting started from the landing page
 
-Two ways in for someone new: "Try the demo" under the sign-in form and in the closing panel, and "Create account" in the closing panel, which switches the card to Sign up, scrolls to it and starts in the Name box. The phone's top-bar "Sign in" switches it back. Sign up states the password rule, says once a password is refused that there is no reset, and links Terms and Privacy.
+Two ways in for someone new: "Try the demo" under the sign-in form and in the closing panel (and below 1024px also under the headline's description, on the first screen), and "Create account" in the closing panel, which switches the card to Sign up, scrolls to it and starts in the Name box. The phone's top-bar "Sign in" switches it back. Sign up states the password rule, says once a password is refused that there is no reset, and links Terms and Privacy.
 
 On phones the form follows the slider inside the banner. The banner fills the first screen (headline, promises, slider and, from 1024px, the form); the slider's poster shrinks on shorter screens, and its controls shrink with it.

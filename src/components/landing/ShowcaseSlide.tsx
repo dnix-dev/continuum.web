@@ -45,7 +45,7 @@ export function ShowcaseSlide({
   const { label, percent } = standing(item, index);
 
   return (
-    <div className="[container-type:inline-size] relative isolate size-full overflow-hidden rounded-lg bg-surface text-(--on-poster)">
+    <div className="[container-type:inline-size] relative isolate size-full overflow-hidden rounded-lg bg-surface text-(--on-poster) max-sm:rounded-[22px]">
       <Poster
         id={item.id}
         title={item.title}
@@ -59,7 +59,7 @@ export function ShowcaseSlide({
           !front && "opacity-0",
         )}
       >
-        <span className="absolute top-[4cqw] right-[4cqw] rounded-full bg-(--poster-pill) px-[4cqw] py-[1.2cqw] text-[clamp(0.6875rem,4.5cqw,0.8125rem)] font-medium">
+        <span className="absolute top-[4cqw] right-[4cqw] rounded-full bg-(--poster-pill) px-[4cqw] py-[1.2cqw] text-[clamp(0.6875rem,4.5cqw,0.8125rem)] font-medium max-sm:top-3 max-sm:right-3 max-sm:flex max-sm:h-6 max-sm:items-center max-sm:px-2.5 max-sm:py-0 max-sm:text-[11.5px] max-sm:font-semibold max-sm:backdrop-blur-sm">
           {label}
         </span>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-(image:--poster-scrim) p-[clamp(0.625rem,5cqw,1rem)] pt-[clamp(2.5rem,16cqw,4rem)]">

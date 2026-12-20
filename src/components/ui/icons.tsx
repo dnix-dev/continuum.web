@@ -652,3 +652,15 @@ export const PhoneInstallIcon = () => (
     <path d="M12 15V9M9.5 11.5L12 9l2.5 2.5" />
   </Icon>
 );
+export const TrendIcon = () => (
+  <Icon>
+    <path d="M4 16l5-5 4 3 7-7" />
+    <path d="M15 7h5v5" />
+  </Icon>
+);
+export const DevicesIcon = () => (
+  <Icon>
+    <rect x="3" y="5" width="12" height="10" rx="2" />
+    <rect x="14" y="10" width="7" height="10" rx="2" />
+  </Icon>
+);

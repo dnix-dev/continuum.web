@@ -210,6 +210,9 @@
   /* Soft frosted tiles behind the banner's icons: white, but only a veil. */
   --tile-glass: rgb(255 255 255 / 0.6);
   --tile-glass-line: rgb(255 255 255 / 0.7);
+  /* The front card of the landing page's deck on a phone: a ring and a lift. */
+  --hero-card-shadow:
+    0 0 0 4px rgb(255 255 255 / 0.7), 0 18px 40px -16px rgb(28 24 48 / 0.5);
   --backdrop: rgb(0 0 0 / 0.32);
   /* Modals: a veil, a deep soft shadow for the panel and the sheet. */
   --modal-scrim: rgb(28 24 48 / 0.45);
@@ -342,6 +345,8 @@
   --warn-border: #5c4617;
   --tile-glass: rgb(255 255 255 / 0.1);
   --tile-glass-line: rgb(255 255 255 / 0.18);
+  --hero-card-shadow:
+    0 0 0 4px rgb(255 255 255 / 0.14), 0 18px 40px -16px rgb(0 0 0 / 0.7);
   --backdrop: rgb(0 0 0 / 0.6);
   --modal-scrim: rgb(0 0 0 / 0.6);
   --shadow-modal: 0 24px 64px rgb(0 0 0 / 0.6);

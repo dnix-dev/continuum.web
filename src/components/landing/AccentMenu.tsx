@@ -34,6 +34,7 @@ export function AccentMenu() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
+        className="max-sm:size-10"
       >
         <span className="size-5 rounded-full bg-accent" />
       </IconButton>
@@ -41,7 +42,9 @@ export function AccentMenu() {
         <div
           role="group"
           aria-label="Accent colour"
-          className="absolute top-full right-0 z-20 mt-2 flex gap-1 rounded-lg border border-border bg-surface p-2 shadow-card"
+          // Seven in a line don't fit beside the dot on a phone, so there they
+          // wrap into two rows.
+          className="absolute top-full right-0 z-20 mt-2 flex gap-1 rounded-lg border border-border bg-surface p-2 shadow-card max-sm:grid max-sm:w-max max-sm:grid-cols-4"
         >
           {ACCENTS.map((value) => (
             <button
