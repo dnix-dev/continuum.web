@@ -5,15 +5,11 @@ import { BoldNames } from "@/components/ui/BoldNames";
 import { useState } from "react";
 import { checkCollection, fetchRuntime } from "@/app/app/actions";
 import { Poster } from "@/components/media/Poster";
-import { ResultRow } from "@/components/search/ResultCard";
 import { useRuntimes } from "@/components/search/useRuntimes";
 import { Button } from "@/components/ui/Button";
 import { GlobeIcon } from "@/components/ui/icons";
-import { LayoutToggle } from "@/components/views/LayoutToggle";
-import { useLayoutChoice } from "@/components/views/useLibraryLayout";
 import { useLibrary } from "@/context/LibraryProvider";
 import { useToast } from "@/components/ui/toast/ToastProvider";
-import { filmLabel } from "@/lib/filmLabel";
 import { isShortRuntime } from "@/lib/shortFilm";
 import {
   compareCollection,
@@ -23,8 +19,8 @@ import {
 import type { MediaItem, SearchResult } from "@/types/media";
 import { CheckUpdatesButton } from "./CheckUpdatesButton";
 import { CHECK_RESULTS_ID } from "./EpisodeCheck";
+import { MissingFilms } from "./MissingFilms";
 import { useLastChecked } from "./useLastChecked";
-import { Marquee } from "@/components/ui/Marquee";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
@@ -160,7 +156,10 @@ export function useCollectionCheck(item: MediaItem) {
     });
   };
 
-  const missing = diff?.missing.length ?? 0;
+  // A film you removed isn't news; it stays below, to be restored.
+  const removed = new Set(item.removedFilms ?? []);
+  const missing =
+    diff?.missing.filter((film) => !removed.has(film.tmdbId)).length ?? 0;
   const fresh =
     missing > 0 && !seen
       ? {
@@ -208,57 +207,6 @@ export function CollectionCheckButton({
   );
 }
 
-/** One missing film as a poster tile, in the same grid as a collection's own films. */
-function CheckGridTile({
-  film,
-  runtime,
-  busy,
-  restore,
-  onAdd,
-}: {
-  film: ApiFilm;
-  runtime?: number;
-  busy: boolean;
-  restore: boolean;
-  onAdd: () => void;
-}) {
-  const meta = [yearOf(film.releaseDate), filmLabel(runtime)]
-    .filter(Boolean)
-    .join(" · ");
-  const words = restore ? "Restore" : "Add to collection";
-  return (
-    <div className="flex min-w-0 flex-col">
-      <span className="relative block aspect-2/3 w-full overflow-hidden rounded-md bg-hover shadow-(--shadow-media)">
-        <Poster
-          id={`tmdb:movie:${film.tmdbId}`}
-          title={film.title}
-          src={film.posterUrl}
-          className="absolute inset-0 size-full rounded-none text-large-title"
-        />
-      </span>
-      <span className="mt-2.5 flex min-w-0 flex-col">
-        <span className="min-w-0 text-[0.84375rem] leading-[1.3] font-semibold">
-          <Marquee>{film.title}</Marquee>
-        </span>
-        {meta && (
-          <span className="mt-[3px] min-w-0 text-[0.75rem] text-secondary">
-            <Marquee>{meta}</Marquee>
-          </span>
-        )}
-      </span>
-      <Button
-        variant={restore ? "soft" : undefined}
-        disabled={busy}
-        aria-label={`${words}: ${film.title}`}
-        onClick={onAdd}
-        className="mt-2.5 min-h-10 w-full rounded-[12px] text-sm font-semibold"
-      >
-        {words}
-      </Button>
-    </div>
-  );
-}
-
 /** What the check found, under the Continue row. */
 export function CollectionCheckResults({
   item,
@@ -269,7 +217,6 @@ export function CollectionCheckResults({
 }) {
   const { renameEntry } = useLibrary();
   const { show } = useToast();
-  const [layout] = useLayoutChoice("collection");
   // Nothing to show when the list matches the source, or no check has run.
   const shown =
     answer === null ||
@@ -300,67 +247,15 @@ export function CollectionCheckResults({
           </p>
         )}
         {diff && diff.missing.length > 0 && (
-          <div className="flex flex-col gap-3 pb-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-semibold text-primary">
-                {plural(diff.missing.length, ...filmWords(item.type))} not in
-                your list
-              </p>
-              <div className="flex items-center gap-2">
-                <LayoutToggle name="collection" />
-                {diff.missing.length > 1 && (
-                  <Button
-                    disabled={adding}
-                    onClick={() => void add(diff.missing)}
-                  >
-                    Add all{" "}
-                    <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-surface px-2 text-xs font-bold text-primary">
-                      {diff.missing.length}
-                    </span>
-                  </Button>
-                )}
-              </div>
-            </div>
-            {layout === "grid" ? (
-              // The same grid as a collection's own: posters, with the title below.
-              <ul
-                aria-label={`${filmWords(item.type)[1][0].toUpperCase()}${filmWords(item.type)[1].slice(1)} not in your list`}
-                className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-x-[18px] gap-y-[26px]"
-              >
-                {diff.missing.map((film) => (
-                  <li key={film.tmdbId} className="min-w-0">
-                    <CheckGridTile
-                      film={film}
-                      runtime={runtimes[asResult(film).id]}
-                      busy={adding}
-                      restore={removed.has(film.tmdbId)}
-                      onAdd={() => void add([film])}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <ul
-                aria-label={`${filmWords(item.type)[1][0].toUpperCase()}${filmWords(item.type)[1].slice(1)} not in your list`}
-                className="flex flex-col gap-2"
-              >
-                {diff.missing.map((film) => (
-                  <li key={film.tmdbId} className="@container">
-                    <ResultRow
-                      result={asResult(film)}
-                      label={filmLabel(runtimes[asResult(film).id])}
-                      runtime={runtimes[asResult(film).id]}
-                      added={false}
-                      adding={false}
-                      busy={adding}
-                      addLabel={removed.has(film.tmdbId) ? "Restore" : "Add"}
-                      restore={removed.has(film.tmdbId)}
-                      onAdd={() => void add([film])}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="pb-6">
+            <MissingFilms
+              films={diff.missing}
+              removed={removed}
+              runtimes={runtimes}
+              words={filmWords(item.type)}
+              adding={adding}
+              onAdd={add}
+            />
           </div>
         )}
         {diff && diff.outdated.length > 0 && (

@@ -19,6 +19,7 @@ import { MediaSkeleton } from "@/components/media/MediaSkeleton";
 import { NotesCard } from "@/components/media/NotesCard";
 import { NotesStrip } from "@/components/media/NotesStrip";
 import { NotesTabs } from "@/components/media/NotesTabs";
+import { DeletedChapters } from "@/components/media/DeletedChapters";
 import { HiddenChapters } from "@/components/media/HiddenChapters";
 import { useHiddenChapters } from "@/components/media/useHiddenChapters";
 import { ItemActions } from "@/components/media/ItemActions";
@@ -161,6 +162,22 @@ function MediaDetails({ item }: { item: MediaItem }) {
   );
   const collection = useCollectionCheck(item);
   const { show } = useToast();
+  const seasons = item.entries.some((entry) => entry.season);
+  const deleted = check.answer?.found ? check.answer.deleted : [];
+  // What the list's card says above it: chapters hidden, or deleted.
+  const notice = (chapters.strip || deleted.length > 0) && (
+    <div className="flex flex-col gap-3">
+      {chapters.strip && <HiddenChapters {...chapters.strip} />}
+      {deleted.length > 0 && (
+        <DeletedChapters
+          noun={check.noun}
+          deleted={deleted}
+          restoring={check.restoring}
+          onRestore={(entries) => void check.restore(entries)}
+        />
+      )}
+    </div>
+  );
   // A new, still empty note that was opened from the menu.
   const [addingNote, setAddingNote] = useState(false);
   // The entry waiting on "are you sure?" before it is deleted.
@@ -381,11 +398,12 @@ function MediaDetails({ item }: { item: MediaItem }) {
       </Locked>
       <EntryEditingContext value={editing}>
         <div data-tour="title-entries" className="min-w-0">
-          {item.entries.some((entry) => entry.season) ? (
+          {seasons ? (
             <SeasonList
               type={item.type}
               entries={item.entries}
               openSeason={openSeason}
+              notice={notice}
               nextId={next?.id}
               onToggle={marking.toggle}
               onMark={bulk.request}
@@ -395,7 +413,7 @@ function MediaDetails({ item }: { item: MediaItem }) {
               heading={listHeading(item.type)}
               type={item.type}
               entries={chapters.entries}
-              notice={chapters.strip && <HiddenChapters {...chapters.strip} />}
+              notice={notice}
               nextId={next?.id}
               onToggle={marking.toggle}
               onMark={bulk.request}

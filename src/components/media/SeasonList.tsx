@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { IconActions } from "@/components/ui/IconActions";
 import { Locked } from "@/components/ui/Locked";
@@ -23,8 +23,13 @@ import { HEADER_BUTTON, HEADER_MARK, HEADER_TOGGLE } from "./headerControls";
  */
 export function SeasonList({
   openSeason,
+  notice,
   ...props
-}: Omit<EntriesProps, "groupName"> & { openSeason: number }) {
+}: Omit<EntriesProps, "groupName"> & {
+  openSeason: number;
+  /** Sits under the card's header, over the seasons. */
+  notice?: ReactNode;
+}) {
   const editing = useEntryEditing();
   const newestFirst = editing?.newestFirst ?? false;
   const seasons = groupBySeason(props.entries);
@@ -126,6 +131,11 @@ export function SeasonList({
               />
             )}
           </div>
+        </Locked>
+      )}
+      {notice && (
+        <Locked locked={Boolean(editing?.selection)} className="py-2.5">
+          {notice}
         </Locked>
       )}
       <SelectionBar />

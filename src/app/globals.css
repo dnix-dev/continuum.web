@@ -120,6 +120,7 @@
   --ending-icon: #9a5b00;
   --ending-ink: #8a5200;
   --ending-text: #6b5a30;
+  --ending-divider: #f4ead0;
   --ending-action: #1c1830;
   --ending-on-action: #ffffff;
 }
@@ -130,6 +131,7 @@
   --ending-icon: #f5c46b;
   --ending-ink: #f5c46b;
   --ending-text: #dcc79a;
+  --ending-divider: #43320f;
   --ending-action: #f5f5f7;
   --ending-on-action: #1c1830;
   --shadow-info: 0 8px 24px rgb(0 0 0 / 0.4);
