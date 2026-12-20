@@ -190,6 +190,11 @@ export const ClockIcon = () => (
     <path d="M12 7v5l3.5 2" />
   </Icon>
 );
+export const HourglassIcon = () => (
+  <Icon>
+    <path d="M6 3h12M6 21h12M7 3v3.5L12 12l5-5.5V3M7 21v-3.5L12 12l5 5.5V21" />
+  </Icon>
+);
 export const SunIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="4" />

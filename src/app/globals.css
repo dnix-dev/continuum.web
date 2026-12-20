@@ -113,8 +113,25 @@
   --demo-film-3: linear-gradient(160deg, #e8772c, #26120a);
   --demo-signal: linear-gradient(160deg, #3a3360, #1c1830);
   --shadow-info: 0 8px 24px rgb(28 24 48 / 0.06);
+  /* The demo's banner in its last hour: amber in every accent. */
+  --ending-bg: #fff7e6;
+  --ending-border: #f1d9a0;
+  --ending-tile: #ffefc7;
+  --ending-icon: #9a5b00;
+  --ending-ink: #8a5200;
+  --ending-text: #6b5a30;
+  --ending-action: #1c1830;
+  --ending-on-action: #ffffff;
 }
 :root[data-mode="dark"] {
+  --ending-bg: #33260c;
+  --ending-border: #5c4617;
+  --ending-tile: #43320f;
+  --ending-icon: #f5c46b;
+  --ending-ink: #f5c46b;
+  --ending-text: #dcc79a;
+  --ending-action: #f5f5f7;
+  --ending-on-action: #1c1830;
   --shadow-info: 0 8px 24px rgb(0 0 0 / 0.4);
   --shadow-demo: 0 0 0 1px var(--border), 0 24px 48px -12px rgb(0 0 0 / 0.6);
 }

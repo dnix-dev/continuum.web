@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { ArchiveIcon, DownloadIcon, InfoIcon } from "@/components/ui/icons";
+import { useAuth } from "@/context/AuthProvider";
 import { useLibrary } from "@/context/LibraryProvider";
 import { cn } from "@/lib/cn";
+import { isDemoEmail } from "@/lib/demo";
 import { PANEL_ACTION } from "./card";
 import { RestoreBackup } from "./RestoreBackup";
 import { PanelText, SettingsPanel } from "./SettingsPanel";
@@ -69,6 +71,8 @@ function DownloadBackup({ empty }: { empty: boolean }) {
 export function BackupCard() {
   const { library } = useLibrary();
   const empty = library.length === 0;
+  const { user } = useAuth();
+  const demo = user ? isDemoEmail(user.email) : false;
   return (
     <SettingsPanel
       id="backup"
@@ -87,6 +91,12 @@ export function BackupCard() {
         Download your titles, progress, notes and groups as a file, or add one
         back.
       </PanelText>
+      {demo && (
+        <PanelText className="mt-2 font-medium text-primary">
+          To keep this demo library: download a backup, log out, sign up, then
+          restore the file here.
+        </PanelText>
+      )}
       <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-[18px] font-medium text-muted [&_svg]:mt-0.5 [&_svg]:size-3.5">
         <InfoIcon />
         <span>
