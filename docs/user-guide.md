@@ -138,25 +138,25 @@ Help: continuum@ndcls.dev
 No. It only tracks your progress. You can save a link to where you watch or read each title.
 
 **Why is my demo library gone?**
-Demo libraries are removed after about 12 hours.
+The demo is temporary and lasts 12 hours. After that its library is removed, along with anything you added.
 
 **How do I keep what I added in the demo?**
 Download a backup in Settings → Backup, create an account, then restore the file there. A new account starts empty.
 
 **Can others see my progress or notes?**
-Not through a shared group.
+No. People who open your shared group never see your progress or notes.
 
 **A new chapter or episode is missing. What do I do?**
 Press **Check updates** on the title. If the source does not list it yet, add it yourself from the list's add button.
 
-**Why does my comic show fewer chapters than are out?**
-You may have set a lower number when adding it. Look for the hidden chapters note and choose **Show all**.
+**Why do I see fewer chapters than are out?**
+You may have entered a lower number of published chapters when adding it. The extra ones are only hidden. To bring them back, choose **Show all** in the note under Chapters.
 
 **I deleted an episode or chapter by mistake. Can I get it back?**
 Use **Undo** straight away. Later, if it came from the source, you can restore it from the deleted strip or the collection card, and your progress comes back with it. One you typed in yourself has to be added again.
 
 **I deleted a whole title. Can I get it back?**
-Add it again, or restore a backup that has it.
+Yes. You can add it again, but your progress starts over. To get your progress back, restore a backup made before you deleted it. If you connected Google Drive in Settings, it backs up automatically every day. It keeps only the latest copy, so restore from it before the next backup replaces it.
 
 **Why didn't Monthly count some of what I watched?**
 Entries with no date are not counted. That is what you get from **Mark all**, and from choosing **Earlier** when offered to mark the earlier ones. (**Mark all** on films does date them.)

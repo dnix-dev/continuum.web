@@ -3,7 +3,7 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingTopBar } from "@/components/landing/LandingTopBar";
 import { SkipLink } from "@/components/ui/SkipLink";
 
-/** About, Privacy and Terms: public, with the landing page's bar and footer. */
+/** About, FAQ, Privacy and Terms: public, with the landing page's bar and footer. */
 export default function InfoLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
