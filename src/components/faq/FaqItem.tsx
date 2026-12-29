@@ -19,10 +19,13 @@ export function FaqItem({
   return (
     <div
       id={id}
+      // Every background is the item's, so question and answer change together.
+      // The end items take the card's corners, so the focus ring follows them.
       className={cn(
-        "relative scroll-mt-24",
-        open &&
-          "bg-[color-mix(in_srgb,var(--accent)_4%,var(--surface))] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-accent",
+        "scroll-mt-24 border-border first:rounded-t-[20px] last:rounded-b-[20px] [&:not(:first-child)]:border-t",
+        open
+          ? "bg-[color-mix(in_srgb,var(--accent)_4%,var(--surface))] shadow-[inset_3px_0_0_var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))] has-[button:focus-visible]:shadow-[inset_3px_0_0_var(--accent),inset_0_0_0_3px_var(--ring)]"
+          : "bg-surface hover:bg-tint has-[button:focus-visible]:shadow-[inset_0_0_0_3px_var(--ring)]",
       )}
     >
       <h3>
@@ -33,7 +36,7 @@ export function FaqItem({
           aria-expanded={open}
           aria-controls={`${id}-answer`}
           onClick={onToggle}
-          className="flex min-h-[60px] w-full items-center gap-4 py-3 pr-3 pl-4 text-left text-[15px] font-semibold outline-none focus-visible:shadow-[inset_0_0_0_3px_var(--ring)] sm:min-h-16 sm:pr-4 sm:pl-[22px] sm:text-[15.5px] [@media(hover:hover)]:hover:bg-tint"
+          className="flex min-h-[60px] w-full items-center gap-4 py-3 pr-3 pl-4 text-left text-[15px] font-semibold outline-none sm:min-h-16 sm:pr-4 sm:pl-[22px] sm:text-[15.5px]"
         >
           <span className="flex-1">
             <Highlight text={entry.question} query={query} />
@@ -62,7 +65,7 @@ export function FaqItem({
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <p className="-mt-1 px-4 pb-[18px] text-[14.5px] leading-[1.65] text-secondary sm:pr-[70px] sm:pb-[22px] sm:pl-[22px]">
+          <p className="px-4 pb-[18px] text-[14.5px] leading-[1.65] text-secondary sm:pr-[70px] sm:pb-[22px] sm:pl-[22px]">
             <Highlight text={entry.answer} query={query} />
           </p>
         </div>

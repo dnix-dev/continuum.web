@@ -21,7 +21,7 @@ export function FaqSection({
           {data.questions.length}
         </span>
       </div>
-      <div className="divide-y divide-border overflow-hidden rounded-[20px] bg-surface shadow-(--shadow-faq)">
+      <div className="overflow-hidden rounded-[20px] bg-surface shadow-(--shadow-faq)">
         {data.questions.map((entry) => {
           const id = faqId(entry.question);
           return (
