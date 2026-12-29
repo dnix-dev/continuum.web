@@ -130,9 +130,11 @@ Nothing is ever removed from your library without your choice. There are no aler
 - **Restore** from that file or from Google Drive. You see what will be added first. Restoring only adds; it never replaces or deletes.
 - **Delete account** is at the bottom of the Account card in Settings.
 
-Help: continuum@ndcls.dev
+Help: continuum@ndcls.dev, or **Need help?** at the foot of Settings.
 
 ## FAQ
+
+The app has its own searchable FAQ at [continuum.ndcls.dev/faq](https://continuum.ndcls.dev/faq), linked from the page footer and Settings.
 
 **Can I watch or read on Continuum?**
 No. It only tracks your progress. You can save a link to where you watch or read each title.
