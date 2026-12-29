@@ -31,6 +31,7 @@ The landing page (`/`) and the app (`/app`) use the same tokens, themes and acce
 | `--danger`, `--on-danger`                   | Error text and borders; destructive button background and its text               |
 | `--done-bg`, `--done-border`                | Soft tint of the active accent on watched or read rows                           |
 | `--shadow-sm`, `--shadow-md`, `--shadow-lg` | Elevation                                                                        |
+| `--shadow-faq`                              | The hairline and low lift of a card on the FAQ page                              |
 
 ## Accent tokens (change with accent preset)
 

@@ -112,7 +112,7 @@ prisma/             schema and migrations
 tests/
 ```
 
-More: [user guide and FAQ](docs/user-guide.md), [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and [keeping the landing page up to date](docs/maintenance.md).
+More: [FAQ](https://continuum.ndcls.dev/faq), [user guide](docs/user-guide.md), [UI behaviour](docs/ui-structure.md), [design tokens](docs/design-tokens.md), [data design](docs/backend-schema.md) and [keeping the landing page up to date](docs/maintenance.md).
 
 ## Credits
 

@@ -1,4 +1,5 @@
 import { Logo } from "@/components/brand/logo";
+import { ContactSupport } from "./ContactSupport";
 import { FooterCredits } from "./FooterCredits";
 import { FooterLinks } from "./FooterLinks";
 import { SupportMenu } from "./SupportMenu";
@@ -16,7 +17,7 @@ export function LandingFooter() {
     // The extra room under it is for the back-to-top arrow, until the page is
     // wide enough for the arrow to sit beside it.
     <footer className="mt-8 w-full border-t border-border pt-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pt-9 2xl:pb-0">
-      <div className="grid gap-[22px] pb-[22px] min-[56.25rem]:grid-cols-[1.25fr_1fr_1.25fr] min-[56.25rem]:gap-14 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-8 sm:pb-[34px]">
+      <div className="grid gap-[22px] pb-[22px] sm:grid-cols-2 sm:gap-x-12 sm:gap-y-8 sm:pb-[34px] min-[56.25rem]:grid-cols-[1.25fr_1fr_1.25fr] min-[56.25rem]:gap-14">
         <div>
           <Logo className="[&>svg]:size-[34px]" />
           <p className="mt-3.5 max-w-[360px] text-[14px] leading-[1.7] text-secondary">
@@ -31,13 +32,13 @@ export function LandingFooter() {
           <FooterLinks />
         </nav>
 
-        <div className="min-[56.25rem]:col-span-1 sm:col-span-2">
+        <div className="sm:col-span-2 min-[56.25rem]:col-span-1">
           <FooterCredits headingClassName={HEADING} />
         </div>
       </div>
 
       {/* On a phone the way to help comes first, and the year under it. */}
-      <div className="flex flex-col-reverse gap-4 min-[56.25rem]:min-h-[84px] min-[56.25rem]:flex-row min-[56.25rem]:items-center min-[56.25rem]:justify-between min-[56.25rem]:pt-0 sm:border-t sm:border-border sm:pt-5">
+      <div className="flex flex-col-reverse gap-4 sm:border-t sm:border-border sm:pt-5 min-[56.25rem]:min-h-[84px] min-[56.25rem]:flex-row min-[56.25rem]:items-center min-[56.25rem]:justify-between min-[56.25rem]:pt-0">
         <p className="text-[12.5px] text-muted max-sm:text-center sm:text-[13px]">
           © {new Date().getFullYear()} Continuum
         </p>
@@ -46,6 +47,7 @@ export function LandingFooter() {
             Free to use. Enjoying it?
           </p>
           <SupportMenu className={ACTION} />
+          <ContactSupport />
         </div>
       </div>
     </footer>

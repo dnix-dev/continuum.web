@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DonateButton, DONATE_URL } from "@/components/ui/DonateButton";
 import {
@@ -150,6 +151,12 @@ export function HelpCards() {
           Email support
         </a>
         <EmailChip />
+        <Link
+          href="/faq"
+          className={cn(BUTTON, "bg-hover text-primary hover:text-accent")}
+        >
+          Read the FAQ
+        </Link>
       </HelpCard>
     </div>
   );
